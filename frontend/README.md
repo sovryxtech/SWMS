@@ -1,73 +1,154 @@
-# React + TypeScript + Vite
+# SWMS Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This directory contains the React frontend workspace for the Smart Water Management System.
 
-Currently, two official plugins are available:
+For the full project overview, read the root `README.md`. This file focuses on frontend-specific status and setup.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Current Status
 
-## React Compiler
+The frontend has been intentionally simplified for now:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Only the home route is active.
+- `src/App.tsx` redirects all routes back to `/`.
+- `src/pages/LandingPage.tsx` is the active page.
+- Other page folders remain as placeholders for future frontend work.
 
-## Expanding the ESLint configuration
+## Stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- React 19
+- TypeScript 6
+- Vite 8
+- Redux Toolkit
+- React Router
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Target Frontend Structure
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+The frontend is expected to grow toward this module-based structure:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```text
+frontend/
+|
+|-- src/
+|
+|-- app/
+|   |-- router/
+|   |-- store/
+|   `-- providers/
+|
+|-- layouts/
+|   |-- DashboardLayout/
+|   |-- AuthLayout/
+|   `-- ConsumerLayout/
+|
+|-- modules/
+|   |-- dashboard/
+|   |   |-- pages/
+|   |   |-- components/
+|   |   |-- hooks/
+|   |   |-- services/
+|   |   `-- types/
+|   |-- consumers/
+|   |   |-- pages/
+|   |   |-- forms/
+|   |   |-- tables/
+|   |   |-- hooks/
+|   |   `-- services/
+|   |-- meter-reading/
+|   |   |-- pages/
+|   |   |-- components/
+|   |   `-- services/
+|   |-- billing/
+|   |   |-- pages/
+|   |   |-- forms/
+|   |   |-- tables/
+|   |   `-- services/
+|   |-- payments/
+|   |   |-- pages/
+|   |   |-- tables/
+|   |   `-- services/
+|   |-- complaints/
+|   |   |-- pages/
+|   |   |-- forms/
+|   |   `-- services/
+|   |-- inventory/
+|   |   |-- pages/
+|   |   |-- forms/
+|   |   |-- tables/
+|   |   `-- services/
+|   |-- employees/
+|   |   |-- pages/
+|   |   |-- forms/
+|   |   `-- services/
+|   |-- roles-permissions/
+|   |   |-- pages/
+|   |   |-- forms/
+|   |   `-- services/
+|   |-- reports/
+|   |   |-- pages/
+|   |   |-- charts/
+|   |   `-- services/
+|   `-- settings/
+|       |-- pages/
+|       `-- services/
+|
+|-- components/
+|   |-- ui/
+|   |-- forms/
+|   |-- tables/
+|   |-- charts/
+|   |-- modals/
+|   |-- cards/
+|   `-- shared/
+|
+|-- services/
+|   |-- api.ts
+|   |-- axios.ts
+|   `-- endpoints.ts
+|
+|-- hooks/
+|-- lib/
+|-- types/
+|-- utils/
+|-- constants/
+|-- assets/
+`-- public/
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Setup
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+1. Install dependencies.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm install
 ```
+
+2. Start the local development server.
+
+```sh
+npm run dev
+```
+
+3. Build for production.
+
+```sh
+npm run build
+```
+
+4. Run lint checks.
+
+```sh
+npm run lint
+```
+
+## Important Files
+
+- `src/App.tsx` route entry point
+- `src/pages/LandingPage.tsx` current landing page
+- `src/components` shared UI components
+- `src/store` Redux store setup
+
+## Notes
+
+- No custom frontend environment variables are currently consumed from source code.
+- When feature pages are reintroduced, update `src/App.tsx` routing first.
+- This workspace is intended to integrate with the Laravel backend in the sibling `backend` directory.
