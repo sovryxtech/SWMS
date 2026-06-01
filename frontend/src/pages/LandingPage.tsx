@@ -178,8 +178,8 @@ export default function LandingPage() {
                 </div>
               </div>
               <div>
-                <p className="text-sm font-extrabold text-[#003893] leading-tight">Drinking Water & Sanitation</p>
-                <p className="text-sm font-extrabold text-[#003893] leading-tight">Consumer Committee</p>
+                <p className="text-sm font-extrabold text-[#003893] leading-tight">Smart Water Management</p>
+                <p className="text-sm font-extrabold text-[#003893] leading-tight">System</p>
                 <p className="text-[10px] text-slate-500 font-medium">Clean Water, Healthy Life</p>
               </div>
             </div>
