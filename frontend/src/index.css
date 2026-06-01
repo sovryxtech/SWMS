@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+:root {
+  --gov-blue: #003893;
+  --gov-blue-dark: #002266;
+  --gov-blue-mid: #1a4fa0;
+  --gov-blue-light: #e8eef8;
+  --gov-red: #dc2626;
+  --gov-gold: #d4a017;
+  --gov-green: #16a34a;
+  --gov-text: #1e293b;
+  --gov-text-muted: #64748b;
+  --gov-border: #cbd5e1;
+  --gov-bg: #f1f5f9;
+  --gov-white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--gov-bg);
+  color: var(--gov-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  text-align: left;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-weight: 600;
+  color: var(--gov-text);
+}
+
+p {
+  margin: 0;
+}

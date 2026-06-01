@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Modules\Billing\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Modules\Billing\Models\Bill;
+use App\Modules\Billing\Models\Tariff;
+use App\Modules\Billing\Requests\BillRequest;
+use App\Modules\Billing\Resources\BillResource;
+use App\Modules\Consumer\Models\Consumer;
+use App\Modules\MeterReading\Models\Meter;
+use App\Modules\MeterReading\Models\MeterReading;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class BillController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = Bill::with('consumer');
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('consumer_id')) {
+            $query->where('consumer_id', $request->consumer_id);
+        }
+
+        if ($request->filled('date_from')) {
+            $query->where('billing_period_start', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->where('billing_period_end', '<=', $request->date_to);
+        }
+
+        $bills = $query->orderBy('created_at', 'desc')
+            ->paginate($request->per_page ?? 15);
+
+        return $this->paginatedSuccess($bills);
+    }
+
+    public function generate(BillRequest $request)
+    {
+        $consumer = Consumer::with('meters')->findOrFail($request->consumer_id);
+        $meter = $consumer->meters()->active()->first();
+
+        if (!$meter) {
+            return $this->error('No active meter found for this consumer', 400);
+        }
+
+        $latestReading = MeterReading::where('meter_id', $meter->id)
+            ->latest('reading_date')
+            ->first();
+
+        $tariff = Tariff::active()
+            ->effective()
+            ->byConnectionType($consumer->connection_type)
+            ->first();
+
+        if (!$tariff) {
+            return $this->error('No active tariff found for this connection type', 400);
+        }
+
+        $previousReading = $latestReading?->current_reading ?? $meter->initial_reading;
+        $currentReading = $latestReading?->current_reading ?? $previousReading;
+        $consumption = max(0, $currentReading - $previousReading);
+
+        $usageCharge = $consumption > 0
+            ? max($tariff->min_charge, $consumption * $tariff->rate_per_unit)
+            : $tariff->min_charge;
+
+        $totalAmount = $usageCharge + $tariff->service_charge;
+
+        $bill = Bill::create([
+            'bill_number' => 'BILL-' . strtoupper(Str::random(10)),
+            'consumer_id' => $consumer->id,
+            'meter_id' => $meter->id,
+            'meter_reading_id' => $latestReading?->id,
+            'tariff_id' => $tariff->id,
+            'billing_period_start' => $request->billing_period_start,
+            'billing_period_end' => $request->billing_period_end,
+            'due_date' => $request->due_date,
+            'previous_reading' => $previousReading,
+            'current_reading' => $currentReading,
+            'consumption' => $consumption,
+            'usage_charge' => $usageCharge,
+            'service_charge' => $tariff->service_charge,
+            'penalty' => 0,
+            'total_amount' => $totalAmount,
+            'paid_amount' => 0,
+            'due_amount' => $totalAmount,
+            'status' => 'unpaid',
+            'generated_by' => $request->user()->id,
+            'notes' => $request->notes,
+        ]);
+
+        $bill->load('consumer');
+
+        return $this->success(
+            new BillResource($bill),
+            'Bill generated successfully',
+            201
+        );
+    }
+
+    public function show(Bill $bill)
+    {
+        $bill->load(['consumer', 'payments', 'meter']);
+
+        return $this->success(new BillResource($bill));
+    }
+
+    public function destroy(Bill $bill)
+    {
+        $bill->delete();
+
+        return $this->success(null, 'Bill deleted successfully');
+    }
+
+    public function overdue()
+    {
+        $bills = Bill::with('consumer')
+            ->overdue()
+            ->orderBy('due_date')
+            ->paginate(15);
+
+        return $this->paginatedSuccess($bills);
+    }
+}
