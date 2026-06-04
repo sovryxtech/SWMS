@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Modules\Consumer\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class ConsumerResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'consumer_code' => $this->consumer_code,
+            'name' => $this->name,
+            'citizenship_number' => $this->citizenship_number,
+            'phone' => $this->phone,
+            'email' => $this->email,
+            'address' => $this->address,
+            'ward_number' => $this->ward_number,
+            'municipality' => $this->municipality,
+            'district' => $this->district,
+            'province' => $this->province,
+            'connection_type' => $this->connection_type,
+            'connection_status' => $this->connection_status,
+            'connection_date' => $this->connection_date,
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
+            'meters' => $this->whenLoaded('meters'),
+            'bills_count' => $this->whenCounted('bills'),
+            'total_billed' => $this->total_billed,
+            'total_paid' => $this->total_paid,
+            'created_at' => $this->created_at,
+        ];
+    }
+}

@@ -1,0 +1,44 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('consumers', function (Blueprint $table) {
+            $table->id();
+            $table->string('consumer_code', 50)->unique();
+            $table->string('name', 200);
+            $table->string('citizenship_number', 50)->nullable();
+            $table->string('phone', 20)->nullable();
+            $table->string('email', 100)->nullable();
+            $table->string('address', 255)->nullable();
+            $table->string('ward_number', 10)->nullable();
+            $table->string('municipality', 100)->nullable();
+            $table->string('district', 100)->nullable();
+            $table->string('province', 100)->nullable();
+            $table->string('connection_type', 50)->default('domestic');
+            $table->string('connection_status', 50)->default('active');
+            $table->date('connection_date')->nullable();
+            $table->decimal('latitude', 10, 8)->nullable();
+            $table->decimal('longitude', 11, 8)->nullable();
+            $table->foreignId('created_by')->constrained('users');
+            $table->timestamps();
+            $table->softDeletes();
+
+            $table->index('phone');
+            $table->index('ward_number');
+            $table->index('connection_type');
+            $table->index('connection_status');
+            $table->index('name');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('consumers');
+    }
+};

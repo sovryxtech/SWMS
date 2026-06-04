@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Modules\Billing\Models;
+
+use App\Modules\Consumer\Models\Consumer;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Payment extends Model
+{
+    protected $fillable = [
+        'receipt_number', 'bill_id', 'consumer_id', 'amount',
+        'payment_method', 'transaction_id', 'payment_status',
+        'collected_by', 'payment_date', 'notes',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'payment_date' => 'date',
+        ];
+    }
+
+    public function bill(): BelongsTo
+    {
+        return $this->belongsTo(Bill::class);
+    }
+
+    public function consumer(): BelongsTo
+    {
+        return $this->belongsTo(Consumer::class);
+    }
+
+    public function collector(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\User::class, 'collected_by');
+    }
+
+    public function scopeByDateRange($query, $start, $end)
+    {
+        return $query->whereBetween('payment_date', [$start, $end]);
+    }
+
+    public function scopeByMethod($query, $method)
+    {
+        return $query->where('payment_method', $method);
+    }
+}

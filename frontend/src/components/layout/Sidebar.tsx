@@ -1,0 +1,170 @@
+import { NavLink, useNavigate } from 'react-router-dom'
+import { useAppDispatch } from '@/hooks'
+import { logout } from '@/store/authSlice'
+import {
+  LayoutDashboard, Users, FileText, Receipt, Gauge,
+  Bell, Package, MapPin, BarChart3, UserCog,
+  Droplets, LogOut, ExternalLink, HelpCircle, Settings,
+  UserCheck,
+} from 'lucide-react'
+
+const mainNav = [
+  { to: '/consumers',     icon: Users,    label: 'Consumers' },
+  { to: '/billing',       icon: FileText, label: 'Billing & Collection' },
+  { to: '/meter-reading', icon: Gauge,    label: 'Meter Reading (POS)' },
+  { to: '/payments',      icon: Receipt,  label: 'Payments' },
+  { to: '/complaints',    icon: Bell,     label: 'Complaints' },
+  { to: '/inventory',     icon: Package,  label: 'Assets & Inventory' },
+  { to: '/gis',           icon: MapPin,   label: 'GIS Mapping' },
+  { to: '/reports',       icon: BarChart3,label: 'Reports & Analytics' },
+]
+
+const managementNav = [
+  { to: '/employees',       icon: UserCog,   label: 'Employees' },
+  { to: '/user-management', icon: UserCheck, label: 'User Management' },
+  { to: '/system-settings', icon: Settings,  label: 'System Settings' },
+]
+
+export function Sidebar() {
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    await dispatch(logout())
+    navigate('/login')
+  }
+
+  return (
+    <aside style={{
+      position: 'fixed', left: 0, top: 0, zIndex: 40,
+      height: '100vh', width: '240px',
+      display: 'flex', flexDirection: 'column',
+      background: '#fff',
+      borderRight: '1px solid #e5e7eb',
+      boxShadow: '1px 0 8px rgba(0,0,0,0.06)',
+    }}>
+
+      {/* ── Logo ── */}
+      <div style={{ padding: '14px 16px', borderBottom: '1px solid #f3f4f6', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{
+            width: 40, height: 40, borderRadius: '10px',
+            background: 'linear-gradient(135deg, #1a56db, #3b82f6)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            boxShadow: '0 2px 8px rgba(26,86,219,0.3)',
+          }}>
+            <Droplets size={20} color="#fff" />
+          </div>
+          <div>
+            <div style={{ fontSize: '14px', fontWeight: 800, color: '#111827', lineHeight: 1.2 }}>SWMS</div>
+            <div style={{ fontSize: '10px', color: '#6b7280', lineHeight: 1.3 }}>Smart Water Management System</div>
+            <div style={{ fontSize: '9px', color: '#9ca3af', lineHeight: 1.2 }}>Drinking Water &amp; Sanitation</div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Dashboard link ── */}
+      <div style={{ padding: '10px 10px 0', flexShrink: 0 }}>
+        <NavLink to="/dashboard"
+          className={({ isActive }) => `side-nav-link side-nav-link--dashboard${isActive ? ' side-nav-link--active' : ''}`}>
+          {({ isActive }) => (
+            <>
+              <LayoutDashboard size={16} style={{ flexShrink: 0, color: isActive ? '#fff' : '#1a56db' }} />
+              <span>Dashboard</span>
+            </>
+          )}
+        </NavLink>
+      </div>
+
+      {/* ── Scrollable nav ── */}
+      <nav style={{ flex: 1, overflowY: 'auto', padding: '6px 10px 10px' }}>
+
+        <SectionLabel>MAIN</SectionLabel>
+        {mainNav.map((item) => (
+          <SideNavLink key={item.to} to={item.to} icon={item.icon} label={item.label} />
+        ))}
+
+        <SectionLabel>MANAGEMENT</SectionLabel>
+        {managementNav.map((item) => (
+          <SideNavLink key={item.to} to={item.to} icon={item.icon} label={item.label} />
+        ))}
+
+        <SectionLabel>QUICK LINKS</SectionLabel>
+        <a
+          href="/citizen-portal"
+          target="_blank"
+          rel="noreferrer"
+          style={qlStyle}
+          onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = '#eff6ff'; (e.currentTarget as HTMLElement).style.color = '#1a56db' }}
+          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; (e.currentTarget as HTMLElement).style.color = '#374151' }}>
+          <Receipt size={15} style={{ color: '#6b7280', flexShrink: 0 }} />
+          <span style={{ flex: 1 }}>Citizen Portal</span>
+          <ExternalLink size={12} color="#9ca3af" />
+        </a>
+        <button
+          onClick={() => {}}
+          style={{ ...qlStyle, width: '100%', border: 'none', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = '#eff6ff'; e.currentTarget.style.color = '#1a56db' }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#374151' }}>
+          <HelpCircle size={15} style={{ color: '#6b7280', flexShrink: 0 }} />
+          <span style={{ flex: 1 }}>Help &amp; Support</span>
+        </button>
+
+      </nav>
+
+      {/* ── Footer: logout only ── */}
+      <div style={{ borderTop: '1px solid #f3f4f6', padding: '10px', flexShrink: 0 }}>
+        <button onClick={handleLogout} style={{
+          width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
+          padding: '8px', borderRadius: '6px', border: '1px solid #e5e7eb',
+          background: '#f9fafb', color: '#6b7280',
+          fontSize: '12px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
+          transition: 'all 0.15s',
+        }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = '#fee2e2'; e.currentTarget.style.color = '#dc2626'; e.currentTarget.style.borderColor = '#fecaca' }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = '#f9fafb'; e.currentTarget.style.color = '#6b7280'; e.currentTarget.style.borderColor = '#e5e7eb' }}>
+          <LogOut size={13} /> Sign Out
+        </button>
+      </div>
+
+    </aside>
+  )
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={{
+      fontSize: '10px', fontWeight: 700, color: '#9ca3af',
+      textTransform: 'uppercase', letterSpacing: '0.08em',
+      padding: '10px 12px 5px',
+    }}>
+      {children}
+    </div>
+  )
+}
+
+function SideNavLink({ to, icon: Icon, label }: { to: string; icon: React.ElementType; label: string }) {
+  return (
+    <NavLink
+      to={to}
+      className={({ isActive }) => `side-nav-link${isActive ? ' side-nav-link--active' : ''}`}
+    >
+      {({ isActive }) => (
+        <>
+          <Icon size={15} className="side-nav-icon" style={{ flexShrink: 0, color: isActive ? '#fff' : '#6b7280' }} />
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
+        </>
+      )}
+    </NavLink>
+  )
+}
+
+const qlStyle: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', gap: '10px',
+  padding: '8px 12px', borderRadius: '6px', marginBottom: '1px',
+  fontSize: '13px', fontWeight: 500,
+  textDecoration: 'none', transition: 'all 0.15s',
+  background: 'transparent', color: '#374151',
+}
