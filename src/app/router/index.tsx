@@ -1,0 +1,129 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { RoleRoute } from '@/components/shared/RoleRoute'
+import { DashboardLayout } from '@/layouts/DashboardLayout'
+import { AuthLayout } from '@/layouts/AuthLayout'
+import { ConsumerPortalLayout } from '@/portals/consumer/layout/ConsumerPortalLayout'
+import { MeterReaderLayout } from '@/portals/meter-reader/layout/MeterReaderLayout'
+import { ADMIN_ROLES, METER_READER_ROLES, CONSUMER_ROLES } from '@/utils/roles'
+
+import LandingPage from '@/pages/LandingPage'
+import AdminLoginPage from '@/portals/admin/pages/AdminLoginPage'
+import DashboardPage from '@/modules/dashboard/pages/DashboardPage'
+import ConsumersPage from '@/modules/consumers/pages/ConsumersPage'
+import BillingPage from '@/modules/billing/pages/BillingPage'
+import PaymentsPage from '@/modules/payments/pages/PaymentsPage'
+import MeterReadingPage from '@/modules/meter-reading/pages/MeterReadingPage'
+import ComplaintsPage from '@/modules/complaints/pages/ComplaintsPage'
+import InventoryPage from '@/modules/inventory/pages/InventoryPage'
+import EmployeesPage from '@/modules/employees/pages/EmployeesPage'
+import EmployeeCreatePage from '@/modules/employees/pages/EmployeeCreatePage'
+import RolesPage from '@/modules/roles-permissions/pages/RolesPage'
+import ReportsPage from '@/modules/reports/pages/ReportsPage'
+import SettingsPage from '@/modules/settings/pages/SettingsPage'
+import GisPage from '@/modules/gis/pages/GisPage'
+
+import ConsumerLoginPage from '@/portals/consumer/pages/ConsumerLoginPage'
+import ConsumerRegisterPage from '@/portals/consumer/pages/ConsumerRegisterPage'
+import ConsumerDashboardPage from '@/portals/consumer/pages/ConsumerDashboardPage'
+import ConsumerBillsPage from '@/portals/consumer/pages/ConsumerBillsPage'
+import ConsumerPaymentsPage from '@/portals/consumer/pages/ConsumerPaymentsPage'
+import ConsumerComplaintsPage from '@/portals/consumer/pages/ConsumerComplaintsPage'
+import ConsumerComplaintDetailPage from '@/portals/consumer/pages/ConsumerComplaintDetailPage'
+import ConsumerProfilePage from '@/portals/consumer/pages/ConsumerProfilePage'
+
+import MeterReaderLoginPage from '@/portals/meter-reader/pages/MeterReaderLoginPage'
+import MeterReaderHomePage from '@/portals/meter-reader/pages/MeterReaderHomePage'
+import MeterReaderSearchPage from '@/portals/meter-reader/pages/MeterReaderSearchPage'
+import MeterReaderConsumerPage from '@/portals/meter-reader/pages/MeterReaderConsumerPage'
+import MeterReaderReadingPage from '@/portals/meter-reader/pages/MeterReaderReadingPage'
+import MeterReaderSyncPage from '@/portals/meter-reader/pages/MeterReaderSyncPage'
+import MeterReaderHistoryPage from '@/portals/meter-reader/pages/MeterReaderHistoryPage'
+
+export function AppRouter() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+
+        {/* Admin auth */}
+        <Route element={<AuthLayout />}>
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+        </Route>
+
+        {/* Consumer auth */}
+        <Route element={<AuthLayout />}>
+          <Route path="/consumer/login" element={<ConsumerLoginPage />} />
+          <Route path="/consumer/register" element={<ConsumerRegisterPage />} />
+        </Route>
+
+        {/* Meter reader auth */}
+        <Route element={<AuthLayout />}>
+          <Route path="/meter-reader/login" element={<MeterReaderLoginPage />} />
+        </Route>
+
+        {/* Legacy redirects */}
+        <Route path="/login" element={<Navigate to="/admin/login" replace />} />
+        <Route path="/register" element={<Navigate to="/consumer/register" replace />} />
+        <Route path="/citizen-portal" element={<Navigate to="/consumer/login" replace />} />
+
+        {/* Consumer portal */}
+        <Route
+          element={
+            <RoleRoute allowedRoles={[...CONSUMER_ROLES]} loginPath="/consumer/login">
+              <ConsumerPortalLayout />
+            </RoleRoute>
+          }
+        >
+          <Route path="/consumer/dashboard" element={<ConsumerDashboardPage />} />
+          <Route path="/consumer/bills" element={<ConsumerBillsPage />} />
+          <Route path="/consumer/payments" element={<ConsumerPaymentsPage />} />
+          <Route path="/consumer/complaints" element={<ConsumerComplaintsPage />} />
+          <Route path="/consumer/complaints/:id" element={<ConsumerComplaintDetailPage />} />
+          <Route path="/consumer/profile" element={<ConsumerProfilePage />} />
+        </Route>
+
+        {/* Meter reader portal */}
+        <Route
+          element={
+            <RoleRoute allowedRoles={[...METER_READER_ROLES]} loginPath="/meter-reader/login">
+              <MeterReaderLayout />
+            </RoleRoute>
+          }
+        >
+          <Route path="/meter-reader" element={<MeterReaderHomePage />} />
+          <Route path="/meter-reader/search" element={<MeterReaderSearchPage />} />
+          <Route path="/meter-reader/consumer/:code" element={<MeterReaderConsumerPage />} />
+          <Route path="/meter-reader/reading/:code" element={<MeterReaderReadingPage />} />
+          <Route path="/meter-reader/sync" element={<MeterReaderSyncPage />} />
+          <Route path="/meter-reader/history" element={<MeterReaderHistoryPage />} />
+          <Route path="/meter-reader/new-reading" element={<Navigate to="/meter-reader/search" replace />} />
+        </Route>
+
+        {/* Admin portal */}
+        <Route
+          element={
+            <RoleRoute allowedRoles={[...ADMIN_ROLES]} loginPath="/admin/login">
+              <DashboardLayout />
+            </RoleRoute>
+          }
+        >
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/consumers" element={<ConsumersPage />} />
+          <Route path="/billing" element={<BillingPage />} />
+          <Route path="/payments" element={<PaymentsPage />} />
+          <Route path="/meter-reading" element={<MeterReadingPage />} />
+          <Route path="/complaints" element={<ComplaintsPage />} />
+          <Route path="/inventory" element={<InventoryPage />} />
+          <Route path="/gis" element={<GisPage />} />
+          <Route path="/reports" element={<ReportsPage />} />
+          <Route path="/employees" element={<EmployeesPage />} />
+          <Route path="/employees/new" element={<EmployeeCreatePage />} />
+          <Route path="/roles-permissions" element={<RolesPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  )
+}
