@@ -1,154 +1,56 @@
 # SWMS Frontend
 
-This directory contains the React frontend workspace for the Smart Water Management System.
+This directory contains the active React frontend for the Smart Water Management System.
 
-For the full project overview, read the root `README.md`. This file focuses on frontend-specific status and setup.
+## Available Portal Routes
 
-## Current Status
+- Admin login: `/admin/login`
+- Consumer login: `/consumer/login`
+- Consumer registration: `/consumer/register`
+- Meter reader login: `/meter-reader/login`
 
-The frontend has been intentionally simplified for now:
+## Main Areas
 
-- Only the home route is active.
-- `src/App.tsx` redirects all routes back to `/`.
-- `src/pages/LandingPage.tsx` is the active page.
-- Other page folders remain as placeholders for future frontend work.
+- `src/app/router` application routing
+- `src/app/providers` top-level providers
+- `src/modules` admin-facing feature modules
+- `src/portals/consumer` consumer portal pages and layout
+- `src/portals/meter-reader` meter-reader portal pages and layout
+- `src/components` shared UI and layout primitives
+- `src/store` Redux state setup
 
-## Stack
+## Development
 
-- React 19
-- TypeScript 6
-- Vite 8
-- Redux Toolkit
-- React Router
-
-## Target Frontend Structure
-
-The frontend is expected to grow toward this module-based structure:
-
-```text
-frontend/
-|
-|-- src/
-|
-|-- app/
-|   |-- router/
-|   |-- store/
-|   `-- providers/
-|
-|-- layouts/
-|   |-- DashboardLayout/
-|   |-- AuthLayout/
-|   `-- ConsumerLayout/
-|
-|-- modules/
-|   |-- dashboard/
-|   |   |-- pages/
-|   |   |-- components/
-|   |   |-- hooks/
-|   |   |-- services/
-|   |   `-- types/
-|   |-- consumers/
-|   |   |-- pages/
-|   |   |-- forms/
-|   |   |-- tables/
-|   |   |-- hooks/
-|   |   `-- services/
-|   |-- meter-reading/
-|   |   |-- pages/
-|   |   |-- components/
-|   |   `-- services/
-|   |-- billing/
-|   |   |-- pages/
-|   |   |-- forms/
-|   |   |-- tables/
-|   |   `-- services/
-|   |-- payments/
-|   |   |-- pages/
-|   |   |-- tables/
-|   |   `-- services/
-|   |-- complaints/
-|   |   |-- pages/
-|   |   |-- forms/
-|   |   `-- services/
-|   |-- inventory/
-|   |   |-- pages/
-|   |   |-- forms/
-|   |   |-- tables/
-|   |   `-- services/
-|   |-- employees/
-|   |   |-- pages/
-|   |   |-- forms/
-|   |   `-- services/
-|   |-- roles-permissions/
-|   |   |-- pages/
-|   |   |-- forms/
-|   |   `-- services/
-|   |-- reports/
-|   |   |-- pages/
-|   |   |-- charts/
-|   |   `-- services/
-|   `-- settings/
-|       |-- pages/
-|       `-- services/
-|
-|-- components/
-|   |-- ui/
-|   |-- forms/
-|   |-- tables/
-|   |-- charts/
-|   |-- modals/
-|   |-- cards/
-|   `-- shared/
-|
-|-- services/
-|   |-- api.ts
-|   |-- axios.ts
-|   `-- endpoints.ts
-|
-|-- hooks/
-|-- lib/
-|-- types/
-|-- utils/
-|-- constants/
-|-- assets/
-`-- public/
-```
-
-## Setup
-
-1. Install dependencies.
+Install dependencies:
 
 ```sh
 npm install
 ```
 
-2. Start the local development server.
+Start the local dev server:
 
 ```sh
-npm run dev
+npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
-3. Build for production.
+Build for production:
 
 ```sh
 npm run build
 ```
 
-4. Run lint checks.
+Run linting:
 
 ```sh
 npm run lint
 ```
 
-## Important Files
+## Backend Integration
 
-- `src/App.tsx` route entry point
-- `src/pages/LandingPage.tsx` current landing page
-- `src/components` shared UI components
-- `src/store` Redux store setup
+`vite.config.ts` proxies `/api` requests to `http://localhost:8000`, so the Laravel backend should be running during local development.
 
-## Notes
+## Entry Points
 
-- No custom frontend environment variables are currently consumed from source code.
-- When feature pages are reintroduced, update `src/App.tsx` routing first.
-- This workspace is intended to integrate with the Laravel backend in the sibling `backend` directory.
+- `src/main.tsx`
+- `src/App.tsx`
+- `src/app/router/index.tsx`

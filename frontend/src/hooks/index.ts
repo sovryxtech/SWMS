@@ -5,3 +5,4 @@ export const useAppDispatch = useDispatch.withTypes<AppDispatch>()
 export const useAppSelector = useSelector.withTypes<RootState>()
 
 export { useQuery, invalidateCache, invalidateCachePrefix } from './useQuery'
+export { useOnlineStatus } from './useOnlineStatus'

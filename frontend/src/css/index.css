@@ -25,11 +25,11 @@ p { margin: 0; }
 
 /* ── Tokens ── */
 :root {
-  --blue:       #1a56db;
-  --blue-dark:  #1e40af;
-  --blue-light: #eff6ff;
-  --sidebar-w:  240px;
-  --header-h:   56px;
+  --blue:       #0284c7;
+  --blue-dark:  #0369a1;
+  --blue-light: #f0f9ff;
+  --sidebar-w:  260px;
+  --header-h:   64px;
 }
 
 /* ── Buttons ── */
@@ -45,8 +45,8 @@ p { margin: 0; }
 .btn-md  { font-size: 13px; padding: 8px 16px;  border-radius: 7px; }
 .btn-lg  { font-size: 14px; padding: 10px 20px; border-radius: 8px; }
 
-.btn-primary     { background: #1a56db; color: #fff; box-shadow: 0 1px 3px rgba(26,86,219,0.35); }
-.btn-primary:hover { background: #1e40af; }
+.btn-primary     { background: #0284c7; color: #fff; box-shadow: 0 1px 3px rgba(2,132,199,0.35); }
+.btn-primary:hover { background: #0369a1; }
 .btn-success     { background: #057a55; color: #fff; }
 .btn-success:hover { background: #046c4e; }
 .btn-danger      { background: #e02424; color: #fff; }
@@ -57,8 +57,8 @@ p { margin: 0; }
 .btn-ghost:hover { background: #f1f5f9; }
 .btn-outline     { background: transparent; color: #374151; border: 1px solid #d1d5db; }
 .btn-outline:hover { background: #f9fafb; }
-.btn-gov-outline { background: transparent; color: #1a56db; border: 1.5px solid #1a56db; }
-.btn-gov-outline:hover { background: #eff6ff; }
+.btn-gov-outline { background: transparent; color: #0284c7; border: 1.5px solid #0284c7; }
+.btn-gov-outline:hover { background: #f0f9ff; }
 
 /* ── Cards ── */
 .card {
@@ -216,15 +216,6 @@ p { margin: 0; }
 .side-nav-link:hover { background: #eff6ff; color: #1a56db; }
 .side-nav-link:hover svg { color: #1a56db; }
 
-.side-nav-link--active { background: #1a56db !important; color: #fff !important; font-weight: 600; }
+.side-nav-link--active { background: #0284c7 !important; color: #fff !important; font-weight: 600; }
 .side-nav-link--active svg { color: #fff !important; }
-.side-nav-link--active:hover { background: #1e40af !important; color: #fff !important; }
-
-.side-nav-link--dashboard {
-  padding: 9px 14px; border-radius: 8px; font-weight: 700;
-  background: #eff6ff; color: #1a56db;
-}
-.side-nav-link--dashboard svg { color: #1a56db; }
-.side-nav-link--dashboard:hover { background: #dbeafe; color: #1a56db; }
-.side-nav-link--dashboard.side-nav-link--active { background: #1a56db !important; color: #fff !important; }
-.side-nav-link--dashboard.side-nav-link--active svg { color: #fff !important; }
+.side-nav-link--active:hover { background: #0369a1 !important; color: #fff !important; }

@@ -1,6 +1,12 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import api from '../api/client'
-import type { User } from '../types'
+import {
+  mockLogin,
+  mockRegister,
+  getRedirectPath,
+  type PortalType,
+} from '@/mocks/mockAuth'
+import type { RegisterInput } from '@/mocks/mockAuth'
+import type { User } from '@/types'
 
 interface AuthState {
   user: User | null
@@ -18,52 +24,40 @@ const initialState: AuthState = {
 
 export const login = createAsyncThunk(
   'auth/login',
-  async (credentials: { email: string; password: string }, { rejectWithValue }) => {
-    try {
-      const { data } = await api.post('/auth/login', credentials)
-      localStorage.setItem('token', data.data.token)
-      localStorage.setItem('user', JSON.stringify(data.data.user))
-      return data.data
-    } catch (err: any) {
-      return rejectWithValue(err.response?.data?.message || 'Login failed')
+  async (
+    credentials: { email: string; password: string; portal?: PortalType },
+    { rejectWithValue }
+  ) => {
+    const result = mockLogin(
+      credentials.email,
+      credentials.password,
+      credentials.portal
+    )
+    if ('error' in result) {
+      return rejectWithValue(result.error)
     }
+    localStorage.setItem('token', result.token)
+    localStorage.setItem('user', JSON.stringify(result.user))
+    return result
   }
 )
 
 export const register = createAsyncThunk(
   'auth/register',
-  async (userData: { name: string; email: string; password: string; password_confirmation: string }, { rejectWithValue }) => {
-    try {
-      const { data } = await api.post('/auth/register', userData)
-      localStorage.setItem('token', data.data.token)
-      localStorage.setItem('user', JSON.stringify(data.data.user))
-      return data.data
-    } catch (err: any) {
-      return rejectWithValue(err.response?.data?.message || 'Registration failed')
+  async (userData: RegisterInput, { rejectWithValue }) => {
+    const result = mockRegister(userData)
+    if ('error' in result) {
+      return rejectWithValue(result.error)
     }
-  }
-)
-
-export const fetchProfile = createAsyncThunk(
-  'auth/fetchProfile',
-  async (_, { rejectWithValue }) => {
-    try {
-      const { data } = await api.get('/auth/profile')
-      return data.data
-    } catch (err: any) {
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch profile')
-    }
+    localStorage.setItem('token', result.token)
+    localStorage.setItem('user', JSON.stringify(result.user))
+    return result
   }
 )
 
 export const logout = createAsyncThunk('auth/logout', async () => {
-  try {
-    await api.post('/auth/logout')
-  } catch {
-  } finally {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
-  }
+  localStorage.removeItem('token')
+  localStorage.removeItem('user')
 })
 
 const authSlice = createSlice({
@@ -102,9 +96,6 @@ const authSlice = createSlice({
         state.loading = false
         state.error = action.payload as string
       })
-      .addCase(fetchProfile.fulfilled, (state, action) => {
-        state.user = action.payload
-      })
       .addCase(logout.fulfilled, (state) => {
         state.user = null
         state.token = null
@@ -112,5 +103,6 @@ const authSlice = createSlice({
   },
 })
 
+export { getRedirectPath }
 export const { clearError } = authSlice.actions
 export default authSlice.reducer

@@ -3,12 +3,16 @@ import type { ReactNode } from 'react'
 interface PageHeaderProps {
   title: string
   description?: string
+  subtitle?: string
   breadcrumb?: string
   actions?: ReactNode
+  action?: ReactNode
   className?: string
 }
 
-export function PageHeader({ title, description, breadcrumb, actions }: PageHeaderProps) {
+export function PageHeader({ title, description, subtitle, breadcrumb, actions, action }: PageHeaderProps) {
+  const desc = subtitle ?? description
+  const actionSlot = action ?? actions
   return (
     <div className="page-header">
       <div>
@@ -25,12 +29,12 @@ export function PageHeader({ title, description, breadcrumb, actions }: PageHead
           </p>
         )}
         <h1 style={{ fontSize: '18px', fontWeight: 700, color: '#111827' }}>{title}</h1>
-        {description && (
-          <p style={{ fontSize: '12px', color: '#6b7280', marginTop: '2px' }}>{description}</p>
+        {desc && (
+          <p style={{ fontSize: '12px', color: '#6b7280', marginTop: '2px' }}>{desc}</p>
         )}
       </div>
-      {actions && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>{actions}</div>
+      {actionSlot && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>{actionSlot}</div>
       )}
     </div>
   )

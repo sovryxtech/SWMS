@@ -19,11 +19,14 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const token = localStorage.getItem('token')
+    const isMockToken = token?.startsWith('mock-token-')
+
+    if (error.response?.status === 401 && !isMockToken) {
       localStorage.removeItem('token')
       localStorage.removeItem('user')
-      if (window.location.pathname !== '/login') {
-        window.location.href = '/login'
+      if (!window.location.pathname.includes('/login')) {
+        window.location.href = '/admin/login'
       }
     }
     return Promise.reject(error)
