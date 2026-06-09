@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import type { ReactNode } from 'react'
 
 interface PageHeaderProps {
@@ -10,32 +11,37 @@ interface PageHeaderProps {
   className?: string
 }
 
-export function PageHeader({ title, description, subtitle, breadcrumb, actions, action }: PageHeaderProps) {
+export function PageHeader({ title, description, subtitle, breadcrumb, actions, action, className }: PageHeaderProps) {
   const desc = subtitle ?? description
   const actionSlot = action ?? actions
+
   return (
-    <div className="page-header">
-      <div>
+    <div className={cn('page-header', className)}>
+      <div className="space-y-3">
         {breadcrumb && (
-          <p style={{ fontSize: '11px', color: '#9ca3af', marginBottom: '3px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            {breadcrumb.split('/').map((part, i, arr) => (
-              <span key={i} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                {i > 0 && <span style={{ color: '#d1d5db' }}>/</span>}
-                <span style={i === arr.length - 1 ? { color: '#1a56db', fontWeight: 600 } : { color: '#6b7280' }}>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">
+            {breadcrumb.split('/').map((part, index, arr) => (
+              <span key={index} className="inline-flex items-center gap-2">
+                {index > 0 && <span className="text-slate-300">/</span>}
+                <span className={index === arr.length - 1 ? 'text-slate-900 font-semibold' : 'text-slate-500'}>
                   {part.trim()}
                 </span>
               </span>
             ))}
-          </p>
+          </div>
         )}
-        <h1 style={{ fontSize: '18px', fontWeight: 700, color: '#111827' }}>{title}</h1>
-        {desc && (
-          <p style={{ fontSize: '12px', color: '#6b7280', marginTop: '2px' }}>{desc}</p>
-        )}
+
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
+            {desc && <p className="mt-2 max-w-2xl text-sm text-slate-600">{desc}</p>}
+          </div>
+
+          {actionSlot && (
+            <div className="flex flex-wrap items-center gap-2">{actionSlot}</div>
+          )}
+        </div>
       </div>
-      {actionSlot && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>{actionSlot}</div>
-      )}
     </div>
   )
 }

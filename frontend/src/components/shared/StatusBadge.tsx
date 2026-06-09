@@ -7,6 +7,7 @@ const statusStyles: Record<string, string> = {
   closed: 'badge-default',
   pending: 'badge-warning',
   overdue: 'badge-danger',
+  partial: 'badge-warning',
   open: 'badge-info',
   assigned: 'badge-blue',
   inactive: 'badge-default',
