@@ -1,0 +1,262 @@
+import type { ReactNode } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Eye, MoreVertical, Search } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+type Tone = 'blue' | 'emerald' | 'amber' | 'rose' | 'violet' | 'cyan' | 'slate'
+
+const toneClasses: Record<Tone, string> = {
+  blue: 'bg-blue-50 text-blue-600 ring-blue-100',
+  emerald: 'bg-emerald-50 text-emerald-600 ring-emerald-100',
+  amber: 'bg-amber-50 text-amber-600 ring-amber-100',
+  rose: 'bg-rose-50 text-rose-600 ring-rose-100',
+  violet: 'bg-violet-50 text-violet-600 ring-violet-100',
+  cyan: 'bg-cyan-50 text-cyan-600 ring-cyan-100',
+  slate: 'bg-slate-100 text-slate-600 ring-slate-200',
+}
+
+interface SectionHeaderProps {
+  title: string
+  description?: string
+  actions?: ReactNode
+}
+
+export function SectionHeader({ title, description, actions }: SectionHeaderProps) {
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+        {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </div>
+  )
+}
+
+interface MetricCardProps {
+  label: string
+  value: string | number
+  helper?: ReactNode
+  icon: LucideIcon
+  tone?: Tone
+}
+
+export function MetricCard({ label, value, helper, icon: Icon, tone = 'blue' }: MetricCardProps) {
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow-md">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-slate-500">{label}</p>
+          <p className="mt-2 truncate text-2xl font-bold text-slate-900">{value}</p>
+          {helper && <div className="mt-2 text-xs text-slate-500">{helper}</div>}
+        </div>
+        <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-1', toneClasses[tone])}>
+          <Icon className="h-5 w-5" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+interface PanelProps {
+  title?: string
+  description?: string
+  actions?: ReactNode
+  children: ReactNode
+  footer?: ReactNode
+  className?: string
+}
+
+export function Panel({ title, description, actions, children, footer, className }: PanelProps) {
+  const hasHeader = title || description || actions
+
+  return (
+    <section className={cn('overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm', className)}>
+      {hasHeader && (
+        <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            {title && <h3 className="text-sm font-semibold text-slate-900">{title}</h3>}
+            {description && <p className="mt-1 text-xs text-slate-500">{description}</p>}
+          </div>
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        </div>
+      )}
+      {children}
+      {footer && <div className="border-t border-slate-100 bg-white px-5 py-3">{footer}</div>}
+    </section>
+  )
+}
+
+export function Toolbar({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn('flex flex-col gap-3 border-b border-slate-100 bg-slate-50/80 px-5 py-4 lg:flex-row lg:items-center', className)}>
+      {children}
+    </div>
+  )
+}
+
+interface SearchBoxProps {
+  value: string
+  onChange: (value: string) => void
+  placeholder: string
+  className?: string
+}
+
+export function SearchBox({ value, onChange, placeholder, className }: SearchBoxProps) {
+  return (
+    <div className={cn('relative min-w-[220px] flex-1', className)}>
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <input
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-3 focus:ring-blue-100"
+        type="search"
+      />
+    </div>
+  )
+}
+
+interface FilterSelectProps {
+  label?: string
+  value: string
+  options: string[]
+  onChange: (value: string) => void
+  className?: string
+}
+
+export function FilterSelect({ label, value, options, onChange, className }: FilterSelectProps) {
+  return (
+    <label className={cn('min-w-[160px]', className)}>
+      {label && <span className="mb-1 block text-[11px] font-semibold text-slate-500">{label}</span>}
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-3 focus:ring-blue-100"
+      >
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+interface SegmentedTabsProps<T extends string> {
+  items: { value: T; label: string; icon?: LucideIcon }[]
+  value: T
+  onChange: (value: T) => void
+}
+
+export function SegmentedTabs<T extends string>({ items, value, onChange }: SegmentedTabsProps<T>) {
+  return (
+    <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1 shadow-sm">
+      {items.map((item) => {
+        const Icon = item.icon
+        const active = item.value === value
+
+        return (
+          <button
+            key={item.value}
+            type="button"
+            onClick={() => onChange(item.value)}
+            className={cn(
+              'inline-flex h-8 items-center gap-2 rounded-md px-3 text-xs font-semibold transition',
+              active ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50',
+            )}
+          >
+            {Icon && <Icon className="h-3.5 w-3.5" />}
+            {item.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+export function IconButton({
+  label,
+  children,
+  className,
+  onClick,
+}: {
+  label: string
+  children: ReactNode
+  className?: string
+  onClick?: () => void
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className={cn('inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-blue-300 hover:text-blue-600', className)}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function RowActions({ label = 'View record' }: { label?: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <IconButton label={label}>
+        <Eye className="h-4 w-4" />
+      </IconButton>
+      <IconButton label="More actions">
+        <MoreVertical className="h-4 w-4" />
+      </IconButton>
+    </div>
+  )
+}
+
+interface TableFooterProps {
+  from: number
+  to: number
+  total: number
+  page?: number
+  pages?: number
+}
+
+export function TableFooter({ from, to, total, page = 1, pages = 3 }: TableFooterProps) {
+  const visiblePages = Array.from({ length: Math.min(pages, 3) }, (_, index) => index + 1)
+
+  return (
+    <div className="flex flex-col gap-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+      <span>
+        Showing {from} to {to} of {total.toLocaleString()} entries
+      </span>
+      <div className="flex items-center gap-1">
+        <IconButton label="Previous page" className="h-8 w-8">
+          <ChevronLeft className="h-4 w-4" />
+        </IconButton>
+        {visiblePages.map((item) => (
+          <button
+            key={item}
+            type="button"
+            className={cn(
+              'h-8 min-w-8 rounded-lg px-2 text-xs font-semibold transition',
+              item === page ? 'bg-blue-600 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50',
+            )}
+          >
+            {item}
+          </button>
+        ))}
+        {pages > 3 && (
+          <>
+            <span className="px-2 text-slate-400">...</span>
+            <button type="button" className="h-8 min-w-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+              {pages}
+            </button>
+          </>
+        )}
+        <IconButton label="Next page" className="h-8 w-8">
+          <ChevronRight className="h-4 w-4" />
+        </IconButton>
+      </div>
+    </div>
+  )
+}

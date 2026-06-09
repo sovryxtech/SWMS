@@ -1,63 +1,122 @@
-import { FileText } from 'lucide-react'
-import { PageHeader } from '@/components/ui/PageHeader'
+import { useState } from 'react'
+import { AlertCircle, CheckCircle2, Clock3, Download, FilePlus, FileText, RefreshCw } from 'lucide-react'
+import {
+  FilterSelect,
+  MetricCard,
+  Panel,
+  RowActions,
+  SearchBox,
+  SectionHeader,
+  TableFooter,
+  Toolbar,
+} from '@/components/admin/AdminPrimitives'
 import { Button } from '@/components/ui/button'
 import { DataTable } from '@/components/shared/DataTable'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import type { Bill } from '@/types'
 
-const dummyBills: Bill[] = [
-  { id: 1, bill_number: 'BILL-1024', consumer_id: 101, consumer: { id: 101, name: 'Sita Rai', consumer_code: 'C-1001', citizenship_number: null, phone: '9800001001', email: null, address: null, ward_number: '3', municipality: null, district: null, province: null, connection_type: 'Domestic', connection_status: 'active', connection_date: null, latitude: null, longitude: null, created_at: '' }, billing_period_start: '2026-05-01', billing_period_end: '2026-05-31', due_date: '2026-06-12', previous_reading: 120, current_reading: 145, consumption: 25, usage_charge: 1800, service_charge: 250, penalty: 0, total_amount: 2050, paid_amount: 2050, due_amount: 0, status: 'paid', payment_method: 'eSewa', paid_at: '2026-06-03', created_at: '2026-05-31' },
-  { id: 2, bill_number: 'BILL-1025', consumer_id: 102, consumer: { id: 102, name: 'Ramesh Gurung', consumer_code: 'C-1002', citizenship_number: null, phone: '9800001002', email: null, address: null, ward_number: '4', municipality: null, district: null, province: null, connection_type: 'Commercial', connection_status: 'pending', connection_date: null, latitude: null, longitude: null, created_at: '' }, billing_period_start: '2026-05-01', billing_period_end: '2026-05-31', due_date: '2026-06-14', previous_reading: 300, current_reading: 338, consumption: 38, usage_charge: 2850, service_charge: 450, penalty: 120, total_amount: 3420, paid_amount: 0, due_amount: 3420, status: 'pending', payment_method: null, paid_at: null, created_at: '2026-05-31' },
-  { id: 3, bill_number: 'BILL-1026', consumer_id: 103, consumer: { id: 103, name: 'Anita Shrestha', consumer_code: 'C-1003', citizenship_number: null, phone: '9800001003', email: null, address: null, ward_number: '7', municipality: null, district: null, province: null, connection_type: 'Domestic', connection_status: 'overdue', connection_date: null, latitude: null, longitude: null, created_at: '' }, billing_period_start: '2026-05-01', billing_period_end: '2026-05-31', due_date: '2026-06-10', previous_reading: 90, current_reading: 118, consumption: 28, usage_charge: 2100, service_charge: 250, penalty: 180, total_amount: 2530, paid_amount: 700, due_amount: 1830, status: 'overdue', payment_method: 'Cash', paid_at: null, created_at: '2026-05-31' },
+type BillRow = Bill & {
+  billing_cycle: string
+  bill_date: string
+  area: string
+  payment_status: 'paid' | 'partial' | 'pending' | 'overdue'
+}
+
+const bills: BillRow[] = [
+  { id: 1, bill_number: 'BIL-2081-1345', consumer_id: 1345, consumer: { id: 1345, name: 'Ram Kumar Shrestha', consumer_code: 'CON-2081-1345', citizenship_number: null, phone: '9841234567', email: null, address: null, ward_number: '7', municipality: null, district: null, province: null, connection_type: 'Domestic', connection_status: 'active', connection_date: null, latitude: null, longitude: null, created_at: '' }, billing_period_start: '2024-05-01', billing_period_end: '2024-05-31', due_date: 'May 20, 2024', previous_reading: 1180, current_reading: 1250, consumption: 70, usage_charge: 1000, service_charge: 250, penalty: 0, total_amount: 1250, paid_amount: 1250, due_amount: 0, status: 'generated', payment_method: 'eSewa', paid_at: '2024-05-20', created_at: '2024-05-01', billing_cycle: 'May 2024', bill_date: 'May 01, 2024', area: 'Ward No. 7', payment_status: 'paid' },
+  { id: 2, bill_number: 'BIL-2081-1344', consumer_id: 1344, consumer: { id: 1344, name: 'Sita Devi Adhikari', consumer_code: 'CON-2081-1344', citizenship_number: null, phone: '9852345678', email: null, address: null, ward_number: '3', municipality: null, district: null, province: null, connection_type: 'Domestic', connection_status: 'active', connection_date: null, latitude: null, longitude: null, created_at: '' }, billing_period_start: '2024-05-01', billing_period_end: '2024-05-31', due_date: 'May 20, 2024', previous_reading: 780, current_reading: 850, consumption: 70, usage_charge: 700, service_charge: 250, penalty: 0, total_amount: 950, paid_amount: 950, due_amount: 0, status: 'generated', payment_method: 'Cash', paid_at: '2024-05-18', created_at: '2024-05-01', billing_cycle: 'May 2024', bill_date: 'May 01, 2024', area: 'Ward No. 3', payment_status: 'paid' },
+  { id: 3, bill_number: 'BIL-2081-1343', consumer_id: 1343, consumer: { id: 1343, name: 'Mohan Bahadur Khadka', consumer_code: 'CON-2081-1343', citizenship_number: null, phone: '9801234567', email: null, address: null, ward_number: '1', municipality: null, district: null, province: null, connection_type: 'Domestic', connection_status: 'active', connection_date: null, latitude: null, longitude: null, created_at: '' }, billing_period_start: '2024-05-01', billing_period_end: '2024-05-31', due_date: 'May 20, 2024', previous_reading: 610, current_reading: 666, consumption: 56, usage_charge: 430, service_charge: 250, penalty: 0, total_amount: 680, paid_amount: 680, due_amount: 0, status: 'generated', payment_method: 'Khalti', paid_at: '2024-05-21', created_at: '2024-05-01', billing_cycle: 'May 2024', bill_date: 'May 01, 2024', area: 'Ward No. 1', payment_status: 'paid' },
+  { id: 4, bill_number: 'BIL-2081-1342', consumer_id: 1342, consumer: { id: 1342, name: 'Laxmi Kumari Thapa', consumer_code: 'CON-2081-1342', citizenship_number: null, phone: '9823456789', email: null, address: null, ward_number: '5', municipality: null, district: null, province: null, connection_type: 'Domestic', connection_status: 'pending', connection_date: null, latitude: null, longitude: null, created_at: '' }, billing_period_start: '2024-05-01', billing_period_end: '2024-05-31', due_date: 'May 20, 2024', previous_reading: 2010, current_reading: 2150, consumption: 140, usage_charge: 850, service_charge: 250, penalty: 0, total_amount: 1100, paid_amount: 700, due_amount: 400, status: 'generated', payment_method: 'Cash', paid_at: null, created_at: '2024-05-01', billing_cycle: 'May 2024', bill_date: 'May 01, 2024', area: 'Ward No. 5', payment_status: 'partial' },
+  { id: 5, bill_number: 'BIL-2081-1341', consumer_id: 1341, consumer: { id: 1341, name: 'Gopal Prasad Paudel', consumer_code: 'CON-2081-1341', citizenship_number: null, phone: '9845678901', email: null, address: null, ward_number: '8', municipality: null, district: null, province: null, connection_type: 'Commercial', connection_status: 'active', connection_date: null, latitude: null, longitude: null, created_at: '' }, billing_period_start: '2024-05-01', billing_period_end: '2024-05-31', due_date: 'May 20, 2024', previous_reading: 1620, current_reading: 1785, consumption: 165, usage_charge: 1550, service_charge: 250, penalty: 0, total_amount: 1800, paid_amount: 0, due_amount: 1800, status: 'generated', payment_method: null, paid_at: null, created_at: '2024-05-01', billing_cycle: 'May 2024', bill_date: 'May 01, 2024', area: 'Ward No. 8', payment_status: 'pending' },
+  { id: 6, bill_number: 'BIL-2081-1340', consumer_id: 1340, consumer: { id: 1340, name: 'Sunita Maharjan', consumer_code: 'CON-2081-1340', citizenship_number: null, phone: '9867890123', email: null, address: null, ward_number: '2', municipality: null, district: null, province: null, connection_type: 'Domestic', connection_status: 'inactive', connection_date: null, latitude: null, longitude: null, created_at: '' }, billing_period_start: '2024-05-01', billing_period_end: '2024-05-31', due_date: 'May 20, 2024', previous_reading: 960, current_reading: 1050, consumption: 90, usage_charge: 900, service_charge: 250, penalty: 0, total_amount: 1150, paid_amount: 0, due_amount: 1150, status: 'generated', payment_method: null, paid_at: null, created_at: '2024-05-01', billing_cycle: 'May 2024', bill_date: 'May 01, 2024', area: 'Ward No. 2', payment_status: 'overdue' },
+  { id: 7, bill_number: 'BIL-2081-1339', consumer_id: 1339, consumer: { id: 1339, name: 'Bikash Tamang', consumer_code: 'CON-2081-1339', citizenship_number: null, phone: '9812345678', email: null, address: null, ward_number: '6', municipality: null, district: null, province: null, connection_type: 'Commercial', connection_status: 'active', connection_date: null, latitude: null, longitude: null, created_at: '' }, billing_period_start: '2024-05-01', billing_period_end: '2024-05-31', due_date: 'May 20, 2024', previous_reading: 760, current_reading: 830, consumption: 70, usage_charge: 600, service_charge: 250, penalty: 0, total_amount: 850, paid_amount: 850, due_amount: 0, status: 'generated', payment_method: 'Cash', paid_at: '2024-05-19', created_at: '2024-05-01', billing_cycle: 'May 2024', bill_date: 'May 01, 2024', area: 'Ward No. 6', payment_status: 'paid' },
+  { id: 8, bill_number: 'BIL-2081-1338', consumer_id: 1338, consumer: { id: 1338, name: 'Rupa Oli', consumer_code: 'CON-2081-1338', citizenship_number: null, phone: '9843456789', email: null, address: null, ward_number: '4', municipality: null, district: null, province: null, connection_type: 'Domestic', connection_status: 'pending', connection_date: null, latitude: null, longitude: null, created_at: '' }, billing_period_start: '2024-05-01', billing_period_end: '2024-05-31', due_date: 'May 20, 2024', previous_reading: 920, current_reading: 980, consumption: 60, usage_charge: 310, service_charge: 250, penalty: 0, total_amount: 560, paid_amount: 0, due_amount: 560, status: 'generated', payment_method: null, paid_at: null, created_at: '2024-05-01', billing_cycle: 'May 2024', bill_date: 'May 01, 2024', area: 'Ward No. 4', payment_status: 'pending' },
 ]
 
 export default function BillingPage() {
-  const data = dummyBills
-  const initialLoading = false
+  const [search, setSearch] = useState('')
+  const [cycle, setCycle] = useState('May 2024')
+  const [status, setStatus] = useState('All Status')
+  const [payment, setPayment] = useState('All')
+  const [area, setArea] = useState('All Area')
+
+  const filtered = bills.filter((bill) => {
+    const matchesSearch = [bill.bill_number, bill.consumer?.name, bill.consumer?.consumer_code].join(' ').toLowerCase().includes(search.toLowerCase())
+    const matchesCycle = cycle === 'All Cycles' || bill.billing_cycle === cycle
+    const matchesStatus = status === 'All Status' || bill.status.toLowerCase() === status.toLowerCase()
+    const matchesPayment = payment === 'All' || bill.payment_status === payment.toLowerCase()
+    const matchesArea = area === 'All Area' || bill.area === area
+
+    return matchesSearch && matchesCycle && matchesStatus && matchesPayment && matchesArea
+  })
+
+  const resetFilters = () => {
+    setSearch('')
+    setCycle('May 2024')
+    setStatus('All Status')
+    setPayment('All')
+    setArea('All Area')
+  }
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Billing"
-        subtitle="Bill generation, listing, and overdue tracking"
-        action={
-          <Button variant="primary" size="sm">
-            <FileText className="h-4 w-4" /> Generate Bills
-          </Button>
+    <div className="space-y-5">
+      <SectionHeader
+        title="Billing Operations"
+        description="Generate bills, track payment status, and monitor overdue balances."
+        actions={
+          <>
+            <Button variant="primary" size="sm">
+              <FilePlus className="h-4 w-4" /> Generate Bills
+            </Button>
+            <Button variant="secondary" size="sm">
+              <Download className="h-4 w-4" /> Export
+            </Button>
+          </>
         }
       />
 
-      <div className="card overflow-hidden">
-        <DataTable<Bill>
-          loading={initialLoading}
-          data={data ?? []}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <MetricCard label="Total Billed (This Month)" value="Rs. 28,45,380" helper="+12.5% from last month" icon={FileText} tone="blue" />
+        <MetricCard label="Total Paid (This Month)" value="Rs. 24,18,760" helper="+10.3% from last month" icon={CheckCircle2} tone="emerald" />
+        <MetricCard label="Pending Amount" value="Rs. 4,26,620" helper="156 bills pending" icon={Clock3} tone="amber" />
+        <MetricCard label="Overdue Amount" value="Rs. 1,25,860" helper="86 bills overdue" icon={AlertCircle} tone="rose" />
+        <MetricCard label="Bills Generated" value="2,156" helper="This month" icon={FilePlus} tone="violet" />
+      </div>
+
+      <Panel
+        title="Bill Register"
+        description="Review generated bills by cycle, status, payment state, and service area."
+        footer={<TableFooter from={filtered.length ? 1 : 0} to={filtered.length} total={2156} pages={270} />}
+      >
+        <Toolbar>
+          <SearchBox value={search} onChange={setSearch} placeholder="Search by bill no., consumer name or ID..." />
+          <FilterSelect label="Billing Cycle" value={cycle} onChange={setCycle} options={['All Cycles', 'May 2024', 'Apr 2024', 'Mar 2024']} />
+          <FilterSelect label="Bill Status" value={status} onChange={setStatus} options={['All Status', 'Generated', 'Pending']} />
+          <FilterSelect label="Payment Status" value={payment} onChange={setPayment} options={['All', 'Paid', 'Partial', 'Pending', 'Overdue']} />
+          <FilterSelect label="Area / Zone" value={area} onChange={setArea} options={['All Area', 'Ward No. 1', 'Ward No. 2', 'Ward No. 3', 'Ward No. 4', 'Ward No. 5', 'Ward No. 6', 'Ward No. 7', 'Ward No. 8']} />
+          <Button variant="secondary" size="sm" onClick={resetFilters}>
+            <RefreshCw className="h-4 w-4" /> Reset
+          </Button>
+        </Toolbar>
+
+        <DataTable<BillRow>
+          loading={false}
+          data={filtered}
           keyField="id"
           columns={[
-            { key: 'bill_number', header: 'Bill #' },
-            {
-              key: 'consumer',
-              header: 'Consumer',
-              render: (row) => row.consumer?.name ?? `ID ${row.consumer_id}`,
-            },
-            { key: 'billing_period_end', header: 'Period' },
-            {
-              key: 'total_amount',
-              header: 'Total',
-              render: (row) => `Rs. ${Number(row.total_amount).toLocaleString()}`,
-            },
-            {
-              key: 'due_amount',
-              header: 'Due',
-              render: (row) => `Rs. ${Number(row.due_amount).toLocaleString()}`,
-            },
-            {
-              key: 'status',
-              header: 'Status',
-              render: (row) => <StatusBadge status={row.status} />,
-            },
+            { key: 'bill_number', header: 'Bill No.' },
+            { key: 'consumer', header: 'Consumer Name', render: (row) => row.consumer?.name ?? `ID ${row.consumer_id}` },
+            { key: 'consumer_id', header: 'Consumer ID', render: (row) => row.consumer?.consumer_code ?? `CON-${row.consumer_id}` },
+            { key: 'billing_cycle', header: 'Billing Cycle' },
+            { key: 'bill_date', header: 'Bill Date' },
+            { key: 'due_date', header: 'Due Date' },
+            { key: 'total_amount', header: 'Amount (Rs.)', render: (row) => Number(row.total_amount).toLocaleString() },
+            { key: 'status', header: 'Status', render: (row) => <StatusBadge status={row.status} /> },
+            { key: 'payment_status', header: 'Payment Status', render: (row) => <StatusBadge status={row.payment_status} /> },
+            { key: 'action', header: 'Action', render: (row) => <RowActions label={`View ${row.bill_number}`} /> },
           ]}
         />
-      </div>
+      </Panel>
     </div>
   )
 }
