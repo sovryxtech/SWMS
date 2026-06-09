@@ -373,8 +373,8 @@ export default function DashboardPage() {
                     fontSize: 12,
                     boxShadow: "0 4px 20px rgba(15,23,42,0.1)",
                   }}
-                  formatter={(v: number) => [
-                    `Rs. ${v.toLocaleString()}`,
+                  formatter={(value) => [
+                    `Rs. ${Number(value ?? 0).toLocaleString()}`,
                     "Revenue",
                   ]}
                 />
