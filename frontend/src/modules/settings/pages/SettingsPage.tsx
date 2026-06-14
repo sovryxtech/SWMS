@@ -1,7 +1,7 @@
 import { CheckCircle2, KeyRound, Lock, Save, Server, ShieldCheck, User } from 'lucide-react'
-import { Panel, SectionHeader } from '@/components/admin/AdminPrimitives'
-import { Button } from '@/components/ui/button'
-import { StatusBadge } from '@/components/shared/StatusBadge'
+import { Panel, SectionHeader } from '@/components/admin'
+import { Button } from '@/components/ui'
+import { StatusBadge } from '@/components/shared'
 import { useAppSelector } from '@/hooks'
 
 function Field({

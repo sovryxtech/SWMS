@@ -9,10 +9,10 @@ import {
   SectionHeader,
   TableFooter,
   Toolbar,
-} from '@/components/admin/AdminPrimitives'
-import { Button } from '@/components/ui/button'
-import { DataTable } from '@/components/shared/DataTable'
-import { StatusBadge } from '@/components/shared/StatusBadge'
+} from '@/components/admin'
+import { Button } from '@/components/ui'
+import { DataTable } from '@/components/shared'
+import { StatusBadge } from '@/components/shared'
 
 interface MeterRow {
   id: string

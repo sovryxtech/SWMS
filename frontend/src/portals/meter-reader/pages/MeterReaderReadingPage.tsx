@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Camera, Gauge, MapPin, Receipt, Trash2, CheckCircle2 } from 'lucide-react'
 import { OnlineBanner } from '../components/OnlineBanner'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import {
   getConsumerByCode,

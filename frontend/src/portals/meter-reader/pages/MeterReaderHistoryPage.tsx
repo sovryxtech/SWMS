@@ -4,7 +4,7 @@ import { Image } from 'lucide-react'
 import { getMockReadings } from '@/mocks/mockData'
 import { getPendingReadings } from '@/mocks/meterReaderStore'
 import { getMeterReaderConsumers } from '@/mocks/meterReaderStore'
-import { StatusBadge } from '@/components/shared/StatusBadge'
+import { StatusBadge } from '@/components/shared'
 
 export default function MeterReaderHistoryPage() {
   const [tab, setTab] = useState<'synced' | 'pending'>('synced')

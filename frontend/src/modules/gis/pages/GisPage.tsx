@@ -1,5 +1,5 @@
 import { MapPin } from 'lucide-react'
-import { PageHeader } from '@/components/ui/PageHeader'
+import { PageHeader } from '@/components/ui'
 import { useQuery } from '@/hooks'
 import api from '@/services/api'
 import { endpoints } from '@/services/endpoints'

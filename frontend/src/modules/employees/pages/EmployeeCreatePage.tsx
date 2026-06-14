@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Save, Shield } from 'lucide-react'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui'
+import { Button } from '@/components/ui'
 
 const roleOptions = [
   { value: 'billing_staff', label: 'Billing Staff' },

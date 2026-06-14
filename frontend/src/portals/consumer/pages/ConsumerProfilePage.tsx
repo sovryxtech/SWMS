@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAppSelector } from '@/hooks'
 import { MOCK_CONSUMER, updateMockProfile } from '@/mocks/mockData'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui'
 
 export default function ConsumerProfilePage() {
   const user = useAppSelector((s) => s.auth.user)

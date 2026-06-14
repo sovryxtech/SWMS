@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { getMockBills } from '@/mocks/mockData'
-import { StatusBadge } from '@/components/shared/StatusBadge'
-import { Button } from '@/components/ui/button'
+import { StatusBadge } from '@/components/shared'
+import { Button } from '@/components/ui'
 
 export default function ConsumerBillsPage() {
   const bills = getMockBills()

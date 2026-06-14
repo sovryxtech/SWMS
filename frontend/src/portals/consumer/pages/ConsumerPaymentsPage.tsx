@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { getMockBills, getMockPayments, payMockBill } from '@/mocks/mockData'
-import { Button } from '@/components/ui/button'
-import { StatusBadge } from '@/components/shared/StatusBadge'
+import { Button } from '@/components/ui'
+import { StatusBadge } from '@/components/shared'
 
 export default function ConsumerPaymentsPage() {
   const [refresh, setRefresh] = useState(0)

@@ -18,7 +18,7 @@ import {
   ChevronRight,
   Waves,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui'
 import { DEMO_CREDENTIALS } from '@/mocks/credentials'
 
 const GOV_BLUE = '#003893'

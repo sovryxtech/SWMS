@@ -138,6 +138,16 @@ p { margin: 0; }
 .form-input:focus, .form-select:focus {
   border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
 }
+.form-checkbox {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: auto; min-width: 1rem; min-height: 1rem;
+  border-radius: 0.35rem; border: 1px solid #cbd5e1;
+  background: #fff; color: #2563eb; outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.form-checkbox:focus {
+  border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+}
 
 /* ── Filter bar ── */
 .filter-bar {

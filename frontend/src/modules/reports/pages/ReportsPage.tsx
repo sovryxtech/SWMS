@@ -15,10 +15,10 @@ import {
   RowActions,
   SectionHeader,
   TableFooter,
-} from '@/components/admin/AdminPrimitives'
-import { Button } from '@/components/ui/button'
-import { DataTable } from '@/components/shared/DataTable'
-import { StatusBadge } from '@/components/shared/StatusBadge'
+} from '@/components/admin'
+import { Button } from '@/components/ui'
+import { DataTable } from '@/components/shared'
+import { StatusBadge } from '@/components/shared'
 
 type ReportKey = 'daily-collection' | 'monthly-revenue' | 'outstanding' | 'consumers' | 'complaints'
 

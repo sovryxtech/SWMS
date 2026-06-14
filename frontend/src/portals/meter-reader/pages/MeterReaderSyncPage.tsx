@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { RefreshCw, CloudUpload, CheckCircle2, Image } from 'lucide-react'
 import { OnlineBanner } from '../components/OnlineBanner'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import {
   getPendingReadings,

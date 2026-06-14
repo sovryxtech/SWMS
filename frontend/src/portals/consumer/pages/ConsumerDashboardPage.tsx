@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom'
 import { Droplets, Receipt, TrendingUp, AlertTriangle } from 'lucide-react'
-import { StatCard } from '@/components/shared/StatCard'
+import { StatCard } from '@/components/shared'
 import {
   getMockBills,
   getMockComplaints,
   getMockReadings,
   MOCK_CONSUMER,
 } from '@/mocks/mockData'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui'
 import {
   BarChart,
   Bar,

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Search, ChevronRight, User } from 'lucide-react'
 import { OnlineBanner } from '../components/OnlineBanner'
 import { searchConsumers } from '@/mocks/meterReaderStore'
-import { StatusBadge } from '@/components/shared/StatusBadge'
+import { StatusBadge } from '@/components/shared'
 
 export default function MeterReaderSearchPage() {
   const [query, setQuery] = useState('')

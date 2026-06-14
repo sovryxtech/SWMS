@@ -1,4 +1,4 @@
-import { PortalLoginForm } from '@/components/auth/PortalLoginForm'
+import { PortalLoginForm } from '@/components/auth'
 
 export default function MeterReaderLoginPage() {
   return (

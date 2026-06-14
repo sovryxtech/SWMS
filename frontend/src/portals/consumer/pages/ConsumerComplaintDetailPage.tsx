@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom'
 import { getMockComplaints } from '@/mocks/mockData'
-import { StatusBadge } from '@/components/shared/StatusBadge'
+import { StatusBadge } from '@/components/shared'
 
 export default function ConsumerComplaintDetailPage() {
   const { id } = useParams()

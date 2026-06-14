@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { RoleRoute } from '@/components/shared/RoleRoute'
+import { RoleRoute } from '@/components/shared'
 import { DashboardLayout } from '@/layouts/DashboardLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { ConsumerPortalLayout } from '@/portals/consumer/layout/ConsumerPortalLayout'
@@ -39,7 +39,7 @@ import MeterReaderConsumerPage from '@/portals/meter-reader/pages/MeterReaderCon
 import MeterReaderReadingPage from '@/portals/meter-reader/pages/MeterReaderReadingPage'
 import MeterReaderSyncPage from '@/portals/meter-reader/pages/MeterReaderSyncPage'
 import MeterReaderHistoryPage from '@/portals/meter-reader/pages/MeterReaderHistoryPage'
-import AgentationLoader from '@/components/shared/AgentationLoader'
+import AgentationLoader from '@/components/shared'
 
 export function AppRouter() {
   return (

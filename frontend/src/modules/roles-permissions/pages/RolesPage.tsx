@@ -1,6 +1,6 @@
 import { Shield } from 'lucide-react'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { Card } from '@/components/ui/card'
+import { PageHeader } from '@/components/ui'
+import { Card } from '@/components/ui'
 
 const roles = [
   { id: 'billing_staff', label: 'Billing Staff', desc: 'Bills and payments' },

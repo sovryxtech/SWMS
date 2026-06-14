@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { addMockComplaint, getMockComplaints } from '@/mocks/mockData'
-import { Button } from '@/components/ui/button'
-import { StatusBadge } from '@/components/shared/StatusBadge'
+import { Button } from '@/components/ui'
+import { StatusBadge } from '@/components/shared'
 
 export default function ConsumerComplaintsPage() {
   const navigate = useNavigate()
