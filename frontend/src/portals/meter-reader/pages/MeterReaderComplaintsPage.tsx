@@ -1,17 +1,18 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   AlertTriangle, CheckCircle2, Clock, MessageSquare,
-  ChevronRight, Filter, Search,
+  ChevronRight, ChevronLeft, Search, RefreshCw, Download,
+  SlidersHorizontal, FileText, X, Plus, Filter,
 } from 'lucide-react'
 import { getMockComplaints } from '@/mocks/mockData'
 import { StatusBadge } from '@/components/shared'
 import type { Complaint } from '@/types'
 
-// Simulate complaints assigned to this meter reader (reader_id = 2)
-function getAssignedComplaints(): Complaint[] {
-  return getMockComplaints()
-}
+/* ─── constants ─────────────────────────────────────────────────── */
+const PAGE_SIZE = 7
+const WARDS  = ['Ward 1', 'Ward 2', 'Ward 3', 'Ward 4', 'Ward 5', 'Ward 6']
+const ZONES  = ['Zone 1', 'Zone 2', 'Zone 3', 'Zone 4']
 
 const PRIORITY_COLOR: Record<string, string> = {
   high:   'bg-rose-100 text-rose-700',
@@ -19,188 +20,304 @@ const PRIORITY_COLOR: Record<string, string> = {
   low:    'bg-blue-100 text-blue-700',
 }
 
-const STATUS_ICON: Record<string, React.ReactNode> = {
-  pending:     <Clock className="h-4 w-4 text-amber-500" />,
-  in_progress: <AlertTriangle className="h-4 w-4 text-blue-500" />,
-  resolved:    <CheckCircle2 className="h-4 w-4 text-emerald-500" />,
-  closed:      <CheckCircle2 className="h-4 w-4 text-slate-400" />,
+const STATUS_ICON_MAP: Record<string, { icon: React.ReactNode; color: string }> = {
+  pending:     { icon: <Clock className="h-3.5 w-3.5" />, color: 'text-amber-600' },
+  in_progress: { icon: <AlertTriangle className="h-3.5 w-3.5" />, color: 'text-blue-600' },
+  resolved:    { icon: <CheckCircle2 className="h-3.5 w-3.5" />, color: 'text-emerald-600' },
+  closed:      { icon: <CheckCircle2 className="h-3.5 w-3.5" />, color: 'text-slate-500' },
+}
+
+function formatDate(isoDate: string) {
+  const d = new Date(isoDate)
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
+function formatTime(isoDate: string) {
+  const d = new Date(isoDate)
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+}
+
+/* ─── Complaint Row ─────────────────────────────────────────────── */
+function ComplaintRow({ complaint, idx, onView }: {
+  complaint: Complaint
+  idx: number
+  onView: (c: Complaint) => void
+}) {
+  const statusInfo = STATUS_ICON_MAP[complaint.status] ?? STATUS_ICON_MAP.pending
+  
+  return (
+    <tr className="border-b border-slate-100 hover:bg-slate-50/60 transition-colors text-sm">
+      <td className="px-4 py-3 text-slate-500 text-xs">{idx}</td>
+      <td className="px-4 py-3 font-mono text-xs text-blue-600">{complaint.ticket_number}</td>
+      <td className="px-4 py-3">
+        <p className="font-semibold text-slate-900 text-sm">{complaint.subject}</p>
+        <p className="text-[10px] text-slate-400 mt-0.5 line-clamp-1">{complaint.description}</p>
+      </td>
+      <td className="px-4 py-3 text-xs text-slate-600">{complaint.category ?? 'General'}</td>
+      <td className="px-4 py-3">
+        <div className="flex items-center gap-1.5">
+          <span className={statusInfo.color}>{statusInfo.icon}</span>
+          <span className="text-xs font-semibold capitalize text-slate-700">
+            {complaint.status.replace('_', ' ')}
+          </span>
+        </div>
+      </td>
+      <td className="px-4 py-3">
+        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize ${
+          PRIORITY_COLOR[complaint.priority] ?? PRIORITY_COLOR.low
+        }`}>
+          {complaint.priority}
+        </span>
+      </td>
+      <td className="px-4 py-3 text-xs text-slate-500">
+        <div>{formatDate(complaint.created_at)}</div>
+        <div className="text-[10px] text-slate-400">{formatTime(complaint.created_at)}</div>
+      </td>
+      <td className="px-4 py-3 text-xs text-slate-500">{complaint.assigned_to ?? 'Unassigned'}</td>
+      <td className="px-4 py-3">
+        <button
+          onClick={() => onView(complaint)}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 transition active:scale-[0.97]"
+        >
+          <FileText className="h-3 w-3" />View
+        </button>
+      </td>
+    </tr>
+  )
 }
 
 export default function MeterReaderComplaintsPage() {
-  const [filter,  setFilter]  = useState<'all' | 'pending' | 'in_progress' | 'resolved'>('all')
-  const [search,  setSearch]  = useState('')
-  const [selected, setSelected] = useState<Complaint | null>(null)
-  const [notes,   setNotes]   = useState('')
-  const [closing, setClosing] = useState(false)
-  const [closed,  setClosed]  = useState<number[]>([])
+  const navigate = useNavigate()
+  const allComplaints = getMockComplaints()
 
-  const all = getAssignedComplaints()
-  const filtered = all.filter((c) => {
-    const matchSearch = c.subject.toLowerCase().includes(search.toLowerCase()) ||
-      c.ticket_number.toLowerCase().includes(search.toLowerCase())
-    const matchFilter = filter === 'all' || c.status === filter
-    return matchSearch && matchFilter
-  })
+  /* ─── filters ─── */
+  const [query,    setQuery]    = useState('')
+  const [ward,     setWard]     = useState('')
+  const [zone,     setZone]     = useState('')
+  const [status,   setStatus]   = useState('')
+  const [priority, setPriority] = useState('')
+  const [searched, setSearched] = useState(false)
+  const [page,     setPage]     = useState(1)
 
-  const handleClose = () => {
-    if (!selected || !notes.trim()) return
-    setClosing(true)
-    setTimeout(() => {
-      setClosed((prev) => [...prev, selected.id])
-      setClosing(false)
-      setSelected(null)
-      setNotes('')
-    }, 800)
-  }
+  /* ─── filtered list ─── */
+  const filtered = useMemo(() => {
+    let list = allComplaints
+    const q = query.trim().toLowerCase()
+    if (q) {
+      list = list.filter((c) =>
+        c.ticket_number.toLowerCase().includes(q) ||
+        c.subject.toLowerCase().includes(q) ||
+        c.description.toLowerCase().includes(q)
+      )
+    }
+    if (status)   list = list.filter((c) => c.status === status)
+    if (priority) list = list.filter((c) => c.priority === priority)
+    return list
+  }, [allComplaints, query, status, priority, searched])
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const paginated  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+
+  const handleSearch = () => { setSearched(true); setPage(1) }
+  const handleReset  = () => { setQuery(''); setWard(''); setZone(''); setStatus(''); setPriority(''); setSearched(false); setPage(1) }
+
+  /* ─── stats ─── */
   const stats = {
-    total:      all.length,
-    pending:    all.filter((c) => c.status === 'pending').length,
-    inProgress: all.filter((c) => c.status === 'in_progress').length,
-    resolved:   all.filter((c) => ['resolved', 'closed'].includes(c.status)).length,
+    total:      allComplaints.length,
+    open:       allComplaints.filter((c) => c.status === 'pending').length,
+    inProgress: allComplaints.filter((c) => c.status === 'in_progress').length,
+    resolved:   allComplaints.filter((c) => c.status === 'resolved').length,
   }
+
+  const statCards = [
+    { label: 'Total Tickets',   value: String(stats.total),      sub: 'All complaints', color: 'text-blue-600',    bg: 'bg-blue-50',    icon: '📋' },
+    { label: 'Open',            value: String(stats.open),       sub: 'Pending action', color: 'text-orange-600', bg: 'bg-orange-50', icon: '📂' },
+    { label: 'In Progress',     value: String(stats.inProgress), sub: 'Being resolved', color: 'text-amber-600',  bg: 'bg-amber-50',  icon: '🔄' },
+    { label: 'Resolved',        value: String(stats.resolved),   sub: 'Closed tickets', color: 'text-emerald-600',bg: 'bg-emerald-50',icon: '✅' },
+  ]
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold text-slate-900">Assigned Complaints</h1>
-        <p className="text-sm text-slate-500">View and resolve complaints in your area</p>
+      {/* Page header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900">Complaints & Service Tickets</h1>
+          <p className="mt-0.5 text-sm text-slate-500">View and manage all registered complaints</p>
+        </div>
+        <button
+          onClick={() => navigate('/meter-reader/register-complaint')}
+          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition shadow-sm"
+        >
+          <Plus className="h-4 w-4" />Register New Complaint
+        </button>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-4 gap-3">
-        {[
-          { label: 'Total',       value: stats.total,      color: 'bg-slate-100 text-slate-700' },
-          { label: 'Pending',     value: stats.pending,    color: 'bg-amber-100 text-amber-700' },
-          { label: 'In Progress', value: stats.inProgress, color: 'bg-blue-100 text-blue-700' },
-          { label: 'Resolved',    value: stats.resolved,   color: 'bg-emerald-100 text-emerald-700' },
-        ].map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4 text-center shadow-sm">
-            <p className={`inline-flex items-center justify-center rounded-full px-2.5 py-0.5 text-xs font-bold ${s.color}`}>
-              {s.value}
-            </p>
-            <p className="mt-1.5 text-[11px] font-medium text-slate-500">{s.label}</p>
+      {/* Stat cards */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {statCards.map((s) => (
+          <div key={s.label} className={`rounded-xl border border-slate-200 bg-white p-5 shadow-sm`}>
+            <div className="flex items-center gap-3">
+              <div className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl ${s.bg}`}>
+                {s.icon}
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-slate-500 truncate">{s.label}</p>
+                <p className={`text-lg font-extrabold leading-tight ${s.color}`}>{s.value}</p>
+                <p className="text-[10px] text-slate-400">{s.sub}</p>
+              </div>
+            </div>
           </div>
         ))}
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-2">
-        <div className="relative flex-1 min-w-[160px]">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      {/* Search panel */}
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="border-b border-slate-100 px-5 py-3.5 flex items-center gap-2">
+          <Search className="h-4 w-4 text-slate-400" />
+          <h2 className="text-sm font-bold text-slate-800">Search Complaint / Ticket No</h2>
+        </div>
+        <div className="p-5 space-y-4">
+          {/* Search input */}
           <input
-            className="form-input w-full pl-9 py-2 text-sm"
-            placeholder="Search tickets..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
+            placeholder="Search by ticket no, consumer name, mobile..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
           />
+          {/* Filter row */}
+          <div className="flex flex-wrap items-end gap-3">
+            {/* Ward */}
+            <div className="min-w-[140px]">
+              <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Ward</label>
+              <select value={ward} onChange={(e) => setWard(e.target.value)}
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                <option value="">All Wards</option>
+                {WARDS.map((w) => <option key={w} value={w}>{w}</option>)}
+              </select>
+            </div>
+            {/* Status */}
+            <div className="min-w-[140px]">
+              <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Status</label>
+              <select value={status} onChange={(e) => setStatus(e.target.value)}
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                <option value="">All Status</option>
+                <option value="pending">Open</option>
+                <option value="in_progress">In Progress</option>
+                <option value="resolved">Resolved</option>
+              </select>
+            </div>
+            {/* Priority */}
+            <div className="min-w-[120px]">
+              <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Priority</label>
+              <select value={priority} onChange={(e) => setPriority(e.target.value)}
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                <option value="">All</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            {/* Buttons */}
+            <div className="flex gap-2 ml-auto">
+              <button onClick={handleSearch}
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition">
+                <Search className="h-3.5 w-3.5" />Search
+              </button>
+              <button onClick={handleReset}
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+                <RefreshCw className="h-3.5 w-3.5" />Reset
+              </button>
+            </div>
+          </div>
         </div>
-        <div className="flex gap-1.5">
-          {(['all', 'pending', 'in_progress', 'resolved'] as const).map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => setFilter(f)}
-              className={`rounded-lg px-3 py-2 text-xs font-semibold capitalize transition ${
-                filter === f
-                  ? 'bg-emerald-600 text-white'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              <Filter className="mr-1 inline h-3 w-3" />
-              {f.replace('_', ' ')}
+      </div>
+
+      {/* Results table */}
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="border-b border-slate-100 px-5 py-3.5 flex items-center justify-between">
+          <div>
+            <h2 className="text-sm font-bold text-slate-800">All Complaints & Tickets</h2>
+            <p className="text-[11px] text-slate-400">View all registered complaints and their status</p>
+          </div>
+          <div className="flex gap-2">
+            <button onClick={() => setSearched((s) => !s)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+              <RefreshCw className="h-3.5 w-3.5" />Refresh
             </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Complaint list */}
-      <div className="space-y-2">
-        {filtered.map((c) => {
-          const isClosed = closed.includes(c.id)
-          return (
-            <div
-              key={c.id}
-              className="rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-slate-300"
-            >
-              <div className="flex items-start gap-4 p-4">
-                <div className="mt-0.5 shrink-0">
-                  {STATUS_ICON[isClosed ? 'closed' : c.status] ?? STATUS_ICON.pending}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-mono text-xs text-slate-400">{c.ticket_number}</p>
-                    <StatusBadge status={isClosed ? 'closed' : c.status} />
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${PRIORITY_COLOR[c.priority] ?? PRIORITY_COLOR.low}`}>
-                      {c.priority}
-                    </span>
-                  </div>
-                  <p className="mt-1 font-semibold text-slate-800">{c.subject}</p>
-                  <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{c.description}</p>
-                  <p className="mt-1 text-[10px] text-slate-400">{c.created_at.slice(0, 10)}</p>
-                </div>
-                {!isClosed && !['resolved', 'closed'].includes(c.status) && (
-                  <button
-                    onClick={() => setSelected(c)}
-                    className="shrink-0 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition"
-                  >
-                    Close Ticket
-                  </button>
-                )}
-                {(isClosed || ['resolved', 'closed'].includes(c.status)) && (
-                  <span className="shrink-0 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500">
-                    Closed
-                  </span>
-                )}
-              </div>
-            </div>
-          )
-        })}
-        {!filtered.length && (
-          <div className="rounded-xl border border-slate-200 bg-white py-14 text-center shadow-sm">
-            <MessageSquare className="mx-auto mb-3 h-8 w-8 text-slate-300" />
-            <p className="text-sm text-slate-500">No complaints found.</p>
+            <button className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+              <Download className="h-3.5 w-3.5" />Export
+            </button>
           </div>
-        )}
-      </div>
+        </div>
 
-      {/* Close ticket modal */}
-      {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl">
-            <div className="border-b border-slate-100 px-5 py-4">
-              <h2 className="font-bold text-slate-900">Close Ticket — {selected.ticket_number}</h2>
-              <p className="text-sm text-slate-500 mt-0.5">{selected.subject}</p>
-            </div>
-            <div className="p-5 space-y-4">
-              <div>
-                <label className="filter-label">Resolution Notes *</label>
-                <textarea
-                  className="form-input mt-1 min-h-[100px] resize-none"
-                  placeholder="Describe the resolution or action taken..."
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[900px]">
+            <thead>
+              <tr className="border-b border-slate-100 bg-slate-50/70">
+                {['#', 'Ticket No', 'Complaint', 'Type', 'Status', 'Priority', 'Date', 'Assigned To', 'Action'].map((h) => (
+                  <th key={h} className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wide text-slate-500">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {paginated.map((c, i) => (
+                <ComplaintRow
+                  key={c.id}
+                  complaint={c}
+                  idx={(page - 1) * PAGE_SIZE + i + 1}
+                  onView={() => navigate(`/meter-reader/complaint/${c.ticket_number}`)}
                 />
-              </div>
-              <div className="flex justify-end gap-3">
-                <button
-                  onClick={() => { setSelected(null); setNotes('') }}
-                  className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Cancel
+              ))}
+              {paginated.length === 0 && (
+                <tr>
+                  <td colSpan={9} className="py-14 text-center">
+                    <MessageSquare className="mx-auto mb-3 h-10 w-10 text-slate-200" />
+                    <p className="text-sm font-semibold text-slate-400">No complaints found</p>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3">
+          <p className="text-xs text-slate-500">
+            Showing {filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1} to {Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length} entries
+          </p>
+          <div className="flex items-center gap-1">
+            <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-40 transition">
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+              const p = i + 1
+              return (
+                <button key={p} onClick={() => setPage(p)}
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold transition ${
+                    page === p ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}>
+                  {p}
                 </button>
-                <button
-                  onClick={handleClose}
-                  disabled={!notes.trim() || closing}
-                  className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-                >
-                  {closing ? 'Closing...' : 'Confirm Close'}
-                </button>
-              </div>
-            </div>
+              )
+            })}
+            {totalPages > 5 && <span className="px-1 text-slate-400 text-xs">...</span>}
+            {totalPages > 5 && (
+              <button onClick={() => setPage(totalPages)}
+                className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold transition ${
+                  page === totalPages ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}>
+                {totalPages}
+              </button>
+            )}
+            <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-40 transition">
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
-      )}
+      </div>
     </div>
   )
 }

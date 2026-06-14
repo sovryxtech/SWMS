@@ -45,10 +45,15 @@ import MeterReaderHistoryPage from '@/portals/meter-reader/pages/MeterReaderHist
 import MeterReaderTakeReadingPage from '@/portals/meter-reader/pages/MeterReaderTakeReadingPage'
 import MeterReaderBillPage from '@/portals/meter-reader/pages/MeterReaderBillPage'
 import MeterReaderPaymentsPage from '@/portals/meter-reader/pages/MeterReaderPaymentsPage'
+import MeterReaderCollectPaymentPage from '@/portals/meter-reader/pages/MeterReaderCollectPaymentPage'
 import MeterReaderReceiptPage from '@/portals/meter-reader/pages/MeterReaderReceiptPage'
 import MeterReaderComplaintsPage from '@/portals/meter-reader/pages/MeterReaderComplaintsPage'
+import MeterReaderRegisterComplaintPage from '@/portals/meter-reader/pages/MeterReaderRegisterComplaintPage'
+import MeterReaderComplaintDetailPage from '@/portals/meter-reader/pages/MeterReaderComplaintDetailPage'
 import MeterReaderTasksPage from '@/portals/meter-reader/pages/MeterReaderTasksPage'
-import MeterReaderReportsPage from '@/portals/meter-reader/pages/MeterReaderReportsPage'
+import MeterReaderSettingsPage from '@/portals/meter-reader/pages/MeterReaderSettingsPage'
+import MeterReaderHelpPage from '@/portals/meter-reader/pages/MeterReaderHelpPage'
+import MeterReaderEditProfilePage from '@/portals/meter-reader/pages/MeterReaderEditProfilePage'
 import { AgentationLoader } from '@/components/shared'
 
 export function AppRouter() {
@@ -116,11 +121,16 @@ export function AppRouter() {
           <Route path="/meter-reader/bill/:code" element={<MeterReaderBillPage />} />
           <Route path="/meter-reader/bill" element={<MeterReaderBillPage />} />
           <Route path="/meter-reader/payments" element={<MeterReaderPaymentsPage />} />
+          <Route path="/meter-reader/collect-payment/:code" element={<MeterReaderCollectPaymentPage />} />
           <Route path="/meter-reader/receipt/:code" element={<MeterReaderReceiptPage />} />
           <Route path="/meter-reader/complaints" element={<MeterReaderComplaintsPage />} />
+          <Route path="/meter-reader/register-complaint" element={<MeterReaderRegisterComplaintPage />} />
+          <Route path="/meter-reader/complaint/:ticketNo" element={<MeterReaderComplaintDetailPage />} />
           <Route path="/meter-reader/tasks" element={<MeterReaderTasksPage />} />
-          <Route path="/meter-reader/reports" element={<MeterReaderReportsPage />} />
           <Route path="/meter-reader/sync" element={<MeterReaderSyncPage />} />
+          <Route path="/meter-reader/settings" element={<MeterReaderSettingsPage />} />
+          <Route path="/meter-reader/edit-profile" element={<MeterReaderEditProfilePage />} />
+          <Route path="/meter-reader/help" element={<MeterReaderHelpPage />} />
           <Route path="/meter-reader/history" element={<MeterReaderHistoryPage />} />
           <Route path="/meter-reader/new-reading" element={<Navigate to="/meter-reader/search" replace />} />
         </Route>

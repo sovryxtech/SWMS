@@ -1,280 +1,427 @@
 import { useState, useMemo } from 'react'
-import { useNavigate, useSearchParams, Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import {
-  QrCode, CheckCircle2, Smartphone, CreditCard,
-  ArrowLeft, ScanLine, Wallet, Printer,
+  Search, RefreshCw, Download, X, CheckCircle2,
+  AlertTriangle, Printer, ChevronLeft, ChevronRight,
+  SlidersHorizontal, User, ClipboardList, Calendar,
+  Banknote, TrendingUp,
 } from 'lucide-react'
-import { Button } from '@/components/ui'
-import { getConsumerByCode, getMeterByConsumerId, getBillingInfo, getPreviousReadingValue } from '@/mocks/meterReaderStore'
-import { getMockBills, getMockReadings, payMockBill } from '@/mocks/mockData'
+import {
+  getMeterReaderConsumers,
+  getMeterByConsumerId,
+  getBillingInfo,
+  getOutstandingDue,
+} from '@/mocks/meterReaderStore'
+import { getMockBills, getMockPayments, payMockBill } from '@/mocks/mockData'
+import { formatDisplayDate, formatDisplayTime } from '../utils/thermalPrint'
+import type { Consumer } from '@/types'
 
-const PAYMENT_METHODS = [
-  { id: 'qr', label: 'QR Payment', icon: QrCode, color: 'bg-emerald-600' },
-  { id: 'esewa', label: 'eSewa', icon: Smartphone, color: 'bg-green-700' },
-  { id: 'khalti', label: 'Khalti', icon: Smartphone, color: 'bg-violet-600' },
-  { id: 'mobile', label: 'Mobile Banking', icon: Wallet, color: 'bg-blue-600' },
-  { id: 'cash', label: 'Cash', icon: CreditCard, color: 'bg-amber-600' },
-]
+/* ─── constants ─────────────────────────────────────────────────── */
+const PAGE_SIZE = 5
+const WARDS  = ['Ward 1', 'Ward 2', 'Ward 3', 'Ward 4', 'Ward 5', 'Ward 6']
+const ZONES  = ['Zone 1', 'Zone 2', 'Zone 3', 'Zone 4']
 
-export default function MeterReaderPaymentsPage() {
-  const [searchParams] = useSearchParams()
-  const navigate = useNavigate()
+/* ─── print helper (isolated window) ───────────────────────────── */
+function printHtml(html: string) {
+  const w = window.open('', '_blank', 'width=500,height=700')
+  if (!w) return
+  w.document.write(`<!DOCTYPE html><html><head>
+    <meta charset="utf-8"/>
+    <title>Payment Receipt</title>
+    <style>
+      * { margin:0; padding:0; box-sizing:border-box; }
+      body { font-family:'Courier New',monospace; font-size:11px; color:#000; background:#fff; padding:12px; }
+      .center { text-align:center; }
+      .bold   { font-weight:bold; }
+      .row    { display:flex; justify-content:space-between; line-height:1.8; }
+      .sec-hdr{ text-align:center; font-weight:bold; font-size:11px;
+                border-top:1px dashed #000; border-bottom:1px dashed #000;
+                margin:4px 0; padding:2px 0; background:#f0f0f0; }
+      .dash   { border:none; border-top:1px dashed #000; margin:4px 0; }
+      .green  { color:green; }
+      .big    { font-size:13px; font-weight:bold; }
+    </style>
+  </head><body>${html}</body></html>`)
+  w.document.close()
+  w.focus()
+  setTimeout(() => { w.print(); w.close() }, 300)
+}
 
-  const consumerCode = searchParams.get('consumer')
-  const consumer = consumerCode ? getConsumerByCode(decodeURIComponent(consumerCode)) : undefined
-  const bills = consumer
-    ? getMockBills().filter((b) => b.consumer_id === consumer.id).sort((a, b) => b.created_at.localeCompare(a.created_at))
-    : getMockBills().filter((b) => ['unpaid', 'partial', 'overdue'].includes(b.status))
+function r(l: string, v: string, bold = false) {
+  return `<div class="row${bold ? ' bold' : ''}"><span>${l}</span><span>${v}</span></div>`
+}
+function dash() { return '<hr class="dash"/>' }
+function sec(t: string) { return `<div class="sec-hdr">${t}</div>` }
 
-  const latestBill = consumer ? bills[0] : bills[0] ?? null
+interface ReceiptData {
+  receiptNo: string; billNo: string; date: string; time: string
+  consumerName: string; consumerId: string; address: string; mobile: string; meterNo: string
+  currentBill: number; previousDue: number; totalPayable: number
+  paymentMethod: string; amountPaid: number; dueAmount: number; advanceAmount: number
+  collectedBy: string; transactionId: string
+}
 
-  const [method, setMethod] = useState('qr')
-  const [txnId, setTxnId] = useState('')
-  const [amount, setAmount] = useState(latestBill?.due_amount?.toString() ?? '')
-  const [qrStep, setQrStep] = useState<'show' | 'scan' | 'verified'>('show')
-  const [paying, setPaying] = useState(false)
-  const [success, setSuccess] = useState<{ receipt: string; amount: number; consumerCode: string } | null>(null)
-  const [printMode, setPrintMode] = useState<'none' | 'browser' | 'thermal'>('none')
-  const [error, setError] = useState<string | null>(null)
+function buildReceiptHtml(d: ReceiptData) {
+  return `
+    <div class="center big">WATER SUPPLY OFFICE</div>
+    <div class="center">PAYMENT RECEIPT</div>
+    ${dash()}
+    ${r('Receipt No', d.receiptNo)}
+    ${r('Bill No',    d.billNo)}
+    ${r('Date',       d.date)}
+    ${r('Time',       d.time)}
+    ${dash()}
+    ${r('Consumer ID',   d.consumerId)}
+    ${r('Consumer Name', d.consumerName)}
+    ${r('Address',       d.address)}
+    ${r('Mobile No',     d.mobile)}
+    ${r('Meter No',      d.meterNo)}
+    ${sec('BILL DETAILS')}
+    ${r('Current Bill',  `Rs. ${d.currentBill.toFixed(2)}`)}
+    ${r('Previous Due',  `Rs. ${d.previousDue.toFixed(2)}`)}
+    ${dash()}
+    ${r('TOTAL PAYABLE', `Rs. ${d.totalPayable.toFixed(2)}`, true)}
+    ${sec('PAYMENT DETAILS')}
+    ${r('Payment Method', d.paymentMethod)}
+    ${r('Amount Paid',    `Rs. ${d.amountPaid.toFixed(2)}`)}
+    ${r('Due Amount',     `Rs. ${d.dueAmount.toFixed(2)}`)}
+    ${r('Advance Amount', `Rs. ${d.advanceAmount.toFixed(2)}`)}
+    ${sec('PAYMENT STATUS')}
+    <div class="center bold green" style="font-size:13px;padding:4px 0">PAID</div>
+    ${dash()}
+    ${r('Collected By',   d.collectedBy)}
+    ${r('Transaction ID', d.transactionId)}
+    ${dash()}
+    <div class="center bold">THANK YOU</div>
+    <div class="center">Please Keep This Receipt Safe</div>
+  `
+}
 
-  const payAmount = useMemo(() => Number(amount) || (latestBill?.due_amount ?? 0), [amount, latestBill])
-
-  const handleScanQR = () => {
-    setQrStep('scan')
-    setTimeout(() => {
-      setQrStep('verified')
-      setTxnId(`TXN-${Date.now().toString(36).toUpperCase()}`)
-    }, 1500)
-  }
-
-  const handleVerifyAndPay = () => {
-    if (!latestBill) { setError('No bill selected'); return }
-    if (method !== 'cash' && !txnId.trim()) { setError('Please enter or scan a transaction ID'); return }
-    setError(null)
-    setPaying(true)
-    setTimeout(() => {
-      const payment = payMockBill(latestBill.id, payAmount, method, txnId || undefined)
-      setPaying(false)
-      if (payment) {
-        setSuccess({
-          receipt: payment.receipt_number,
-          amount: payAmount,
-          consumerCode: consumer?.consumer_code ?? '',
-        })
-      }
-    }, 1200)
-  }
-
-  if (success) {
-    return (
-      <div className="space-y-5">
-        <div id="payment-receipt-print" className="rounded-xl border border-emerald-200 bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
-            <CheckCircle2 className="h-9 w-9 text-emerald-600" />
-          </div>
-          <h2 className="text-xl font-bold text-slate-900">Payment Verified!</h2>
-          <p className="mt-1 text-sm text-slate-500">Payment collected and recorded successfully.</p>
-          <div className="mx-auto mt-4 max-w-xs rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-            <p className="text-xs font-bold uppercase text-emerald-800">Receipt Number</p>
-            <p className="font-mono text-base font-bold text-slate-800">{success.receipt}</p>
-            <p className="mt-1 text-sm text-slate-600">Amount: Rs. {success.amount.toLocaleString()}</p>
-          </div>
-          <p className="mt-3 text-sm text-emerald-700 font-semibold">
-            Outstanding Due: Rs. 0 &middot; Bill Status: PAID
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            {success.consumerCode && (
-              <Button variant="success" onClick={() => navigate(`/meter-reader/receipt/${encodeURIComponent(success.consumerCode)}`)}>
-                View Receipt
-              </Button>
-            )}
-            <Button variant="secondary" onClick={() => navigate('/meter-reader/search')}>
-              Next Consumer
-            </Button>
-          </div>
-        </div>
-        {/* Print buttons */}
-        <div className="flex justify-center gap-3">
-          <button onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50">
-            <Printer className="h-4 w-4" /> Print Receipt
-          </button>
-          <Button variant="success" onClick={() => navigate(`/meter-reader/receipt/${encodeURIComponent(success.consumerCode)}`)}>
-            Thermal Print
-          </Button>
-        </div>
+/* ─── Stat card (matches SearchPage style) ──────────────────────── */
+function StatCard({ icon, iconBg, label, value, sub }: {
+  icon: React.ReactNode; iconBg: string; label: string; value: string; sub: string
+}) {
+  return (
+    <div className="flex items-center gap-4 rounded-xl bg-white border border-slate-200 p-5 shadow-sm flex-1 min-w-0">
+      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${iconBg}`}>
+        {icon}
       </div>
-    )
-  }
+      <div className="min-w-0">
+        <p className="text-xs text-slate-500 font-medium">{label}</p>
+        <p className="text-2xl font-extrabold text-slate-900 leading-tight">{value}</p>
+        <p className="text-xs text-slate-400">{sub}</p>
+      </div>
+    </div>
+  )
+}
+
+/* ─── Row in the consumer table ────────────────────────────────── */
+function ConsumerRow({
+  idx, consumer, onCollect,
+}: {
+  idx: number
+  consumer: Consumer
+  onCollect: (c: Consumer) => void
+}) {
+  const meter   = getMeterByConsumerId(consumer.id)
+  const bills   = getMockBills()
+    .filter((b) => b.consumer_id === consumer.id)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+  const latest  = bills[0]
+  const due     = getOutstandingDue(consumer.id)
+  const advance = 0   // simplified - mock doesn't track advance per consumer
+
+  if (!latest || due === 0) return null  // only show consumers with outstanding amounts
+
+  const isPaid = latest.status === 'paid'
 
   return (
-    <div className="space-y-5 max-w-lg mx-auto">
-      <div className="flex items-center justify-between">
+    <tr className="border-b border-slate-100 hover:bg-slate-50/60 transition-colors text-sm">
+      <td className="px-4 py-3 text-slate-500 text-xs">{idx}</td>
+      <td className="px-4 py-3">
+        <p className="font-bold text-slate-900">{consumer.name}</p>
+        <p className="text-[10px] text-slate-400">{consumer.phone ?? '—'}</p>
+      </td>
+      <td className="px-4 py-3 font-mono text-xs text-slate-700">{consumer.consumer_code}</td>
+      <td className="px-4 py-3 font-mono text-xs text-slate-700">{meter?.meter_number ?? '—'}</td>
+      <td className="px-4 py-3 text-xs text-slate-500">{formatDisplayDate(latest.created_at)}</td>
+      <td className="px-4 py-3 text-xs text-slate-700">Rs. {latest.total_amount.toLocaleString()}</td>
+      <td className="px-4 py-3 text-sm font-bold text-red-600">Rs. {due.toLocaleString()}</td>
+      <td className="px-4 py-3 text-xs text-slate-400">Rs. {advance.toLocaleString()}</td>
+      <td className="px-4 py-3">
+        <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold ${
+          isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+        }`}>
+          {isPaid ? 'Paid' : 'Due'}
+        </span>
+      </td>
+      <td className="px-4 py-3">
+        <button onClick={() => onCollect(consumer)}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition active:scale-[0.97]">
+          Collect Payment
+        </button>
+      </td>
+    </tr>
+  )
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MAIN PAGE
+═══════════════════════════════════════════════════════════════ */
+export default function MeterReaderPaymentsPage() {
+  const navigate = useNavigate()
+  const allConsumers = getMeterReaderConsumers()
+  const allBills     = getMockBills()
+  const allPayments  = getMockPayments()
+
+  /* ── stat calculations ── */
+  const totalOutstanding = allConsumers.reduce((s, c) => s + getOutstandingDue(c.id), 0)
+  const today            = new Date().toISOString().slice(0, 10)
+  const billsDueToday    = allBills.filter((b) => b.due_date === today).length
+  const collectedToday   = allPayments
+    .filter((p: any) => p.payment_date === today)
+    .reduce((s: number, p: any) => s + p.amount, 0)
+  const advanceBalances  = 0   // simplified
+
+  /* ── filters ── */
+  const [query,         setQuery]         = useState('')
+  const [ward,          setWard]          = useState('')
+  const [zone,          setZone]          = useState('')
+  const [billStatus,    setBillStatus]    = useState('')
+  const [paymentStatus, setPaymentStatus] = useState('')
+  const [page,          setPage]          = useState(1)
+  const [searched,      setSearched]      = useState(false)
+
+  /* ── panel ── */
+  const [successMsg, setSuccessMsg] = useState<string | null>(null)
+
+  /* ── filtered list ── */
+  const filtered = useMemo(() => {
+    let list = allConsumers.filter((c) => getOutstandingDue(c.id) > 0)
+    const q = query.trim().toLowerCase()
+    if (q) {
+      list = list.filter((c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.consumer_code.toLowerCase().includes(q) ||
+        getMeterByConsumerId(c.id)?.meter_number.toLowerCase().includes(q) ||
+        c.phone?.includes(q)
+      )
+    }
+    if (ward)  list = list.filter((c) => c.ward_number === ward.replace('Ward ', ''))
+    if (zone)  list = list.filter((c) => c.ward_number === zone.replace('Zone ', ''))
+    return list
+  }, [allConsumers, query, ward, zone, searched])
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const paginated  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+
+  const handleSearch  = () => { setSearched(true); setPage(1) }
+  const handleReset   = () => { setQuery(''); setWard(''); setZone(''); setBillStatus(''); setPaymentStatus(''); setSearched(false); setPage(1) }
+
+  /* ── stat cards ── */
+  const statCards = [
+    { label: 'Total Outstanding', value: `Rs. ${totalOutstanding.toLocaleString()}`, sub: 'Across all consumers', color: 'text-red-600',    bg: 'bg-red-50',    icon: '📋' },
+    { label: 'Bills Due Today',   value: String(billsDueToday),                       sub: 'Consumers',           color: 'text-orange-600', bg: 'bg-orange-50', icon: '📅' },
+    { label: 'Collected Today',   value: `Rs. ${collectedToday.toLocaleString()}`,    sub: 'Total collection',    color: 'text-emerald-600',bg: 'bg-emerald-50',icon: '💰' },
+    { label: 'Advance Balances',  value: `Rs. ${advanceBalances.toLocaleString()}`,   sub: 'Total advance',       color: 'text-blue-600',   bg: 'bg-blue-50',   icon: '💎' },
+  ]
+
+  return (
+    <div className="space-y-5">
+        {/* Page header */}
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Collect Payment</h1>
-          {consumer && <p className="text-sm text-slate-500">{consumer.name} &middot; {consumer.consumer_code}</p>}
-          {!consumer && <p className="text-sm text-slate-500">Select a payment method</p>}
+          <h1 className="text-2xl font-extrabold text-slate-900">Payment Collection</h1>
+          <p className="mt-0.5 text-sm text-slate-500">Search consumers, collect payments and generate receipts.</p>
         </div>
-        <Link to={consumer ? `/meter-reader/consumer/${encodeURIComponent(consumer.consumer_code)}` : '/meter-reader/search'}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline">
-          <ArrowLeft className="h-4 w-4" /> Back
-        </Link>
-      </div>
 
-      {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4 shrink-0" /> {error}
-        </div>
-      )}
+        {/* Success banner */}
+        {successMsg && (
+          <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3">
+            <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+            <p className="text-sm font-semibold text-emerald-800">{successMsg}</p>
+            <button onClick={() => setSuccessMsg(null)} className="ml-auto text-emerald-500 hover:text-emerald-700"><X className="h-4 w-4" /></button>
+          </div>
+        )}
 
-      {/* Bill Summary */}
-      {latestBill && (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-mono text-sm font-bold text-slate-800">{latestBill.bill_number}</p>
-              <p className="text-xs text-slate-500">{consumer?.name ?? 'Consumer'}</p>
+        {/* Stat cards */}
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {statCards.map((s) => (
+            <div key={s.label} className={`rounded-xl border border-slate-200 bg-white p-5 shadow-sm`}>
+              <div className="flex items-center gap-3">
+                <div className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl ${s.bg}`}>
+                  {s.icon}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold text-slate-500 truncate">{s.label}</p>
+                  <p className={`text-lg font-extrabold leading-tight ${s.color}`}>{s.value}</p>
+                  <p className="text-[10px] text-slate-400">{s.sub}</p>
+                </div>
+              </div>
             </div>
-            <div className="text-right">
-              <p className="text-xs text-slate-400">Total Amount</p>
-              <p className="text-xl font-bold text-emerald-700">Rs. {latestBill.total_amount.toLocaleString()}</p>
-              <p className="text-xs text-rose-500">Due: Rs. {latestBill.due_amount.toLocaleString()}</p>
+          ))}
+        </div>
+
+        {/* Search panel */}
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="border-b border-slate-100 px-5 py-3.5 flex items-center gap-2">
+            <Search className="h-4 w-4 text-slate-400" />
+            <h2 className="text-sm font-bold text-slate-800">Search Consumer</h2>
+          </div>
+          <div className="p-5 space-y-4">
+            {/* Search input */}
+            <input
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
+              placeholder="Search by consumer code, name, meter no, mobile..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+            />
+            {/* Filter row */}
+            <div className="flex flex-wrap items-end gap-3">
+              {/* Ward */}
+              <div className="min-w-[140px]">
+                <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Ward</label>
+                <select value={ward} onChange={(e) => setWard(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                  <option value="">All Wards</option>
+                  {WARDS.map((w) => <option key={w} value={w}>{w}</option>)}
+                </select>
+              </div>
+              {/* Zone */}
+              <div className="min-w-[140px]">
+                <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Zone</label>
+                <select value={zone} onChange={(e) => setZone(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                  <option value="">All Zones</option>
+                  {ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
+                </select>
+              </div>
+              {/* Bill Status */}
+              <div className="min-w-[120px]">
+                <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Bill Status</label>
+                <select value={billStatus} onChange={(e) => setBillStatus(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                  <option value="">All</option>
+                  <option value="unpaid">Unpaid</option>
+                  <option value="partial">Partial</option>
+                  <option value="overdue">Overdue</option>
+                </select>
+              </div>
+              {/* Payment Status */}
+              <div className="min-w-[120px]">
+                <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Payment Status</label>
+                <select value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                  <option value="">All</option>
+                  <option value="paid">Paid</option>
+                  <option value="due">Due</option>
+                </select>
+              </div>
+              {/* Buttons */}
+              <div className="flex gap-2 ml-auto">
+                <button onClick={handleSearch}
+                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition">
+                  <Search className="h-3.5 w-3.5" />Search
+                </button>
+                <button onClick={handleReset}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+                  <RefreshCw className="h-3.5 w-3.5" />Reset
+                </button>
+                <button className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+                  <SlidersHorizontal className="h-3.5 w-3.5" />Advanced Filter
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      )}
 
-      {/* Payment Method Selection */}
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-100 px-5 py-3.5">
-          <h2 className="text-sm font-semibold text-slate-900">Choose Payment Method</h2>
-        </div>
-        <div className="grid grid-cols-5 gap-2 p-4">
-          {PAYMENT_METHODS.map((m) => {
-            const Icon = m.icon
-            return (
-              <button key={m.id} type="button" onClick={() => { setMethod(m.id); setQrStep('show'); setTxnId('') }}
-                className={`flex flex-col items-center gap-2 rounded-xl border p-3 text-center transition ${
-                  method === m.id ? 'border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200' : 'border-slate-100 hover:border-slate-200'
-                }`}>
-                <div className={`flex h-10 w-10 items-center justify-center rounded-full ${m.color}`}>
-                  <Icon className="h-5 w-5 text-white" />
-                </div>
-                <span className="text-[10px] font-semibold text-slate-700 leading-tight">{m.label}</span>
+        {/* Results table */}
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="border-b border-slate-100 px-5 py-3.5 flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-bold text-slate-800">Search Results</h2>
+              <p className="text-[11px] text-slate-400">Showing consumers with outstanding payments</p>
+            </div>
+            <div className="flex gap-2">
+              <button onClick={() => setSearched((s) => !s)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+                <RefreshCw className="h-3.5 w-3.5" />Refresh
               </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* QR Payment Flow */}
-      {method === 'qr' && (
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-100 px-5 py-3.5">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <QrCode className="h-4 w-4 text-emerald-600" /> QR Payment
-            </h2>
-          </div>
-          <div className="p-5 space-y-4 text-center">
-            {qrStep === 'show' && (
-              <>
-                <div className="mx-auto flex h-48 w-48 items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-white p-4">
-                  <div className="text-center">
-                    <QrCode className="mx-auto h-24 w-24 text-emerald-600" />
-                    <p className="mt-3 text-2xl font-bold text-slate-900">Rs. {payAmount.toLocaleString()}</p>
-                  </div>
-                </div>
-                <p className="text-sm text-slate-500">Ask consumer to scan this QR code to pay</p>
-                <Button variant="success" onClick={handleScanQR}>
-                  <ScanLine className="h-4 w-4" /> I've Received Payment
-                </Button>
-              </>
-            )}
-            {qrStep === 'scan' && (
-              <div className="flex flex-col items-center gap-3 py-8">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100">
-                  <Smartphone className="h-8 w-8 text-amber-600" />
-                </div>
-                <p className="text-sm text-slate-500">Waiting for consumer to complete payment...</p>
-              </div>
-            )}
-            {qrStep === 'verified' && (
-              <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
-                <div>
-                  <p className="text-sm font-semibold text-emerald-800">Transaction Verified</p>
-                  <p className="font-mono text-xs text-emerald-700">TXN ID: {txnId}</p>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* eSewa / Khalti / Mobile Banking */}
-      {(method === 'esewa' || method === 'khalti' || method === 'mobile') && (
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-100 px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-slate-900 capitalize">{method} Payment</h2>
-          </div>
-          <div className="p-5 space-y-4">
-            <div>
-              <label className="filter-label">Transaction ID *</label>
-              <input className="form-input mt-1" placeholder={`Enter ${method} transaction ID`}
-                value={txnId} onChange={(e) => setTxnId(e.target.value)} />
-            </div>
-            <div>
-              <label className="filter-label">Amount (Rs.)</label>
-              <input className="form-input mt-1" type="number" value={amount}
-                onChange={(e) => setAmount(e.target.value)} />
+              <button className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+                <Download className="h-3.5 w-3.5" />Export
+              </button>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* Cash */}
-      {method === 'cash' && (
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-100 px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-slate-900">Cash Collection</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[780px]">
+              <thead>
+                <tr className="border-b border-slate-100 bg-slate-50/70">
+                  {['#', 'Consumer', 'Consumer ID', 'Meter No', 'Last Bill Date', 'Current Bill', 'Due Amount', 'Advance', 'Status', 'Action'].map((h) => (
+                    <th key={h} className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wide text-slate-500">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {paginated.map((c, i) => (
+                  <ConsumerRow
+                    key={c.id}
+                    idx={(page - 1) * PAGE_SIZE + i + 1}
+                    consumer={c}
+                    onCollect={(consumer) =>
+                      navigate(`/meter-reader/collect-payment/${encodeURIComponent(consumer.consumer_code)}`)
+                    }
+                  />
+                ))}
+                {paginated.length === 0 && (
+                  <tr>
+                    <td colSpan={10} className="py-14 text-center">
+                      <Search className="mx-auto mb-3 h-10 w-10 text-slate-200" />
+                      <p className="text-sm font-semibold text-slate-400">No consumers with outstanding payments found</p>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
-          <div className="p-5 space-y-4">
-            <div>
-              <label className="filter-label">Amount Received (Rs.)</label>
-              <input className="form-input mt-1 text-lg font-bold" type="number" value={amount}
-                onChange={(e) => setAmount(e.target.value)} />
-            </div>
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-              Confirm that you have received <strong>Rs. {payAmount.toLocaleString()}</strong> in cash from the consumer.
+
+          {/* Pagination */}
+          <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3">
+            <p className="text-xs text-slate-500">
+              Showing {filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1} to {Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length} entries
+            </p>
+            <div className="flex items-center gap-1">
+              <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-40 transition">
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                const p = i + 1
+                return (
+                  <button key={p} onClick={() => setPage(p)}
+                    className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold transition ${
+                      page === p ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}>
+                    {p}
+                  </button>
+                )
+              })}
+              {totalPages > 5 && <span className="px-1 text-slate-400 text-xs">...</span>}
+              {totalPages > 5 && (
+                <button onClick={() => setPage(totalPages)}
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold transition ${
+                    page === totalPages ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}>
+                  {totalPages}
+                </button>
+              )}
+              <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-40 transition">
+                <ChevronRight className="h-4 w-4" />
+              </button>
             </div>
           </div>
         </div>
-      )}
-
-      {/* Confirm Button */}
-      {latestBill && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-slate-500">Amount to Collect</p>
-              <p className="text-2xl font-bold text-emerald-700">Rs. {payAmount.toLocaleString()}</p>
-            </div>
-            <Button variant="success" size="lg" loading={paying} onClick={handleVerifyAndPay}
-              disabled={(method !== 'cash' && !txnId.trim()) || payAmount <= 0}>
-              <CheckCircle2 className="h-4 w-4" /> Confirm Payment
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {!latestBill && (
-        <div className="rounded-xl border border-dashed border-slate-200 bg-white py-10 text-center shadow-sm">
-          <p className="text-sm text-slate-400">No pending bills found.</p>
-          <Link to="/meter-reader/search" className="mt-2 inline-block text-sm font-semibold text-emerald-700 hover:underline">
-            Search a consumer to collect payment
-          </Link>
-        </div>
-      )}
     </div>
   )
 }

@@ -1,164 +1,272 @@
-import { useState, useMemo } from 'react'
-import { RefreshCw, CloudUpload, CheckCircle2, Clock, Wifi, XCircle } from 'lucide-react'
-import { Button } from '@/components/ui'
-import { useOnlineStatus } from '@/hooks/useOnlineStatus'
+import { useState } from 'react'
 import {
-  getPendingReadings, syncPendingReadings, getUnsyncedCount,
-  getSyncHistory,
-} from '@/mocks/meterReaderStore'
+  Database, CheckCircle2, Clock, XCircle, Wifi,
+  WifiOff, RefreshCw, Calendar, FileText, DollarSign,
+  MessageSquare, RotateCw, AlertCircle,
+} from 'lucide-react'
+
+interface SyncRecord {
+  id: string
+  type: 'Reading Synced' | 'Payment Synced' | 'Complaint Synced'
+  consumer: string
+  detail: string
+  time: string
+  synced: boolean
+}
+
+const MOCK_SYNC_HISTORY: SyncRecord[] = [
+  { id: '1', type: 'Reading Synced', consumer: 'Ram Sharma', detail: 'MTR-00852', time: '10:25 AM', synced: true },
+  { id: '2', type: 'Payment Synced', consumer: 'Sita Sharma', detail: 'Rs. 850', time: '10:45 AM', synced: true },
+  { id: '3', type: 'Complaint Synced', consumer: 'Bishnu Karki', detail: 'Water Leakage', time: '11:05 AM', synced: true },
+  { id: '4', type: 'Reading Synced', consumer: 'Maya Tamang', detail: 'MTR-00912', time: '11:30 AM', synced: true },
+  { id: '5', type: 'Payment Synced', consumer: 'Nabin Pradhan', detail: 'Rs. 1,500', time: '12:15 PM', synced: true },
+]
 
 export default function MeterReaderSyncPage() {
-  const online = useOnlineStatus()
-  const [refresh, setRefresh] = useState(0)
+  const [isOnline, setIsOnline] = useState(true)
   const [syncing, setSyncing] = useState(false)
-  const [result, setResult] = useState<{ synced: number; failed: number } | null>(null)
+  const [syncProgress, setSyncProgress] = useState(96)
+  const [lastSync] = useState('15-May-2026 12:30 PM')
 
-  void refresh
-  const pending = getPendingReadings().filter((p) => !p.synced)
-  const syncedHistory = getPendingReadings().filter((p) => p.synced)
-  const syncHistory = getSyncHistory()
-  const lastSync = syncHistory[0] ?? null
+  const stats = {
+    total: 125,
+    synced: 120,
+    pending: 5,
+    failed: 0,
+  }
 
-  const stats = useMemo(() => {
-    const total = syncHistory.reduce((s: number, h: { synced: number }) => s + (h.synced || 0), 0)
-    const failed = syncHistory.reduce((s: number, h: { failed: number }) => s + (h.failed || 0), 0)
-    return { total, failed }
-  }, [syncHistory])
+  const pendingItems = {
+    readings: 2,
+    payments: 1,
+    complaints: 2,
+  }
 
   const handleSync = () => {
-    if (!online) { alert('You are offline. Connect to the internet to sync.'); return }
     setSyncing(true)
-    setResult(null)
     setTimeout(() => {
-      const res = syncPendingReadings()
-      setResult(res)
       setSyncing(false)
-      setRefresh((n) => n + 1)
-    }, 1500)
+      setSyncProgress(100)
+    }, 3000)
+  }
+
+  const handleRetryFailed = () => {
+    alert('Retrying failed syncs...')
   }
 
   return (
     <div className="space-y-5">
+      {/* Page header */}
       <div>
-        <h1 className="text-xl font-bold text-slate-900">Synchronization</h1>
-        <p className="text-sm text-slate-500">Upload offline readings and bills to the server</p>
+        <h1 className="text-2xl font-extrabold text-slate-900">Sync Data</h1>
+        <p className="mt-0.5 text-sm text-slate-500">Synchronize offline records with server</p>
       </div>
 
-      {/* Sync Status Card */}
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col items-center gap-4 py-10 px-5">
-          <div className={`flex h-20 w-20 items-center justify-center rounded-full ${online ? 'bg-emerald-100' : 'bg-amber-100'}`}>
-            {online ? <Wifi className="h-10 w-10 text-emerald-600" /> : <CloudUpload className="h-10 w-10 text-amber-600" />}
-          </div>
-          <div className="text-center">
-            <p className="text-lg font-semibold text-slate-800">
-              {online ? 'Connected to Server' : 'Offline Mode'}
-            </p>
-            <p className="mt-1 text-sm text-slate-500">
-              <strong className="text-emerald-700">{getUnsyncedCount()}</strong> reading(s) waiting to sync
-            </p>
-            {lastSync && (
-              <p className="mt-1 text-xs text-slate-400">
-                <Clock className="inline h-3 w-3 mr-1" />
-                Last sync: {new Date(lastSync.timestamp).toLocaleString()}
-              </p>
-            )}
-          </div>
-          <Button variant="success" size="lg" loading={syncing} disabled={!online || pending.length === 0} onClick={handleSync}>
-            <RefreshCw className="h-4 w-4" /> Sync Now
-          </Button>
-          {result && (
-            <div className="flex gap-3">
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
-                <CheckCircle2 className="h-3 w-3" /> {result.synced} Synced
-              </span>
-              {result.failed > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-700">
-                  <XCircle className="h-3 w-3" /> {result.failed} Failed
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Sync Stats */}
-      <div className="grid grid-cols-3 gap-3">
+      {/* Stats cards */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
-          { label: 'Pending Uploads', value: pending.length, color: 'text-amber-600', bg: 'bg-amber-50' },
-          { label: 'Total Synced', value: stats.total, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-          { label: 'Failed', value: stats.failed, color: 'text-rose-600', bg: 'bg-rose-50' },
+          { label: 'Total Records', value: String(stats.total), sub: 'All Records', color: 'text-blue-600', bg: 'bg-blue-50', icon: '💾' },
+          { label: 'Synced', value: String(stats.synced), sub: 'Records Synced', color: 'text-emerald-600', bg: 'bg-emerald-50', icon: '✅' },
+          { label: 'Pending', value: String(stats.pending), sub: 'Records Pending', color: 'text-amber-600', bg: 'bg-amber-50', icon: '⏳' },
+          { label: 'Failed', value: String(stats.failed), sub: 'Failed Records', color: 'text-red-600', bg: 'bg-red-50', icon: '❌' },
         ].map((s) => (
-          <div key={s.label} className={`rounded-xl border border-slate-200 ${s.bg} p-4 text-center`}>
-            <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
-            <p className="text-xs text-slate-500 mt-1">{s.label}</p>
+          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl ${s.bg}`}>
+                {s.icon}
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-slate-500 truncate">{s.label}</p>
+                <p className={`text-lg font-extrabold leading-tight ${s.color}`}>{s.value}</p>
+                <p className="text-[10px] text-slate-400">{s.sub}</p>
+              </div>
+            </div>
           </div>
         ))}
       </div>
 
-      {/* Pending List */}
-      {pending.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-          <div className="border-b border-slate-100 bg-amber-50 px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-amber-900">Pending Upload ({pending.length})</h2>
-          </div>
-          <ul className="divide-y divide-slate-100">
-            {pending.map((p) => (
-              <li key={p.local_id} className="flex gap-3 px-5 py-3">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-slate-100">
-                  <CheckCircle2 className="h-5 w-5 text-slate-400" />
+      <div className="grid lg:grid-cols-2 gap-5">
+        {/* Connection Status & Sync Actions */}
+        <div className="space-y-5">
+          {/* Connection Status */}
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
+              <h2 className="text-sm font-bold text-slate-800">Connection Status</h2>
+            </div>
+            <div className="p-5">
+              <div className="flex items-center gap-3">
+                <div className={`flex h-12 w-12 items-center justify-center rounded-full ${
+                  isOnline ? 'bg-emerald-100' : 'bg-red-100'
+                }`}>
+                  {isOnline ? (
+                    <Wifi className="h-6 w-6 text-emerald-600" />
+                  ) : (
+                    <WifiOff className="h-6 w-6 text-red-600" />
+                  )}
                 </div>
-                <div className="flex-1 text-sm">
-                  <p className="font-mono font-bold text-slate-800">{p.consumer_code}</p>
-                  <p className="text-slate-600">{p.previous_reading} &rarr; {p.current_reading} ({p.consumption} units)</p>
-                  <p className="text-xs text-slate-400">{p.reading_date}</p>
-                  {p.bill_generated && <p className="text-xs font-semibold text-emerald-700">Bill: {p.bill_number}</p>}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Sync History */}
-      {syncHistory.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-          <div className="border-b border-slate-100 px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-slate-900">Sync History</h2>
-          </div>
-          <div className="divide-y divide-slate-50 max-h-64 overflow-y-auto">
-            {syncHistory.slice(0, 20).map((h: { id: number; timestamp: string; synced: number; failed: number }) => (
-              <div key={h.id} className="flex items-center justify-between px-5 py-2.5 text-sm">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-3.5 w-3.5 text-slate-400" />
-                  <span className="text-slate-600">{new Date(h.timestamp).toLocaleString()}</span>
-                </div>
-                <div className="flex gap-2">
-                  <span className="text-emerald-600 font-semibold">{h.synced} synced</span>
-                  {h.failed > 0 && <span className="text-rose-600 font-semibold">{h.failed} failed</span>}
+                <div>
+                  <p className={`text-lg font-bold ${isOnline ? 'text-emerald-600' : 'text-red-600'}`}>
+                    {isOnline ? 'Online' : 'Offline'}
+                  </p>
+                  <p className="text-sm text-slate-500">
+                    {isOnline ? 'Internet Connection Available' : 'No Internet Connection'}
+                  </p>
                 </div>
               </div>
-            ))}
+            </div>
+          </div>
+
+          {/* Last Sync */}
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
+              <h2 className="text-sm font-bold text-slate-800">Last Sync</h2>
+            </div>
+            <div className="p-5">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
+                  <Calendar className="h-6 w-6 text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-slate-900">{lastSync}</p>
+                  <div className="flex items-center gap-1.5 mt-1">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                    <span className="text-sm text-emerald-600 font-semibold">Successfully Synced</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      )}
 
-      {/* Synced Records */}
-      {syncedHistory.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-          <div className="border-b border-slate-100 px-5 py-3.5">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Recently Synced
-            </h2>
+        {/* Pending Uploads & Sync Progress */}
+        <div className="space-y-5">
+          {/* Pending Uploads */}
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
+              <h2 className="text-sm font-bold text-slate-800">Pending Uploads</h2>
+            </div>
+            <div className="p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-blue-600" />
+                  <span className="text-sm font-semibold text-slate-700">Readings</span>
+                </div>
+                <span className="text-sm font-bold text-slate-900">{pendingItems.readings}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <DollarSign className="h-4 w-4 text-emerald-600" />
+                  <span className="text-sm font-semibold text-slate-700">Payments</span>
+                </div>
+                <span className="text-sm font-bold text-slate-900">{pendingItems.payments}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <MessageSquare className="h-4 w-4 text-amber-600" />
+                  <span className="text-sm font-semibold text-slate-700">Complaints</span>
+                </div>
+                <span className="text-sm font-bold text-slate-900">{pendingItems.complaints}</span>
+              </div>
+              <div className="border-t border-slate-200 pt-3 flex items-center justify-between">
+                <span className="text-sm font-bold text-slate-700">Total Pending</span>
+                <span className="text-lg font-bold text-amber-600">{stats.pending}</span>
+              </div>
+            </div>
           </div>
-          <ul className="max-h-48 divide-y divide-slate-50 overflow-y-auto">
-            {syncedHistory.slice(0, 10).map((p) => (
-              <li key={p.local_id} className="px-5 py-2.5 text-sm text-slate-600">
-                <span className="font-mono font-semibold text-slate-800">{p.consumer_code}</span>
-                &mdash; {p.reading_date} &mdash; {p.consumption} units
-              </li>
-            ))}
-          </ul>
+
+          {/* Sync Progress */}
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50 flex items-center gap-2">
+              <RotateCw className={`h-4 w-4 text-blue-600 ${syncing ? 'animate-spin' : ''}`} />
+              <h2 className="text-sm font-bold text-slate-800">Sync Progress</h2>
+            </div>
+            <div className="p-5">
+              <div className="text-center mb-4">
+                <p className="text-3xl font-extrabold text-emerald-600">{syncProgress}%</p>
+                <p className="text-sm text-slate-500">{stats.synced} / {stats.total} Records Synced</p>
+              </div>
+              <div className="w-full bg-slate-100 rounded-full h-3 mb-4">
+                <div
+                  className="bg-emerald-500 h-3 rounded-full transition-all duration-500"
+                  style={{ width: `${syncProgress}%` }}
+                />
+              </div>
+              <p className="text-xs text-center text-slate-500">
+                {syncing ? 'Syncing in progress...' : 'Almost done! Keep it on.'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Sync Action Buttons */}
+      <div className="flex gap-3">
+        <button
+          onClick={handleSync}
+          disabled={syncing || !isOnline}
+          className="flex-[2] inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-50"
+        >
+          {syncing ? (
+            <>
+              <RotateCw className="h-4 w-4 animate-spin" />
+              Syncing...
+            </>
+          ) : (
+            <>
+              <RefreshCw className="h-4 w-4" />
+              Sync Now
+            </>
+          )}
+        </button>
+        <button
+          onClick={handleRetryFailed}
+          disabled={stats.failed === 0}
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-red-300 bg-white py-3.5 text-sm font-bold text-red-700 hover:bg-red-50 transition disabled:opacity-50"
+        >
+          <RotateCw className="h-4 w-4" />
+          Retry Failed
+        </button>
+        <button
+          onClick={() => window.location.reload()}
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-3.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
+        >
+          <RefreshCw className="h-4 w-4" />
+          Refresh
+        </button>
+      </div>
+
+      {/* Recent Sync History */}
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
+          <h2 className="text-sm font-bold text-slate-800">Recent Sync History</h2>
+        </div>
+        <div className="p-5 space-y-3">
+          {MOCK_SYNC_HISTORY.map((record) => (
+            <div key={record.id} className="flex items-center gap-3 p-3 rounded-lg bg-slate-50">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-slate-900">{record.type}</p>
+                <p className="text-xs text-slate-500">{record.consumer} • {record.detail}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs font-semibold text-slate-700">{record.time}</p>
+                <CheckCircle2 className="h-4 w-4 text-emerald-500 ml-auto" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Connection Warning */}
+      {!isOnline && (
+        <div className="rounded-xl border border-blue-200 bg-blue-50 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <AlertCircle className="h-5 w-5 text-blue-600 shrink-0" />
+            <p className="text-sm text-blue-800">
+              <strong>Internet connection required:</strong> Please make sure you have stable internet connection for successful sync.
+            </p>
+          </div>
         </div>
       )}
     </div>

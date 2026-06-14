@@ -3,13 +3,12 @@ import { NavLink, Outlet, useNavigate, useLocation, Link } from 'react-router-do
 import {
   Droplets, LogOut, Home, Search, CloudUpload, History,
   Menu, Bell, ChevronDown, X, ChevronRight, Gauge,
-  CreditCard, AlertTriangle, CheckSquare, BarChart3,
+  CreditCard, AlertTriangle, CheckSquare, Settings, HelpCircle,
 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '@/hooks'
 import { logout } from '@/store/authSlice'
 import { cn } from '@/lib/utils'
 import { getUnsyncedCount } from '@/mocks/meterReaderStore'
-import { OnlineBanner } from '../components/OnlineBanner'
 
 // ─── Nav items ───────────────────────────────────────────────
 const nav = [
@@ -20,8 +19,9 @@ const nav = [
   { to: '/meter-reader/payments',     icon: CreditCard,    label: 'Payments'                     },
   { to: '/meter-reader/complaints',   icon: AlertTriangle, label: 'Complaints'                   },
   { to: '/meter-reader/tasks',        icon: CheckSquare,   label: 'My Tasks'                     },
-  { to: '/meter-reader/reports',      icon: BarChart3,     label: 'Reports'                      },
-  { to: '/meter-reader/sync',         icon: CloudUpload,   label: 'Sync',             badge: true },
+  { to: '/meter-reader/sync',         icon: CloudUpload,   label: 'Sync Data',        badge: true },
+  { to: '/meter-reader/settings',     icon: Settings,      label: 'Settings'                     },
+  { to: '/meter-reader/help',         icon: HelpCircle,    label: 'Help & Support'               },
 ]
 
 // ─── Page title map ──────────────────────────────────────────
@@ -32,8 +32,9 @@ const pageTitles: Record<string, string> = {
   '/meter-reader/payments':    'Payments',
   '/meter-reader/complaints':  'Complaints',
   '/meter-reader/tasks':       'My Tasks',
-  '/meter-reader/reports':     'Reports',
-  '/meter-reader/sync':        'Synchronization',
+  '/meter-reader/sync':        'Sync Data',
+  '/meter-reader/settings':    'Settings',
+  '/meter-reader/help':        'Help & Support',
 }
 
 // ─── Sidebar ─────────────────────────────────────────────────
@@ -336,10 +337,6 @@ export function MeterReaderLayout() {
         style={{ marginLeft: contentMargin, backgroundColor: '#F7F9FC' }}
       >
         <div className="p-6 md:p-8">
-          {/* Online banner at the top of every page */}
-          <div className="mb-5">
-            <OnlineBanner />
-          </div>
           <Outlet />
         </div>
       </main>
