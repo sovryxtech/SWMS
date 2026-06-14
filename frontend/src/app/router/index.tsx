@@ -26,6 +26,9 @@ import GisPage from '@/modules/gis/pages/GisPage'
 
 import ConsumerLoginPage from '@/portals/consumer/pages/ConsumerLoginPage'
 import ConsumerRegisterPage from '@/portals/consumer/pages/ConsumerRegisterPage'
+import ConsumerRegisterFormPage from '@/portals/consumer/pages/ConsumerRegisterFormPage'
+import AlreadyRegisteredFlow from '@/portals/consumer/pages/AlreadyRegisteredFlow'
+import NewConsumerFlow from '@/portals/consumer/pages/NewConsumerFlow'
 import ConsumerDashboardPage from '@/portals/consumer/pages/ConsumerDashboardPage'
 import ConsumerBillsPage from '@/portals/consumer/pages/ConsumerBillsPage'
 import ConsumerPaymentsPage from '@/portals/consumer/pages/ConsumerPaymentsPage'
@@ -40,7 +43,11 @@ import MeterReaderConsumerPage from '@/portals/meter-reader/pages/MeterReaderCon
 import MeterReaderReadingPage from '@/portals/meter-reader/pages/MeterReaderReadingPage'
 import MeterReaderSyncPage from '@/portals/meter-reader/pages/MeterReaderSyncPage'
 import MeterReaderHistoryPage from '@/portals/meter-reader/pages/MeterReaderHistoryPage'
+<<<<<<< HEAD
 // AgentationLoader is exported as a named export from the shared index
+=======
+import { AgentationLoader } from '@/components/shared'
+>>>>>>> 2356533866e6252e0dc2e06ff595f2aaec7d474a
 
 export function AppRouter() {
   return (
@@ -58,7 +65,12 @@ export function AppRouter() {
         <Route element={<AuthLayout />}>
           <Route path="/consumer/login" element={<ConsumerLoginPage />} />
           <Route path="/consumer/register" element={<ConsumerRegisterPage />} />
+          <Route path="/consumer/register/form" element={<ConsumerRegisterFormPage />} />
         </Route>
+
+        {/* Consumer registration flows (full-page, outside AuthLayout) */}
+        <Route path="/consumer/register/already" element={<AlreadyRegisteredFlow />} />
+        <Route path="/consumer/register/new" element={<NewConsumerFlow />} />
 
         {/* Meter reader auth */}
         <Route element={<AuthLayout />}>
