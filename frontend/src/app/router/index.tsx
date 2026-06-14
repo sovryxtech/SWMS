@@ -10,6 +10,7 @@ import LandingPage from '@/pages/LandingPage'
 import AdminLoginPage from '@/portals/admin/pages/AdminLoginPage'
 import DashboardPage from '@/modules/dashboard/pages/DashboardPage'
 import ConsumersPage from '@/modules/consumers/pages/ConsumersPage'
+import AddConsumerPage from '@/modules/consumers/pages/AddConsumerPage'
 import BillingPage from '@/modules/billing/pages/BillingPage'
 import PaymentsPage from '@/modules/payments/pages/PaymentsPage'
 import MeterReadingPage from '@/modules/meter-reading/pages/MeterReadingPage'
@@ -38,10 +39,12 @@ import MeterReaderConsumerPage from '@/portals/meter-reader/pages/MeterReaderCon
 import MeterReaderReadingPage from '@/portals/meter-reader/pages/MeterReaderReadingPage'
 import MeterReaderSyncPage from '@/portals/meter-reader/pages/MeterReaderSyncPage'
 import MeterReaderHistoryPage from '@/portals/meter-reader/pages/MeterReaderHistoryPage'
+import AgentationLoader from '@/components/shared/AgentationLoader'
 
 export function AppRouter() {
   return (
     <BrowserRouter>
+      <AgentationLoader />
       <Routes>
         <Route path="/" element={<LandingPage />} />
 
@@ -109,6 +112,7 @@ export function AppRouter() {
         >
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/consumers" element={<ConsumersPage />} />
+          <Route path="/add-consumer" element={<AddConsumerPage />} />
           <Route path="/billing" element={<BillingPage />} />
           <Route path="/payments" element={<PaymentsPage />} />
           <Route path="/meter-reading" element={<MeterReadingPage />} />

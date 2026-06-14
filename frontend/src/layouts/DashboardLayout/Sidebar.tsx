@@ -58,7 +58,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onClose}
-            className="ml-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-white sm:hidden"
+            className="ml-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-700/50 hover:text-white sm:hidden"
             aria-label="Close sidebar"
           >
             <X className="h-4 w-4" />

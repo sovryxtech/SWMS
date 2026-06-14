@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { ClipboardCheck, Plus, RefreshCw, UserCheck, UserPlus, UserX, Users } from 'lucide-react'
 import {
   FilterSelect,
@@ -31,6 +32,7 @@ const dummyConsumers: ConsumerRow[] = [
 ]
 
 export default function ConsumersPage() {
+  const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('All Status')
   const [type, setType] = useState('All Connection Type')
@@ -67,7 +69,7 @@ export default function ConsumersPage() {
         title="Overview"
         description="Connection growth, verification workload, and recent account activity."
         actions={
-          <Button variant="primary" size="sm">
+          <Button variant="primary" size="sm" onClick={() => navigate('/add-consumer')}>
             <Plus className="h-4 w-4" /> Add Consumer
           </Button>
         }

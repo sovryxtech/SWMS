@@ -83,7 +83,7 @@ export function Header({
 
       {/* Centre: search */}
       <div className="mx-4 flex flex-1 items-center justify-center">
-        <div className="flex w-full max-w-[500px] items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 shadow-sm">
+        <div className="flex w-full max-w-[500px] items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
           <Search className="h-4 w-4 shrink-0 text-slate-400" />
           <input
             type="search"
@@ -103,7 +103,7 @@ export function Header({
           <button
             type="button"
             onClick={() => setShowNotifications((s) => !s)}
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:border-slate-300"
             aria-label="Notifications"
           >
             <Bell className="h-4.5 w-4.5" />
@@ -123,13 +123,13 @@ export function Header({
                 </p>
               </div>
               <div className="divide-y divide-slate-100">
-                <div className="px-4 py-3 text-sm text-slate-600">
+                <div className="px-4 py-3 text-sm text-slate-600 transition hover:bg-slate-50">
                   Payment of Rs. 1,250 received from a customer.
                 </div>
-                <div className="px-4 py-3 text-sm text-slate-600">
+                <div className="px-4 py-3 text-sm text-slate-600 transition hover:bg-slate-50">
                   Meter reading recorded successfully.
                 </div>
-                <div className="px-4 py-3 text-sm text-slate-600">
+                <div className="px-4 py-3 text-sm text-slate-600 transition hover:bg-slate-50">
                   15mm Pipe stock is running low.
                 </div>
               </div>
@@ -151,7 +151,7 @@ export function Header({
           <button
             type="button"
             onClick={() => setProfileOpen((s) => !s)}
-            className="flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 pl-1 pr-3 text-sm text-slate-700 transition hover:border-slate-300 hover:bg-white"
+            className="flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white pl-1 pr-3 text-sm text-slate-700 transition hover:bg-slate-50 hover:border-slate-300"
           >
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 text-xs font-bold text-white">
               {user?.name?.charAt(0)?.toUpperCase() ?? "A"}

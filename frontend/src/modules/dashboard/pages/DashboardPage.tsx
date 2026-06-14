@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Users,
   Receipt,
@@ -268,8 +268,15 @@ const systemOverview = [
 /* ── Component ────────────────────────────────────────────────────── */
 
 export default function DashboardPage() {
+  const navigate = useNavigate();
+
+  const handleAddConsumer = () => {
+    navigate("/add-consumer");
+  };
+
   return (
     <div className="space-y-5">
+      {/* Agentation is rendered globally via AppRouter */}
       {/* ── Date / filter row ─────────────────────────────────────── */}
       <div className="flex items-center justify-end gap-2">
         <button
@@ -293,7 +300,7 @@ export default function DashboardPage() {
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md"
+            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:bg-slate-50 hover:shadow-md"
           >
             <div className="mb-3 flex items-center gap-2.5">
               <div
@@ -306,7 +313,7 @@ export default function DashboardPage() {
               </p>
             </div>
             <p className="text-xl font-bold text-slate-900">{stat.value}</p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-1">
+            <div className="mt-1.5 flex items-center gap-2">
               {stat.trend && stat.trendUp && (
                 <>
                   <TrendingUp className="h-3 w-3 text-emerald-500" />
@@ -315,7 +322,6 @@ export default function DashboardPage() {
                   </span>
                 </>
               )}
-              <span className="text-xs text-slate-500">{stat.sub}</span>
             </div>
           </div>
         ))}
@@ -405,22 +411,41 @@ export default function DashboardPage() {
             </h2>
           </div>
           <div className="grid grid-cols-4 p-2">
-            {actions.map((action) => (
-              <Link
-                key={action.label}
-                to={action.to}
-                className="flex flex-col items-center gap-2 rounded-xl p-3 text-center transition hover:bg-slate-50"
-              >
-                <div
-                  className={`flex h-11 w-11 items-center justify-center rounded-full ${action.iconBg} shadow-sm`}
+            {actions.map((action) =>
+              action.label === "Add Consumer" ? (
+                <button
+                  id="add-consumer-btn"
+                  key={action.label}
+                  type="button"
+                  onClick={handleAddConsumer}
+                  className="flex flex-col items-center gap-2 rounded-xl p-3 text-center transition hover:bg-slate-50 cursor-pointer"
                 >
-                  <action.icon className="h-5 w-5 text-white" />
-                </div>
-                <span className="text-[10px] font-medium leading-tight text-slate-600">
-                  {action.label}
-                </span>
-              </Link>
-            ))}
+                  <div
+                    className={`flex h-11 w-11 items-center justify-center rounded-full ${action.iconBg} shadow-sm`}
+                  >
+                    <action.icon className="h-5 w-5 text-white" />
+                  </div>
+                  <span className="text-[10px] font-medium leading-tight text-slate-600">
+                    {action.label}
+                  </span>
+                </button>
+              ) : (
+                <Link
+                  key={action.label}
+                  to={action.to}
+                  className="flex flex-col items-center gap-2 rounded-xl p-3 text-center transition hover:bg-slate-50"
+                >
+                  <div
+                    className={`flex h-11 w-11 items-center justify-center rounded-full ${action.iconBg} shadow-sm`}
+                  >
+                    <action.icon className="h-5 w-5 text-white" />
+                  </div>
+                  <span className="text-[10px] font-medium leading-tight text-slate-600">
+                    {action.label}
+                  </span>
+                </Link>
+              )
+            )}
           </div>
         </div>
 
@@ -439,7 +464,7 @@ export default function DashboardPage() {
           </div>
           <div className="divide-y divide-slate-50 px-3 py-1">
             {notifications.map((note) => (
-              <div key={note.time} className="flex items-start gap-3 py-3">
+              <div key={note.time} className="flex items-start gap-3 py-3 rounded-lg transition hover:bg-slate-50">
                 <div
                   className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${note.iconBg}`}
                 >
@@ -488,7 +513,7 @@ export default function DashboardPage() {
               </thead>
               <tbody>
                 {bills.map((bill) => (
-                  <tr key={bill.id}>
+                  <tr key={bill.id} className="transition hover:bg-slate-50">
                     <td className="font-medium text-slate-800">{bill.id}</td>
                     <td>{bill.consumer}</td>
                     <td className="text-slate-500">{bill.month}</td>
@@ -502,7 +527,7 @@ export default function DashboardPage() {
                     <td>
                       <button
                         type="button"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-300 hover:text-blue-600"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600"
                         aria-label="View bill"
                       >
                         <Eye className="h-3.5 w-3.5" />
@@ -521,7 +546,7 @@ export default function DashboardPage() {
                 <button
                   key={i}
                   type="button"
-                  className={`rounded px-2 py-1 transition ${p === "1" ? "bg-blue-600 text-white" : "hover:bg-slate-100 text-slate-600"}`}
+                  className={`rounded px-2 py-1 transition ${p === "1" ? "bg-blue-600 text-white" : "bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 hover:text-blue-600"}`}
                 >
                   {p}
                 </button>
@@ -582,7 +607,7 @@ export default function DashboardPage() {
               {systemOverview.map((item) => (
                 <div
                   key={item.label}
-                  className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3"
+                  className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3 transition hover:bg-slate-100 hover:border-slate-200"
                 >
                   <div
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${item.iconBg}`}
