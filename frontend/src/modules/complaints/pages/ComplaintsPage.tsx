@@ -74,11 +74,11 @@ export default function ComplaintsPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard label="Total Complaints" value="86" helper="This month" icon={Bell} tone="blue" />
-        <MetricCard label="Open Tickets" value="24" helper="Awaiting first action" icon={Clock3} tone="amber" />
-        <MetricCard label="Assigned" value="39" helper="Field team engaged" icon={UserCheck} tone="violet" />
-        <MetricCard label="Resolved" value="63" helper="73% resolution rate" icon={CheckCircle2} tone="emerald" />
-        <MetricCard label="High Priority" value="12" helper="Needs rapid response" icon={AlertTriangle} tone="rose" />
+        <MetricCard label="Total Complaints" value="86" icon={Bell} tone="blue" />
+        <MetricCard label="Open Tickets" value="24" icon={Clock3} tone="amber" />
+        <MetricCard label="Assigned" value="39" icon={UserCheck} tone="violet" />
+        <MetricCard label="Resolved" value="63" icon={CheckCircle2} tone="emerald" />
+        <MetricCard label="High Priority" value="12" icon={AlertTriangle} tone="rose" />
       </div>
 
       <Panel
@@ -119,7 +119,18 @@ export default function ComplaintsPage() {
             { key: 'assignedTo', header: 'Assigned To', render: (row) => row.assignedTo?.name ?? 'Unassigned' },
             { key: 'status', header: 'Status', render: (row) => <StatusBadge status={row.status} /> },
             { key: 'created_at', header: 'Created' },
-            { key: 'action', header: 'Action', render: (row) => <RowActions label={`View ${row.ticket_number}`} /> },
+            {
+              key: 'action',
+              header: 'Action',
+              render: (row) => (
+                <RowActions
+                  label={row.ticket_number}
+                  onView={() => window.alert(`View complaint ${row.ticket_number}`)}
+                  onEdit={() => window.alert(`Edit complaint ${row.ticket_number}`)}
+                  onDelete={() => window.confirm(`Delete complaint ${row.ticket_number}?`) && window.alert('Delete action is not implemented.')}
+                />
+              ),
+            },
           ]}
         />
       </Panel>

@@ -76,11 +76,11 @@ export default function BillingPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard label="Total Billed (This Month)" value="Rs. 28,45,380" helper="+12.5% from last month" icon={FileText} tone="blue" />
-        <MetricCard label="Total Paid (This Month)" value="Rs. 24,18,760" helper="+10.3% from last month" icon={CheckCircle2} tone="emerald" />
-        <MetricCard label="Pending Amount" value="Rs. 4,26,620" helper="156 bills pending" icon={Clock3} tone="amber" />
-        <MetricCard label="Overdue Amount" value="Rs. 1,25,860" helper="86 bills overdue" icon={AlertCircle} tone="rose" />
-        <MetricCard label="Bills Generated" value="2,156" helper="This month" icon={FilePlus} tone="violet" />
+        <MetricCard label="Total Billed (This Month)" value="Rs. 28,45,380" icon={FileText} tone="blue" />
+        <MetricCard label="Total Paid (This Month)" value="Rs. 24,18,760" icon={CheckCircle2} tone="emerald" />
+        <MetricCard label="Pending Amount" value="Rs. 4,26,620" icon={Clock3} tone="amber" />
+        <MetricCard label="Overdue Amount" value="Rs. 1,25,860" icon={AlertCircle} tone="rose" />
+        <MetricCard label="Bills Generated" value="2,156" icon={FilePlus} tone="violet" />
       </div>
 
       <Panel
@@ -113,7 +113,18 @@ export default function BillingPage() {
             { key: 'total_amount', header: 'Amount (Rs.)', render: (row) => Number(row.total_amount).toLocaleString() },
             { key: 'status', header: 'Status', render: (row) => <StatusBadge status={row.status} /> },
             { key: 'payment_status', header: 'Payment Status', render: (row) => <StatusBadge status={row.payment_status} /> },
-            { key: 'action', header: 'Action', render: (row) => <RowActions label={`View ${row.bill_number}`} /> },
+            {
+              key: 'action',
+              header: 'Action',
+              render: (row) => (
+                <RowActions
+                  label={row.bill_number}
+                  onView={() => window.alert(`View bill ${row.bill_number}`)}
+                  onEdit={() => window.alert(`Edit bill ${row.bill_number}`)}
+                  onDelete={() => window.confirm(`Delete bill ${row.bill_number}?`) && window.alert('Delete action is not implemented.')}
+                />
+              ),
+            },
           ]}
         />
       </Panel>

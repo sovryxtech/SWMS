@@ -156,11 +156,11 @@ export default function ReportsPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard label="Monthly Revenue" value="Rs. 30,50,000" helper="+12.4% month over month" icon={TrendingUp} tone="emerald" />
-        <MetricCard label="Outstanding Balance" value="Rs. 24,50,000" helper="42 overdue bills" icon={FileText} tone="amber" />
-        <MetricCard label="Active Consumers" value="11,932" helper="95.8% of total" icon={Users} tone="blue" />
-        <MetricCard label="Complaint SLA" value="2.4 days" helper="Average resolution" icon={Bell} tone="violet" />
-        <MetricCard label="Exports Generated" value="128" helper="Last 30 days" icon={Download} tone="cyan" />
+        <MetricCard label="Monthly Revenue" value="Rs. 30,50,000" icon={TrendingUp} tone="emerald" />
+        <MetricCard label="Outstanding Balance" value="Rs. 24,50,000" icon={FileText} tone="amber" />
+        <MetricCard label="Active Consumers" value="11,932" icon={Users} tone="blue" />
+        <MetricCard label="Complaint SLA" value="2.4 days" icon={Bell} tone="violet" />
+        <MetricCard label="Exports Generated" value="128" icon={Download} tone="cyan" />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
@@ -209,7 +209,10 @@ export default function ReportsPage() {
                   <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                   <Tooltip
                     contentStyle={{ borderRadius: 8, borderColor: '#e2e8f0', boxShadow: '0 10px 24px rgba(15,23,42,0.1)' }}
-                    formatter={(value: number | string) => [typeof value === 'number' ? value.toLocaleString() : value, current.metric]}
+                    formatter={(value) => [
+                      typeof value === 'number' ? value.toLocaleString() : value ?? '',
+                      current.metric,
+                    ]}
                   />
                   <Area type="monotone" dataKey="value" stroke="#2563eb" strokeWidth={2.5} fill="url(#reportValue)" />
                 </AreaChart>
@@ -250,7 +253,18 @@ export default function ReportsPage() {
               { key: 'period', header: 'Period' },
               { key: 'owner', header: 'Owner' },
               { key: 'status', header: 'Status', render: (row) => <StatusBadge status={row.status} /> },
-              { key: 'action', header: 'Action', render: (row) => <RowActions label={`View ${row.name}`} /> },
+              {
+                key: 'action',
+                header: 'Action',
+                render: (row) => (
+                  <RowActions
+                    label={row.name}
+                    onView={() => window.alert(`View report ${row.name}`)}
+                    onEdit={() => window.alert(`Edit report ${row.name}`)}
+                    onDelete={() => window.confirm(`Delete report ${row.name}?`) && window.alert('Delete action is not implemented.')}
+                  />
+                ),
+              },
             ]}
           />
         </Panel>

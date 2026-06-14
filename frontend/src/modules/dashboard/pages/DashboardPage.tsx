@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   Users,
   Receipt,
@@ -29,7 +29,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { StatusBadge } from "@/components/shared";
+import { StatusBadge } from "@/components/shared/StatusBadge";
 
 /* ── Data ─────────────────────────────────────────────────────────── */
 
@@ -268,15 +268,8 @@ const systemOverview = [
 /* ── Component ────────────────────────────────────────────────────── */
 
 export default function DashboardPage() {
-  const navigate = useNavigate();
-
-  const handleAddConsumer = () => {
-    navigate("/add-consumer");
-  };
-
   return (
     <div className="space-y-5">
-      {/* Agentation is rendered globally via AppRouter */}
       {/* ── Date / filter row ─────────────────────────────────────── */}
       <div className="flex items-center justify-end gap-2">
         <button
@@ -296,11 +289,11 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Stat cards ────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6 items-stretch">
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:bg-slate-50 hover:shadow-md"
+            className="flex h-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
           >
             <div className="mb-3 flex items-center gap-2.5">
               <div
@@ -313,7 +306,7 @@ export default function DashboardPage() {
               </p>
             </div>
             <p className="text-xl font-bold text-slate-900">{stat.value}</p>
-            <div className="mt-1.5 flex items-center gap-2">
+            <div className="mt-1.5 flex flex-wrap items-center gap-1">
               {stat.trend && stat.trendUp && (
                 <>
                   <TrendingUp className="h-3 w-3 text-emerald-500" />
@@ -322,6 +315,7 @@ export default function DashboardPage() {
                   </span>
                 </>
               )}
+              <span className="text-xs text-slate-500">{stat.sub}</span>
             </div>
           </div>
         ))}
@@ -330,7 +324,7 @@ export default function DashboardPage() {
       {/* ── Middle row: chart | quick actions | notifications ─────── */}
       <div className="grid gap-4 xl:grid-cols-[2fr_1.5fr_1.3fr]">
         {/* Revenue chart */}
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between px-5 pt-4 pb-2">
             <h2 className="text-sm font-semibold text-slate-900">
               Revenue Overview
@@ -404,53 +398,34 @@ export default function DashboardPage() {
         </div>
 
         {/* Quick actions */}
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
           <div className="border-b border-slate-100 px-5 py-3.5">
             <h2 className="text-sm font-semibold text-slate-900">
               Quick Actions
             </h2>
           </div>
           <div className="grid grid-cols-4 p-2">
-            {actions.map((action) =>
-              action.label === "Add Consumer" ? (
-                <button
-                  id="add-consumer-btn"
-                  key={action.label}
-                  type="button"
-                  onClick={handleAddConsumer}
-                  className="flex flex-col items-center gap-2 rounded-xl p-3 text-center transition hover:bg-slate-50 cursor-pointer"
+            {actions.map((action) => (
+              <Link
+                key={action.label}
+                to={action.to}
+                className="flex flex-col items-center gap-2 rounded-xl p-3 text-center transition hover:bg-slate-50"
+              >
+                <div
+                  className={`flex h-11 w-11 items-center justify-center rounded-full ${action.iconBg} shadow-sm`}
                 >
-                  <div
-                    className={`flex h-11 w-11 items-center justify-center rounded-full ${action.iconBg} shadow-sm`}
-                  >
-                    <action.icon className="h-5 w-5 text-white" />
-                  </div>
-                  <span className="text-[10px] font-medium leading-tight text-slate-600">
-                    {action.label}
-                  </span>
-                </button>
-              ) : (
-                <Link
-                  key={action.label}
-                  to={action.to}
-                  className="flex flex-col items-center gap-2 rounded-xl p-3 text-center transition hover:bg-slate-50"
-                >
-                  <div
-                    className={`flex h-11 w-11 items-center justify-center rounded-full ${action.iconBg} shadow-sm`}
-                  >
-                    <action.icon className="h-5 w-5 text-white" />
-                  </div>
-                  <span className="text-[10px] font-medium leading-tight text-slate-600">
-                    {action.label}
-                  </span>
-                </Link>
-              )
-            )}
+                  <action.icon className="h-5 w-5 text-white" />
+                </div>
+                <span className="text-[10px] font-medium leading-tight text-slate-600">
+                  {action.label}
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
 
         {/* Recent notifications */}
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
             <h2 className="text-sm font-semibold text-slate-900">
               Recent Notifications
@@ -464,7 +439,7 @@ export default function DashboardPage() {
           </div>
           <div className="divide-y divide-slate-50 px-3 py-1">
             {notifications.map((note) => (
-              <div key={note.time} className="flex items-start gap-3 py-3 rounded-lg transition hover:bg-slate-50">
+              <div key={note.time} className="flex items-start gap-3 py-3">
                 <div
                   className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${note.iconBg}`}
                 >
@@ -485,7 +460,7 @@ export default function DashboardPage() {
       {/* ── Bottom row: bills | low stock + system overview ───────── */}
       <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
         {/* Recent bills */}
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between px-5 py-4">
             <h2 className="text-sm font-semibold text-slate-900">
               Recent Bills
@@ -513,7 +488,7 @@ export default function DashboardPage() {
               </thead>
               <tbody>
                 {bills.map((bill) => (
-                  <tr key={bill.id} className="transition hover:bg-slate-50">
+                  <tr key={bill.id}>
                     <td className="font-medium text-slate-800">{bill.id}</td>
                     <td>{bill.consumer}</td>
                     <td className="text-slate-500">{bill.month}</td>
@@ -527,7 +502,7 @@ export default function DashboardPage() {
                     <td>
                       <button
                         type="button"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-300 hover:text-blue-600"
                         aria-label="View bill"
                       >
                         <Eye className="h-3.5 w-3.5" />
@@ -546,7 +521,7 @@ export default function DashboardPage() {
                 <button
                   key={i}
                   type="button"
-                  className={`rounded px-2 py-1 transition ${p === "1" ? "bg-blue-600 text-white" : "bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 hover:text-blue-600"}`}
+                  className={`rounded px-2 py-1 transition ${p === "1" ? "bg-blue-600 text-white" : "hover:bg-slate-100 text-slate-600"}`}
                 >
                   {p}
                 </button>
@@ -558,7 +533,7 @@ export default function DashboardPage() {
         {/* Right column */}
         <div className="flex flex-col gap-4">
           {/* Low stock alert */}
-          <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
             <div className="flex items-center justify-between px-5 py-4">
               <h2 className="text-sm font-semibold text-slate-900">
                 Low Stock Alert
@@ -597,7 +572,7 @@ export default function DashboardPage() {
           </div>
 
           {/* System overview */}
-          <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
             <div className="px-5 py-4">
               <h2 className="text-sm font-semibold text-slate-900">
                 System Overview
@@ -607,7 +582,7 @@ export default function DashboardPage() {
               {systemOverview.map((item) => (
                 <div
                   key={item.label}
-                  className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3 transition hover:bg-slate-100 hover:border-slate-200"
+                  className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3"
                 >
                   <div
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${item.iconBg}`}

@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { RoleRoute } from '@/components/shared'
+import { AgentationLoader, RoleRoute } from '@/components/shared'
 import { DashboardLayout } from '@/layouts/DashboardLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { ConsumerPortalLayout } from '@/portals/consumer/layout/ConsumerPortalLayout'
@@ -11,6 +11,7 @@ import AdminLoginPage from '@/portals/admin/pages/AdminLoginPage'
 import DashboardPage from '@/modules/dashboard/pages/DashboardPage'
 import ConsumersPage from '@/modules/consumers/pages/ConsumersPage'
 import AddConsumerPage from '@/modules/consumers/pages/AddConsumerPage'
+import ConsumerDetailsPage from '@/modules/consumers/pages/ConsumerDetailsPage'
 import BillingPage from '@/modules/billing/pages/BillingPage'
 import PaymentsPage from '@/modules/payments/pages/PaymentsPage'
 import MeterReadingPage from '@/modules/meter-reading/pages/MeterReadingPage'
@@ -39,7 +40,7 @@ import MeterReaderConsumerPage from '@/portals/meter-reader/pages/MeterReaderCon
 import MeterReaderReadingPage from '@/portals/meter-reader/pages/MeterReaderReadingPage'
 import MeterReaderSyncPage from '@/portals/meter-reader/pages/MeterReaderSyncPage'
 import MeterReaderHistoryPage from '@/portals/meter-reader/pages/MeterReaderHistoryPage'
-import AgentationLoader from '@/components/shared'
+// AgentationLoader is exported as a named export from the shared index
 
 export function AppRouter() {
   return (
@@ -112,6 +113,7 @@ export function AppRouter() {
         >
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/consumers" element={<ConsumersPage />} />
+          <Route path="/consumers/:id" element={<ConsumerDetailsPage />} />
           <Route path="/add-consumer" element={<AddConsumerPage />} />
           <Route path="/billing" element={<BillingPage />} />
           <Route path="/payments" element={<PaymentsPage />} />

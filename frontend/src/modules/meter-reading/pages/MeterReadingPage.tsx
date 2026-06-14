@@ -83,12 +83,12 @@ export default function MeterReadingPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
-        <MetricCard label="Total Meters" value="13,982" helper="All installed meters" icon={Gauge} tone="blue" />
-        <MetricCard label="Active Meters" value="12,895" helper="92.2% of total meters" icon={CheckCircle2} tone="emerald" />
-        <MetricCard label="Inactive Meters" value="1,087" helper="7.8% of total meters" icon={XCircle} tone="rose" />
-        <MetricCard label="Under Maintenance" value="152" helper="1.1% of total meters" icon={Wrench} tone="violet" />
-        <MetricCard label="Calibrations Due" value="236" helper="Next 30 days" icon={CalendarClock} tone="amber" />
-        <MetricCard label="Replacements Due" value="98" helper="Next 30 days" icon={Repeat2} tone="cyan" />
+        <MetricCard label="Total Meters" value="13,982" icon={Gauge} tone="blue" />
+        <MetricCard label="Active Meters" value="12,895" icon={CheckCircle2} tone="emerald" />
+        <MetricCard label="Inactive Meters" value="1,087" icon={XCircle} tone="rose" />
+        <MetricCard label="Under Maintenance" value="152" icon={Wrench} tone="violet" />
+        <MetricCard label="Calibrations Due" value="236" icon={CalendarClock} tone="amber" />
+        <MetricCard label="Replacements Due" value="98" icon={Repeat2} tone="cyan" />
       </div>
 
       <Panel
@@ -129,7 +129,18 @@ export default function MeterReadingPage() {
                 </div>
               ),
             },
-            { key: 'action', header: 'Action', render: (row) => <RowActions label={`View ${row.id}`} /> },
+            {
+              key: 'action',
+              header: 'Action',
+              render: (row) => (
+                <RowActions
+                  label={`Meter ${row.id}`}
+                  onView={() => window.alert(`View meter ${row.id}`)}
+                  onEdit={() => window.alert(`Edit meter ${row.id}`)}
+                  onDelete={() => window.confirm(`Delete meter ${row.id}?`) && window.alert('Delete action is not implemented.')}
+                />
+              ),
+            },
           ]}
         />
       </Panel>

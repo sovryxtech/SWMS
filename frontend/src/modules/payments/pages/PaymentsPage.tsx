@@ -72,11 +72,11 @@ export default function PaymentsPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard label="Total Collection" value="Rs. 24,18,760" helper="This month" icon={Wallet} tone="emerald" />
-        <MetricCard label="Online Payments" value="1,284" helper="eSewa, Khalti, bank" icon={CreditCard} tone="blue" />
-        <MetricCard label="Cash Collection" value="Rs. 5,42,600" helper="Field and counter payments" icon={Banknote} tone="violet" />
-        <MetricCard label="Pending Verification" value="37" helper="Needs finance review" icon={Clock3} tone="amber" />
-        <MetricCard label="Rejected Payments" value="8" helper="Failed or invalid proof" icon={XCircle} tone="rose" />
+        <MetricCard label="Total Collection" value="Rs. 24,18,760" icon={Wallet} tone="emerald" />
+        <MetricCard label="Online Payments" value="1,284" icon={CreditCard} tone="blue" />
+        <MetricCard label="Cash Collection" value="Rs. 5,42,600" icon={Banknote} tone="violet" />
+        <MetricCard label="Pending Verification" value="37" icon={Clock3} tone="amber" />
+        <MetricCard label="Rejected Payments" value="8" icon={XCircle} tone="rose" />
       </div>
 
       <Panel
@@ -107,7 +107,18 @@ export default function PaymentsPage() {
             { key: 'collector_name', header: 'Collector' },
             { key: 'payment_date', header: 'Payment Date' },
             { key: 'payment_status', header: 'Status', render: (row) => <StatusBadge status={row.payment_status} /> },
-            { key: 'action', header: 'Action', render: (row) => <RowActions label={`View ${row.receipt_number}`} /> },
+            {
+              key: 'action',
+              header: 'Action',
+              render: (row) => (
+                <RowActions
+                  label={row.receipt_number}
+                  onView={() => window.alert(`View payment ${row.receipt_number}`)}
+                  onEdit={() => window.alert(`Edit payment ${row.receipt_number}`)}
+                  onDelete={() => window.confirm(`Delete payment ${row.receipt_number}?`) && window.alert('Delete action is not implemented.')}
+                />
+              ),
+            },
           ]}
         />
       </Panel>

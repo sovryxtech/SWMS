@@ -133,11 +133,11 @@ export default function InventoryPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard label="Total Stock Items" value="542" helper="Across all categories" icon={Package} tone="blue" />
-        <MetricCard label="Low Stock Items" value="15" helper="Needs reorder" icon={AlertTriangle} tone="rose" />
-        <MetricCard label="Stock Value" value="Rs. 42,80,500" helper="Current inventory value" icon={Warehouse} tone="emerald" />
-        <MetricCard label="Issued Assets" value="28" helper="Assigned to teams" icon={Upload} tone="violet" />
-        <MetricCard label="Reorder Requests" value="9" helper="Pending approval" icon={TrendingDown} tone="amber" />
+        <MetricCard label="Total Stock Items" value="542" icon={Package} tone="blue" />
+        <MetricCard label="Low Stock Items" value="15" icon={AlertTriangle} tone="rose" />
+        <MetricCard label="Stock Value" value="Rs. 42,80,500" icon={Warehouse} tone="emerald" />
+        <MetricCard label="Issued Assets" value="28" icon={Upload} tone="violet" />
+        <MetricCard label="Reorder Requests" value="9" icon={TrendingDown} tone="amber" />
       </div>
 
       <Panel
@@ -197,7 +197,18 @@ export default function InventoryPage() {
                 render: (row) => <StatusBadge status={row.status ?? (row.quantity <= (row.reorder_level ?? 10) ? 'low_stock' : 'available')} />,
               },
               { key: 'last_updated', header: 'Updated', render: (row) => row.last_updated ?? '-' },
-              { key: 'action', header: 'Action', render: (row) => <RowActions label={`View ${row.name}`} /> },
+              {
+                key: 'action',
+                header: 'Action',
+                render: (row) => (
+                  <RowActions
+                    label={row.name}
+                    onView={() => window.alert(`View item ${row.name}`)}
+                    onEdit={() => window.alert(`Edit item ${row.name}`)}
+                    onDelete={() => window.confirm(`Delete item ${row.name}?`) && window.alert('Delete action is not implemented.')}
+                  />
+                ),
+              },
             ]}
           />
         ) : (
@@ -212,7 +223,18 @@ export default function InventoryPage() {
               { key: 'assigned_to', header: 'Assigned To' },
               { key: 'location', header: 'Location' },
               { key: 'status', header: 'Status', render: (row) => <StatusBadge status={row.status} /> },
-              { key: 'action', header: 'Action', render: (row) => <RowActions label={`View ${row.name}`} /> },
+              {
+                key: 'action',
+                header: 'Action',
+                render: (row) => (
+                  <RowActions
+                    label={row.name}
+                    onView={() => window.alert(`View asset ${row.name}`)}
+                    onEdit={() => window.alert(`Edit asset ${row.name}`)}
+                    onDelete={() => window.confirm(`Delete asset ${row.name}?`) && window.alert('Delete action is not implemented.')}
+                  />
+                ),
+              },
             ]}
           />
         )}

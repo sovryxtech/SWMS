@@ -70,11 +70,11 @@ export default function EmployeesPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard label="Total Employees" value="42" helper="All departments" icon={Users} tone="blue" />
-        <MetricCard label="Active Staff" value="38" helper="Currently enabled" icon={UserCheck} tone="emerald" />
-        <MetricCard label="Inactive Staff" value="4" helper="Access disabled" icon={UserX} tone="rose" />
-        <MetricCard label="Field Technicians" value="12" helper="Maintenance teams" icon={Briefcase} tone="violet" />
-        <MetricCard label="Admin Users" value="5" helper="Privileged access" icon={ShieldCheck} tone="amber" />
+        <MetricCard label="Total Employees" value="42" icon={Users} tone="blue" />
+        <MetricCard label="Active Staff" value="38" icon={UserCheck} tone="emerald" />
+        <MetricCard label="Inactive Staff" value="4" icon={UserX} tone="rose" />
+        <MetricCard label="Field Technicians" value="12" icon={Briefcase} tone="violet" />
+        <MetricCard label="Admin Users" value="5" icon={ShieldCheck} tone="amber" />
       </div>
 
       <Panel
@@ -117,7 +117,18 @@ export default function EmployeesPage() {
             { key: 'assigned_area', header: 'Assigned Area' },
             { key: 'is_active', header: 'Status', render: (row) => <StatusBadge status={row.is_active ? 'active' : 'inactive'} /> },
             { key: 'last_active', header: 'Last Active' },
-            { key: 'action', header: 'Action', render: (row) => <RowActions label={`View ${row.name}`} /> },
+            {
+              key: 'action',
+              header: 'Action',
+              render: (row) => (
+                <RowActions
+                  label={row.name}
+                  onView={() => window.alert(`View employee ${row.name}`)}
+                  onEdit={() => window.alert(`Edit employee ${row.name}`)}
+                  onDelete={() => window.confirm(`Delete employee ${row.name}?`) && window.alert('Delete action is not implemented.')}
+                />
+              ),
+            },
           ]}
         />
       </Panel>

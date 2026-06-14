@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { ChevronLeft, ChevronRight, Eye, MoreVertical, Search } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Eye, Pencil, Search, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type Tone = 'blue' | 'emerald' | 'amber' | 'rose' | 'violet' | 'cyan' | 'slate'
@@ -200,14 +200,30 @@ export function IconButton({
   )
 }
 
-export function RowActions({ label = 'View record' }: { label?: string }) {
+interface RowActionsProps {
+  label?: string
+  onView?: () => void
+  onEdit?: () => void
+  onDelete?: () => void
+}
+
+export function RowActions({ label = 'record', onView, onEdit, onDelete }: RowActionsProps) {
+  const itemLabel = label.startsWith('View ') ? label.slice(5) : label
+
   return (
     <div className="flex items-center gap-2">
-      <IconButton label={label}>
+      <IconButton label={label.startsWith('View ') ? label : `View ${itemLabel}`} onClick={onView}>
         <Eye className="h-4 w-4" />
       </IconButton>
-      <IconButton label="More actions">
-        <MoreVertical className="h-4 w-4" />
+      <IconButton label={`Edit ${itemLabel}`} onClick={onEdit}>
+        <Pencil className="h-4 w-4" />
+      </IconButton>
+      <IconButton
+        label={`Delete ${itemLabel}`}
+        onClick={onDelete}
+        className="text-rose-500 border-rose-200 hover:border-rose-300 hover:text-rose-600"
+      >
+        <Trash2 className="h-4 w-4" />
       </IconButton>
     </div>
   )
