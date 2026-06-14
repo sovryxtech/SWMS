@@ -42,6 +42,13 @@ import MeterReaderConsumerPage from '@/portals/meter-reader/pages/MeterReaderCon
 import MeterReaderReadingPage from '@/portals/meter-reader/pages/MeterReaderReadingPage'
 import MeterReaderSyncPage from '@/portals/meter-reader/pages/MeterReaderSyncPage'
 import MeterReaderHistoryPage from '@/portals/meter-reader/pages/MeterReaderHistoryPage'
+import MeterReaderTakeReadingPage from '@/portals/meter-reader/pages/MeterReaderTakeReadingPage'
+import MeterReaderBillPage from '@/portals/meter-reader/pages/MeterReaderBillPage'
+import MeterReaderPaymentsPage from '@/portals/meter-reader/pages/MeterReaderPaymentsPage'
+import MeterReaderReceiptPage from '@/portals/meter-reader/pages/MeterReaderReceiptPage'
+import MeterReaderComplaintsPage from '@/portals/meter-reader/pages/MeterReaderComplaintsPage'
+import MeterReaderTasksPage from '@/portals/meter-reader/pages/MeterReaderTasksPage'
+import MeterReaderReportsPage from '@/portals/meter-reader/pages/MeterReaderReportsPage'
 import { AgentationLoader } from '@/components/shared'
 
 export function AppRouter() {
@@ -102,9 +109,17 @@ export function AppRouter() {
           }
         >
           <Route path="/meter-reader" element={<MeterReaderHomePage />} />
+          <Route path="/meter-reader/take-reading" element={<MeterReaderTakeReadingPage />} />
           <Route path="/meter-reader/search" element={<MeterReaderSearchPage />} />
           <Route path="/meter-reader/consumer/:code" element={<MeterReaderConsumerPage />} />
           <Route path="/meter-reader/reading/:code" element={<MeterReaderReadingPage />} />
+          <Route path="/meter-reader/bill/:code" element={<MeterReaderBillPage />} />
+          <Route path="/meter-reader/bill" element={<MeterReaderBillPage />} />
+          <Route path="/meter-reader/payments" element={<MeterReaderPaymentsPage />} />
+          <Route path="/meter-reader/receipt/:code" element={<MeterReaderReceiptPage />} />
+          <Route path="/meter-reader/complaints" element={<MeterReaderComplaintsPage />} />
+          <Route path="/meter-reader/tasks" element={<MeterReaderTasksPage />} />
+          <Route path="/meter-reader/reports" element={<MeterReaderReportsPage />} />
           <Route path="/meter-reader/sync" element={<MeterReaderSyncPage />} />
           <Route path="/meter-reader/history" element={<MeterReaderHistoryPage />} />
           <Route path="/meter-reader/new-reading" element={<Navigate to="/meter-reader/search" replace />} />

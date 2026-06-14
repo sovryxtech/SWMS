@@ -206,8 +206,9 @@ function savePending(items: PendingFieldReading[]) {
   localStorage.setItem(STORAGE_PENDING, JSON.stringify(items))
 }
 
-const RATE_PER_UNIT = 50
+const RATE_PER_UNIT = 6
 const SERVICE_CHARGE = 100
+const METER_RENT = 50
 
 export function calculateBillAmount(consumption: number, connectionType: string) {
   const multiplier = connectionType === 'commercial' ? 1.5 : 1
@@ -215,14 +216,15 @@ export function calculateBillAmount(consumption: number, connectionType: string)
   return {
     usage_charge: Math.round(usage),
     service_charge: SERVICE_CHARGE,
-    total_amount: Math.round(usage) + SERVICE_CHARGE,
+    meter_rent: METER_RENT,
+    total_amount: Math.round(usage) + SERVICE_CHARGE + METER_RENT,
   }
 }
 
 export function generateBillForReading(
   payload: FieldReadingPayload,
   consumption: number,
-  connectionType: string
+  connectionType: string,
 ): { bill_id: number; bill_number: string; total_amount: number; bill: Bill } {
   const amounts = calculateBillAmount(consumption, connectionType)
   const bills = getMockBills()
@@ -349,9 +351,86 @@ export function syncPendingReadings(): { synced: number; failed: number } {
   })
 
   savePending(remaining.filter((p) => !p.synced))
+  recordSync({ synced, failed })
   return { synced, failed }
 }
 
 export function getUnsyncedCount(): number {
   return getPendingReadings().filter((p) => !p.synced).length
+}
+
+export function getOutstandingDue(consumerId: number): number {
+  const bills = getMockBills().filter((b) => b.consumer_id === consumerId && b.status !== 'paid')
+  return bills.reduce((sum, b) => sum + b.due_amount, 0)
+}
+
+export function getBillingInfo(consumerId: number) {
+  const readings = getMockReadings().filter((r) => r.consumer_id === consumerId)
+    .sort((a, b) => b.reading_date.localeCompare(a.reading_date))
+  const lastReading = readings[0] ?? null
+  const bills = getMockBills().filter((b) => b.consumer_id === consumerId)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+  const lastBill = bills[0] ?? null
+  return {
+    previousReading: lastReading?.current_reading ?? 0,
+    lastReadingDate: lastReading?.reading_date ?? null,
+    outstandingDue: getOutstandingDue(consumerId),
+    lastBill,
+  }
+}
+
+export function isAbnormalConsumption(consumerId: number, currentConsumption: number): boolean {
+  const readings = getMockReadings().filter((r) => r.consumer_id === consumerId)
+  if (readings.length < 2) return false
+  const avg = readings.reduce((s, r) => s + r.consumption, 0) / readings.length
+  return avg > 0 && currentConsumption > avg * 3
+}
+
+export function getAverageConsumption(consumerId: number): number {
+  const readings = getMockReadings().filter((r) => r.consumer_id === consumerId)
+  if (readings.length === 0) return 0
+  return Math.round(readings.reduce((s, r) => s + r.consumption, 0) / readings.length)
+}
+
+export function getTodayStats() {
+  const today = new Date().toISOString().slice(0, 10)
+  const readings = getMockReadings()
+  const todayReadings = readings.filter((r) => r.reading_date === today)
+  const consumers = getMeterReaderConsumers()
+  return {
+    totalAssigned: consumers.length,
+    completed: todayReadings.length,
+    pending: Math.max(0, consumers.length - todayReadings.length),
+    online: navigator.onLine,
+  }
+}
+
+export function getMockPayments() {
+  const raw = localStorage.getItem('swms_mock_payments')
+  return raw ? JSON.parse(raw) : []
+}
+
+export function getSyncHistory() {
+  const raw = localStorage.getItem('swms_mock_sync_history')
+  return raw ? JSON.parse(raw) : []
+}
+
+export function recordSync(result: { synced: number; failed: number }) {
+  const history = getSyncHistory()
+  history.unshift({
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    synced: result.synced,
+    failed: result.failed,
+  })
+  localStorage.setItem('swms_mock_sync_history', JSON.stringify(history.slice(0, 50)))
+}
+
+export function findConsumerByMeter(meterNumber: string): Consumer | undefined {
+  const meters = getMeters()
+  const meter = meters.find((m) =>
+    m.meter_number.toLowerCase().includes(meterNumber.toLowerCase())
+  )
+  if (!meter) return undefined
+  return getMeterReaderConsumers().find((c) => c.id === meter.consumer_id)
 }

@@ -1,74 +1,347 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Gauge, LogOut, Search, CloudUpload, History, Home } from 'lucide-react'
+import { useState } from 'react'
+import { NavLink, Outlet, useNavigate, useLocation, Link } from 'react-router-dom'
+import {
+  Droplets, LogOut, Home, Search, CloudUpload, History,
+  Menu, Bell, ChevronDown, X, ChevronRight, Gauge,
+  CreditCard, AlertTriangle, CheckSquare, BarChart3,
+} from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '@/hooks'
 import { logout } from '@/store/authSlice'
 import { cn } from '@/lib/utils'
 import { getUnsyncedCount } from '@/mocks/meterReaderStore'
+import { OnlineBanner } from '../components/OnlineBanner'
 
+// ─── Nav items ───────────────────────────────────────────────
 const nav = [
-  { to: '/meter-reader', icon: Home, label: 'Home', end: true },
-  { to: '/meter-reader/search', icon: Search, label: 'Search' },
-  { to: '/meter-reader/sync', icon: CloudUpload, label: 'Sync', badge: true },
-  { to: '/meter-reader/history', icon: History, label: 'History' },
+  { to: '/meter-reader',              icon: Home,          label: 'Dashboard',        end: true  },
+  { to: '/meter-reader/take-reading', icon: Gauge,         label: 'Take Reading'                 },
+  { to: '/meter-reader/search',       icon: Search,        label: 'Consumer List'                },
+  { to: '/meter-reader/history',      icon: History,       label: 'Reading History'              },
+  { to: '/meter-reader/payments',     icon: CreditCard,    label: 'Payments'                     },
+  { to: '/meter-reader/complaints',   icon: AlertTriangle, label: 'Complaints'                   },
+  { to: '/meter-reader/tasks',        icon: CheckSquare,   label: 'My Tasks'                     },
+  { to: '/meter-reader/reports',      icon: BarChart3,     label: 'Reports'                      },
+  { to: '/meter-reader/sync',         icon: CloudUpload,   label: 'Sync',             badge: true },
 ]
 
-export function MeterReaderLayout() {
+// ─── Page title map ──────────────────────────────────────────
+const pageTitles: Record<string, string> = {
+  '/meter-reader':             'Field Dashboard',
+  '/meter-reader/search':      'Consumer Search',
+  '/meter-reader/history':     'Reading History',
+  '/meter-reader/payments':    'Payments',
+  '/meter-reader/complaints':  'Complaints',
+  '/meter-reader/tasks':       'My Tasks',
+  '/meter-reader/reports':     'Reports',
+  '/meter-reader/sync':        'Synchronization',
+}
+
+// ─── Sidebar ─────────────────────────────────────────────────
+function Sidebar({
+  collapsed,
+  mobileOpen,
+  onClose,
+}: {
+  collapsed: boolean
+  mobileOpen: boolean
+  onClose: () => void
+}) {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
-  const user = useAppSelector((s) => s.auth.user)
   const pending = getUnsyncedCount()
 
-  return (
-    <div className="min-h-screen bg-slate-100">
-      <header className="bg-emerald-800 text-white shadow-lg">
-        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
-          <div className="flex items-center gap-2">
-            <Gauge className="h-6 w-6" />
-            <span className="font-bold">Meter Reader — SWMS</span>
-          </div>
-          <span className="text-sm text-emerald-100">{user?.name}</span>
-        </div>
-      </header>
+  const handleLogout = async () => {
+    await dispatch(logout())
+    navigate('/meter-reader/login')
+  }
 
-      <nav className="border-b border-slate-200 bg-white overflow-x-auto">
-        <div className="mx-auto flex max-w-4xl gap-1 px-4 py-2">
+  return (
+    <aside
+      className={cn(
+        'fixed inset-y-0 left-0 z-50 flex flex-col bg-[#0d1b2e] text-slate-100 shadow-2xl shadow-slate-950/30 transition-all duration-300',
+        collapsed ? 'w-[72px]' : 'w-[220px]',
+        mobileOpen ? 'translate-x-0' : '-translate-x-full sm:translate-x-0',
+      )}
+    >
+      {/* Logo */}
+      <div className="flex items-center justify-between border-b border-slate-800/70 px-4" style={{ minHeight: 64 }}>
+        <div className="flex items-center gap-3 overflow-hidden">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 shadow-lg shadow-emerald-600/30">
+            <Droplets className="h-5 w-5 text-white" />
+          </div>
+          {!collapsed && (
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-white">SWMS</p>
+              <p className="truncate text-[10px] leading-tight text-slate-400">Meter Reader Portal</p>
+            </div>
+          )}
+        </div>
+        {/* Mobile close */}
+        <button
+          type="button"
+          onClick={onClose}
+          className="ml-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-700/50 hover:text-white sm:hidden"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* Nav */}
+      <nav className="flex-1 overflow-y-auto px-2 py-3">
+        <div className="space-y-0.5">
           {nav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
+              title={item.label}
               className={({ isActive }) =>
                 cn(
-                  'relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap transition',
-                  isActive ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-emerald-50'
+                  'group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition duration-150',
+                  isActive
+                    ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20'
+                    : 'text-slate-300 hover:bg-slate-800 hover:text-white',
                 )
               }
             >
-              <item.icon className="h-4 w-4" />
-              {item.label}
-              {item.badge && pending > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-white">
-                  {pending}
-                </span>
+              {({ isActive }) => (
+                <>
+                  <item.icon className={cn('h-[18px] w-[18px] shrink-0 transition-colors', isActive ? 'text-white' : 'text-slate-400 group-hover:text-white')} />
+                  {!collapsed && (
+                    <>
+                      <span className="flex-1 truncate">{item.label}</span>
+                      {/* pending badge */}
+                      {item.badge && pending > 0 && (
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-white">
+                          {pending}
+                        </span>
+                      )}
+                      {!isActive && (
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-600 transition group-hover:text-slate-400" />
+                      )}
+                    </>
+                  )}
+                  {/* collapsed badge dot */}
+                  {collapsed && item.badge && pending > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-white">
+                      {pending}
+                    </span>
+                  )}
+                </>
               )}
             </NavLink>
           ))}
-          <button
-            type="button"
-            onClick={async () => {
-              await dispatch(logout())
-              navigate('/meter-reader/login')
-            }}
-            className="ml-auto flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-          >
-            <LogOut className="h-4 w-4" />
-            Exit
-          </button>
         </div>
       </nav>
 
-      <main className="mx-auto max-w-4xl px-4 py-6">
-        <Outlet />
+      {/* Logout */}
+      <div className="border-t border-slate-800/70 p-3">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className={cn(
+            'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-slate-800 hover:text-white',
+            collapsed ? 'justify-center' : '',
+          )}
+        >
+          <LogOut className="h-[18px] w-[18px] shrink-0" />
+          {!collapsed && <span>Logout</span>}
+        </button>
+      </div>
+    </aside>
+  )
+}
+
+// ─── Header ──────────────────────────────────────────────────
+function Header({
+  sidebarOpen,
+  onToggleSidebar,
+  onOpenMobile,
+}: {
+  sidebarOpen: boolean
+  onToggleSidebar: () => void
+  onOpenMobile: () => void
+}) {
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [notifOpen, setNotifOpen] = useState(false)
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const user = useAppSelector((s) => s.auth.user)
+  const { pathname } = useLocation()
+  const pending = getUnsyncedCount()
+
+  const pageTitle = pageTitles[pathname] ?? 'Meter Reader'
+
+  const handleLogout = async () => {
+    await dispatch(logout())
+    navigate('/meter-reader/login')
+  }
+
+  return (
+    <header
+      className="fixed top-0 z-30 flex h-[64px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 shadow-sm backdrop-blur-md transition-all duration-300"
+      style={{ left: sidebarOpen ? 220 : 72, right: 0 }}
+    >
+      {/* Left: hamburger + title */}
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onOpenMobile}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 lg:hidden"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          className="hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 lg:inline-flex"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+        <div className="flex items-center gap-2">
+          <Gauge className="h-4 w-4 text-emerald-600" />
+          <h1 className="text-xl font-bold text-slate-900">{pageTitle}</h1>
+        </div>
+      </div>
+
+      {/* Centre: search */}
+      <div className="mx-4 flex flex-1 items-center justify-center">
+        <div className="flex w-full max-w-[400px] items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
+          <Search className="h-4 w-4 shrink-0 text-slate-400" />
+          <input
+            type="search"
+            placeholder="Search consumer code, name…"
+            className="min-w-0 flex-1 bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+            onFocus={() => navigate('/meter-reader/search')}
+            readOnly
+          />
+          <kbd className="hidden shrink-0 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500 shadow-sm sm:inline-block">
+            Ctrl&nbsp;+&nbsp;/
+          </kbd>
+        </div>
+      </div>
+
+      {/* Right: sync badge + bell + profile */}
+      <div className="flex items-center gap-2">
+        {/* Sync pending badge */}
+        {pending > 0 && (
+          <Link
+            to="/meter-reader/sync"
+            className="hidden items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 sm:flex"
+          >
+            <CloudUpload className="h-3.5 w-3.5" />
+            {pending} pending
+          </Link>
+        )}
+
+        {/* Notification bell */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setNotifOpen((s) => !s)}
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50"
+          >
+            <Bell className="h-4 w-4" />
+            {pending > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-[9px] font-bold text-white ring-2 ring-white">
+                {pending}
+              </span>
+            )}
+          </button>
+
+          {notifOpen && (
+            <div className="absolute right-0 top-full z-40 mt-2 w-[280px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-300/20">
+              <div className="border-b border-slate-100 px-4 py-3">
+                <p className="text-sm font-semibold text-slate-900">Sync Status</p>
+                <p className="text-xs text-slate-500">{pending} reading(s) awaiting upload</p>
+              </div>
+              <div className="px-4 py-3 text-sm text-slate-600">
+                {pending === 0
+                  ? 'All readings are synced.'
+                  : `You have ${pending} offline reading(s) ready to sync when connected.`}
+              </div>
+              <div className="border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs text-slate-500">
+                <Link to="/meter-reader/sync" className="font-semibold text-emerald-600 hover:text-emerald-700">
+                  Go to Sync →
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Profile */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setProfileOpen((s) => !s)}
+            className="flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white pl-1 pr-3 text-sm text-slate-700 transition hover:bg-slate-50 hover:border-slate-300"
+          >
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-600 to-teal-500 text-xs font-bold text-white">
+              {user?.name?.charAt(0)?.toUpperCase() ?? 'M'}
+            </div>
+            <div className="hidden flex-col text-left sm:flex">
+              <span className="text-xs font-semibold leading-tight text-slate-900">{user?.name ?? 'Meter Reader'}</span>
+              <span className="text-[10px] leading-tight text-slate-500">Meter Reader</span>
+            </div>
+            <ChevronDown className="hidden h-3.5 w-3.5 text-slate-400 sm:block" />
+          </button>
+
+          {profileOpen && (
+            <div className="absolute right-0 top-full z-40 mt-2 w-44 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-300/20">
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full px-4 py-3 text-left text-sm text-slate-700 transition hover:bg-slate-50"
+              >
+                Sign out
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  )
+}
+
+// ─── Layout ──────────────────────────────────────────────────
+export function MeterReaderLayout() {
+  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [mobileOpen,  setMobileOpen]  = useState(false)
+
+  const contentMargin = mobileOpen ? 0 : sidebarOpen ? 220 : 72
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-emerald-50/30">
+      <Sidebar
+        collapsed={!sidebarOpen}
+        mobileOpen={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+      />
+
+      <Header
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={() => setSidebarOpen((o) => !o)}
+        onOpenMobile={() => setMobileOpen(true)}
+      />
+
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-slate-900/25 lg:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      <main
+        className="min-h-screen pt-[64px] transition-all duration-300"
+        style={{ marginLeft: contentMargin, backgroundColor: '#F7F9FC' }}
+      >
+        <div className="p-6 md:p-8">
+          {/* Online banner at the top of every page */}
+          <div className="mb-5">
+            <OnlineBanner />
+          </div>
+          <Outlet />
+        </div>
       </main>
     </div>
   )
