@@ -9,6 +9,8 @@ import { useAppDispatch, useAppSelector } from '@/hooks'
 import { logout } from '@/store/authSlice'
 import { cn } from '@/lib/utils'
 import { getUnsyncedCount } from '@/mocks/meterReaderStore'
+import { BottomNav } from '../components/BottomNav'
+import { MobileHeader } from '../components/MobileHeader'
 
 // ─── Nav items ───────────────────────────────────────────────
 const nav = [
@@ -308,38 +310,63 @@ export function MeterReaderLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [mobileOpen,  setMobileOpen]  = useState(false)
 
+  const { pathname } = useLocation()
+  const pageTitle = pageTitles[pathname] ?? 'SWMS'
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-emerald-50/30">
-      <Sidebar
-        collapsed={!sidebarOpen}
-        mobileOpen={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-      />
-
-      <Header
-        sidebarOpen={sidebarOpen}
-        onToggleSidebar={() => setSidebarOpen((o) => !o)}
-        onOpenMobile={() => setMobileOpen(true)}
-      />
-
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-slate-900/25 sm:hidden"
-          onClick={() => setMobileOpen(false)}
+    <div className="min-h-screen bg-slate-50">
+      {/* Mobile Header - Shows on mobile only */}
+      <div className="md:hidden">
+        <MobileHeader 
+          onMenuClick={() => setMobileOpen(true)}
+          title={pageTitle}
         />
+      </div>
+
+      {/* Desktop Sidebar - Shows on desktop only */}
+      <div className="hidden md:block">
+        <Sidebar
+          collapsed={!sidebarOpen}
+          mobileOpen={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+        />
+      </div>
+
+      {/* Desktop Header - Shows on desktop only */}
+      <div className="hidden md:block">
+        <Header
+          sidebarOpen={sidebarOpen}
+          onToggleSidebar={() => setSidebarOpen((o) => !o)}
+          onOpenMobile={() => setMobileOpen(true)}
+        />
+      </div>
+
+      {/* Mobile Slide Drawer */}
+      {mobileOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black/40 md:hidden"
+            onClick={() => setMobileOpen(false)}
+          />
+          <Sidebar
+            collapsed={false}
+            mobileOpen={mobileOpen}
+            onClose={() => setMobileOpen(false)}
+          />
+        </>
       )}
 
+      {/* Main Content */}
       <main
-        className="min-h-screen pt-[64px] transition-all duration-300 sm:ml-[72px] lg:ml-[220px]"
-        style={{ 
-          marginLeft: mobileOpen ? 0 : undefined,
-          backgroundColor: '#F7F9FC' 
-        }}
+        className="min-h-screen pt-[140px] pb-20 md:pt-[64px] md:pb-8 transition-all duration-300 md:ml-[72px] lg:ml-[220px] bg-slate-50"
       >
-        <div className="p-4 sm:p-6 md:p-8">
+        <div className="px-4 py-4 sm:px-6 md:px-8">
           <Outlet />
         </div>
       </main>
+
+      {/* Bottom Navigation - Shows on mobile only */}
+      <BottomNav />
     </div>
   )
 }
