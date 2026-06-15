@@ -35,7 +35,7 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
   return (
     <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       {/* Top row */}
-      <div className="flex items-start gap-4 px-6 py-5">
+      <div className="flex flex-col sm:flex-row items-start gap-4 px-4 sm:px-6 py-5">
         {/* Avatar */}
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700 text-sm font-bold">
           {initials}
@@ -88,12 +88,12 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
       </div>
 
       {/* Divider */}
-      <div className="mx-6 border-t border-slate-100" />
+      <div className="mx-4 sm:mx-6 border-t border-slate-100" />
 
       {/* Bottom row */}
-      <div className="flex items-center gap-6 px-6 py-4">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6 px-4 sm:px-6 py-4">
         {/* Last Reading */}
-        <div className="flex-1">
+        <div className="flex-1 text-center sm:text-left">
           <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Last Reading</p>
           <p className="mt-0.5 text-lg font-extrabold text-blue-600">
             {lastReading?.current_reading ?? '—'}
@@ -102,7 +102,7 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
         </div>
 
         {/* Status */}
-        <div className="flex-1">
+        <div className="flex-1 text-center sm:text-left">
           <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Status</p>
           <span className={`mt-1 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${statusColor}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${
@@ -113,7 +113,7 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
         </div>
 
         {/* Outstanding Due */}
-        <div className="flex-1">
+        <div className="flex-1 text-center sm:text-left">
           <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Outstanding Due</p>
           <p className={`mt-0.5 text-base font-extrabold ${
             (billing.outstandingDue ?? 0) > 0 ? 'text-red-500' : 'text-slate-400'
@@ -125,7 +125,7 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
         {/* Take Reading button */}
         <button
           onClick={onTakeReading}
-          className="ml-auto inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 transition active:scale-[0.98]"
+          className="w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 transition active:scale-[0.98]"
         >
           Take Reading
           <span className="text-emerald-200">›</span>
@@ -189,7 +189,7 @@ export default function MeterReaderTakeReadingPage() {
         <p className="mb-4 text-xs text-slate-400">Search using any of the following</p>
 
         {/* Mode toggle + input + button */}
-        <div className="flex flex-wrap items-stretch gap-3">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch gap-3">
           {/* Meter ID tab */}
           <button
             type="button"
@@ -233,7 +233,7 @@ export default function MeterReaderTakeReadingPage() {
           </button>
 
           {/* Input */}
-          <div className="relative min-w-[220px] flex-1">
+          <div className="relative w-full sm:min-w-[220px] sm:flex-1">
             <input
               type={searchMode === 'mobile' ? 'tel' : 'text'}
               inputMode={searchMode === 'mobile' ? 'numeric' : 'text'}

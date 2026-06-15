@@ -260,7 +260,7 @@ function ConsumerCard({
 }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-      <div className="flex items-start gap-4 p-5">
+      <div className="flex flex-col sm:flex-row items-start gap-4 p-4 sm:p-5">
         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-100">
           <User className="h-8 w-8 text-blue-300" />
         </div>
@@ -276,16 +276,16 @@ function ConsumerCard({
           <Phone className="h-3.5 w-3.5 text-blue-500" />Call
         </a>
       </div>
-      <div className="grid grid-cols-4 border-t border-slate-100">
+      <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-slate-100 divide-x divide-slate-100">
         {([
           { icon: Gauge,    label: 'Meter No.',    value: meter?.meter_number ?? '—',                  },
           { icon: Gauge,    label: 'Meter Size',   value: '15 mm',                                     },
           { icon: Calendar, label: 'Last Reading', value: String(prevReading), sub: billing?.lastReadingDate ?? '—', blue: true },
           { icon: null,     label: 'Due Amount',   value: `Rs. ${(billing?.outstandingDue ?? 0).toLocaleString()}`, red: true },
         ] as const).map((c, i) => (
-          <div key={c.label} className={`flex items-center gap-2.5 px-3 py-3 ${i < 3 ? 'border-r border-slate-100' : ''}`}>
+          <div key={c.label} className={`flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-2.5 px-3 py-3 ${i < 3 ? 'border-r border-slate-100' : ''} col-span-1`}>
             {c.icon && <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50"><c.icon className="h-4 w-4 text-blue-500" /></div>}
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="text-[10px] text-slate-400">{c.label}</p>
               <p className={`text-xs font-bold truncate ${'blue' in c && c.blue ? 'text-blue-600' : 'red' in c && c.red ? 'text-red-500' : 'text-slate-800'}`}>{c.value}</p>
               {'sub' in c && c.sub && <p className="text-[10px] text-slate-400">{c.sub}</p>}
@@ -491,10 +491,10 @@ export default function MeterReaderReadingPage() {
 
       {/* Reading grid */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="grid grid-cols-3 divide-x divide-slate-100">
-          <div className="p-5 text-center bg-slate-50/40">
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          <div className="p-4 sm:p-5 text-center bg-slate-50/40">
             <p className="text-xs font-semibold text-slate-500 mb-3">Previous Reading</p>
-            <p className="text-4xl font-extrabold text-blue-600 leading-none">{prevReading}</p>
+            <p className="text-3xl sm:text-4xl font-extrabold text-blue-600 leading-none">{prevReading}</p>
             <p className="mt-2 text-[11px] text-slate-400">{billing?.lastReadingDate ?? '—'}</p>
           </div>
           <div className="p-4 text-center">
@@ -506,9 +506,9 @@ export default function MeterReaderReadingPage() {
             />
             <p className="mt-2 text-[11px] text-slate-400">Enter current reading from meter</p>
           </div>
-          <div className="p-5 text-center bg-emerald-50/50">
+          <div className="p-4 sm:p-5 text-center bg-emerald-50/50">
             <p className="text-xs font-semibold text-slate-500 mb-3">Consumption (Units)</p>
-            <p className={`text-4xl font-extrabold leading-none ${consumption > 0 ? 'text-emerald-600' : 'text-slate-300'}`}>
+            <p className={`text-3xl sm:text-4xl font-extrabold leading-none ${consumption > 0 ? 'text-emerald-600' : 'text-slate-300'}`}>
               {consumption > 0 ? consumption : 0}
             </p>
             <p className="mt-2 text-[11px] font-medium text-emerald-600">Auto calculated</p>
@@ -534,9 +534,9 @@ export default function MeterReaderReadingPage() {
       )}
 
       {/* Meter status */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
         <h2 className="mb-4 text-sm font-bold text-slate-800">Meter Status <span className="text-red-500">*</span></h2>
-        <div className="grid grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
           {METER_STATUSES.map((s) => {
             const sel = meterStatus === s.value
             return (
@@ -608,15 +608,15 @@ export default function MeterReaderReadingPage() {
             { label: 'Current',  value: curReading,           color: 'text-slate-900' },
             { label: 'Consumed', value: `${consumption} Units`, color: 'text-emerald-600' },
           ].map((c) => (
-            <div key={c.label} className="p-4 text-center">
+            <div key={c.label} className="p-3 sm:p-4 text-center">
               <p className="text-[10px] font-semibold uppercase text-slate-400 mb-1">{c.label}</p>
-              <p className={`text-xl font-extrabold ${c.color}`}>{c.value}</p>
+              <p className={`text-lg sm:text-xl font-extrabold ${c.color}`}>{c.value}</p>
             </div>
           ))}
         </div>
 
         {/* Amounts */}
-        <div className="p-5 space-y-2 text-sm">
+        <div className="p-4 sm:p-5 space-y-2 text-sm">
           {([
             [`Minimum Charge`,                        MIN_CHARGE],
             [`Consumption (${consumption} × Rs.${RATE_PER_UNIT})`, consumptionCharge],

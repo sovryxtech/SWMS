@@ -436,7 +436,7 @@ export default function MeterReaderTasksPage() {
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((s) => (
           <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center gap-3">
@@ -459,7 +459,7 @@ export default function MeterReaderTasksPage() {
           <Search className="h-4 w-4 text-slate-400" />
           <h2 className="text-sm font-bold text-slate-800">Search task by ID, consumer name, type...</h2>
         </div>
-        <div className="p-5 space-y-4">
+        <div className="p-4 sm:p-5 space-y-4">
           {/* Search input */}
           <input
             className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
@@ -469,9 +469,9 @@ export default function MeterReaderTasksPage() {
             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
           />
           {/* Filter row */}
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-end gap-3">
             {/* Task Type */}
-            <div className="min-w-[140px]">
+            <div className="w-full sm:min-w-[140px] sm:w-auto">
               <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Task Type</label>
               <select value={taskType} onChange={(e) => setTaskType(e.target.value)}
                 className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
@@ -486,7 +486,7 @@ export default function MeterReaderTasksPage() {
               </select>
             </div>
             {/* Priority */}
-            <div className="min-w-[120px]">
+            <div className="w-full sm:min-w-[120px] sm:w-auto">
               <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Priority</label>
               <select value={priority} onChange={(e) => setPriority(e.target.value)}
                 className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
@@ -497,7 +497,7 @@ export default function MeterReaderTasksPage() {
               </select>
             </div>
             {/* Status */}
-            <div className="min-w-[120px]">
+            <div className="w-full sm:min-w-[120px] sm:w-auto">
               <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Status</label>
               <select value={status} onChange={(e) => setStatus(e.target.value)}
                 className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
@@ -508,7 +508,7 @@ export default function MeterReaderTasksPage() {
               </select>
             </div>
             {/* Buttons */}
-            <div className="flex gap-2 ml-auto">
+            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto sm:ml-auto">
               <button onClick={handleSearch}
                 className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition">
                 <Search className="h-3.5 w-3.5" />Search
@@ -541,7 +541,7 @@ export default function MeterReaderTasksPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1000px]">
+          <table className="w-full min-w-[1100px]">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50/70">
                 {['#', 'Task ID', 'Task Type', 'Consumer', 'Priority', 'Assigned Date', 'Due Date', 'Status', 'Assigned By', 'Action'].map((h) => (

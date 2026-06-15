@@ -92,18 +92,18 @@ export default function MeterReaderComplaintDetailPage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-center gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <button
           onClick={() => navigate('/meter-reader/complaints')}
           className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <div className="flex-1">
-          <h1 className="text-2xl font-extrabold text-slate-900">Complaint Details</h1>
+        <div className="flex-1 w-full sm:w-auto">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Complaint Details</h1>
           <p className="mt-0.5 text-sm text-slate-500">View and manage complaint information</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
           <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold capitalize ${
             STATUS_COLOR[complaint.status]
           }`}>
@@ -128,7 +128,7 @@ export default function MeterReaderComplaintDetailPage() {
         </div>
       )}
 
-      <div className="grid lg:grid-cols-[1fr,400px] gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr,400px] gap-5">
         {/* Main content */}
         <div className="space-y-5">
           {/* Complaint Information */}
@@ -139,8 +139,8 @@ export default function MeterReaderComplaintDetailPage() {
                 <h2 className="text-sm font-bold text-slate-800">Complaint Information</h2>
               </div>
             </div>
-            <div className="p-5 space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+            <div className="p-4 sm:p-5 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-semibold text-slate-500 block mb-1">Ticket Number</label>
                   <p className="text-sm font-bold text-slate-900 font-mono">{complaint.ticket_number}</p>
@@ -195,7 +195,7 @@ export default function MeterReaderComplaintDetailPage() {
                 {/* Status Radio Buttons */}
                 <div>
                   <label className="text-xs font-semibold text-slate-700 block mb-2">Change Status</label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {(['pending', 'in_progress', 'resolved'] as const).map((s) => (
                       <label
                         key={s}
@@ -264,7 +264,7 @@ export default function MeterReaderComplaintDetailPage() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex gap-3 pt-2">
+                <div className="flex flex-col sm:flex-row gap-3 pt-2">
                   <button
                     onClick={() => navigate('/meter-reader/complaints')}
                     className="flex-1 rounded-xl border border-slate-300 bg-white py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"

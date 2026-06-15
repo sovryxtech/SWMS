@@ -62,7 +62,7 @@ export default function MeterReaderSyncPage() {
       </div>
 
       {/* Stats cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { label: 'Total Records', value: String(stats.total), sub: 'All Records', color: 'text-blue-600', bg: 'bg-blue-50', icon: '💾' },
           { label: 'Synced', value: String(stats.synced), sub: 'Records Synced', color: 'text-emerald-600', bg: 'bg-emerald-50', icon: '✅' },
@@ -84,7 +84,7 @@ export default function MeterReaderSyncPage() {
         ))}
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Connection Status & Sync Actions */}
         <div className="space-y-5">
           {/* Connection Status */}
@@ -199,7 +199,7 @@ export default function MeterReaderSyncPage() {
       </div>
 
       {/* Sync Action Buttons */}
-      <div className="flex gap-3">
+      <div className="flex flex-col sm:flex-row gap-3">
         <button
           onClick={handleSync}
           disabled={syncing || !isOnline}

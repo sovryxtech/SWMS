@@ -221,7 +221,7 @@ export default function MeterReaderSearchPage() {
       </div>
 
       {/* ── Stat Cards ── */}
-      <div className="flex flex-col gap-4 sm:flex-row">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           icon={
             <ClipboardList className="h-6 w-6 text-emerald-600" />
@@ -291,9 +291,9 @@ export default function MeterReaderSearchPage() {
         </div>
 
         {/* Search + Filters Bar */}
-        <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-3">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 border-b border-slate-100 px-4 py-3">
           {/* Search input */}
-          <div className="relative min-w-[220px] flex-1">
+          <div className="relative w-full sm:min-w-[220px] sm:flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50/80 pl-9 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-slate-300 focus:bg-white focus:ring-2 focus:ring-slate-200 transition"
@@ -305,7 +305,7 @@ export default function MeterReaderSearchPage() {
           </div>
 
           {/* Ward filter */}
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <select
               value={ward}
               onChange={(e) => { setWard(e.target.value); setPage(1) }}
@@ -320,7 +320,7 @@ export default function MeterReaderSearchPage() {
           </div>
 
           {/* Status filter */}
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <select
               value={status}
               onChange={(e) => { setStatus(e.target.value); setPage(1) }}
@@ -346,7 +346,7 @@ export default function MeterReaderSearchPage() {
 
         {/* Table */}
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px]">
+          <table className="w-full min-w-[800px]">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50/60">
                 <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Consumer</th>

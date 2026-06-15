@@ -180,33 +180,32 @@ function Header({
 
   return (
     <header
-      className="fixed top-0 z-30 flex h-[64px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 shadow-sm backdrop-blur-md transition-all duration-300"
-      style={{ left: sidebarOpen ? 220 : 72, right: 0 }}
+      className="fixed top-0 left-0 right-0 sm:left-[72px] lg:left-[220px] z-30 flex h-[64px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 shadow-sm backdrop-blur-md transition-all duration-300"
     >
       {/* Left: hamburger + title */}
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onOpenMobile}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 lg:hidden"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 sm:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
         <button
           type="button"
           onClick={onToggleSidebar}
-          className="hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 lg:inline-flex"
+          className="hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 sm:inline-flex"
         >
           <Menu className="h-5 w-5" />
         </button>
         <div className="flex items-center gap-2">
-          <Gauge className="h-4 w-4 text-emerald-600" />
-          <h1 className="text-xl font-bold text-slate-900">{pageTitle}</h1>
+          <Gauge className="h-4 w-4 text-emerald-600 hidden sm:block" />
+          <h1 className="text-base sm:text-xl font-bold text-slate-900">{pageTitle}</h1>
         </div>
       </div>
 
       {/* Centre: search */}
-      <div className="mx-4 flex flex-1 items-center justify-center">
+      <div className="mx-2 sm:mx-4 hidden md:flex flex-1 items-center justify-center">
         <div className="flex w-full max-w-[400px] items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
           <Search className="h-4 w-4 shrink-0 text-slate-400" />
           <input
@@ -216,7 +215,7 @@ function Header({
             onFocus={() => navigate('/meter-reader/search')}
             readOnly
           />
-          <kbd className="hidden shrink-0 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500 shadow-sm sm:inline-block">
+          <kbd className="hidden shrink-0 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500 shadow-sm lg:inline-block">
             Ctrl&nbsp;+&nbsp;/
           </kbd>
         </div>
@@ -309,8 +308,6 @@ export function MeterReaderLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [mobileOpen,  setMobileOpen]  = useState(false)
 
-  const contentMargin = mobileOpen ? 0 : sidebarOpen ? 220 : 72
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-emerald-50/30">
       <Sidebar
@@ -327,16 +324,19 @@ export function MeterReaderLayout() {
 
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-900/25 lg:hidden"
+          className="fixed inset-0 z-30 bg-slate-900/25 sm:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
       <main
-        className="min-h-screen pt-[64px] transition-all duration-300"
-        style={{ marginLeft: contentMargin, backgroundColor: '#F7F9FC' }}
+        className="min-h-screen pt-[64px] transition-all duration-300 sm:ml-[72px] lg:ml-[220px]"
+        style={{ 
+          marginLeft: mobileOpen ? 0 : undefined,
+          backgroundColor: '#F7F9FC' 
+        }}
       >
-        <div className="p-6 md:p-8">
+        <div className="p-4 sm:p-6 md:p-8">
           <Outlet />
         </div>
       </main>
