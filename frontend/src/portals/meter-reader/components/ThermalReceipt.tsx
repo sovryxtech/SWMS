@@ -1,13 +1,8 @@
-import { useRef, useEffect, useCallback } from 'react'
-import QRCode from 'qrcode'
-import JsBarcode from 'jsbarcode'
 import type { ReceiptData } from '../utils/thermalPrint'
 
 interface Props {
   data: ReceiptData
   paperWidth?: '58mm' | '80mm'
-  showQR?: boolean
-  showBarcode?: boolean
   id?: string
 }
 
@@ -34,31 +29,7 @@ function Sep() {
   return <div className="font-mono text-[11px] whitespace-pre">{sep}</div>
 }
 
-export default function ThermalReceipt({ data, paperWidth = '80mm', showQR = true, showBarcode = true, id }: Props) {
-  const qrRef = useRef<HTMLCanvasElement>(null)
-  const barcodeRef = useRef<HTMLCanvasElement>(null)
-
-  useEffect(() => {
-    if (qrRef.current && showQR) {
-      QRCode.toCanvas(qrRef.current, data.billNumber, {
-        width: 100, margin: 2, color: { dark: '#000', light: '#fff' },
-      })
-    }
-  }, [data.billNumber, showQR])
-
-  const drawBarcode = useCallback(() => {
-    if (barcodeRef.current && showBarcode) {
-      try {
-        JsBarcode(barcodeRef.current, data.receiptNumber, {
-          format: 'CODE128', width: 1.5, height: 36, displayValue: true,
-          fontSize: 11, margin: 0, background: '#fff', lineColor: '#000',
-        })
-      } catch { /* ignore */ }
-    }
-  }, [data.receiptNumber, showBarcode])
-
-  useEffect(() => { drawBarcode() }, [drawBarcode])
-
+export default function ThermalReceipt({ data, paperWidth = '80mm', id }: Props) {
   const w = paperWidth === '58mm' ? 'max-w-[58mm]' : 'max-w-[80mm]'
 
   return (
@@ -167,22 +138,6 @@ export default function ThermalReceipt({ data, paperWidth = '80mm', showQR = tru
         <div className="h-0.5" />
         <Line>Website:</Line>
         <Line>{data.website}</Line>
-
-        {/* QR Code & Barcode */}
-        <div className="flex justify-center gap-4 pt-2">
-          {showQR && (
-            <div className="flex flex-col items-center">
-              <canvas ref={qrRef} />
-              <span className="text-[9px] text-gray-500 mt-0.5">Scan to verify bill</span>
-            </div>
-          )}
-          {showBarcode && (
-            <div className="flex flex-col items-center">
-              <canvas ref={barcodeRef} />
-              <span className="text-[9px] text-gray-500 mt-0.5">Receipt No: {data.receiptNumber}</span>
-            </div>
-          )}
-        </div>
       </div>
     </div>
   )

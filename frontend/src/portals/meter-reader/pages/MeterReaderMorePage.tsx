@@ -12,6 +12,7 @@ const menuSections = [
     title: 'Field Operations',
     items: [
       { to: '/meter-reader/history', icon: History, label: 'Reading History', color: 'text-blue-600', bg: 'bg-blue-50' },
+      { to: '/meter-reader/payment-history', icon: FileText, label: 'Payment History', color: 'text-emerald-600', bg: 'bg-emerald-50' },
       { to: '/meter-reader/tasks', icon: CheckSquare, label: 'My Tasks', color: 'text-purple-600', bg: 'bg-purple-50' },
       { to: '/meter-reader/sync', icon: CloudUpload, label: 'Sync Data', color: 'text-amber-600', bg: 'bg-amber-50', badge: true },
     ],
