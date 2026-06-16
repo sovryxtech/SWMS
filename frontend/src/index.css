@@ -21,7 +21,11 @@
 
 body {
   margin: 0;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family:
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
   background: var(--gov-bg);
   color: var(--gov-text);
   -webkit-font-smoothing: antialiased;
@@ -37,7 +41,12 @@ body {
   flex-direction: column;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   margin: 0;
   font-weight: 600;
   color: var(--gov-text);
@@ -45,4 +54,62 @@ h1, h2, h3, h4, h5, h6 {
 
 p {
   margin: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PRINT STYLES — Thermal receipt only.
+   Only #bill-print / #receipt-print is printed.
+   Everything else (sidebar, header, buttons) is hidden.
+   ═══════════════════════════════════════════════════════════════════ */
+
+@media print {
+  /* Thermal paper page — 80mm wide, auto height, zero margin */
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  /* Force colours and backgrounds to print (needed for status colours) */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* 1. Hide everything on the page */
+  body * {
+    visibility: hidden !important;
+  }
+
+  /* 2. Show ONLY the bill / receipt and all its descendants */
+  #bill-print,
+  #bill-print *,
+  #receipt-print,
+  #receipt-print * {
+    visibility: visible !important;
+  }
+
+  /* 3. Float the receipt to the very top-left corner of the thermal paper.
+        position:absolute escapes every non-positioned ancestor so it
+        is anchored to the initial containing block (= the printed page). */
+  #bill-print,
+  #receipt-print {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 80mm !important;
+    max-width: 80mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  /* 4. Ensure monospace font throughout the receipt */
+  #bill-print *,
+  #receipt-print * {
+    font-family: "Courier New", Courier, monospace !important;
+  }
 }

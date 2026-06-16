@@ -1,20 +1,11 @@
 import { Link, useParams } from 'react-router-dom'
 import {
-  User,
-  MapPin,
-  Phone,
-  Droplets,
-  Gauge,
-  Camera,
-  Receipt,
-  ArrowRight,
+  User, MapPin, Phone, Droplets, Gauge, History, ArrowRight, CreditCard,
 } from 'lucide-react'
-import { OnlineBanner } from '../components/OnlineBanner'
 import {
   getConsumerByCode,
   getMeterByConsumerId,
-  getLastReadingForConsumer,
-  getPreviousReadingValue,
+  getBillingInfo,
 } from '@/mocks/meterReaderStore'
 import { StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui'
@@ -23,15 +14,14 @@ export default function MeterReaderConsumerPage() {
   const { code } = useParams()
   const consumer = code ? getConsumerByCode(decodeURIComponent(code)) : undefined
   const meter = consumer ? getMeterByConsumerId(consumer.id) : undefined
-  const lastReading = consumer ? getLastReadingForConsumer(consumer.id) : null
-  const previousValue = consumer ? getPreviousReadingValue(consumer.id) : 0
+  const billing = consumer ? getBillingInfo(consumer.id) : null
 
   if (!consumer) {
     return (
-      <div className="py-12 text-center">
+      <div className="rounded-xl border border-slate-200 bg-white py-16 text-center shadow-sm">
         <p className="text-slate-600">Consumer not found.</p>
-        <Link to="/meter-reader/search" className="mt-2 text-sm font-semibold text-emerald-700">
-          ← Back to search
+        <Link to="/meter-reader/search" className="mt-2 inline-block text-sm font-semibold text-emerald-700 hover:underline">
+          &larr; Back to search
         </Link>
       </div>
     )
@@ -39,98 +29,127 @@ export default function MeterReaderConsumerPage() {
 
   return (
     <div className="space-y-5">
-      <Link to="/meter-reader/search" className="text-sm font-semibold text-emerald-700 hover:underline">
-        ← Back to search
+      <Link to="/meter-reader/search" className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline">
+        &larr; Back to search
       </Link>
 
-      <OnlineBanner />
-
-      <div className="card overflow-hidden">
-        <div className="bg-emerald-800 px-5 py-4 text-white">
+      {/* Consumer Information */}
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="bg-emerald-700 px-5 py-4 text-white">
           <p className="font-mono text-xs text-emerald-200">{consumer.consumer_code}</p>
-          <h1 className="text-xl font-bold">{consumer.name}</h1>
-          <div className="mt-2">
+          <h1 className="mt-0.5 text-xl font-bold">{consumer.name}</h1>
+          <div className="mt-2 flex gap-2">
             <StatusBadge status={consumer.connection_status} />
+            <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold capitalize">
+              {consumer.connection_type}
+            </span>
           </div>
         </div>
-        <div className="card-body grid gap-4 sm:grid-cols-2">
-          <div className="flex items-start gap-2 text-sm">
-            <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
+        <div className="grid gap-4 p-5 sm:grid-cols-2 text-sm">
+          <div className="flex items-start gap-2 text-slate-700">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
             <span>{consumer.address}, Ward {consumer.ward_number}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-2 text-slate-700">
             <Phone className="h-4 w-4 text-slate-400" />
-            <span>{consumer.phone ?? '—'}</span>
+            <span>{consumer.phone ?? '&mdash;'}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-2 text-slate-700">
             <Droplets className="h-4 w-4 text-slate-400" />
             <span className="capitalize">{consumer.connection_type} connection</span>
           </div>
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-2 text-slate-700">
             <User className="h-4 w-4 text-slate-400" />
-            <span>{consumer.citizenship_number ?? '—'}</span>
+            <span>{consumer.citizenship_number ?? '&mdash;'}</span>
           </div>
         </div>
       </div>
 
+      {/* Meter Information */}
       {meter && (
-        <div className="card">
-          <div className="card-header">
-            <h2 className="flex items-center gap-2 text-sm font-bold">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-100 px-5 py-3.5">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <Gauge className="h-4 w-4 text-emerald-600" />
-              Meter information
+              Meter Information
             </h2>
           </div>
-          <div className="card-body grid gap-3 sm:grid-cols-2 text-sm">
+          <div className="grid gap-4 p-5 sm:grid-cols-2 text-sm">
             <div>
-              <p className="text-xs font-bold uppercase text-slate-500">Meter number</p>
-              <p className="font-mono font-semibold">{meter.meter_number}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Meter Number</p>
+              <p className="mt-0.5 font-mono font-bold text-slate-800">{meter.meter_number}</p>
             </div>
             <div>
-              <p className="text-xs font-bold uppercase text-slate-500">Type</p>
-              <p className="capitalize">{meter.meter_type}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Meter Size</p>
+              <p className="mt-0.5 text-slate-800">15 mm</p>
             </div>
             <div>
-              <p className="text-xs font-bold uppercase text-slate-500">Previous reading</p>
-              <p className="text-2xl font-bold text-emerald-700">{previousValue}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Meter Status</p>
+              <p className="mt-0.5">
+                <StatusBadge status={meter.status} />
+              </p>
             </div>
             <div>
-              <p className="text-xs font-bold uppercase text-slate-500">Last read date</p>
-              <p>{meter.last_reading_date ?? '—'}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Installation Date</p>
+              <p className="mt-0.5 text-slate-800">{meter.installation_date ?? '&mdash;'}</p>
             </div>
           </div>
-          {lastReading && (
-            <div className="border-t border-slate-100 bg-slate-50 px-5 py-3 text-xs text-slate-600">
-              Last visit: {lastReading.reading_date} — recorded {lastReading.consumption} units (
-              {lastReading.previous_reading} → {lastReading.current_reading})
-            </div>
-          )}
         </div>
       )}
 
+      {/* Billing Information */}
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-100 px-5 py-3.5">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <CreditCard className="h-4 w-4 text-emerald-600" />
+            Billing Information
+          </h2>
+        </div>
+        <div className="grid gap-4 p-5 sm:grid-cols-3 text-sm">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Previous Reading</p>
+            <p className="mt-0.5 text-2xl font-bold text-slate-900">{billing?.previousReading ?? 0}</p>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Last Reading Date</p>
+            <p className="mt-0.5 text-slate-800">{billing?.lastReadingDate ?? '&mdash;'}</p>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Outstanding Due</p>
+            <p className="mt-0.5 text-2xl font-bold text-rose-600">Rs. {billing?.outstandingDue?.toLocaleString() ?? 0}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Action Buttons */}
       <div className="grid gap-3 sm:grid-cols-2">
         <Link to={`/meter-reader/reading/${encodeURIComponent(consumer.consumer_code)}`}>
           <Button variant="success" size="lg" className="w-full">
             <Gauge className="h-4 w-4" />
-            Enter meter reading
+            Take Reading
             <ArrowRight className="h-4 w-4" />
           </Button>
         </Link>
-        <Link to={`/meter-reader/reading/${encodeURIComponent(consumer.consumer_code)}`}>
+        <Link to={`/meter-reader/history?consumer=${encodeURIComponent(consumer.consumer_code)}`}>
           <Button variant="secondary" size="lg" className="w-full">
-            <Camera className="h-4 w-4" />
-            Reading + photo proof
+            <History className="h-4 w-4" />
+            Reading History
           </Button>
         </Link>
       </div>
 
-      <Link
-        to={`/meter-reader/reading/${encodeURIComponent(consumer.consumer_code)}?bill=1`}
-        className="block rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/50 p-4 text-center transition hover:bg-emerald-50"
-      >
-        <Receipt className="mx-auto h-6 w-6 text-emerald-700" />
-        <p className="mt-2 text-sm font-bold text-emerald-900">Reading + auto-generate bill</p>
-      </Link>
+      {/* Quick bill pay if outstanding */}
+      {billing && billing.outstandingDue > 0 && billing.lastBill && (
+        <Link
+          to={`/meter-reader/payments?bill=${billing.lastBill.id}`}
+          className="flex items-center justify-center gap-3 rounded-xl border-2 border-dashed border-rose-300 bg-rose-50/50 p-4 text-center transition hover:bg-rose-50"
+        >
+          <CreditCard className="h-5 w-5 text-rose-600" />
+          <p className="text-sm font-bold text-rose-900">
+            Outstanding: Rs. {billing.outstandingDue.toLocaleString()} &mdash; Collect Payment
+          </p>
+        </Link>
+      )}
     </div>
   )
 }
