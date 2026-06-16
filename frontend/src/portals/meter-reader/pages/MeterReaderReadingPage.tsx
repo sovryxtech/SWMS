@@ -51,6 +51,7 @@ import { formatDisplayDate, formatDisplayTime } from "../utils/thermalPrint";
 import type { PendingFieldReading } from "@/mocks/meterReaderStore";
 import type { Payment } from "@/types";
 import { printReceipt, formatReceiptDate, formatReceiptTime, type ReceiptData } from '@/components/shared/ReceiptPrinter'
+import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared'
 
 /* ─── constants ─────────────────────────────────────────────────── */
 const RATE_PER_UNIT = 8;
@@ -113,9 +114,28 @@ const PAYMENT_METHODS = [
 type Step = "reading" | "bill" | "payment" | "receipt";
 type ReadingAlert = "high" | "leak" | null;
 
-/* ─── No local print functions needed - using centralized ReceiptPrinter ── */
-
-/* ─── No local print functions needed - using centralized ReceiptPrinter ── */
+/* ─── popupPrint helper for UnifiedBillDocument preview printing ── */
+function popupPrint(elementId: string) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  const w = window.open("", "_blank", "width=420,height=800");
+  if (!w) return;
+  w.document.write(
+    '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt</title>' +
+      "<style>@page{size:80mm auto;margin:0}" +
+      "*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-sizing:border-box}" +
+      "html,body{margin:0;padding:0;background:#fff}" +
+      "body>*{width:100%!important;max-width:100%!important}" +
+      "body>*>*{width:100%!important;max-width:100%!important}</style></head>" +
+      `<body>${el.outerHTML}</body></html>`,
+  );
+  w.document.close();
+  setTimeout(() => {
+    w.focus();
+    w.print();
+    w.close();
+  }, 400);
+}
 
 /* ─── step progress bar ──────────────────────────────────────────── */
 const STEPS: Step[] = ["reading", "bill", "payment", "receipt"];
