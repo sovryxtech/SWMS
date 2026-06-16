@@ -157,8 +157,10 @@ export default function ConsumerBillViewPage() {
   <title>Receipt</title>
   <style>
     @page { size: 80mm auto; margin: 0; }
-    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: #fff; }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body { margin: 0; padding: 0; background: #fff; width: 80mm; max-width: 80mm; }
+    body { width: 80mm; max-width: 80mm; }
+    body > * { width: 80mm !important; max-width: 80mm !important; }
   </style>
 </head>
 <body>${el.outerHTML}</body>

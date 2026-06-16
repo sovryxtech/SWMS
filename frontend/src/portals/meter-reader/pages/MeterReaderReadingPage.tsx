@@ -122,11 +122,13 @@ function popupPrint(elementId: string) {
   if (!w) return;
   w.document.write(
     '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt</title>' +
-      "<style>@page{size:80mm auto;margin:0}" +
-      "*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-sizing:border-box}" +
-      "html,body{margin:0;padding:0;background:#fff}" +
-      "body>*{width:100%!important;max-width:100%!important}" +
-      "body>*>*{width:100%!important;max-width:100%!important}</style></head>" +
+      '<style>' +
+      '@page { size: 80mm auto; margin: 0; }' +
+      '* { margin: 0; padding: 0; box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
+      'html, body { margin: 0; padding: 0; background: #fff; width: 80mm; max-width: 80mm; }' +
+      'body { width: 80mm; max-width: 80mm; }' +
+      'body > * { width: 80mm !important; max-width: 80mm !important; }' +
+      '</style></head>' +
       `<body>${el.outerHTML}</body></html>`,
   );
   w.document.close();
