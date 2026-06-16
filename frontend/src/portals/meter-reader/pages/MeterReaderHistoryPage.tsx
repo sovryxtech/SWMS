@@ -1,9 +1,43 @@
 import { useState, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CheckCircle2, Clock, Search } from 'lucide-react'
+import { CheckCircle2, Clock, Search, Eye, Download } from 'lucide-react'
 import { getMockReadings } from '@/mocks/mockData'
-import { getPendingReadings, getMeterReaderConsumers, getMeterByConsumerId } from '@/mocks/meterReaderStore'
+import { getPendingReadings, getMeterReaderConsumers, getMeterByConsumerId, getBillingInfo } from '@/mocks/meterReaderStore'
 import { StatusBadge } from '@/components/shared'
+import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared'
+
+/* ─── Constants for bill calculation ─────────────────────────────── */
+const RATE_PER_UNIT = 8
+const VAT_RATE = 0.1
+const MIN_CHARGE = 200
+const METER_RENT = 50
+const SVC_CHARGE = 50
+
+/* ─── Print helper for 80mm centered preview ─────────────────────── */
+function popupPrint(elementId: string) {
+  const el = document.getElementById(elementId)
+  if (!el) return
+  const w = window.open('', '_blank', 'width=420,height=800')
+  if (!w) return
+  w.document.write(
+    '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Bill</title>' +
+      '<style>' +
+      '@page { size: 80mm auto; margin: 0; }' +
+      '* { margin: 0; padding: 0; box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
+      'html, body { height: 100%; display: flex; justify-content: center; align-items: flex-start; margin: 0; padding: 20px; background: #f5f5f5; }' +
+      'body { width: 100%; max-width: 100%; }' +
+      'body > * { width: 80mm !important; max-width: 80mm !important; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }' +
+      '@media print { html, body { background: #fff; padding: 0; } body > * { box-shadow: none; } }' +
+      '</style></head>' +
+      `<body>${el.outerHTML}</body></html>`,
+  )
+  w.document.close()
+  setTimeout(() => {
+    w.focus()
+    w.print()
+    w.close()
+  }, 400)
+}
 
 export default function MeterReaderHistoryPage() {
   const [searchParams] = useSearchParams()
@@ -13,6 +47,7 @@ export default function MeterReaderHistoryPage() {
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState(new Date().toISOString().slice(0, 10))
   const [searchQuery, setSearchQuery] = useState(consumerFilter)
+  const [billPreviewData, setBillPreviewData] = useState<BillDocumentData | null>(null)
 
   const readings = getMockReadings()
   const pending = getPendingReadings()
@@ -40,6 +75,70 @@ export default function MeterReaderHistoryPage() {
     if (dateTo) items = items.filter((r) => r.reading_date <= dateTo)
     return items.sort((a, b) => b.reading_date.localeCompare(a.reading_date))
   }, [readings, searchQuery, dateFrom, dateTo, consumers])
+
+  /* ── Generate bill data for a reading ── */
+  const generateBillData = (reading: typeof readings[0]): BillDocumentData => {
+    const consumer = consumers.find((c) => c.id === reading.consumer_id)
+    const meter = getMeterByConsumerId(reading.consumer_id)
+    const billing = getBillingInfo(reading.consumer_id)
+
+    const consumption = reading.consumption
+    const consumptionCharge = consumption * RATE_PER_UNIT
+    const vatTax = Math.round((consumptionCharge + SVC_CHARGE + METER_RENT) * VAT_RATE)
+    const currentBill = MIN_CHARGE + consumptionCharge + SVC_CHARGE + METER_RENT + vatTax
+    const previousDue = billing?.outstandingDue ?? 0
+    const totalPayable = currentBill + previousDue
+
+    return {
+      docType: 'water_bill',
+      officeName: 'Water Supply Office',
+      municipalityName: consumer?.municipality ?? 'Sample Municipality',
+      billNumber: `BILL-${reading.id}`,
+      billDate: reading.reading_date,
+      dueDate: new Date(Date.now() + 15 * 86400_000).toISOString().slice(0, 10),
+      consumerId: consumer?.consumer_code ?? '',
+      consumerName: consumer?.name ?? '',
+      address: consumer?.address ?? '',
+      mobile: consumer?.phone ?? '',
+      ward: consumer?.ward_number ? `Ward ${consumer.ward_number}` : undefined,
+      meterNumber: meter?.meter_number ?? '—',
+      meterSize: '15mm',
+      previousReading: reading.previous_reading,
+      currentReading: reading.current_reading,
+      consumedUnits: consumption,
+      meterStatus: 'Normal',
+      minimumCharge: MIN_CHARGE,
+      consumptionCharge,
+      serviceCharge: SVC_CHARGE,
+      vatTax,
+      currentBill,
+      previousDue,
+      advanceAdjustment: 0,
+      totalPayable,
+      paymentStatus: 'UNPAID',
+      dueAmount: totalPayable,
+    }
+  }
+
+  /* ── Handle view bill ── */
+  const handleViewBill = (reading: typeof readings[0]) => {
+    const billData = generateBillData(reading)
+    setBillPreviewData(billData)
+    setTimeout(() => {
+      const el = document.getElementById('history-bill-preview')
+      if (el) popupPrint('history-bill-preview')
+    }, 100)
+  }
+
+  /* ── Handle download/print bill ── */
+  const handleDownloadBill = (reading: typeof readings[0]) => {
+    const billData = generateBillData(reading)
+    setBillPreviewData(billData)
+    setTimeout(() => {
+      const el = document.getElementById('history-bill-preview')
+      if (el) popupPrint('history-bill-preview')
+    }, 100)
+  }
 
   return (
     <div className="space-y-5">
@@ -97,6 +196,7 @@ export default function MeterReaderHistoryPage() {
                   <th>Current</th>
                   <th>Units</th>
                   <th>Remarks</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -116,10 +216,30 @@ export default function MeterReaderHistoryPage() {
                     <td className="text-xs text-slate-400 max-w-[120px] truncate">
                       {'remarks' in r ? (r as { remarks?: string }).remarks : '—'}
                     </td>
+                    <td>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => handleViewBill(r)}
+                          className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-sm"
+                          title="View Bill"
+                        >
+                          <Eye className="h-3.5 w-3.5 text-blue-500" />
+                          View
+                        </button>
+                        <button
+                          onClick={() => handleDownloadBill(r)}
+                          className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-sm"
+                          title="Download Bill"
+                        >
+                          <Download className="h-3.5 w-3.5 text-emerald-500" />
+                          Print
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
                 {!filteredSynced.length && (
-                  <tr><td colSpan={7} className="py-10 text-center text-sm text-slate-400">No readings found.</td></tr>
+                  <tr><td colSpan={8} className="py-10 text-center text-sm text-slate-400">No readings found.</td></tr>
                 )}
               </tbody>
             </table>
@@ -161,6 +281,17 @@ export default function MeterReaderHistoryPage() {
       <Link to="/meter-reader/sync" className="block text-center text-sm font-semibold text-emerald-600 hover:text-emerald-700">
         Open Sync Page &rarr;
       </Link>
+
+      {/* Hidden bill preview for printing */}
+      {billPreviewData && (
+        <div style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}>
+          <UnifiedBillDocument
+            data={billPreviewData}
+            id="history-bill-preview"
+            paperWidth="80mm"
+          />
+        </div>
+      )}
     </div>
   )
 }
