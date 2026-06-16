@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { AlertTriangle, Bell, CheckCircle2, Clock3, Plus, RefreshCw, UserCheck } from 'lucide-react'
 import {
   FilterSelect,
@@ -37,6 +38,7 @@ const priorityClass: Record<string, string> = {
 }
 
 export default function ComplaintsPage() {
+  const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('All Status')
   const [priority, setPriority] = useState('All Priority')
@@ -62,12 +64,12 @@ export default function ComplaintsPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <SectionHeader
         title="Complaint Triage"
         description="Prioritize service requests, assign field teams, and track resolution status."
         actions={
-          <Button variant="primary" size="sm">
+          <Button variant="primary" size="sm" onClick={() => navigate('/add-complaint')}>
             <Plus className="h-4 w-4" /> New Complaint
           </Button>
         }

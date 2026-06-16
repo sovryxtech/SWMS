@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
+import { Footer } from "./Footer";
 
 export function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -35,9 +36,10 @@ export function DashboardLayout() {
         className="min-h-screen pt-[64px] transition-all duration-300"
         style={{ marginLeft: contentMargin, backgroundColor: "#F7F9FC" }}
       >
-        <div className="p-6 md:p-8 lg:p-10">
+        <div className="p-5 md:p-6 lg:p-7">
           <Outlet />
         </div>
+        <Footer />
       </main>
     </div>
   );

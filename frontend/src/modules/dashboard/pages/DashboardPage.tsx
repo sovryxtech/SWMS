@@ -269,7 +269,7 @@ const systemOverview = [
 
 export default function DashboardPage() {
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* ── Date / filter row ─────────────────────────────────────── */}
       <div className="flex items-center justify-end gap-2">
         <button
@@ -289,34 +289,35 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Stat cards ────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6 items-stretch">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6 items-stretch">
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="flex h-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+            className="flex h-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
           >
-            <div className="mb-3 flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5">
               <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${stat.iconBg}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${stat.iconBg}`}
               >
                 <stat.icon className={`h-5 w-5 ${stat.iconColor}`} />
               </div>
-              <p className="text-xs font-medium leading-tight text-slate-500">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">
                 {stat.label}
               </p>
             </div>
-            <p className="text-xl font-bold text-slate-900">{stat.value}</p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-1">
-              {stat.trend && stat.trendUp && (
-                <>
+            <p className="mt-4 text-2xl font-semibold text-slate-900">{stat.value}</p>
+            {stat.trend && (
+              <div className="mt-3 inline-flex items-center gap-1 rounded-full bg-slate-50 px-2 py-1">
+                {stat.trendUp ? (
                   <TrendingUp className="h-3 w-3 text-emerald-500" />
-                  <span className="text-xs font-semibold text-emerald-600">
-                    {stat.trend}
-                  </span>
-                </>
-              )}
-              <span className="text-xs text-slate-500">{stat.sub}</span>
-            </div>
+                ) : (
+                  <TrendingUp className="h-3 w-3 text-rose-500 rotate-180" />
+                )}
+                <span className={`text-xs font-semibold ${stat.trendUp ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  {stat.trend}
+                </span>
+              </div>
+            )}
           </div>
         ))}
       </div>

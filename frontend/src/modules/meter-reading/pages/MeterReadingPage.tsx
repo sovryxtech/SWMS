@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { CalendarClock, Download, Gauge, Plus, RefreshCw, Repeat2, Upload, Wrench, XCircle, CheckCircle2 } from 'lucide-react'
 import {
   FilterSelect,
@@ -38,6 +39,7 @@ const meters: MeterRow[] = [
 ]
 
 export default function MeterReadingPage() {
+  const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('All Status')
   const [type, setType] = useState('All Type')
@@ -63,20 +65,14 @@ export default function MeterReadingPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <SectionHeader
         title="Meter Fleet"
         description="Track installed meters, calibration workload, and replacement planning."
         actions={
           <>
-            <Button variant="primary" size="sm">
+            <Button variant="primary" size="sm" onClick={() => navigate('/add-meter')}>
               <Plus className="h-4 w-4" /> Add Meter
-            </Button>
-            <Button variant="secondary" size="sm">
-              <Upload className="h-4 w-4" /> Import
-            </Button>
-            <Button variant="secondary" size="sm">
-              <Download className="h-4 w-4" /> Export
             </Button>
           </>
         }

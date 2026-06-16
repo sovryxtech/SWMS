@@ -11,12 +11,16 @@ import AdminLoginPage from '@/portals/admin/pages/AdminLoginPage'
 import DashboardPage from '@/modules/dashboard/pages/DashboardPage'
 import ConsumersPage from '@/modules/consumers/pages/ConsumersPage'
 import AddConsumerPage from '@/modules/consumers/pages/AddConsumerPage'
+import AddMeterPage from '@/modules/consumers/pages/AddMeterPage'
 import ConsumerDetailsPage from '@/modules/consumers/pages/ConsumerDetailsPage'
 import BillingPage from '@/modules/billing/pages/BillingPage'
 import PaymentsPage from '@/modules/payments/pages/PaymentsPage'
 import MeterReadingPage from '@/modules/meter-reading/pages/MeterReadingPage'
 import ComplaintsPage from '@/modules/complaints/pages/ComplaintsPage'
+import AddComplaintPage from '@/modules/complaints/pages/AddComplaintPage'
 import InventoryPage from '@/modules/inventory/pages/InventoryPage'
+import AddInventoryPage from '@/modules/inventory/pages/AddInventoryPage'
+import StockOutPage from '@/modules/inventory/pages/StockOutPage'
 import EmployeesPage from '@/modules/employees/pages/EmployeesPage'
 import EmployeeCreatePage from '@/modules/employees/pages/EmployeeCreatePage'
 import RolesPage from '@/modules/roles-permissions/pages/RolesPage'
@@ -43,11 +47,7 @@ import MeterReaderConsumerPage from '@/portals/meter-reader/pages/MeterReaderCon
 import MeterReaderReadingPage from '@/portals/meter-reader/pages/MeterReaderReadingPage'
 import MeterReaderSyncPage from '@/portals/meter-reader/pages/MeterReaderSyncPage'
 import MeterReaderHistoryPage from '@/portals/meter-reader/pages/MeterReaderHistoryPage'
-<<<<<<< HEAD
 // AgentationLoader is exported as a named export from the shared index
-=======
-import { AgentationLoader } from '@/components/shared'
->>>>>>> 2356533866e6252e0dc2e06ff595f2aaec7d474a
 
 export function AppRouter() {
   return (
@@ -127,11 +127,15 @@ export function AppRouter() {
           <Route path="/consumers" element={<ConsumersPage />} />
           <Route path="/consumers/:id" element={<ConsumerDetailsPage />} />
           <Route path="/add-consumer" element={<AddConsumerPage />} />
+          <Route path="/add-meter" element={<AddMeterPage />} />
           <Route path="/billing" element={<BillingPage />} />
           <Route path="/payments" element={<PaymentsPage />} />
           <Route path="/meter-reading" element={<MeterReadingPage />} />
           <Route path="/complaints" element={<ComplaintsPage />} />
+          <Route path="/add-complaint" element={<AddComplaintPage />} />
           <Route path="/inventory" element={<InventoryPage />} />
+          <Route path="/add-inventory" element={<AddInventoryPage />} />
+          <Route path="/stock-out" element={<StockOutPage />} />
           <Route path="/gis" element={<GisPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/employees" element={<EmployeesPage />} />

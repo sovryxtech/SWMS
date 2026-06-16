@@ -213,7 +213,7 @@ export default function ConsumerRegisterPage() {
             </ul>
 
             <button
-              onClick={() => navigate('/consumer/register/new')}
+              onClick={() => navigate('/consumer/register/form')}
               style={{
                 marginTop: 'auto',
                 display: 'flex',

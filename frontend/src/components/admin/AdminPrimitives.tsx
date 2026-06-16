@@ -23,10 +23,10 @@ interface SectionHeaderProps {
 
 export function SectionHeader({ title, description, actions }: SectionHeaderProps) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-        {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
+        <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+        {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -43,15 +43,15 @@ interface MetricCardProps {
 
 export function MetricCard({ label, value, helper, icon: Icon, tone = 'blue' }: MetricCardProps) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow-md">
-      <div className="flex items-start justify-between gap-3">
+    <div className="rounded-lg border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-slate-300 hover:shadow-md">
+      <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0">
           <p className="text-xs font-medium text-slate-500">{label}</p>
-          <p className="mt-2 truncate text-2xl font-bold text-slate-900">{value}</p>
-          {helper && <div className="mt-2 text-xs text-slate-500">{helper}</div>}
+          <p className="mt-1.5 truncate text-xl font-bold text-slate-900">{value}</p>
+          {helper && <div className="mt-1.5 text-xs text-slate-500">{helper}</div>}
         </div>
-        <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-1', toneClasses[tone])}>
-          <Icon className="h-5 w-5" />
+        <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1', toneClasses[tone])}>
+          <Icon className="h-4 w-4" />
         </div>
       </div>
     </div>
@@ -73,23 +73,23 @@ export function Panel({ title, description, actions, children, footer, className
   return (
     <section className={cn('overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm', className)}>
       {hasHeader && (
-        <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2.5 border-b border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             {title && <h3 className="text-sm font-semibold text-slate-900">{title}</h3>}
-            {description && <p className="mt-1 text-xs text-slate-500">{description}</p>}
+            {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
       )}
       {children}
-      {footer && <div className="border-t border-slate-100 bg-white px-5 py-3">{footer}</div>}
+      {footer && <div className="border-t border-slate-100 bg-white px-4 py-2.5">{footer}</div>}
     </section>
   )
 }
 
 export function Toolbar({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('flex flex-col gap-3 border-b border-slate-100 bg-slate-50/80 px-5 py-4 lg:flex-row lg:items-center', className)}>
+    <div className={cn('flex flex-col gap-2.5 border-b border-slate-100 bg-slate-50/80 px-4 py-3 lg:flex-row lg:items-center', className)}>
       {children}
     </div>
   )
@@ -110,7 +110,7 @@ export function SearchBox({ value, onChange, placeholder, className }: SearchBox
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-3 focus:ring-blue-100"
+        className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-3 focus:ring-blue-100"
         type="search"
       />
     </div>
@@ -132,7 +132,7 @@ export function FilterSelect({ label, value, options, onChange, className }: Fil
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-3 focus:ring-blue-100"
+        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-3 focus:ring-blue-100"
       >
         {options.map((option) => (
           <option key={option} value={option}>

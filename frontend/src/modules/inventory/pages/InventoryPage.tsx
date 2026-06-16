@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { AlertTriangle, Download, Package, Plus, RefreshCw, TrendingDown, Upload, Warehouse } from 'lucide-react'
 import {
   FilterSelect,
@@ -11,7 +12,7 @@ import {
   TableFooter,
   Toolbar,
 } from '@/components/admin'
-import { Button } from '@/components/ui'
+import { Button, Dropdown } from '@/components/ui'
 import { DataTable } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
 import { useQuery } from '@/hooks'
@@ -20,13 +21,23 @@ import { endpoints } from '@/services/endpoints'
 
 interface InventoryItem {
   id: number
+  item_code?: string
+  sku?: string
   name: string
-  sku: string
+  category: string
   quantity: number
   unit: string
-  category: string
   reorder_level?: number
+  min_quantity?: number
+  unit_price?: number
+  unit_cost?: number
   stock_value?: number
+  total_cost?: number
+  supplier?: string
+  purchase_date?: string
+  stock_location?: string
+  remarks?: string
+  description?: string
   last_updated?: string
   status?: string
 }
@@ -42,14 +53,14 @@ interface AssetRow {
 }
 
 const fallbackInventory: InventoryItem[] = [
-  { id: 1, sku: 'PIPE-15-PPR', name: '15mm PPR Pipe', category: 'Pipe', quantity: 12, unit: 'mtr', reorder_level: 25, stock_value: 9600, last_updated: 'May 24, 2024', status: 'low_stock' },
-  { id: 2, sku: 'VALVE-20-GI', name: '20mm Valve', category: 'Valve', quantity: 5, unit: 'pcs', reorder_level: 18, stock_value: 7500, last_updated: 'May 24, 2024', status: 'low_stock' },
-  { id: 3, sku: 'MTR-15-DOM', name: 'Water Meter 15mm', category: 'Meter', quantity: 3, unit: 'pcs', reorder_level: 20, stock_value: 13500, last_updated: 'May 23, 2024', status: 'low_stock' },
-  { id: 4, sku: 'PIPE-25-PPR', name: 'PPR Pipe 25mm', category: 'Pipe', quantity: 8, unit: 'mtr', reorder_level: 20, stock_value: 8800, last_updated: 'May 23, 2024', status: 'low_stock' },
-  { id: 5, sku: 'MTR-20-COM', name: 'Water Meter 20mm', category: 'Meter', quantity: 47, unit: 'pcs', reorder_level: 15, stock_value: 258500, last_updated: 'May 22, 2024', status: 'available' },
-  { id: 6, sku: 'CLAMP-15', name: 'Meter Clamp 15mm', category: 'Fitting', quantity: 84, unit: 'pcs', reorder_level: 30, stock_value: 16800, last_updated: 'May 22, 2024', status: 'available' },
-  { id: 7, sku: 'TAPE-PTFE', name: 'PTFE Tape', category: 'Consumable', quantity: 126, unit: 'roll', reorder_level: 40, stock_value: 6300, last_updated: 'May 21, 2024', status: 'available' },
-  { id: 8, sku: 'BOX-MTR', name: 'Meter Chamber Box', category: 'Fitting', quantity: 22, unit: 'pcs', reorder_level: 12, stock_value: 57200, last_updated: 'May 20, 2024', status: 'available' },
+  { id: 1, item_code: 'PIPE-15-PPR', sku: 'PIPE-15-PPR', name: '15mm PPR Pipe', category: 'Pipe', quantity: 12, unit: 'mtr', min_quantity: 25, unit_price: 800, supplier: 'Nepal Pipes Pvt. Ltd.', purchase_date: '2026-05-24', stock_location: 'Rack A-2', remarks: 'For Ward 1 extension' },
+  { id: 2, item_code: 'VALVE-20-GI', sku: 'VALVE-20-GI', name: '20mm Valve', category: 'Valve', quantity: 5, unit: 'pcs', min_quantity: 18, unit_price: 1500, supplier: 'Swastik Traders', purchase_date: '2026-05-24', stock_location: 'Shelf B-1', remarks: 'Heavy duty brass valves' },
+  { id: 3, item_code: 'MTR-15-DOM', sku: 'MTR-15-DOM', name: 'Water Meter 15mm', category: 'Meter', quantity: 3, unit: 'pcs', min_quantity: 20, unit_price: 4500, supplier: 'National Meters', purchase_date: '2026-05-23', stock_location: 'Central Room', remarks: 'Residential usage meters' },
+  { id: 4, item_code: 'PIPE-25-PPR', sku: 'PIPE-25-PPR', name: 'PPR Pipe 25mm', category: 'Pipe', quantity: 8, unit: 'mtr', min_quantity: 20, unit_price: 1100, supplier: 'Nepal Pipes Pvt. Ltd.', purchase_date: '2026-05-23', stock_location: 'Rack A-3', remarks: 'Main line joints' },
+  { id: 5, item_code: 'MTR-20-COM', sku: 'MTR-20-COM', name: 'Water Meter 20mm', category: 'Meter', quantity: 47, unit: 'pcs', min_quantity: 15, unit_price: 5500, supplier: 'National Meters', purchase_date: '2026-05-22', stock_location: 'Central Room', remarks: 'Commercial usage meters' },
+  { id: 6, item_code: 'CLAMP-15', sku: 'CLAMP-15', name: 'Meter Clamp 15mm', category: 'Fitting', quantity: 84, unit: 'pcs', min_quantity: 30, unit_price: 200, supplier: 'Swastik Traders', purchase_date: '2026-05-22', stock_location: 'Bin 4', remarks: 'Galvanized iron clamps' },
+  { id: 7, item_code: 'TAPE-PTFE', sku: 'TAPE-PTFE', name: 'PTFE Tape', category: 'Consumable', quantity: 126, unit: 'roll', min_quantity: 40, unit_price: 50, supplier: 'Hardware Junction', purchase_date: '2026-05-21', stock_location: 'Bin 12', remarks: 'Standard thread seal tape' },
+  { id: 8, item_code: 'BOX-MTR', sku: 'BOX-MTR', name: 'Meter Chamber Box', category: 'Fitting', quantity: 22, unit: 'pcs', min_quantity: 12, unit_price: 2600, supplier: 'Duraplast Industry', purchase_date: '2026-05-20', stock_location: 'Yard Yard 1', remarks: 'Outdoor protective boxes' },
 ]
 
 const fallbackAssets: AssetRow[] = [
@@ -60,6 +71,7 @@ const fallbackAssets: AssetRow[] = [
 ]
 
 export default function InventoryPage() {
+  const navigate = useNavigate()
   const [tab, setTab] = useState<'inventory' | 'assets'>('inventory')
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All Category')
@@ -69,8 +81,13 @@ export default function InventoryPage() {
     key: 'inventory-list',
     enabled: tab === 'inventory',
     fetcher: async () => {
-      const { data: res } = await api.get<{ data: InventoryItem[] }>(endpoints.inventory.list)
-      return res.data ?? []
+      try {
+        const { data: res } = await api.get<{ data: InventoryItem[] }>(endpoints.inventory.list)
+        return res.data ?? []
+      } catch (err) {
+        console.error(err)
+        return []
+      }
     },
   })
 
@@ -78,17 +95,45 @@ export default function InventoryPage() {
     key: 'assets-list',
     enabled: tab === 'assets',
     fetcher: async () => {
-      const { data: res } = await api.get<{ data: AssetRow[] }>(endpoints.inventory.assets)
-      return res.data ?? []
+      try {
+        const { data: res } = await api.get<{ data: AssetRow[] }>(endpoints.inventory.assets)
+        return res.data ?? []
+      } catch (err) {
+        console.error(err)
+        return []
+      }
     },
   })
 
-  const inventoryRows = inventory?.length ? inventory : fallbackInventory
+  // Load custom added items from localStorage for local persistence
+  const [localItems] = useState<InventoryItem[]>(() => {
+    try {
+      const saved = localStorage.getItem('swms_local_inventory')
+      return saved ? JSON.parse(saved) : []
+    } catch {
+      return []
+    }
+  })
+
+  const inventoryRows = [...(inventory?.length ? inventory : fallbackInventory), ...localItems]
   const assetRows = assets?.length ? assets : fallbackAssets
 
   const filteredInventory = inventoryRows.filter((item) => {
-    const itemStatus = item.status ?? (item.quantity <= (item.reorder_level ?? 10) ? 'low_stock' : 'available')
-    const matchesSearch = [item.sku, item.name, item.category].join(' ').toLowerCase().includes(search.toLowerCase())
+    const minQty = item.min_quantity ?? item.reorder_level ?? 10
+    const calculatedStatus = item.quantity === 0 ? 'out_of_stock' : (item.quantity <= minQty ? 'low_stock' : 'available')
+    const itemStatus = item.status ?? calculatedStatus
+
+    const matchesSearch = [
+      item.item_code,
+      item.sku,
+      item.name,
+      item.category,
+      item.supplier,
+      item.stock_location,
+      item.remarks,
+      item.description
+    ].filter(Boolean).join(' ').toLowerCase().includes(search.toLowerCase())
+
     const matchesCategory = category === 'All Category' || item.category === category
     const matchesStatus = status === 'All Status' || itemStatus === status.toLowerCase().replace(/\s+/g, '_')
 
@@ -109,23 +154,38 @@ export default function InventoryPage() {
     setStatus('All Status')
   }
 
-  const footerTotal = tab === 'inventory' ? 542 : 64
+  // Calculate dynamic KPIs from the merged inventory register
+  const totalStockItemsCount = inventoryRows.reduce((acc, curr) => acc + curr.quantity, 0)
+  const lowStockItemsCount = inventoryRows.filter((item) => {
+    const minQty = item.min_quantity ?? item.reorder_level ?? 10
+    return item.quantity <= minQty
+  }).length
+  const totalStockValue = inventoryRows.reduce((acc, curr) => acc + (curr.quantity * (curr.unit_price ?? curr.unit_cost ?? 0)), 0)
+
+  const footerTotal = tab === 'inventory' ? inventoryRows.length : assetRows.length
   const currentCount = tab === 'inventory' ? filteredInventory.length : filteredAssets.length
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <SectionHeader
         title="Inventory Control"
         description="Monitor stock levels, asset assignment, and low-stock replenishment."
         actions={
           <>
-            <Button variant="primary" size="sm">
-              <Plus className="h-4 w-4" /> Add Item
-            </Button>
-            <Button variant="secondary" size="sm">
-              <Download className="h-4 w-4" /> Stock In
-            </Button>
-            <Button variant="secondary" size="sm">
+            <Dropdown
+              label="Stock In"
+              icon={<Download className="h-4 w-4" />}
+              variant="secondary"
+              size="sm"
+              items={[
+                {
+                  label: 'Stock In Entry',
+                  icon: <Download className="h-4 w-4" />,
+                  onClick: () => navigate('/add-inventory'),
+                },
+              ]}
+            />
+            <Button variant="secondary" size="sm" onClick={() => navigate('/stock-out')}>
               <Upload className="h-4 w-4" /> Stock Out
             </Button>
           </>
@@ -133,11 +193,11 @@ export default function InventoryPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard label="Total Stock Items" value="542" icon={Package} tone="blue" />
-        <MetricCard label="Low Stock Items" value="15" icon={AlertTriangle} tone="rose" />
-        <MetricCard label="Stock Value" value="Rs. 42,80,500" icon={Warehouse} tone="emerald" />
+        <MetricCard label="Total Stock Items" value={totalStockItemsCount.toLocaleString()} icon={Package} tone="blue" />
+        <MetricCard label="Low Stock Items" value={lowStockItemsCount.toString()} icon={AlertTriangle} tone="rose" />
+        <MetricCard label="Stock Value" value={`Rs. ${totalStockValue.toLocaleString()}`} icon={Warehouse} tone="emerald" />
         <MetricCard label="Issued Assets" value="28" icon={Upload} tone="violet" />
-        <MetricCard label="Reorder Requests" value="9" icon={TrendingDown} tone="amber" />
+        <MetricCard label="Reorder Requests" value={lowStockItemsCount.toString()} icon={TrendingDown} tone="amber" />
       </div>
 
       <Panel
@@ -156,16 +216,16 @@ export default function InventoryPage() {
             ]}
           />
         }
-        footer={<TableFooter from={currentCount ? 1 : 0} to={currentCount} total={footerTotal} pages={tab === 'inventory' ? 68 : 8} />}
+        footer={<TableFooter from={currentCount ? 1 : 0} to={currentCount} total={footerTotal} pages={tab === 'inventory' ? Math.ceil(footerTotal / 15) : 8} />}
       >
         <Toolbar>
-          <SearchBox value={search} onChange={setSearch} placeholder={tab === 'inventory' ? 'Search by SKU, item or category...' : 'Search by asset, tag, assignee or location...'} />
+          <SearchBox value={search} onChange={setSearch} placeholder={tab === 'inventory' ? 'Search by ID, name, supplier, location...' : 'Search by asset, tag, assignee or location...'} />
           <FilterSelect
             value={category}
             onChange={setCategory}
-            options={tab === 'inventory' ? ['All Category', 'Pipe', 'Valve', 'Meter', 'Fitting', 'Consumable'] : ['All Category', 'Field Tool', 'Workshop', 'Device']}
+            options={tab === 'inventory' ? ['All Category', 'Pipe', 'Valve', 'Meter', 'Fitting', 'Consumable', 'Equipment', 'Tools', 'Office Supplies'] : ['All Category', 'Field Tool', 'Workshop', 'Device']}
           />
-          <FilterSelect value={status} onChange={setStatus} options={['All Status', 'Available', 'Low Stock', 'Issued']} />
+          <FilterSelect value={status} onChange={setStatus} options={tab === 'inventory' ? ['All Status', 'Available', 'Low Stock', 'Out Of Stock'] : ['All Status', 'Available', 'Low Stock', 'Issued']} />
           <Button variant="secondary" size="sm" onClick={resetFilters}>
             <RefreshCw className="h-4 w-4" /> Reset
           </Button>
@@ -177,33 +237,59 @@ export default function InventoryPage() {
             data={filteredInventory}
             keyField="id"
             columns={[
-              { key: 'sku', header: 'SKU' },
+              { 
+                key: 'item_code', 
+                header: 'Item ID',
+                render: (row) => row.item_code || row.sku || `INV-${row.id}`
+              },
               { key: 'name', header: 'Item Name' },
               { key: 'category', header: 'Category' },
+              { key: 'unit', header: 'Unit' },
               {
                 key: 'quantity',
-                header: 'Available',
+                header: 'Quantity',
                 render: (row) => (
                   <span className="font-semibold text-slate-900">
-                    {row.quantity} {row.unit}
+                    {row.quantity}
                   </span>
                 ),
               },
-              { key: 'reorder_level', header: 'Reorder Level', render: (row) => `${row.reorder_level ?? 10} ${row.unit}` },
-              { key: 'stock_value', header: 'Stock Value', render: (row) => `Rs. ${Number(row.stock_value ?? 0).toLocaleString()}` },
+              { 
+                key: 'unit_price', 
+                header: 'Unit Cost', 
+                render: (row) => `Rs. ${Number(row.unit_price ?? row.unit_cost ?? 0).toLocaleString()}` 
+              },
+              { 
+                key: 'total_cost', 
+                header: 'Total Cost', 
+                render: (row) => {
+                  const qty = row.quantity ?? 0
+                  const price = row.unit_price ?? row.unit_cost ?? 0
+                  const total = qty * price
+                  return `Rs. ${total.toLocaleString()}`
+                } 
+              },
+              { key: 'supplier', header: 'Supplier Name', render: (row) => row.supplier ?? '-' },
+              { key: 'purchase_date', header: 'Date of Purchase', render: (row) => row.purchase_date || row.last_updated || '-' },
+              { key: 'stock_location', header: 'Stock Location', render: (row) => row.stock_location ?? '-' },
               {
                 key: 'status',
-                header: 'Status',
-                render: (row) => <StatusBadge status={row.status ?? (row.quantity <= (row.reorder_level ?? 10) ? 'low_stock' : 'available')} />,
+                header: 'Stock Status',
+                render: (row) => {
+                  const minQty = row.min_quantity ?? row.reorder_level ?? 10
+                  const calculatedStatus = row.quantity === 0 ? 'out_of_stock' : (row.quantity <= minQty ? 'low_stock' : 'available')
+                  const finalStatus = row.status ?? calculatedStatus
+                  return <StatusBadge status={finalStatus} />
+                },
               },
-              { key: 'last_updated', header: 'Updated', render: (row) => row.last_updated ?? '-' },
+              { key: 'remarks', header: 'Remarks', render: (row) => row.remarks || row.description || '-' },
               {
                 key: 'action',
                 header: 'Action',
                 render: (row) => (
                   <RowActions
                     label={row.name}
-                    onView={() => window.alert(`View item ${row.name}`)}
+                    onView={() => window.alert(`Item details:\n\nID: ${row.item_code || row.sku || row.id}\nName: ${row.name}\nCategory: ${row.category}\nUnit: ${row.unit}\nQuantity: ${row.quantity}\nUnit Cost: Rs. ${row.unit_price ?? 0}\nTotal Cost: Rs. ${(row.quantity * (row.unit_price ?? 0)).toLocaleString()}\nSupplier: ${row.supplier ?? '-'}\nDate of Purchase: ${row.purchase_date ?? '-'}\nStock Location: ${row.stock_location ?? '-'}\nRemarks: ${row.remarks ?? '-'}`)}
                     onEdit={() => window.alert(`Edit item ${row.name}`)}
                     onDelete={() => window.confirm(`Delete item ${row.name}?`) && window.alert('Delete action is not implemented.')}
                   />

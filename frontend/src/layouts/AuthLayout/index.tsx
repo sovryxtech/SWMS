@@ -222,7 +222,23 @@ export function AuthLayout() {
       }}>
 
         {/* ── Form — centered, no wrapper div, no scroll ── */}
-        <Outlet />
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
+          <Outlet />
+        </div>
+
+        {/* ── Footer ── */}
+        <div style={{
+          paddingTop: 20,
+          paddingBottom: 20,
+          borderTop: '1px solid #E2E8F0',
+          textAlign: 'center',
+          fontSize: 13,
+          color: '#64748B',
+        }}>
+          <p style={{ margin: 0 }}>
+            © 2026 Sovryxtech Company. All rights reserved.
+          </p>
+        </div>
       </main>
     </div>
   )

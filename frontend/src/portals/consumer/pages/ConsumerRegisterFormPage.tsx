@@ -3,8 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '@/hooks'
 import { register, clearError, getRedirectPath } from '@/store/authSlice'
-import { Button } from '@/components/ui'
-import { Input } from '@/components/ui'
+import { Button, Card, CardContent, CardHeader, Input } from '@/components/ui'
 
 export default function ConsumerRegisterFormPage() {
   const dispatch = useAppDispatch()
@@ -32,92 +31,101 @@ export default function ConsumerRegisterFormPage() {
     }
   }
 
+  const handleChange = (key: keyof typeof form, value: string) => {
+    setForm((prev) => ({ ...prev, [key]: value }))
+  }
+
   const field = (key: keyof typeof form, label: string) => (
-    <div key={key}>
-      <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-        {label}
-      </label>
-      <Input
-        type={key.includes('password') ? 'password' : key === 'email' ? 'email' : 'text'}
-        required
-        value={form[key]}
-        onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-      />
-    </div>
+    <Input
+      key={key}
+      id={key}
+      label={label}
+      type={key.includes('password') ? 'password' : key === 'email' ? 'email' : 'text'}
+      required
+      value={form[key]}
+      onChange={(e) => handleChange(key, e.target.value)}
+    />
   )
 
   return (
-    <div style={{ width: '100%', maxWidth: 560 }}>
-      <div
-        style={{
-          background: '#fff',
-          borderRadius: 24,
-          border: '1px solid #E2E8F0',
-          boxShadow: '0 10px 40px rgba(0,0,0,0.08)',
-          padding: '48px 48px',
-        }}
-      >
-        <Link
-          to="/consumer/register"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            fontSize: 13,
-            color: '#64748B',
-            textDecoration: 'none',
-            marginBottom: 28,
-            fontWeight: 500,
-          }}
-        >
-          <ArrowLeft size={14} />
-          Back to registration type
-        </Link>
-
-        <h1 style={{ fontSize: 24, fontWeight: 800, color: '#0F172A' }}>Create consumer account</h1>
-        <p style={{ fontSize: 13, color: '#64748B', marginTop: 6 }}>
-          Register for a new water connection account.
-        </p>
-
-        <form onSubmit={handleSubmit} style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {error && (
-            <div
-              style={{
-                background: '#FEF2F2',
-                border: '1px solid #FECACA',
-                borderRadius: 10,
-                padding: '10px 14px',
-                fontSize: 13,
-                color: '#B91C1C',
-              }}
+    <div className="w-full max-w-3xl">
+      <Card className="border-none bg-transparent shadow-none">
+        <CardContent className="space-y-8 p-0">
+          <div className="flex flex-col gap-4 rounded-3xl bg-white p-8 shadow-lg">
+            <Link
+              to="/consumer/register"
+              className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-900"
             >
-              {error}
+              <ArrowLeft size={16} />
+              Back to registration type
+            </Link>
+
+            <div className="space-y-2">
+              <h1 className="text-3xl font-bold text-slate-900">Consumer registration</h1>
+              <p className="max-w-2xl text-sm text-slate-500">
+                Enter consumer details in the separate sections below.
+              </p>
             </div>
-          )}
-          {field('name', 'Full Name')}
-          {field('email', 'Email Address')}
-          {field('phone', 'Phone Number')}
-          {field('password', 'Password')}
-          {field('password_confirmation', 'Confirm Password')}
-          {field('address', 'Address')}
-          {field('ward_number', 'Ward Number')}
-          {field('municipality', 'Municipality')}
-          {field('district', 'District')}
-          <Button type="submit" variant="primary" size="lg" className="w-full" loading={loading}>
-            Register
-          </Button>
-        </form>
 
-        <p style={{ textAlign: 'center', fontSize: 13, color: '#64748B', marginTop: 20 }}>
-          Already registered?{' '}
-          <Link to="/consumer/login" style={{ fontWeight: 600, color: '#2563EB', textDecoration: 'none' }}>
-            Sign in
-          </Link>
-        </p>
-      </div>
+            {error && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                {error}
+              </div>
+            )}
 
-      <div style={{ textAlign: 'center', marginTop: 24, fontSize: 12, color: '#94A3B8' }}>
-        <p>© 2026 Sovryxtech Company. All rights reserved.</p>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <Card className="overflow-hidden rounded-3xl border border-slate-200 bg-slate-50">
+                <CardHeader className="bg-white px-6 py-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
+                      Consumer details
+                    </p>
+                    <h2 className="mt-2 text-lg font-semibold text-slate-900">Personal information</h2>
+                  </div>
+                </CardHeader>
+                <CardContent className="grid gap-4 px-6 py-5 sm:grid-cols-2">
+                  {field('name', 'Full Name')}
+                  {field('phone', 'Phone Number')}
+                  {field('email', 'Email Address')}
+                  {field('password', 'Password')}
+                  {field('password_confirmation', 'Confirm Password')}
+                </CardContent>
+              </Card>
+
+              <Card className="overflow-hidden rounded-3xl border border-slate-200 bg-slate-50">
+                <CardHeader className="bg-white px-6 py-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
+                      Connection details
+                    </p>
+                    <h2 className="mt-2 text-lg font-semibold text-slate-900">Address details</h2>
+                  </div>
+                </CardHeader>
+                <CardContent className="grid gap-4 px-6 py-5 sm:grid-cols-2">
+                  {field('district', 'District')}
+                  {field('municipality', 'Municipality')}
+                  {field('ward_number', 'Ward Number')}
+                  {field('address', 'Street Address')}
+                </CardContent>
+              </Card>
+
+              <Button type="submit" variant="primary" size="lg" className="w-full" loading={loading}>
+                Register
+              </Button>
+            </form>
+
+            <p className="text-center text-sm text-slate-500">
+              Already registered?{' '}
+              <Link to="/consumer/login" className="font-semibold text-blue-600 hover:text-blue-700">
+                Sign in
+              </Link>
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="mt-8 text-center text-xs text-slate-400">
+        © 2026 Sovryxtech Company. All rights reserved.
       </div>
     </div>
   )
