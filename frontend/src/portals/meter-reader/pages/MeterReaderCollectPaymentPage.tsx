@@ -38,9 +38,10 @@ function popupPrint(elementId: string) {
       '<style>' +
       '@page { size: 80mm auto; margin: 0; }' +
       '* { margin: 0; padding: 0; box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
-      'html, body { margin: 0; padding: 0; background: #fff; width: 80mm; max-width: 80mm; }' +
-      'body { width: 80mm; max-width: 80mm; }' +
-      'body > * { width: 80mm !important; max-width: 80mm !important; }' +
+      'html, body { height: 100%; display: flex; justify-content: center; align-items: flex-start; margin: 0; padding: 20px; background: #f5f5f5; }' +
+      'body { width: 100%; max-width: 100%; }' +
+      'body > * { width: 80mm !important; max-width: 80mm !important; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }' +
+      '@media print { html, body { background: #fff; padding: 0; } body > * { box-shadow: none; } }' +
       '</style></head>' +
       `<body>${el.outerHTML}</body></html>`,
   );
