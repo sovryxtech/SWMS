@@ -215,9 +215,11 @@ export function RowActions({ label = 'record', onView, onEdit, onDelete }: RowAc
       <IconButton label={label.startsWith('View ') ? label : `View ${itemLabel}`} onClick={onView}>
         <Eye className="h-4 w-4" />
       </IconButton>
-      <IconButton label={`Edit ${itemLabel}`} onClick={onEdit}>
-        <Pencil className="h-4 w-4" />
-      </IconButton>
+      {onEdit && (
+        <IconButton label={`Edit ${itemLabel}`} onClick={onEdit}>
+          <Pencil className="h-4 w-4" />
+        </IconButton>
+      )}
       <IconButton
         label={`Delete ${itemLabel}`}
         onClick={onDelete}

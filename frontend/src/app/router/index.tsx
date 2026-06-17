@@ -1,36 +1,5 @@
-<<<<<<< HEAD
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { AgentationLoader, RoleRoute } from '@/components/shared'
-import { DashboardLayout } from '@/layouts/DashboardLayout'
-import { AuthLayout } from '@/layouts/AuthLayout'
-import { ConsumerPortalLayout } from '@/portals/consumer/layout/ConsumerPortalLayout'
-import { MeterReaderLayout } from '@/portals/meter-reader/layout/MeterReaderLayout'
-import { ADMIN_ROLES, METER_READER_ROLES, CONSUMER_ROLES } from '@/utils/roles'
-
-import LandingPage from '@/pages/LandingPage'
-import AdminLoginPage from '@/portals/admin/pages/AdminLoginPage'
-import DashboardPage from '@/modules/dashboard/pages/DashboardPage'
-import ConsumersPage from '@/modules/consumers/pages/ConsumersPage'
-import AddConsumerPage from '@/modules/consumers/pages/AddConsumerPage'
-import AddMeterPage from '@/modules/consumers/pages/AddMeterPage'
-import ConsumerDetailsPage from '@/modules/consumers/pages/ConsumerDetailsPage'
-import BillingPage from '@/modules/billing/pages/BillingPage'
-import PaymentsPage from '@/modules/payments/pages/PaymentsPage'
-import MeterReadingPage from '@/modules/meter-reading/pages/MeterReadingPage'
-import ComplaintsPage from '@/modules/complaints/pages/ComplaintsPage'
-import AddComplaintPage from '@/modules/complaints/pages/AddComplaintPage'
-import InventoryPage from '@/modules/inventory/pages/InventoryPage'
-import AddInventoryPage from '@/modules/inventory/pages/AddInventoryPage'
-import StockOutPage from '@/modules/inventory/pages/StockOutPage'
-import EmployeesPage from '@/modules/employees/pages/EmployeesPage'
-import EmployeeCreatePage from '@/modules/employees/pages/EmployeeCreatePage'
-import RolesPage from '@/modules/roles-permissions/pages/RolesPage'
-import ReportsPage from '@/modules/reports/pages/ReportsPage'
-import SettingsPage from '@/modules/settings/pages/SettingsPage'
-import GisPage from '@/modules/gis/pages/GisPage'
-=======
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { RoleRoute } from "@/components/shared";
+import { AgentationLoader, RoleRoute } from "@/components/shared";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { AuthLayout } from "@/layouts/AuthLayout";
 import { ConsumerPortalLayout } from "@/portals/consumer/layout/ConsumerPortalLayout";
@@ -42,18 +11,26 @@ import AdminLoginPage from "@/portals/admin/pages/AdminLoginPage";
 import DashboardPage from "@/modules/dashboard/pages/DashboardPage";
 import ConsumersPage from "@/modules/consumers/pages/ConsumersPage";
 import AddConsumerPage from "@/modules/consumers/pages/AddConsumerPage";
+import AddMeterPage from "@/modules/consumers/pages/AddMeterPage";
+import ConsumerDetailsPage from "@/modules/consumers/pages/ConsumerDetailsPage";
 import BillingPage from "@/modules/billing/pages/BillingPage";
+import BillViewPage from "@/modules/billing/pages/BillViewPage";
+import GenerateBillPage from "@/modules/billing/pages/GenerateBillPage";
 import PaymentsPage from "@/modules/payments/pages/PaymentsPage";
+import CollectPaymentPage from "@/modules/payments/pages/CollectPaymentPage";
+import RecordPaymentPage from "@/modules/payments/pages/RecordPaymentPage";
 import MeterReadingPage from "@/modules/meter-reading/pages/MeterReadingPage";
 import ComplaintsPage from "@/modules/complaints/pages/ComplaintsPage";
+import AddComplaintPage from "@/modules/complaints/pages/AddComplaintPage";
 import InventoryPage from "@/modules/inventory/pages/InventoryPage";
+import AddInventoryPage from "@/modules/inventory/pages/AddInventoryPage";
+import StockOutPage from "@/modules/inventory/pages/StockOutPage";
 import EmployeesPage from "@/modules/employees/pages/EmployeesPage";
 import EmployeeCreatePage from "@/modules/employees/pages/EmployeeCreatePage";
 import RolesPage from "@/modules/roles-permissions/pages/RolesPage";
 import ReportsPage from "@/modules/reports/pages/ReportsPage";
 import SettingsPage from "@/modules/settings/pages/SettingsPage";
 import GisPage from "@/modules/gis/pages/GisPage";
->>>>>>> 5d92de1bc378f8a8d90e4952e112c12e862da95c
 
 import ConsumerLoginPage from "@/portals/consumer/pages/ConsumerLoginPage";
 import ConsumerRegisterPage from "@/portals/consumer/pages/ConsumerRegisterPage";
@@ -72,16 +49,6 @@ import ConsumerSettingsPage from "@/portals/consumer/pages/ConsumerSettingsPage"
 import ConsumerHelpPage from "@/portals/consumer/pages/ConsumerHelpPage";
 import ConsumerBillViewPage from "@/portals/consumer/pages/ConsumerBillViewPage";
 
-<<<<<<< HEAD
-import MeterReaderLoginPage from '@/portals/meter-reader/pages/MeterReaderLoginPage'
-import MeterReaderHomePage from '@/portals/meter-reader/pages/MeterReaderHomePage'
-import MeterReaderSearchPage from '@/portals/meter-reader/pages/MeterReaderSearchPage'
-import MeterReaderConsumerPage from '@/portals/meter-reader/pages/MeterReaderConsumerPage'
-import MeterReaderReadingPage from '@/portals/meter-reader/pages/MeterReaderReadingPage'
-import MeterReaderSyncPage from '@/portals/meter-reader/pages/MeterReaderSyncPage'
-import MeterReaderHistoryPage from '@/portals/meter-reader/pages/MeterReaderHistoryPage'
-// AgentationLoader is exported as a named export from the shared index
-=======
 import MeterReaderLoginPage from "@/portals/meter-reader/pages/MeterReaderLoginPage";
 import MeterReaderHomePage from "@/portals/meter-reader/pages/MeterReaderHomePage";
 import MeterReaderSearchPage from "@/portals/meter-reader/pages/MeterReaderSearchPage";
@@ -103,8 +70,6 @@ import MeterReaderTasksPage from "@/portals/meter-reader/pages/MeterReaderTasksP
 import MeterReaderSettingsPage from "@/portals/meter-reader/pages/MeterReaderSettingsPage";
 import MeterReaderHelpPage from "@/portals/meter-reader/pages/MeterReaderHelpPage";
 import MeterReaderEditProfilePage from "@/portals/meter-reader/pages/MeterReaderEditProfilePage";
-import { AgentationLoader } from "@/components/shared";
->>>>>>> 5d92de1bc378f8a8d90e4952e112c12e862da95c
 
 export function AppRouter() {
   return (
@@ -303,7 +268,11 @@ export function AppRouter() {
           <Route path="/add-consumer" element={<AddConsumerPage />} />
           <Route path="/add-meter" element={<AddMeterPage />} />
           <Route path="/billing" element={<BillingPage />} />
+          <Route path="/billing/generate" element={<GenerateBillPage />} />
+          <Route path="/billing/:id" element={<BillViewPage />} />
           <Route path="/payments" element={<PaymentsPage />} />
+          <Route path="/payments/record" element={<RecordPaymentPage />} />
+          <Route path="/payments/collect/:id" element={<CollectPaymentPage />} />
           <Route path="/meter-reading" element={<MeterReadingPage />} />
           <Route path="/complaints" element={<ComplaintsPage />} />
           <Route path="/add-complaint" element={<AddComplaintPage />} />

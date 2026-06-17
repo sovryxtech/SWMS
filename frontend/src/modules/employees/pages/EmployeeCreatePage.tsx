@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Shield, Upload, X, FileText, UserPlus, Info, ClipboardList, ChevronRight, Check } from 'lucide-react'
+import { Shield, Upload, X, FileText, UserPlus, Info, ClipboardList, ChevronRight, Check, Lock } from 'lucide-react'
 
 import api from '@/services/api'
 import { endpoints } from '@/services/endpoints'
@@ -52,6 +52,62 @@ const attendanceRecords = [
   'Needs Improvement (<85% Attendance)'
 ]
 
+// ── Permission definitions ────────────────────────────────────────────────────
+
+type PermAction = 'view' | 'edit' | 'delete'
+
+interface PermModule {
+  module: string
+  category: 'Admin Panel' | 'Meter Reader Portal'
+  actions: PermAction[]
+}
+
+const PERMISSION_MODULES: PermModule[] = [
+  // Admin Panel
+  { module: 'Dashboard',       category: 'Admin Panel',        actions: ['view'] },
+  { module: 'Consumers',       category: 'Admin Panel',        actions: ['view', 'edit', 'delete'] },
+  { module: 'Meter Management',category: 'Admin Panel',        actions: ['view', 'edit', 'delete'] },
+  { module: 'Payments',        category: 'Admin Panel',        actions: ['view', 'edit', 'delete'] },
+  { module: 'Billing',         category: 'Admin Panel',        actions: ['view', 'edit', 'delete'] },
+  { module: 'Complaints',      category: 'Admin Panel',        actions: ['view', 'edit', 'delete'] },
+  { module: 'Inventory',       category: 'Admin Panel',        actions: ['view', 'edit', 'delete'] },
+  { module: 'Employees',       category: 'Admin Panel',        actions: ['view', 'edit', 'delete'] },
+  { module: 'Reports',         category: 'Admin Panel',        actions: ['view'] },
+  { module: 'Settings',        category: 'Admin Panel',        actions: ['view', 'edit'] },
+  // Meter Reader Portal
+  { module: 'Take Reading',    category: 'Meter Reader Portal', actions: ['view', 'edit'] },
+  { module: 'Consumer List',   category: 'Meter Reader Portal', actions: ['view'] },
+  { module: 'Reading History', category: 'Meter Reader Portal', actions: ['view', 'delete'] },
+  { module: 'Payments',        category: 'Meter Reader Portal', actions: ['view', 'edit'] },
+  { module: 'Complaints',      category: 'Meter Reader Portal', actions: ['view', 'edit', 'delete'] },
+  { module: 'Sync Data',       category: 'Meter Reader Portal', actions: ['view', 'edit'] },
+  { module: 'Settings',        category: 'Meter Reader Portal', actions: ['view', 'edit'] },
+]
+
+const ROLE_PRESETS: Record<string, Record<string, PermAction[]>> = {
+  system_administrator: Object.fromEntries(PERMISSION_MODULES.map(m => [`${m.category}::${m.module}`, m.actions])),
+  billing_staff: Object.fromEntries(PERMISSION_MODULES.map(m => {
+    if (['Payments','Billing','Consumers','Dashboard','Reports'].includes(m.module) && m.category === 'Admin Panel')
+      return [`${m.category}::${m.module}`, m.actions]
+    return [`${m.category}::${m.module}`, []]
+  })),
+  meter_reader: Object.fromEntries(PERMISSION_MODULES.map(m => {
+    if (m.category === 'Meter Reader Portal') return [`${m.category}::${m.module}`, m.actions]
+    if (['Dashboard'].includes(m.module) && m.category === 'Admin Panel') return [`${m.category}::${m.module}`, ['view' as PermAction]]
+    return [`${m.category}::${m.module}`, []]
+  })),
+  accountant: Object.fromEntries(PERMISSION_MODULES.map(m => {
+    if (['Payments','Billing','Reports','Dashboard'].includes(m.module) && m.category === 'Admin Panel')
+      return [`${m.category}::${m.module}`, m.actions]
+    return [`${m.category}::${m.module}`, []]
+  })),
+  technician: Object.fromEntries(PERMISSION_MODULES.map(m => {
+    if (['Complaints','Inventory','Dashboard'].includes(m.module) && m.category === 'Admin Panel')
+      return [`${m.category}::${m.module}`, m.actions]
+    return [`${m.category}::${m.module}`, []]
+  })),
+}
+
 type FileItem = { name: string; size: string }
 
 export default function EmployeeCreatePage() {
@@ -88,6 +144,7 @@ export default function EmployeeCreatePage() {
     { title: 'Credentials', icon: Shield },
     { title: 'Additional Info', icon: FileText },
     { title: 'Documents', icon: Upload },
+    { title: 'Permissions', icon: Lock },
   ]
 
   const handleChange = (field: keyof typeof form, value: string) => {

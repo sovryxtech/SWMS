@@ -1,8 +1,8 @@
 import type { Bill, Consumer, Meter, MeterReading } from '@/types'
 import { getMockBills, getMockReadings, MOCK_CONSUMER } from './mockData'
 
-const STORAGE_METERS = 'swms_mock_meters'
-const STORAGE_CONSUMERS_MR = 'swms_mock_consumers_mr'
+const STORAGE_METERS = 'swms_mock_meters_v2'
+const STORAGE_CONSUMERS_MR = 'swms_mock_consumers_mr_v2'
 const STORAGE_PENDING = 'swms_mr_pending_sync'
 
 export interface FieldReadingPayload {
@@ -89,6 +89,63 @@ function seedConsumers(): Consumer[] {
       longitude: null,
       created_at: '2024-03-10T00:00:00Z',
     },
+    {
+      id: 5,
+      consumer_code: 'CNS-WARD3-045',
+      name: 'Bishnu Kumar Karki',
+      citizenship_number: '22334455667',
+      phone: '9851098765',
+      email: 'bishnu@example.com',
+      address: 'Ward 3, Shanti Nagar',
+      ward_number: '3',
+      municipality: 'Sample Municipality',
+      district: 'Kathmandu',
+      province: 'Bagmati',
+      connection_type: 'domestic',
+      connection_status: 'active',
+      connection_date: '2023-08-15',
+      latitude: null,
+      longitude: null,
+      created_at: '2023-08-15T00:00:00Z',
+    },
+    {
+      id: 6,
+      consumer_code: 'CNS-WARD5-077',
+      name: 'Maya Tamang',
+      citizenship_number: '33445566778',
+      phone: '9841567890',
+      email: null,
+      address: 'Ward 5, Riverside Road',
+      ward_number: '5',
+      municipality: 'Sample Municipality',
+      district: 'Kathmandu',
+      province: 'Bagmati',
+      connection_type: 'domestic',
+      connection_status: 'active',
+      connection_date: '2023-11-01',
+      latitude: null,
+      longitude: null,
+      created_at: '2023-11-01T00:00:00Z',
+    },
+    {
+      id: 7,
+      consumer_code: 'CNS-WARD6-091',
+      name: 'Ramesh Bahadur Magar',
+      citizenship_number: '44556677889',
+      phone: '9808123456',
+      email: null,
+      address: 'Ward 6, Upper Colony',
+      ward_number: '6',
+      municipality: 'Sample Municipality',
+      district: 'Kathmandu',
+      province: 'Bagmati',
+      connection_type: 'domestic',
+      connection_status: 'active',
+      connection_date: '2022-05-20',
+      latitude: null,
+      longitude: null,
+      created_at: '2022-05-20T00:00:00Z',
+    },
   ]
 }
 
@@ -136,6 +193,39 @@ function seedMeters(): Meter[] {
       current_reading: 42,
       installation_date: '2024-03-10',
       last_reading_date: '2025-04-20',
+      status: 'active',
+    },
+    {
+      id: 5,
+      meter_number: 'MTR-2023-0065',
+      consumer_id: 5,
+      meter_type: 'digital',
+      initial_reading: 0,
+      current_reading: 345,
+      installation_date: '2023-08-15',
+      last_reading_date: '2025-04-22',
+      status: 'active',
+    },
+    {
+      id: 6,
+      meter_number: 'MTR-2023-0099',
+      consumer_id: 6,
+      meter_type: 'digital',
+      initial_reading: 0,
+      current_reading: 79,
+      installation_date: '2023-11-01',
+      last_reading_date: '2025-04-25',
+      status: 'active',
+    },
+    {
+      id: 7,
+      meter_number: 'MTR-2022-0034',
+      consumer_id: 7,
+      meter_type: 'analog',
+      initial_reading: 0,
+      current_reading: 215,
+      installation_date: '2022-05-20',
+      last_reading_date: '2025-04-18',
       status: 'active',
     },
   ]
