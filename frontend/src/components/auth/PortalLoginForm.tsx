@@ -5,6 +5,8 @@ import { useAppDispatch, useAppSelector } from '@/hooks'
 import { login, clearError, getRedirectPath } from '@/store/authSlice'
 import { DEMO_CREDENTIALS } from '@/mocks/credentials'
 import type { PortalType } from '@/mocks/mockAuth'
+import swmsLogoFull from '@/assets/swms-logo-full.png'
+import swmsLogoIcon from '@/assets/swms-logo-icon.png'
 
 /*
   TARGET login card (from reference image):

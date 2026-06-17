@@ -3,8 +3,6 @@ import {
   Droplets,
   Gauge,
   Users,
-  ArrowRight,
-  Building2,
   Phone,
   Mail,
   MapPin,
@@ -12,47 +10,48 @@ import {
   Bell,
   Receipt,
   AlertTriangle,
-  FileText,
-  Download,
   CheckCircle2,
-  ChevronRight,
   Waves,
+  Settings,
+  BarChart3,
+  CreditCard,
+  UserPlus,
+  MessageSquare,
+  Home,
 } from 'lucide-react'
-import { Button } from '@/components/ui'
 import { DEMO_CREDENTIALS } from '@/mocks/credentials'
-
-const GOV_BLUE = '#003893'
-const GOV_BLUE_LIGHT = '#e8eef8'
+import swmsLogoFull from '@/assets/swms-logo-full.png'
+import swmsLogoIcon from '@/assets/swms-logo-icon.png'
 
 const portals = [
   {
     title: 'Meter Reader Portal',
-    desc: 'Field staff: capture readings, sync offline data, and view history.',
+    desc: 'Field staff: capture readings and sync data',
     icon: Gauge,
     login: '/meter-reader/login',
     cred: DEMO_CREDENTIALS.meterReader,
-    accent: 'border-[#003893]/30 bg-white',
-    iconBg: 'bg-[#0057b8]',
+    bgColor: 'bg-blue-600',
   },
   {
     title: 'Consumer Portal',
-    desc: 'Pay bills, view usage, submit complaints, and manage your account.',
+    desc: 'Pay bills, view usage, submit complaints',
     icon: Users,
     login: '/consumer/login',
     register: '/consumer/register',
     cred: DEMO_CREDENTIALS.consumer,
-    accent: 'border-[#003893]/30 bg-white',
-    iconBg: 'bg-[#003893]',
+    bgColor: 'bg-blue-700',
   },
 ]
 
-const quickServices = [
-  { icon: Receipt, label: 'Pay Water Bill', href: '/consumer/login' },
-  { icon: Users, label: 'Consumer Login', href: '/consumer/login' },
-  { icon: AlertTriangle, label: 'Submit Complaint', href: '/consumer/login' },
-  { icon: FileText, label: 'Bill Status', href: '/consumer/login' },
-  { icon: Download, label: 'Download Forms', href: '#' },
-  { icon: Phone, label: 'Emergency', href: 'tel:1660123456' },
+const serviceIcons = [
+  { icon: Receipt, label: 'Online Bill Payment', color: 'text-blue-600' },
+  { icon: CreditCard, label: 'Instant Payments', color: 'text-emerald-600' },
+  { icon: UserPlus, label: 'New Connection', color: 'text-purple-600' },
+  { icon: Settings, label: 'Account Management', color: 'text-orange-600' },
+  { icon: MessageSquare, label: 'Complaints', color: 'text-red-600' },
+  { icon: BarChart3, label: 'Usage Reports', color: 'text-cyan-600' },
+  { icon: Phone, label: 'Customer Support', color: 'text-green-600' },
+  { icon: Settings, label: 'Settings', color: 'text-slate-600' },
 ]
 
 const stats = [
@@ -64,22 +63,22 @@ const stats = [
 
 const notices = [
   {
-    date: '12 Jun 2025',
+    date: '2089-02-29',
     title: 'Scheduled maintenance — Ward 2 & 3',
     tag: 'Important',
-    desc: 'Supply may be interrupted on 15 June, 10:00 PM – 4:00 AM for pipeline work.',
+    desc: 'Supply may be interrupted on Jestha 1, 10:00 PM – 4:00 AM',
   },
   {
-    date: '08 Jun 2025',
+    date: '2089-02-25',
     title: 'Online bill payment now available',
-    tag: 'New',
-    desc: 'Pay through eSewa, Khalti, or Fonepay via the Consumer Portal.',
+    tag: 'Update',
+    desc: 'Pay through eSewa, Khalti, Fonepay via Consumer Portal',
   },
   {
-    date: '01 Jun 2025',
+    date: '2089-02-18',
     title: 'Updated tariff effective Shrawan 2082',
     tag: null,
-    desc: 'Please review the tariff document in the downloads section.',
+    desc: 'Please review the tariff document in downloads',
   },
 ]
 
@@ -94,132 +93,186 @@ const citizenServices = [
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white text-slate-800">
-      {/* Government top bar */}
-      <div className="text-white text-xs" style={{ background: GOV_BLUE }}>
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-          <div className="flex items-center gap-2">
-            <Building2 className="h-3.5 w-3.5 shrink-0" />
-            <span className="font-semibold">Government of Nepal</span>
-            <span className="hidden text-blue-200 sm:inline">|</span>
-            <span className="hidden text-blue-100 sm:inline">Ministry of Water Supply</span>
+    <div className="min-h-screen bg-white">
+      {/* Top navigation bar */}
+      <div className="bg-[#00235c] text-white text-xs">
+        <div className="mx-auto max-w-7xl px-4 py-2 flex items-center justify-between">
+          <div className="flex items-center gap-6">
+            <a href="#" className="hover:text-blue-200">Home</a>
+            <a href="#" className="hover:text-blue-200">About</a>
+            <a href="#" className="hover:text-blue-200">FAQ</a>
+            <a href="#" className="hover:text-blue-200">Services</a>
+            <a href="#" className="hover:text-blue-200">Feedback</a>
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-blue-100">
-            <span className="flex items-center gap-1">
-              <Clock className="h-3 w-3" /> Office: Sun–Fri 10:00 AM – 5:00 PM
-            </span>
-            <a href="tel:014567890" className="flex items-center gap-1 hover:text-white">
-              <Phone className="h-3 w-3" /> 01-4567890
-            </a>
+          <div className="flex items-center gap-4">
+            <span>English</span>
+            <span className="text-blue-300">Nepali</span>
+            <button className="hover:text-blue-200">A-</button>
+            <button className="hover:text-blue-200">A</button>
+            <button className="hover:text-blue-200">A+</button>
           </div>
         </div>
       </div>
 
-      {/* Main header */}
-      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link to="/" className="flex items-center gap-3">
-            <div
-              className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-blue-100 shadow-sm"
-              style={{ background: `linear-gradient(135deg, ${GOV_BLUE}, #0057b8)` }}
-            >
-              <Droplets className="h-6 w-6 text-white" />
+      {/* Header with logo and contact info */}
+      <header className="bg-white border-b border-slate-200">
+        <div className="mx-auto max-w-7xl px-4 py-4">
+          <div className="flex items-center justify-between">
+            {/* Logo and title */}
+            <Link to="/" className="flex items-center gap-3">
+              <img 
+                src={swmsLogoIcon} 
+                alt="SWMS Logo" 
+                className="h-16 w-16 object-contain"
+              />
+              <div>
+                <p className="text-sm font-bold text-blue-900 leading-tight">
+                  Sovryx Technologies
+                </p>
+                <p className="text-lg font-extrabold text-blue-700 leading-tight">
+                  Smart Water Management System
+                </p>
+                <p className="text-xs text-slate-500">Clean Water, Healthy Life</p>
+              </div>
+            </Link>
+
+            {/* Contact info */}
+            <div className="hidden lg:flex items-center gap-8">
+              <div className="flex items-center gap-2 text-sm">
+                <Phone className="h-5 w-5 text-blue-600" />
+                <div>
+                  <p className="text-xs text-slate-500">Phone No.</p>
+                  <p className="font-bold text-blue-900">01-1234567</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 text-sm">
+                <Mail className="h-5 w-5 text-blue-600" />
+                <div>
+                  <p className="text-xs text-slate-500">Email</p>
+                  <p className="font-bold text-blue-900">info@swms.gov.np</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 text-sm">
+                <Clock className="h-5 w-5 text-blue-600" />
+                <div>
+                  <p className="text-xs text-slate-500">Working Time</p>
+                  <p className="font-bold text-blue-900">Sun – Fri: 10:00 AM – 5:00 PM</p>
+                </div>
+              </div>
             </div>
-            <div>
-              <p className="text-sm font-extrabold leading-tight" style={{ color: GOV_BLUE }}>
-                Smart Water Management System
-              </p>
-              <p className="text-[11px] text-slate-500">Clean Water, Healthy Life</p>
-            </div>
-          </Link>
-          <nav className="hidden items-center gap-1 md:flex">
-            {['Home', 'Services', 'Notices', 'Portals', 'Contact'].map((item, i) => (
-              <a
-                key={item}
-                href={`#${item.toLowerCase()}`}
-                className={`rounded-md px-3 py-2 text-sm font-medium transition ${
-                  i === 0
-                    ? 'text-white'
-                    : 'text-slate-600 hover:bg-blue-50 hover:text-[#003893]'
-                }`}
-                style={i === 0 ? { background: GOV_BLUE } : undefined}
-              >
-                {item}
-              </a>
-            ))}
-          </nav>
-          <Link to="/consumer/login">
-            <Button variant="primary" size="sm" className="shadow-sm">
-              Consumer Login
-            </Button>
-          </Link>
+          </div>
         </div>
       </header>
 
-      {/* Hero */}
-      <section
-        id="home"
-        className="relative overflow-hidden border-b border-blue-100"
-        style={{ background: `linear-gradient(180deg, ${GOV_BLUE_LIGHT} 0%, #ffffff 70%)` }}
-      >
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-2">
-            <div>
-              <span
-                className="inline-flex items-center gap-2 rounded-full border border-blue-200 px-3 py-1 text-xs font-bold uppercase tracking-wide"
-                style={{ color: GOV_BLUE, background: 'white' }}
-              >
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                Supply status: Normal
-              </span>
-              <h1
-                className="mt-5 text-4xl font-extrabold leading-tight sm:text-5xl"
-                style={{ color: GOV_BLUE }}
-              >
-                Safe drinking water for our community
-              </h1>
-              <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-600">
-                The Smart Water Management System supports municipal water operations—billing,
-                meter readings, complaints, and citizen self-service—in line with government
-                service standards.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
+      {/* Main navigation */}
+      <nav className="bg-blue-700 shadow-md">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center">
+              <a href="#" className="flex items-center gap-2 px-4 py-3 bg-blue-800 text-white font-medium">
+                <Home className="h-4 w-4" />
+                Home
+              </a>
+              <a href="#" className="px-4 py-3 text-white hover:bg-blue-600 font-medium">About Us</a>
+              <a href="#" className="px-4 py-3 text-white hover:bg-blue-600 font-medium">Services</a>
+              <a href="#" className="px-4 py-3 text-white hover:bg-blue-600 font-medium">Online Services</a>
+              <a href="#notices" className="px-4 py-3 text-white hover:bg-blue-600 font-medium">Notices</a>
+              <a href="#" className="px-4 py-3 text-white hover:bg-blue-600 font-medium">Publications</a>
+              <a href="#" className="px-4 py-3 text-white hover:bg-blue-600 font-medium">Gallery</a>
+              <a href="#contact" className="px-4 py-3 text-white hover:bg-blue-600 font-medium">Contact</a>
+            </div>
+            <Link to="/consumer/login">
+              <button className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded font-bold text-sm shadow-lg">
+                Login
+              </button>
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+      {/* Alert banner */}
+      <div className="bg-red-50 border-l-4 border-red-500 py-2">
+        <div className="mx-auto max-w-7xl px-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <AlertTriangle className="h-5 w-5 text-red-600" />
+            <p className="text-sm text-red-800">
+              <span className="font-bold">Important Notice:</span> Water supply interruption on June 15th from 10:00 PM to 4:00 AM due to emergency pipeline maintenance work.
+            </p>
+          </div>
+          <a href="#notices" className="text-sm text-red-700 hover:text-red-900 font-medium whitespace-nowrap">
+            View all notices →
+          </a>
+        </div>
+      </div>
+
+      {/* Hero section with image */}
+      <section className="relative bg-gradient-to-b from-blue-50 to-white">
+        <div className="mx-auto max-w-7xl px-4 py-12">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            {/* Left content */}
+            <div className="space-y-6">
+              <div>
+                <p className="text-sm text-blue-700 font-semibold mb-3">Welcome!</p>
+                <h1 className="text-5xl font-extrabold text-blue-900 leading-tight mb-4">
+                  Smart Water Management System (SWMS)
+                </h1>
+                <p className="text-lg text-slate-700 leading-relaxed">
+                  Comprehensive water supply management for municipal operations—billing, meter readings, 
+                  complaint handling, and citizen self-service—aligned with government service standards and 
+                  modern digital infrastructure.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-4">
                 <Link to="/consumer/login">
-                  <Button size="lg" variant="primary" className="shadow-md">
-                    <Receipt className="h-4 w-4" /> Pay Bill Online
-                  </Button>
+                  <button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-bold shadow-lg transition-all">
+                    Online Bill Payment
+                  </button>
                 </Link>
                 <Link to="/consumer/register">
-                  <Button size="lg" variant="gov-outline">
-                    Register as Consumer
-                  </Button>
+                  <button className="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-lg font-bold shadow-lg transition-all">
+                    New Consumer Registration
+                  </button>
                 </Link>
+                <a href="#notices">
+                  <button className="border-2 border-blue-600 text-blue-600 hover:bg-blue-50 px-8 py-3 rounded-lg font-bold transition-all">
+                    View Notices & Updates
+                  </button>
+                </a>
               </div>
             </div>
-            <div className="relative hidden lg:block">
-              <div
-                className="rounded-2xl border-2 border-blue-200 bg-white p-6 shadow-xl shadow-blue-900/10"
-              >
-                <p className="text-xs font-bold uppercase tracking-wider text-[#003893]">
-                  Quick access portals
-                </p>
-                <div className="mt-4 space-y-3">
-                  {portals.map((p) => (
-                    <Link
-                      key={p.title}
-                      to={p.login}
-                      className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:border-[#003893] hover:bg-blue-50/50"
-                    >
-                      <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${p.iconBg} text-white`}>
-                        <p.icon className="h-5 w-5" />
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-sm font-bold text-slate-900">{p.title}</p>
-                        <p className="text-xs text-slate-500">Sign in →</p>
-                      </div>
-                      <ChevronRight className="h-4 w-4 text-[#003893]" />
-                    </Link>
-                  ))}
+
+            {/* Right: Hero image placeholder with overlays */}
+            <div className="relative">
+              {/* Main image placeholder */}
+              <div className="relative rounded-2xl overflow-hidden shadow-2xl">
+                <div className="aspect-video bg-gradient-to-br from-blue-400 via-cyan-500 to-blue-600 flex items-center justify-center">
+                  <div className="absolute inset-0 bg-gradient-to-t from-blue-900/40 to-transparent" />
+                  <img 
+                    src="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=800&auto=format&fit=crop" 
+                    alt="Water Treatment Facility"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute bottom-4 left-4 right-4 text-white">
+                    <p className="text-sm font-semibold mb-1">Modern Water Treatment Infrastructure</p>
+                    <p className="text-xs opacity-90">Serving 12,456+ consumers with clean, safe drinking water</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Overlay stats cards */}
+              <div className="absolute -bottom-6 left-4 right-4 grid grid-cols-3 gap-3">
+                <div className="bg-white rounded-lg p-3 shadow-lg border-l-4 border-blue-600">
+                  <p className="text-xs text-slate-500">Daily Production</p>
+                  <p className="text-lg font-extrabold text-blue-900">18.5 MLD</p>
+                </div>
+                <div className="bg-white rounded-lg p-3 shadow-lg border-l-4 border-emerald-600">
+                  <p className="text-xs text-slate-500">Active Connections</p>
+                  <p className="text-lg font-extrabold text-emerald-900">10,985</p>
+                </div>
+                <div className="bg-white rounded-lg p-3 shadow-lg border-l-4 border-purple-600">
+                  <p className="text-xs text-slate-500">Wards Covered</p>
+                  <p className="text-lg font-extrabold text-purple-900">5</p>
                 </div>
               </div>
             </div>
@@ -227,98 +280,94 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Quick actions */}
-      <section className="border-b border-slate-200 bg-white py-6">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <p className="mb-4 text-xs font-bold uppercase tracking-widest text-[#003893]">
-            Quick services
+      {/* Service icons section */}
+      <section className="py-10 bg-white border-y border-slate-200">
+        <div className="mx-auto max-w-7xl px-4">
+          <p className="text-xs font-bold text-blue-900 uppercase tracking-wider text-center mb-6">
+            Our Quick Services
           </p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {quickServices.map((s) => {
-              const className =
-                'group flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50 p-4 text-center transition hover:border-[#003893] hover:bg-[#e8eef8] hover:shadow-md'
-              const inner = (
-                <>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-blue-100 bg-white text-[#003893] transition group-hover:bg-[#003893] group-hover:text-white">
-                    <s.icon className="h-5 w-5" />
-                  </div>
-                  <span className="mt-2 text-xs font-bold text-slate-700 group-hover:text-[#003893]">
-                    {s.label}
-                  </span>
-                </>
-              )
-              return s.href.startsWith('tel') ? (
-                <a key={s.label} href={s.href} className={className}>
-                  {inner}
-                </a>
-              ) : (
-                <Link key={s.label} to={s.href} className={className}>
-                  {inner}
-                </Link>
-              )
-            })}
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
+            {serviceIcons.map((service, idx) => (
+              <a
+                key={idx}
+                href="#"
+                className="flex flex-col items-center gap-3 p-4 rounded-xl hover:bg-slate-50 transition-all group"
+              >
+                <div className={`w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center group-hover:bg-blue-50 transition-all ${service.color}`}>
+                  <service.icon className="h-7 w-7" />
+                </div>
+                <span className="text-xs font-medium text-slate-700 text-center leading-tight">{service.label}</span>
+              </a>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="py-10" style={{ background: GOV_BLUE }}>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+      {/* Stats section */}
+      <section className="py-16 bg-blue-900">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-bold text-white mb-2">Our Impact</h2>
+            <p className="text-blue-200">Serving our community with excellence</p>
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
             {stats.map((s) => (
               <div key={s.label} className="text-center text-white">
-                <s.icon className="mx-auto h-8 w-8 text-blue-200 opacity-90" />
-                <p className="mt-2 text-2xl font-extrabold sm:text-3xl">{s.value}</p>
-                <p className="mt-1 text-xs font-medium text-blue-100 sm:text-sm">{s.label}</p>
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center mb-4">
+                  <s.icon className="h-8 w-8 text-blue-200" />
+                </div>
+                <p className="text-4xl font-extrabold mb-2">{s.value}</p>
+                <p className="text-sm text-blue-200">{s.label}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Portals — main CTA */}
-      <section id="portals" className="bg-white py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="text-center">
-            <p className="text-sm font-bold uppercase tracking-widest text-[#003893]">
-              Online portals
+      {/* Portal sign-in section */}
+      <section id="portals" className="py-16 bg-gradient-to-b from-slate-50 to-white">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="text-center mb-12">
+            <p className="text-xs font-bold text-blue-900 uppercase tracking-wider mb-3">
+              Online Portals / Login
             </p>
-            <h2 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
+            <h2 className="text-4xl font-extrabold text-slate-900 mb-3">
               Sign in to your workspace
             </h2>
-            <p className="mx-auto mt-2 max-w-xl text-slate-600">
-              Administration, meter readers, and consumers each use a dedicated secure portal.
+            <p className="text-slate-600 max-w-2xl mx-auto">
+              Secure, role-based access for meter readers and consumers. Each portal is optimized for specific workflows.
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+          <div className="grid lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {portals.map((p) => (
               <div
                 key={p.title}
-                className={`flex flex-col rounded-2xl border-2 p-6 shadow-sm transition hover:shadow-lg ${p.accent}`}
+                className="bg-white rounded-2xl border-2 border-slate-200 p-8 hover:border-blue-500 hover:shadow-xl transition-all"
               >
-                <div className={`flex h-14 w-14 items-center justify-center rounded-xl ${p.iconBg} text-white shadow-md`}>
-                  <p.icon className="h-7 w-7" />
+                <div className={`w-20 h-20 rounded-2xl ${p.bgColor} flex items-center justify-center mb-6 shadow-lg`}>
+                  <p.icon className="h-10 w-10 text-white" />
                 </div>
-                <h3 className="mt-4 text-lg font-extrabold text-[#003893]">{p.title}</h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{p.desc}</p>
-                <div className="mt-4 rounded-lg border border-blue-100 bg-white px-3 py-2">
-                  <p className="text-[10px] font-bold uppercase text-[#003893]">Demo login</p>
-                  <p className="mt-0.5 font-mono text-[11px] text-slate-600">
-                    {p.cred.email} / {p.cred.password}
-                  </p>
+                <h3 className="text-2xl font-bold text-blue-900 mb-3">{p.title}</h3>
+                <p className="text-sm text-slate-600 mb-6 leading-relaxed">{p.desc}</p>
+                
+                <div className="rounded-xl bg-blue-50 p-4 mb-6 border border-blue-100">
+                  <p className="text-xs font-bold text-blue-900 uppercase mb-2">Demo Credentials</p>
+                  <p className="font-mono text-xs text-slate-700 mb-1">{p.cred.email}</p>
+                  <p className="font-mono text-xs text-slate-700">{p.cred.password}</p>
                 </div>
-                <div className="mt-5 flex flex-wrap gap-2">
+                
+                <div className="flex gap-3">
                   <Link to={p.login} className="flex-1">
-                    <Button variant="primary" size="sm" className="w-full">
-                      Sign in <ArrowRight className="h-3.5 w-3.5" />
-                    </Button>
+                    <button className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-bold transition-all">
+                      Sign in
+                    </button>
                   </Link>
                   {'register' in p && p.register && (
-                    <Link to={p.register}>
-                      <Button variant="gov-outline" size="sm">
+                    <Link to={p.register} className="flex-1">
+                      <button className="w-full border-2 border-blue-600 text-blue-600 hover:bg-blue-50 py-3 rounded-lg font-bold transition-all">
                         Register
-                      </Button>
+                      </button>
                     </Link>
                   )}
                 </div>
@@ -328,56 +377,60 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Services + Notices */}
-      <section id="services" className="border-t border-slate-200 py-14" style={{ background: '#f8fafc' }}>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid gap-8 lg:grid-cols-2">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#003893]">
-                <CheckCircle2 className="h-5 w-5" />
-                Citizen services
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">Available through the Consumer Portal</p>
-              <ul className="mt-5 space-y-3">
+      {/* Services and Notices */}
+      <section id="services" className="py-16 bg-white border-t border-slate-200">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="grid lg:grid-cols-2 gap-10">
+            {/* Citizen Services */}
+            <div className="bg-slate-50 rounded-2xl border border-slate-200 p-8">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-12 h-12 rounded-xl bg-emerald-500 flex items-center justify-center">
+                  <CheckCircle2 className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-blue-900">Citizen Services</h2>
+                  <p className="text-xs text-slate-500">Available through Consumer Portal</p>
+                </div>
+              </div>
+              
+              <ul className="space-y-3">
                 {citizenServices.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-sm text-slate-700">
-                    <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-[#003893]" />
-                    {item}
+                  <li key={item} className="flex items-start gap-3 text-sm text-slate-700 bg-white rounded-lg p-4 border border-slate-200">
+                    <CheckCircle2 className="h-5 w-5 text-blue-600 mt-0.5 shrink-0" />
+                    <span className="font-medium">{item}</span>
                   </li>
                 ))}
               </ul>
+              
               <Link to="/consumer/login" className="mt-6 inline-block">
-                <Button variant="primary" size="sm">
+                <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-bold shadow-lg transition-all">
                   Open Consumer Portal
-                </Button>
+                </button>
               </Link>
             </div>
 
-            <div id="notices" className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-              <div className="flex items-center justify-between px-6 py-4 text-white" style={{ background: GOV_BLUE }}>
-                <h2 className="flex items-center gap-2 font-extrabold">
-                  <Bell className="h-5 w-5" />
-                  Notices & announcements
+            {/* Notices */}
+            <div id="notices" className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-lg">
+              <div className="bg-blue-900 px-8 py-5 flex items-center justify-between">
+                <h2 className="flex items-center gap-3 text-white font-bold text-xl">
+                  <Bell className="h-6 w-6" />
+                  Notices & Announcements
                 </h2>
-                <span className="text-xs text-blue-200">View all</span>
+                <button className="text-xs text-blue-200 hover:text-white font-medium">View all →</button>
               </div>
               <div className="divide-y divide-slate-100">
                 {notices.map((n) => (
-                  <article key={n.title} className="px-6 py-4 hover:bg-blue-50/30 transition">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold text-slate-500">{n.date}</span>
+                  <article key={n.title} className="px-8 py-5 hover:bg-blue-50 transition cursor-pointer">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-xs font-bold text-slate-500">{n.date}</span>
                       {n.tag && (
-                        <span
-                          className={`rounded px-2 py-0.5 text-[10px] font-bold text-white ${
-                            n.tag === 'Important' ? 'bg-red-600' : 'bg-[#003893]'
-                          }`}
-                        >
+                        <span className={`text-xs font-bold px-2.5 py-1 rounded ${n.tag === 'Important' ? 'bg-red-600 text-white' : 'bg-blue-600 text-white'}`}>
                           {n.tag}
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-1 font-bold text-slate-900">{n.title}</h3>
-                    <p className="mt-1 text-sm text-slate-600 leading-relaxed">{n.desc}</p>
+                    <h3 className="font-bold text-slate-900 mb-2">{n.title}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{n.desc}</p>
                   </article>
                 ))}
               </div>
@@ -386,87 +439,114 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Supply schedule + emergency */}
-      <section className="bg-white py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid gap-6 md:grid-cols-3">
-            <div className="rounded-2xl border-2 border-[#003893]/20 bg-[#e8eef8] p-6 md:col-span-1">
-              <h3 className="font-extrabold text-[#003893]">Water supply schedule</h3>
-              <div className="mt-4 space-y-3 text-sm">
-                <div className="rounded-lg bg-white p-3 border border-blue-100">
-                  <p className="font-bold text-orange-700">☀️ Summer (Apr – Sep)</p>
-                  <p className="mt-1 text-slate-600">Morning 5:00 – 8:00 · Evening 5:00 – 8:00</p>
+      {/* Schedule, Payments, Emergency */}
+      <section className="py-16 bg-slate-50">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="grid md:grid-cols-3 gap-8">
+            {/* Supply Schedule */}
+            <div className="bg-blue-50 rounded-2xl border-2 border-blue-200 p-6">
+              <h3 className="flex items-center gap-2 font-bold text-blue-900 mb-5 text-lg">
+                <Clock className="h-6 w-6" />
+                Water Supply Schedule
+              </h3>
+              <div className="space-y-4">
+                <div className="bg-white rounded-xl p-4 border-2 border-orange-200">
+                  <p className="font-bold text-orange-700 mb-2 flex items-center gap-2">
+                    ☀️ Summer (Apr – Sep)
+                  </p>
+                  <p className="text-sm text-slate-600">Morning: <span className="font-bold">5:00 – 8:00 AM</span></p>
+                  <p className="text-sm text-slate-600">Evening: <span className="font-bold">5:00 – 8:00 PM</span></p>
                 </div>
-                <div className="rounded-lg bg-white p-3 border border-blue-100">
-                  <p className="font-bold text-[#003893]">❄️ Winter (Oct – Mar)</p>
-                  <p className="mt-1 text-slate-600">Morning 6:00 – 9:00 · Evening 4:00 – 7:00</p>
+                <div className="bg-white rounded-xl p-4 border-2 border-blue-200">
+                  <p className="font-bold text-blue-700 mb-2 flex items-center gap-2">
+                    ❄️ Winter (Oct – Mar)
+                  </p>
+                  <p className="text-sm text-slate-600">Morning: <span className="font-bold">6:00 – 9:00 AM</span></p>
+                  <p className="text-sm text-slate-600">Evening: <span className="font-bold">4:00 – 7:00 PM</span></p>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:col-span-1">
-              <h3 className="font-extrabold text-[#003893]">Payment partners</h3>
-              <p className="mt-2 text-sm text-slate-600">
-                Pay your water bill online via eSewa, Khalti, Fonepay, or ConnectIPS through the
-                Consumer Portal.
+            {/* Payment Partners */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-lg">
+              <h3 className="flex items-center gap-2 font-bold text-blue-900 mb-5 text-lg">
+                <Receipt className="h-6 w-6" />
+                Payment Partners
+              </h3>
+              <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+                Pay your water bill online securely through any of our trusted digital payment partners.
               </p>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 {['eSewa', 'Khalti', 'Fonepay', 'ConnectIPS'].map((name) => (
-                  <span
-                    key={name}
-                    className="rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700"
-                  >
-                    {name}
-                  </span>
+                  <div key={name} className="text-center bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 hover:bg-blue-50 hover:border-blue-300 transition-all">
+                    <span className="text-sm font-bold text-slate-700">{name}</span>
+                  </div>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-2xl border-2 border-red-200 bg-red-50 p-6 md:col-span-1">
-              <h3 className="flex items-center gap-2 font-extrabold text-red-800">
-                <Phone className="h-5 w-5" />
-                Emergency hotline
+            {/* Emergency Hotline */}
+            <div className="bg-red-50 rounded-2xl border-2 border-red-300 p-6">
+              <h3 className="flex items-center gap-2 font-bold text-red-800 mb-4 text-lg">
+                <Phone className="h-6 w-6" />
+                Emergency Hotline
               </h3>
-              <p className="mt-2 text-sm text-red-900/80">Pipeline leaks & supply failures — 24/7</p>
-              <a
-                href="tel:1660123456"
-                className="mt-4 block text-3xl font-extrabold text-red-700 hover:text-red-800"
-              >
+              <p className="text-sm text-red-700 mb-2 font-medium">Pipeline leaks & supply failures</p>
+              <p className="text-xs text-red-600 mb-4">Available 24/7</p>
+              <a href="tel:1660123456" className="text-4xl font-extrabold text-red-700 hover:text-red-800 block mb-6 transition-colors">
                 1660-123456
               </a>
-              <p className="mt-2 text-xs text-red-600">Office: 01-4567890 (working hours)</p>
+              <div className="pt-4 border-t border-red-200">
+                <p className="text-xs text-red-600 font-medium mb-1">Office Hours</p>
+                <p className="text-sm text-red-700 font-bold">01-4567890</p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Contact */}
-      <section id="contact" className="border-t border-slate-200 py-12" style={{ background: GOV_BLUE_LIGHT }}>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <h2 className="text-xl font-extrabold text-[#003893]">Contact us</h2>
-          <div className="mt-6 grid gap-6 sm:grid-cols-3">
-            <div className="flex items-start gap-3">
-              <MapPin className="h-5 w-5 shrink-0 text-[#003893]" />
-              <div className="text-sm text-slate-700">
-                <p className="font-bold text-slate-900">Office address</p>
-                <p className="mt-1">Water Supply Office, Municipality, District, Nepal</p>
+      {/* Contact section */}
+      <section id="contact" className="py-12 bg-blue-50 border-t border-slate-200">
+        <div className="mx-auto max-w-7xl px-4">
+          <h2 className="text-2xl font-bold text-blue-900 text-center mb-10">Get in Touch</h2>
+          <div className="grid sm:grid-cols-3 gap-8">
+            <div className="flex items-start gap-4 bg-white p-6 rounded-xl shadow-sm">
+              <div className="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center shrink-0">
+                <MapPin className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <p className="font-bold text-slate-900 mb-2">Office Address</p>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Water Supply Office<br/>
+                  Municipality Building<br/>
+                  District, Nepal
+                </p>
               </div>
             </div>
-            <div className="flex items-start gap-3">
-              <Mail className="h-5 w-5 shrink-0 text-[#003893]" />
-              <div className="text-sm">
-                <p className="font-bold text-slate-900">Email</p>
-                <a href="mailto:info@watersupply.gov.np" className="mt-1 text-[#003893] hover:underline">
-                  info@watersupply.gov.np
+            
+            <div className="flex items-start gap-4 bg-white p-6 rounded-xl shadow-sm">
+              <div className="w-12 h-12 rounded-xl bg-purple-600 flex items-center justify-center shrink-0">
+                <Mail className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <p className="font-bold text-slate-900 mb-2">Email</p>
+                <a href="mailto:info@swms.gov.np" className="text-sm text-blue-600 hover:underline">
+                  info@swms.gov.np
                 </a>
               </div>
             </div>
-            <div className="flex items-start gap-3">
-              <Clock className="h-5 w-5 shrink-0 text-[#003893]" />
-              <div className="text-sm text-slate-700">
-                <p className="font-bold text-slate-900">Office hours</p>
-                <p className="mt-1">Sunday – Friday, 10:00 AM – 5:00 PM</p>
-                <p className="text-red-600 font-medium">Saturday: Closed</p>
+            
+            <div className="flex items-start gap-4 bg-white p-6 rounded-xl shadow-sm">
+              <div className="w-12 h-12 rounded-xl bg-emerald-600 flex items-center justify-center shrink-0">
+                <Clock className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <p className="font-bold text-slate-900 mb-2">Office Hours</p>
+                <p className="text-sm text-slate-600">
+                  Sunday – Friday<br/>
+                  10:00 AM – 5:00 PM<br/>
+                  <span className="text-red-600 font-medium">Saturday: Closed</span>
+                </p>
               </div>
             </div>
           </div>
@@ -474,25 +554,94 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="text-white text-sm" style={{ background: '#001a4d' }}>
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-            <div className="flex items-center gap-3">
-              <Droplets className="h-8 w-8 text-blue-300" />
-              <div>
-                <p className="font-bold">Smart Water Management System</p>
-                <p className="text-xs text-blue-300">© {new Date().getFullYear()} Municipal Water Utility</p>
+      <footer className="bg-[#00235c] text-white">
+        <div className="mx-auto max-w-7xl px-4 py-12">
+          <div className="grid md:grid-cols-4 gap-8 mb-8">
+            {/* Important Pages */}
+            <div>
+              <h3 className="font-bold text-white mb-4 text-sm">Important Pages</h3>
+              <ul className="space-y-2 text-xs text-blue-200">
+                <li><a href="#" className="hover:text-white">About Us</a></li>
+                <li><a href="#" className="hover:text-white">Our Services</a></li>
+                <li><a href="#" className="hover:text-white">Water Quality Reports</a></li>
+                <li><a href="#" className="hover:text-white">Tariff Information</a></li>
+                <li><a href="#" className="hover:text-white">FAQ</a></li>
+              </ul>
+            </div>
+
+            {/* Legal Info */}
+            <div>
+              <h3 className="font-bold text-white mb-4 text-sm">Legal Information</h3>
+              <ul className="space-y-2 text-xs text-blue-200">
+                <li><a href="#" className="hover:text-white">Terms & Conditions</a></li>
+                <li><a href="#" className="hover:text-white">Privacy Policy</a></li>
+                <li><a href="#" className="hover:text-white">Refund Policy</a></li>
+                <li><a href="#" className="hover:text-white">Copyright Notice</a></li>
+                <li><a href="#" className="hover:text-white">Sitemap</a></li>
+              </ul>
+            </div>
+
+            {/* Important Links */}
+            <div>
+              <h3 className="font-bold text-white mb-4 text-sm">Related Links</h3>
+              <ul className="space-y-2 text-xs text-blue-200">
+                <li><a href="#" className="hover:text-white">Ministry of Water Supply</a></li>
+                <li><a href="#" className="hover:text-white">Government of Nepal</a></li>
+                <li><a href="#" className="hover:text-white">National Water Supply</a></li>
+                <li><a href="#" className="hover:text-white">Municipal Services</a></li>
+                <li><a href="#" className="hover:text-white">Resource Center</a></li>
+              </ul>
+            </div>
+
+            {/* Contact Info */}
+            <div>
+              <h3 className="font-bold text-white mb-4 text-sm">Contact Information</h3>
+              <div className="space-y-3 text-xs text-blue-200">
+                <div className="flex items-start gap-2">
+                  <MapPin className="h-4 w-4 shrink-0 mt-0.5" />
+                  <p>Water Supply Office<br/>Municipality Building<br/>District, Nepal</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Phone className="h-4 w-4 shrink-0" />
+                  <p>Tel: 01-1234567<br/>Emergency: 1660-123456</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Mail className="h-4 w-4 shrink-0" />
+                  <p>info@swms.gov.np</p>
+                </div>
               </div>
             </div>
-            <div className="flex flex-wrap justify-center gap-4 text-xs text-blue-300">
-              <Link to="/meter-reader/login" className="hover:text-white">Meter Reader</Link>
-              <Link to="/consumer/login" className="hover:text-white">Consumer</Link>
-              <a href="#" className="hover:text-white">Privacy</a>
+          </div>
+
+          {/* Bottom bar */}
+          <div className="border-t border-blue-800 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <img 
+                src={swmsLogoIcon} 
+                alt="SWMS Logo" 
+                className="h-12 w-12 object-contain brightness-0 invert opacity-70"
+              />
+              <div>
+                <p className="font-bold text-sm">Sovryx SWMS</p>
+                <p className="text-xs text-blue-300">© {new Date().getFullYear()} Sovryx Technologies. All rights reserved.</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-4">
+              <p className="text-xs text-blue-300">Designed & Developed by SWMS Team</p>
+              <div className="flex gap-2">
+                <a href="#" className="w-8 h-8 rounded-full bg-blue-800 hover:bg-blue-700 flex items-center justify-center transition-colors">
+                  <span className="text-xs font-bold">f</span>
+                </a>
+                <a href="#" className="w-8 h-8 rounded-full bg-blue-800 hover:bg-blue-700 flex items-center justify-center transition-colors">
+                  <span className="text-xs font-bold">t</span>
+                </a>
+                <a href="#" className="w-8 h-8 rounded-full bg-blue-800 hover:bg-blue-700 flex items-center justify-center transition-colors">
+                  <span className="text-xs font-bold">y</span>
+                </a>
+              </div>
             </div>
           </div>
-          <p className="mt-6 text-center text-xs text-blue-400/80">
-            Frontend demonstration — connect to Laravel API when backend integration is complete.
-          </p>
         </div>
       </footer>
     </div>
