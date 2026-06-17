@@ -8,7 +8,7 @@ Smart Water Management System (SWMS) is a Laravel and React application for wate
 SWMS/
 |-- backend/   Laravel 12 API, database, queues, tests, and backend asset pipeline
 |-- frontend/  React 19 + Vite 8 frontend application
-`-- SWMS.pdf   Project reference document
+|-- SWMS.pdf   Project reference document
 ```
 
 ## Backend Scope
