@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import {
   AlertTriangle, CheckCircle2, Clock, MessageSquare,
   ChevronRight, ChevronLeft, Search, RefreshCw, Download,
-  SlidersHorizontal, FileText, X, Plus, Filter,
+  SlidersHorizontal, FileText, X, Plus, Filter, ClipboardList, FolderOpen, Loader2, Ban,
 } from 'lucide-react'
 import { getMockComplaints } from '@/mocks/mockData'
-import { StatusBadge } from '@/components/shared'
+import { StatusBadge, StatCard } from '@/components/shared'
 import type { Complaint } from '@/types'
 
 /* ─── constants ─────────────────────────────────────────────────── */
@@ -129,13 +129,6 @@ export default function MeterReaderComplaintsPage() {
     resolved:   allComplaints.filter((c) => c.status === 'resolved').length,
   }
 
-  const statCards = [
-    { label: 'Total Tickets',   value: String(stats.total),      sub: 'All complaints', color: 'text-blue-600',    bg: 'bg-blue-50',    icon: '📋' },
-    { label: 'Open',            value: String(stats.open),       sub: 'Pending action', color: 'text-orange-600', bg: 'bg-orange-50', icon: '📂' },
-    { label: 'In Progress',     value: String(stats.inProgress), sub: 'Being resolved', color: 'text-amber-600',  bg: 'bg-amber-50',  icon: '🔄' },
-    { label: 'Resolved',        value: String(stats.resolved),   sub: 'Closed tickets', color: 'text-blue-600',bg: 'bg-blue-50',icon: '✅' },
-  ]
-
   return (
     <div className="space-y-5">
       {/* Page header */}
@@ -154,20 +147,10 @@ export default function MeterReaderComplaintsPage() {
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {statCards.map((s) => (
-          <div key={s.label} className={`rounded-xl border border-slate-200 bg-white p-5 shadow-sm`}>
-            <div className="flex items-center gap-3">
-              <div className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl ${s.bg}`}>
-                {s.icon}
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-slate-500 truncate">{s.label}</p>
-                <p className={`text-lg font-extrabold leading-tight ${s.color}`}>{s.value}</p>
-                <p className="text-[10px] text-slate-400">{s.sub}</p>
-              </div>
-            </div>
-          </div>
-        ))}
+        <StatCard label="Total Tickets" value={stats.total} icon={ClipboardList} variant="blue" />
+        <StatCard label="Open" value={stats.open} icon={FolderOpen} variant="orange" status="Pending action" />
+        <StatCard label="In Progress" value={stats.inProgress} icon={Loader2} variant="amber" status="Being resolved" />
+        <StatCard label="Resolved" value={stats.resolved} icon={Ban} variant="blue" status="Closed tickets" />
       </div>
 
       {/* Search panel */}

@@ -6,6 +6,7 @@ import {
 import { getMockReadings, getMockBills, getMockPayments } from '@/mocks/mockData'
 import { getPendingReadings, getMeterReaderConsumers, getSyncHistory } from '@/mocks/meterReaderStore'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
+import { StatCard } from '@/components/shared'
 
 const TODAY = new Date().toISOString().slice(0, 10)
 
@@ -70,20 +71,10 @@ export default function MeterReaderReportsPage() {
 
       {/* Today's summary cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          { label: "Today's Readings",  value: todayReadings.length, icon: Gauge,       color: 'bg-blue-100 text-blue-700' },
-          { label: "Today's Units",     value: todayUnits,            icon: TrendingUp,  color: 'bg-blue-100 text-blue-700' },
-          { label: 'Pending Sync',      value: pendingCount,          icon: WifiOff,     color: 'bg-amber-100 text-amber-700' },
-          { label: 'Total Consumers',   value: consumers.length,      icon: Users,       color: 'bg-violet-100 text-violet-700' },
-        ].map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className={`mb-2 flex h-9 w-9 items-center justify-center rounded-full ${s.color}`}>
-              <s.icon className="h-4 w-4" />
-            </div>
-            <p className="text-xl font-bold text-slate-900">{s.value}</p>
-            <p className="text-[11px] text-slate-400">{s.label}</p>
-          </div>
-        ))}
+        <StatCard label="Today's Readings" value={todayReadings.length} icon={Gauge} variant="blue" />
+        <StatCard label="Today's Units" value={todayUnits} icon={TrendingUp} variant="blue" />
+        <StatCard label="Pending Sync" value={pendingCount} icon={WifiOff} variant="amber" />
+        <StatCard label="Total Consumers" value={consumers.length} icon={Users} variant="violet" />
       </div>
 
       {/* Tab selector */}

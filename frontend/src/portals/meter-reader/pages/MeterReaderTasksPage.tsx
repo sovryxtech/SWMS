@@ -4,8 +4,9 @@ import {
   CheckSquare, Clock, AlertTriangle, CheckCircle2, X,
   Circle, PlayCircle, Gauge, MapPin, FileText, User,
   Search, RefreshCw, Download, ChevronLeft, ChevronRight,
-  Camera, Upload, RotateCcw,
+  Camera, Upload, RotateCcw, ClipboardList, Hourglass, Loader2,
 } from 'lucide-react'
+import { StatCard } from '@/components/shared'
 
 type TaskStatus  = 'pending' | 'in_progress' | 'completed' | 'cancelled'
 type TaskPriority = 'high' | 'medium' | 'low'
@@ -420,13 +421,6 @@ export default function MeterReaderTasksPage() {
     completed:  tasks.filter((t) => t.status === 'completed').length,
   }
 
-  const statCards = [
-    { label: 'Total Tasks',  value: String(stats.total),      sub: 'All assigned tasks', color: 'text-blue-600',    bg: 'bg-blue-50',    icon: '📋' },
-    { label: 'Pending',      value: String(stats.pending),    sub: 'Tasks pending',      color: 'text-orange-600', bg: 'bg-orange-50', icon: '⏳' },
-    { label: 'In Progress',  value: String(stats.inProgress), sub: 'Tasks in progress',  color: 'text-amber-600',  bg: 'bg-amber-50',  icon: '🔄' },
-    { label: 'Completed',    value: String(stats.completed),  sub: 'Tasks completed',    color: 'text-blue-600',bg: 'bg-blue-50',icon: '✅' },
-  ]
-
   return (
     <div className="space-y-5">
       {/* Page header */}
@@ -436,21 +430,11 @@ export default function MeterReaderTasksPage() {
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {statCards.map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl ${s.bg}`}>
-                {s.icon}
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-slate-500 truncate">{s.label}</p>
-                <p className={`text-lg font-extrabold leading-tight ${s.color}`}>{s.value}</p>
-                <p className="text-[10px] text-slate-400">{s.sub}</p>
-              </div>
-            </div>
-          </div>
-        ))}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Total Tasks" value={String(stats.total)} icon={ClipboardList} variant="blue" status="All assigned tasks" />
+        <StatCard label="Pending" value={String(stats.pending)} icon={Hourglass} variant="amber" status="Tasks pending" />
+        <StatCard label="In Progress" value={String(stats.inProgress)} icon={Loader2} variant="violet" status="Tasks in progress" />
+        <StatCard label="Completed" value={String(stats.completed)} icon={CheckCircle2} variant="blue" status="Tasks completed" />
       </div>
 
       {/* Search panel */}

@@ -12,6 +12,7 @@ import {
 import { getMockBills, getMockComplaints } from '@/mocks/mockData'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { useAppSelector } from '@/hooks'
+import { StatCard } from '@/components/shared'
 
 /* ─── avatar initials ─── */
 function initials(name: string) {
@@ -76,76 +77,84 @@ export default function MeterReaderHomePage() {
       {/* ── Stat Cards ── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total Assigned */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-start gap-3 mb-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100">
-              <Users className="h-5 w-5 text-blue-600" />
+        <Link to="/meter-reader/search" className="block">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100">
+                <Users className="h-5 w-5 text-blue-600" />
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Total Assigned</p>
+                <p className="text-3xl font-extrabold text-slate-900 leading-tight">{stats.totalAssigned}</p>
+                <p className="text-[10px] text-slate-400">Consumers assigned today</p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-slate-500">Total Assigned</p>
-              <p className="text-3xl font-extrabold text-slate-900 leading-tight">{stats.totalAssigned}</p>
-              <p className="text-[10px] text-slate-400">Consumers assigned today</p>
+            <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
+              View Details <ArrowRight className="h-3 w-3" />
             </div>
           </div>
-          <Link to="/meter-reader/search" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
-            View Details <ArrowRight className="h-3 w-3" />
-          </Link>
-        </div>
+        </Link>
 
         {/* Completed */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-start gap-3 mb-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100">
-              <CheckCircle2 className="h-5 w-5 text-blue-600" />
+        <Link to="/meter-reader/history" className="block">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100">
+                <CheckCircle2 className="h-5 w-5 text-blue-600" />
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Completed</p>
+                <p className="text-3xl font-extrabold text-slate-900 leading-tight">{stats.completed}</p>
+                <p className="text-[10px] text-slate-400">Readings completed</p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-slate-500">Completed</p>
-              <p className="text-3xl font-extrabold text-slate-900 leading-tight">{stats.completed}</p>
-              <p className="text-[10px] text-slate-400">Readings completed</p>
+            <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
+              View Details <ArrowRight className="h-3 w-3" />
             </div>
           </div>
-          <Link to="/meter-reader/history" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
-            View Details <ArrowRight className="h-3 w-3" />
-          </Link>
-        </div>
+        </Link>
 
         {/* Pending */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-start gap-3 mb-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-100">
-              <Clock className="h-5 w-5 text-amber-600" />
+        <Link to="/meter-reader/take-reading" className="block">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-100">
+                <Clock className="h-5 w-5 text-amber-600" />
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Pending</p>
+                <p className="text-3xl font-extrabold text-amber-500 leading-tight">{stats.pending}</p>
+                <p className="text-[10px] text-slate-400">Readings pending</p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-slate-500">Pending</p>
-              <p className="text-3xl font-extrabold text-amber-500 leading-tight">{stats.pending}</p>
-              <p className="text-[10px] text-slate-400">Readings pending</p>
+            <div className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 hover:text-amber-700">
+              View Details <ArrowRight className="h-3 w-3" />
             </div>
           </div>
-          <Link to="/meter-reader/take-reading" className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 hover:text-amber-700">
-            View Details <ArrowRight className="h-3 w-3" />
-          </Link>
-        </div>
+        </Link>
 
         {/* Sync Status */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-start gap-3 mb-3">
-            <div className={`flex h-11 w-11 items-center justify-center rounded-full ${online ? 'bg-blue-100' : 'bg-red-100'}`}>
-              {online ? <Wifi className="h-5 w-5 text-blue-600" /> : <WifiOff className="h-5 w-5 text-red-600" />}
+        <Link to="/meter-reader/sync" className="block">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition">
+            <div className="flex items-start gap-3 mb-3">
+              <div className={`flex h-11 w-11 items-center justify-center rounded-full ${online ? 'bg-blue-100' : 'bg-red-100'}`}>
+                {online ? <Wifi className="h-5 w-5 text-blue-600" /> : <WifiOff className="h-5 w-5 text-red-600" />}
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Sync Status</p>
+                <p className={`text-3xl font-extrabold leading-tight ${online ? 'text-blue-600' : 'text-red-600'}`}>
+                  {online ? 'Online' : 'Offline'}
+                </p>
+                <p className="text-[10px] text-slate-400">
+                  {online ? 'All systems operational' : 'No internet connection'}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-slate-500">Sync Status</p>
-              <p className={`text-3xl font-extrabold leading-tight ${online ? 'text-blue-600' : 'text-red-600'}`}>
-                {online ? 'Online' : 'Offline'}
-              </p>
-              <p className="text-[10px] text-slate-400">
-                {online ? 'All systems operational' : 'No internet connection'}
-              </p>
+            <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
+              View Sync Center <ArrowRight className="h-3 w-3" />
             </div>
           </div>
-          <Link to="/meter-reader/sync" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
-            View Sync Center <ArrowRight className="h-3 w-3" />
-          </Link>
-        </div>
+        </Link>
       </div>
 
       {/* ── Quick Actions ── */}

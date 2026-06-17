@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import {
   Search, RefreshCw, Download, X, CheckCircle2,
   Printer, ChevronLeft, ChevronRight,
-  SlidersHorizontal, History,
+  SlidersHorizontal, History, AlertCircle, Calendar, DollarSign, Gem,
 } from 'lucide-react'
 import {
   getMeterReaderConsumers,
@@ -13,6 +13,7 @@ import {
 import { getMockBills, getMockPayments } from '@/mocks/mockData'
 import { formatDisplayDate } from '../utils/thermalPrint'
 import { printReceipt, formatReceiptDate, formatReceiptTime, type ReceiptData } from '@/components/shared/ReceiptPrinter'
+import { StatCard } from '@/components/shared'
 import type { Consumer } from '@/types'
 
 /* ─── constants ─────────────────────────────────────────────────── */
@@ -21,24 +22,6 @@ const WARDS  = ['Ward 1', 'Ward 2', 'Ward 3', 'Ward 4', 'Ward 5', 'Ward 6']
 const ZONES  = ['Zone 1', 'Zone 2', 'Zone 3', 'Zone 4']
 
 /* ─── No local print functions needed - using centralized ReceiptPrinter ── */
-
-/* ─── Stat card (matches SearchPage style) ──────────────────────── */
-function StatCard({ icon, iconBg, label, value, sub }: {
-  icon: React.ReactNode; iconBg: string; label: string; value: string; sub: string
-}) {
-  return (
-    <div className="flex items-center gap-4 rounded-xl bg-white border border-slate-200 p-5 shadow-sm flex-1 min-w-0">
-      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${iconBg}`}>
-        {icon}
-      </div>
-      <div className="min-w-0">
-        <p className="text-xs text-slate-500 font-medium">{label}</p>
-        <p className="text-2xl font-extrabold text-slate-900 leading-tight">{value}</p>
-        <p className="text-xs text-slate-400">{sub}</p>
-      </div>
-    </div>
-  )
-}
 
 /* ─── Row in the consumer table ────────────────────────────────── */
 function ConsumerRow({
@@ -146,14 +129,6 @@ export default function MeterReaderPaymentsPage() {
   const handleSearch  = () => { setSearched(true); setPage(1) }
   const handleReset   = () => { setQuery(''); setWard(''); setZone(''); setBillStatus(''); setPaymentStatus(''); setSearched(false); setPage(1) }
 
-  /* ── stat cards ── */
-  const statCards = [
-    { label: 'Total Outstanding', value: `Rs. ${totalOutstanding.toLocaleString()}`, sub: 'Across all consumers', color: 'text-red-600',    bg: 'bg-red-50',    icon: '📋' },
-    { label: 'Bills Due Today',   value: String(billsDueToday),                       sub: 'Consumers',           color: 'text-orange-600', bg: 'bg-orange-50', icon: '📅' },
-    { label: 'Collected Today',   value: `Rs. ${collectedToday.toLocaleString()}`,    sub: 'Total collection',    color: 'text-blue-600',bg: 'bg-blue-50',icon: '💰' },
-    { label: 'Advance Balances',  value: `Rs. ${advanceBalances.toLocaleString()}`,   sub: 'Total advance',       color: 'text-blue-600',   bg: 'bg-blue-50',   icon: '💎' },
-  ]
-
   // Mock payment history data
   const PAYMENT_HISTORY = [
     {
@@ -243,21 +218,11 @@ export default function MeterReaderPaymentsPage() {
             )}
 
         {/* Stat cards */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {statCards.map((s) => (
-            <div key={s.label} className={`rounded-xl border border-slate-200 bg-white p-5 shadow-sm`}>
-              <div className="flex items-center gap-3">
-                <div className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl ${s.bg}`}>
-                  {s.icon}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[11px] font-semibold text-slate-500 truncate">{s.label}</p>
-                  <p className={`text-lg font-extrabold leading-tight ${s.color}`}>{s.value}</p>
-                  <p className="text-[10px] text-slate-400">{s.sub}</p>
-                </div>
-              </div>
-            </div>
-          ))}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard label="Total Outstanding" value={`Rs. ${totalOutstanding.toLocaleString()}`} icon={AlertCircle} variant="rose" status="Across all consumers" />
+          <StatCard label="Bills Due Today" value={String(billsDueToday)} icon={Calendar} variant="amber" status="Consumers" />
+          <StatCard label="Collected Today" value={`Rs. ${collectedToday.toLocaleString()}`} icon={DollarSign} variant="blue" status="Total collection" />
+          <StatCard label="Advance Balances" value={`Rs. ${advanceBalances.toLocaleString()}`} icon={Gem} variant="cyan" status="Total advance" />
         </div>
 
         {/* Search panel */}

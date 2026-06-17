@@ -9,39 +9,12 @@ import {
   getLastReadingForConsumer, getUnsyncedCount, getTodayStats,
 } from '@/mocks/meterReaderStore'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
+import { StatCard } from '@/components/shared'
 import type { Consumer } from '@/types'
 
 const WARDS = ['Ward 1', 'Ward 2', 'Ward 3', 'Ward 4', 'Ward 5', 'Ward 6']
 const STATUSES = ['Pending', 'Completed', 'Skipped']
 const PAGE_SIZE = 5
-
-/* ─── Stat Cards ─── */
-function StatCard({
-  icon,
-  iconBg,
-  label,
-  value,
-  sub,
-}: {
-  icon: React.ReactNode
-  iconBg: string
-  label: string
-  value: string | number
-  sub: string
-}) {
-  return (
-    <div className="flex items-center gap-4 rounded-xl bg-white border border-slate-200 p-5 shadow-sm flex-1 min-w-0">
-      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${iconBg}`}>
-        {icon}
-      </div>
-      <div className="min-w-0">
-        <p className="text-xs text-slate-500 font-medium">{label}</p>
-        <p className="text-2xl font-extrabold text-slate-900 leading-tight">{value}</p>
-        <p className="text-xs text-slate-400">{sub}</p>
-      </div>
-    </div>
-  )
-}
 
 /* ─── Consumer Row ─── */
 function ConsumerRow({ consumer, onTakeReading }: { consumer: Consumer; onTakeReading: (c: Consumer) => void }) {
@@ -222,40 +195,10 @@ export default function MeterReaderSearchPage() {
 
       {/* ── Stat Cards ── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          icon={
-            <ClipboardList className="h-6 w-6 text-blue-600" />
-          }
-          iconBg="bg-blue-100"
-          label="Today's Assigned"
-          value={stats.totalAssigned}
-          sub="Total consumers"
-        />
-        <StatCard
-          icon={
-            <div className="relative flex h-6 w-6 items-center justify-center">
-              <div className="h-6 w-6 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
-            </div>
-          }
-          iconBg="bg-blue-50"
-          label="Pending Readings"
-          value={stats.pending}
-          sub="Remaining"
-        />
-        <StatCard
-          icon={<CheckCircle2 className="h-6 w-6 text-blue-500" />}
-          iconBg="bg-blue-50"
-          label="Completed"
-          value={stats.completed}
-          sub="Today"
-        />
-        <StatCard
-          icon={<RefreshCw className="h-6 w-6 text-amber-500" />}
-          iconBg="bg-amber-50"
-          label="Not Synced"
-          value={unsynced}
-          sub="Offline records"
-        />
+        <StatCard label="Today's Assigned" value={stats.totalAssigned} icon={ClipboardList} variant="blue" status="Total consumers" />
+        <StatCard label="Pending Readings" value={stats.pending} icon={Circle} variant="blue" status="Remaining" />
+        <StatCard label="Completed" value={stats.completed} icon={CheckCircle2} variant="blue" status="Today" />
+        <StatCard label="Not Synced" value={unsynced} icon={RefreshCw} variant="amber" status="Offline records" />
       </div>
 
       {/* ── Tabs + Table ── */}

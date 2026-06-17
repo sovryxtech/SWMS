@@ -4,6 +4,7 @@ import {
   WifiOff, RefreshCw, Calendar, FileText, DollarSign,
   MessageSquare, RotateCw, AlertCircle,
 } from 'lucide-react'
+import { StatCard } from '@/components/shared'
 
 interface SyncRecord {
   id: string
@@ -63,25 +64,10 @@ export default function MeterReaderSyncPage() {
 
       {/* Stats cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { label: 'Total Records', value: String(stats.total), sub: 'All Records', color: 'text-blue-600', bg: 'bg-blue-50', icon: '💾' },
-          { label: 'Synced', value: String(stats.synced), sub: 'Records Synced', color: 'text-blue-600', bg: 'bg-blue-50', icon: '✅' },
-          { label: 'Pending', value: String(stats.pending), sub: 'Records Pending', color: 'text-amber-600', bg: 'bg-amber-50', icon: '⏳' },
-          { label: 'Failed', value: String(stats.failed), sub: 'Failed Records', color: 'text-red-600', bg: 'bg-red-50', icon: '❌' },
-        ].map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl ${s.bg}`}>
-                {s.icon}
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-slate-500 truncate">{s.label}</p>
-                <p className={`text-lg font-extrabold leading-tight ${s.color}`}>{s.value}</p>
-                <p className="text-[10px] text-slate-400">{s.sub}</p>
-              </div>
-            </div>
-          </div>
-        ))}
+        <StatCard label="Total Records" value={stats.total} icon={Database} variant="blue" status="All Records" />
+        <StatCard label="Synced" value={stats.synced} icon={CheckCircle2} variant="blue" status="Records Synced" />
+        <StatCard label="Pending" value={stats.pending} icon={Clock} variant="amber" status="Records Pending" />
+        <StatCard label="Failed" value={stats.failed} icon={XCircle} variant="rose" status="Failed Records" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
