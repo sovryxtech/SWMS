@@ -97,7 +97,7 @@ function Sidebar({
         style={{ minHeight: 64 }}
       >
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 shadow-lg shadow-emerald-600/30">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 shadow-lg shadow-blue-600/30">
             <Droplets className="h-5 w-5 text-white" />
           </div>
           {!collapsed && (
@@ -132,7 +132,7 @@ function Sidebar({
                 cn(
                   "group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition duration-150",
                   isActive
-                    ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20"
+                    ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
                     : "text-slate-300 hover:bg-slate-800 hover:text-white",
                 )
               }
@@ -236,7 +236,7 @@ function Header({
           <Menu className="h-5 w-5" />
         </button>
         <div className="flex items-center gap-2">
-          <Gauge className="h-4 w-4 text-emerald-600 hidden sm:block" />
+          <Gauge className="h-4 w-4 text-blue-600 hidden sm:block" />
           <h1 className="text-base sm:text-xl font-bold text-slate-900">
             {pageTitle}
           </h1>
@@ -306,7 +306,7 @@ function Header({
               <div className="border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs text-slate-500">
                 <Link
                   to="/meter-reader/sync"
-                  className="font-semibold text-emerald-600 hover:text-emerald-700"
+                  className="font-semibold text-blue-600 hover:text-blue-700"
                 >
                   Go to Sync →
                 </Link>
@@ -322,7 +322,7 @@ function Header({
             onClick={() => setProfileOpen((s) => !s)}
             className="flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white pl-1 pr-3 text-sm text-slate-700 transition hover:bg-slate-50 hover:border-slate-300"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-600 to-teal-500 text-xs font-bold text-white">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-teal-500 text-xs font-bold text-white">
               {user?.name?.charAt(0)?.toUpperCase() ?? "M"}
             </div>
             <div className="hidden flex-col text-left sm:flex">

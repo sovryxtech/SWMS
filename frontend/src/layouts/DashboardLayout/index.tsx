@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
-import { Footer } from "./Footer";
 
 export function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -38,8 +37,12 @@ export function DashboardLayout() {
       >
         <div className="p-5 md:p-6 lg:p-7">
           <Outlet />
+          <div className="mt-8 border-t border-slate-200 pt-6">
+            <p className="text-center text-sm text-slate-500">
+              © 2026 Sovryxtech Company. All rights reserved.
+            </p>
+          </div>
         </div>
-        <Footer />
       </main>
     </div>
   );

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { Briefcase, Plus, RefreshCw, ShieldCheck, UserCheck, UserX, Users } from 'lucide-react'
 import {
   FilterSelect,
-  MetricCard,
   Panel,
   RowActions,
   SearchBox,
@@ -12,7 +11,7 @@ import {
   Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
-import { DataTable } from '@/components/shared'
+import { DataTable, StatCard, Copyright } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
 import type { User } from '@/types'
 
@@ -110,12 +109,12 @@ export default function EmployeesPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard label="Total Employees" value={totalEmployeesCount.toString()} icon={Users} tone="blue" />
-        <MetricCard label="Active Staff" value={activeStaffCount.toString()} icon={UserCheck} tone="emerald" />
-        <MetricCard label="Inactive Staff" value={inactiveStaffCount.toString()} icon={UserX} tone="rose" />
-        <MetricCard label="Field Technicians" value={techniciansCount.toString()} icon={Briefcase} tone="violet" />
-        <MetricCard label="Admin Users" value={adminUsersCount.toString()} icon={ShieldCheck} tone="amber" />
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+        <StatCard label="Total Employees" value={totalEmployeesCount.toString()} icon={Users} variant="blue" status="Registered" />
+        <StatCard label="Active Staff" value={activeStaffCount.toString()} icon={UserCheck} variant="emerald" status="Working" />
+        <StatCard label="Inactive Staff" value={inactiveStaffCount.toString()} icon={UserX} variant="rose" status="Inactive" />
+        <StatCard label="Field Technicians" value={techniciansCount.toString()} icon={Briefcase} variant="purple" status="Field" />
+        <StatCard label="Admin Users" value={adminUsersCount.toString()} icon={ShieldCheck} variant="amber" status="Office" />
       </div>
 
       <Panel

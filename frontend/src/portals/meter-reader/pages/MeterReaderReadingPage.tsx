@@ -64,7 +64,7 @@ const METER_STATUSES = [
   {
     value: "Normal",
     icon: () => (
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500 shadow-sm">
+      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-500 shadow-sm">
         <CheckCircle2 className="h-5 w-5 text-white" />
       </span>
     ),
@@ -153,7 +153,7 @@ function StepBar({ current }: { current: Step }) {
           <div
             className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold transition ${
               i < idx
-                ? "bg-emerald-400 text-white"
+                ? "bg-blue-400 text-white"
                 : i === idx
                   ? "bg-white text-[#1a4fba]"
                   : "bg-white/20 text-white/50"
@@ -168,7 +168,7 @@ function StepBar({ current }: { current: Step }) {
           </span>
           {i < STEPS.length - 1 && (
             <div
-              className={`flex-1 h-px mx-2 ${i < idx ? "bg-emerald-400" : "bg-white/20"}`}
+              className={`flex-1 h-px mx-2 ${i < idx ? "bg-blue-400" : "bg-white/20"}`}
             />
           )}
         </div>
@@ -202,8 +202,8 @@ function Header({
         <div className="flex items-center gap-2">
           {online ? (
             <>
-              <Wifi className="h-3.5 w-3.5 text-emerald-300" />
-              <span className="text-xs font-medium text-emerald-300">
+              <Wifi className="h-3.5 w-3.5 text-blue-300" />
+              <span className="text-xs font-medium text-blue-300">
                 Online
               </span>
             </>
@@ -605,7 +605,7 @@ export default function MeterReaderReadingPage() {
         </p>
         <Link
           to="/meter-reader/take-reading"
-          className="mt-3 text-sm font-bold text-emerald-600 hover:underline"
+          className="mt-3 text-sm font-bold text-blue-600 hover:underline"
         >
           ← Back to Search
         </Link>
@@ -669,23 +669,23 @@ export default function MeterReaderReadingPage() {
                 Enter current reading from meter
               </p>
             </div>
-            <div className="p-4 sm:p-5 text-center bg-emerald-50/50">
+            <div className="p-4 sm:p-5 text-center bg-blue-50/50">
               <p className="text-xs font-semibold text-slate-500 mb-3">
                 Consumption (Units)
               </p>
               <p
-                className={`text-3xl sm:text-4xl font-extrabold leading-none ${consumption > 0 ? "text-emerald-600" : "text-slate-300"}`}
+                className={`text-3xl sm:text-4xl font-extrabold leading-none ${consumption > 0 ? "text-blue-600" : "text-slate-300"}`}
               >
                 {consumption > 0 ? consumption : 0}
               </p>
-              <p className="mt-2 text-[11px] font-medium text-emerald-600">
+              <p className="mt-2 text-[11px] font-medium text-blue-600">
                 Auto calculated
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 border-t border-slate-100 bg-emerald-50 px-5 py-2.5">
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-            <span className="text-xs text-emerald-700">
+          <div className="flex items-center gap-2 border-t border-slate-100 bg-blue-50 px-5 py-2.5">
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-blue-500" />
+            <span className="text-xs text-blue-700">
               Consumption = Current Reading - Previous Reading
             </span>
           </div>
@@ -785,7 +785,7 @@ export default function MeterReaderReadingPage() {
             type="button"
             disabled={readingLoading}
             onClick={handleSaveReading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-4 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 transition disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-4 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition disabled:opacity-60"
           >
             {readingLoading ? (
               <>
@@ -797,7 +797,7 @@ export default function MeterReaderReadingPage() {
                 <Save className="h-4 w-4" />
                 <span>
                   Save Reading
-                  <span className="ml-1 text-[11px] font-medium text-emerald-200">
+                  <span className="ml-1 text-[11px] font-medium text-blue-200">
                     → Generate Bill
                   </span>
                 </span>
@@ -865,7 +865,7 @@ export default function MeterReaderReadingPage() {
                   {
                     label: "Consumed",
                     value: `${consumption} Units`,
-                    color: "text-emerald-600",
+                    color: "text-blue-600",
                   },
                 ].map((c) => (
                   <div key={c.label} className="p-3 sm:p-4 text-center">
@@ -918,7 +918,7 @@ export default function MeterReaderReadingPage() {
                 <div className="my-1 border-t border-slate-200" />
                 <div className="flex justify-between text-base font-extrabold text-slate-900">
                   <span>TOTAL PAYABLE</span>
-                  <span className="text-emerald-700">
+                  <span className="text-blue-700">
                     Rs. {totalPayable.toLocaleString()}
                   </span>
                 </div>
@@ -950,7 +950,7 @@ export default function MeterReaderReadingPage() {
             </button>
             <button
               onClick={() => setStep("payment")}
-              className="flex flex-[2] items-center justify-center gap-2 rounded-xl bg-emerald-600 py-4 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 transition"
+              className="flex flex-[2] items-center justify-center gap-2 rounded-xl bg-blue-600 py-4 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition"
             >
               <CheckCircle2 className="h-4 w-4" />
               Yes — Collect Payment
@@ -995,7 +995,7 @@ export default function MeterReaderReadingPage() {
             <p className="text-sm font-bold text-slate-800">
               Amount to Collect
             </p>
-            <p className="text-xl font-extrabold text-emerald-700">
+            <p className="text-xl font-extrabold text-blue-700">
               Rs. {totalPayable.toLocaleString()}
             </p>
           </div>
@@ -1039,7 +1039,7 @@ export default function MeterReaderReadingPage() {
                   Rs. {totalPayable.toLocaleString()}
                 </span>
               </div>
-              <div className="flex justify-between text-emerald-600">
+              <div className="flex justify-between text-blue-600">
                 <span>Amount Paid</span>
                 <span className="font-bold">Rs. {numPay.toLocaleString()}</span>
               </div>
@@ -1064,7 +1064,7 @@ export default function MeterReaderReadingPage() {
                 <span
                   className={
                     numPay >= totalPayable
-                      ? "text-emerald-600"
+                      ? "text-blue-600"
                       : "text-amber-600"
                   }
                 >
@@ -1134,7 +1134,7 @@ export default function MeterReaderReadingPage() {
             type="button"
             disabled={payLoading || numPay <= 0}
             onClick={handlePay}
-            className="flex flex-[2] items-center justify-center gap-2 rounded-xl bg-emerald-600 py-4 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 transition disabled:opacity-60"
+            className="flex flex-[2] items-center justify-center gap-2 rounded-xl bg-blue-600 py-4 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition disabled:opacity-60"
           >
             {payLoading ? (
               <>
@@ -1164,17 +1164,17 @@ export default function MeterReaderReadingPage() {
       />
 
       {/* Success */}
-      <div className="flex items-center gap-4 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 shadow-sm">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100">
-          <CheckCircle2 className="h-7 w-7 text-emerald-600" />
+      <div className="flex items-center gap-4 rounded-xl border border-blue-200 bg-blue-50 px-5 py-4 shadow-sm">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100">
+          <CheckCircle2 className="h-7 w-7 text-blue-600" />
         </div>
         <div>
-          <p className="font-bold text-emerald-900">Payment Confirmed!</p>
-          <p className="text-sm text-emerald-700">
+          <p className="font-bold text-blue-900">Payment Confirmed!</p>
+          <p className="text-sm text-blue-700">
             Rs. {numPay.toLocaleString()} collected · {payMethod}
           </p>
           {payment && (
-            <p className="font-mono text-xs text-emerald-600 mt-0.5">
+            <p className="font-mono text-xs text-blue-600 mt-0.5">
               {payment.receipt_number}
             </p>
           )}
@@ -1216,7 +1216,7 @@ export default function MeterReaderReadingPage() {
         <button
           type="button"
           onClick={() => navigate("/meter-reader/take-reading")}
-          className="flex flex-[2] items-center justify-center gap-2 rounded-xl bg-emerald-600 py-4 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 transition"
+          className="flex flex-[2] items-center justify-center gap-2 rounded-xl bg-blue-600 py-4 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition"
         >
           <ChevronRight className="h-4 w-4" />
           Next Consumer

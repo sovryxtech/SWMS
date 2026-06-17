@@ -15,7 +15,7 @@ import type { Bill } from "@/types";
 
 function statusBadge(status: string) {
   const map: Record<string, string> = {
-    paid: "bg-emerald-100 text-emerald-700",
+    paid: "bg-blue-100 text-blue-700",
     unpaid: "bg-amber-100 text-amber-700",
     partial: "bg-blue-100 text-blue-700",
     overdue: "bg-rose-100 text-rose-700",
@@ -34,11 +34,11 @@ function BillDetailCard({ bill }: { bill: Bill }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div
-        className={`border-b px-5 py-3.5 flex items-center justify-between ${isPaid ? "bg-emerald-50 border-emerald-100" : "bg-amber-50 border-amber-100"}`}
+        className={`border-b px-5 py-3.5 flex items-center justify-between ${isPaid ? "bg-blue-50 border-blue-100" : "bg-amber-50 border-amber-100"}`}
       >
         <div className="flex items-center gap-2">
           <Receipt
-            className={`h-4 w-4 ${isPaid ? "text-emerald-600" : "text-amber-600"}`}
+            className={`h-4 w-4 ${isPaid ? "text-blue-600" : "text-amber-600"}`}
           />
           <h3 className="text-sm font-bold text-slate-800">
             {isPaid ? "Latest Paid Bill" : "Current Bill"}
@@ -125,8 +125,8 @@ function BillDetailCard({ bill }: { bill: Bill }) {
             </div>
             {bill.paid_amount > 0 && (
               <div className="flex items-center justify-between text-sm">
-                <span className="text-emerald-600 font-semibold">Paid</span>
-                <span className="font-semibold text-emerald-600">
+                <span className="text-blue-600 font-semibold">Paid</span>
+                <span className="font-semibold text-blue-600">
                   − Rs. {bill.paid_amount.toLocaleString()}
                 </span>
               </div>
@@ -174,7 +174,7 @@ function BillDetailCard({ bill }: { bill: Bill }) {
 
 const statusIcon = (status: string) => {
   if (status === "paid")
-    return <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />;
+    return <CheckCircle2 className="h-3.5 w-3.5 text-blue-600" />;
   if (status === "overdue")
     return <AlertCircle className="h-3.5 w-3.5 text-rose-600" />;
   return <Clock className="h-3.5 w-3.5 text-amber-600" />;
@@ -217,7 +217,7 @@ export default function ConsumerBillsPage() {
           {
             label: "Paid",
             value: bills.filter((b) => b.status === "paid").length,
-            color: "text-emerald-600",
+            color: "text-blue-600",
           },
           {
             label: "Unpaid/Due",

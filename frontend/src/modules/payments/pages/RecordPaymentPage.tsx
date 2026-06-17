@@ -118,7 +118,7 @@ function SearchStep({ onFound }: { onFound: (c: FoundConsumer) => void }) {
                   type="button"
                   onClick={() => { setSearchType(t.key); setQuery(''); setError(null); setSearched(false) }}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
-                    active ? 'border-green-600 bg-white text-green-700' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                    active ? 'border-blue-600 bg-white text-blue-700' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                   }`}
                 >
                   {t.icon} {t.label}
@@ -132,13 +132,13 @@ function SearchStep({ onFound }: { onFound: (c: FoundConsumer) => void }) {
               onChange={(e) => { setQuery(e.target.value); setError(null); setSearched(false) }}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
               placeholder={placeholder}
-              className="h-10 flex-1 min-w-[180px] rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
+              className="h-10 flex-1 min-w-[180px] rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition"
             />
 
             <button
               type="button"
               onClick={handleSearch}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-green-600 px-5 text-sm font-semibold text-white transition hover:bg-green-700"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-700"
             >
               <Search className="h-4 w-4" /> Search
             </button>
@@ -191,7 +191,7 @@ function PaymentStep({
   const remaining = Math.max(totalPayable - paid, 0)
   const advance   = Math.max(paid - totalPayable, 0)
   const status    = paid === 0 ? 'UNPAID' : paid >= totalPayable ? 'PAID' : 'PARTIAL'
-  const statusColor = status === 'PAID' ? 'text-green-600' : status === 'PARTIAL' ? 'text-amber-600' : 'text-red-500'
+  const statusColor = status === 'PAID' ? 'text-blue-600' : status === 'PARTIAL' ? 'text-amber-600' : 'text-red-500'
   const isOnline  = (ONLINE_METHODS as string[]).includes(method)
 
   const buildDoc = (): BillDocumentData => {
@@ -233,7 +233,7 @@ function PaymentStep({
       {/* Consumer Information */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
-          <User className="h-3.5 w-3.5 text-emerald-500" />
+          <User className="h-3.5 w-3.5 text-blue-500" />
           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Consumer Information</span>
         </div>
         <div className="divide-y divide-slate-50 px-5">
@@ -270,7 +270,7 @@ function PaymentStep({
           ))}
           <div className="flex items-center justify-between py-4">
             <span className="text-sm font-extrabold uppercase tracking-wide text-slate-900">Total Payable</span>
-            <span className="text-base font-extrabold text-green-600">Rs. {totalPayable.toFixed(2)}</span>
+            <span className="text-base font-extrabold text-blue-600">Rs. {totalPayable.toFixed(2)}</span>
           </div>
         </div>
       </div>
@@ -278,8 +278,8 @@ function PaymentStep({
       {/* Payment Amount */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
-          <div className="flex h-4 w-4 items-center justify-center rounded-full border-2 border-green-500">
-            <div className="h-1.5 w-1.5 rounded-full bg-green-500" />
+          <div className="flex h-4 w-4 items-center justify-center rounded-full border-2 border-blue-500">
+            <div className="h-1.5 w-1.5 rounded-full bg-blue-500" />
           </div>
           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Payment Amount</span>
         </div>
@@ -290,14 +290,14 @@ function PaymentStep({
             min={0}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="h-14 w-full rounded-xl border border-slate-200 bg-white px-4 text-2xl font-bold text-slate-900 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
+            className="h-14 w-full rounded-xl border border-slate-200 bg-white px-4 text-2xl font-bold text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setAmount(String(totalPayable))}
               className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
-                parseFloat(amount) === totalPayable ? 'border-green-500 text-green-700' : 'border-slate-200 text-slate-600 hover:border-green-400'
+                parseFloat(amount) === totalPayable ? 'border-blue-500 text-blue-700' : 'border-slate-200 text-slate-600 hover:border-blue-400'
               }`}
             >
               Full Amount
@@ -323,10 +323,10 @@ function PaymentStep({
             return (
               <button key={m} type="button" onClick={() => { setMethod(m); setTxnId('') }}
                 className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
-                  active ? 'border-green-400 bg-green-50 text-green-700' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                  active ? 'border-blue-400 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
                 }`}>
-                <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${active ? 'border-green-500' : 'border-slate-300'}`}>
-                  {active && <span className="h-2 w-2 rounded-full bg-green-500" />}
+                <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${active ? 'border-blue-500' : 'border-slate-300'}`}>
+                  {active && <span className="h-2 w-2 rounded-full bg-blue-500" />}
                 </span>
                 {m}
               </button>
@@ -344,7 +344,7 @@ function PaymentStep({
               value={txnId}
               onChange={(e) => setTxnId(e.target.value)}
               placeholder={`e.g. ${method === 'eSewa' ? 'ESW-123456' : method === 'Khalti' ? 'KHT-789012' : 'TXN-001234'}`}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100 placeholder:text-slate-400"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 placeholder:text-slate-400"
             />
           </div>
         )}
@@ -381,11 +381,11 @@ function PaymentStep({
           ← Back
         </button>
         <button type="button" disabled={paid === 0} onClick={() => onDone(buildDoc())}
-          className="flex-1 rounded-xl border border-green-600 bg-white py-3 text-sm font-semibold text-green-700 transition hover:bg-green-50 disabled:opacity-50">
+          className="flex-1 rounded-xl border border-blue-600 bg-white py-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-50 disabled:opacity-50">
           Save Payment
         </button>
         <button type="button" disabled={paid === 0} onClick={() => { const d = buildDoc(); onDone(d); setTimeout(() => popupPrint('record-receipt-doc'), 300) }}
-          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700 disabled:opacity-50">
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50">
           <Printer className="h-4 w-4" /> Save & Print Receipt
         </button>
       </div>
@@ -418,7 +418,7 @@ function ReceiptStep({
             <Printer className="h-4 w-4" /> Print
           </button>
           <button type="button" onClick={onNext}
-            className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700">
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
             <CheckCircle2 className="h-4 w-4" /> Done
           </button>
         </div>
@@ -486,7 +486,7 @@ export default function RecordPaymentPage() {
             <div key={s} className="flex items-center flex-1">
               <div className="flex items-center gap-2 min-w-0">
                 <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition ${
-                  done ? 'bg-emerald-500 text-white' : active ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-400'
+                  done ? 'bg-emerald-500 text-white' : active ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-400'
                 }`}>
                   {done ? <CheckCircle2 className="h-4 w-4" /> : i + 1}
                 </div>

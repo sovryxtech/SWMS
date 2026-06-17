@@ -19,7 +19,7 @@ function initials(name: string) {
 }
 
 const AVATAR_COLORS = [
-  'bg-blue-500', 'bg-emerald-500', 'bg-violet-500',
+  'bg-blue-500', 'bg-blue-500', 'bg-violet-500',
   'bg-amber-500', 'bg-rose-500', 'bg-teal-500',
 ]
 
@@ -48,10 +48,10 @@ export default function MeterReaderHomePage() {
 
   /* ─── recent activities (mock) ─── */
   const recentActivities = [
-    { icon: <CheckCircle2 className="h-4 w-4 text-emerald-600" />, bg: 'bg-emerald-100', text: 'Reading completed for Ram Bahadur Thapa',   time: '3:25 AM' },
+    { icon: <CheckCircle2 className="h-4 w-4 text-blue-600" />, bg: 'bg-blue-100', text: 'Reading completed for Ram Bahadur Thapa',   time: '3:25 AM' },
     { icon: <DollarSign className="h-4 w-4 text-blue-600" />,      bg: 'bg-blue-100',    text: 'Payment collected from Sita Devi Sharma',  time: '2:58 AM' },
     { icon: <AlertTriangle className="h-4 w-4 text-red-600" />,    bg: 'bg-red-100',     text: 'Complaint registered by Manoj Bista',       time: '2:40 AM' },
-    { icon: <CheckCircle2 className="h-4 w-4 text-emerald-600" />, bg: 'bg-emerald-100', text: 'Reading completed for Laxmi Ghimire',       time: '2:15 AM' },
+    { icon: <CheckCircle2 className="h-4 w-4 text-blue-600" />, bg: 'bg-blue-100', text: 'Reading completed for Laxmi Ghimire',       time: '2:15 AM' },
     { icon: <CloudUpload className="h-4 w-4 text-violet-600" />,   bg: 'bg-violet-100',  text: 'Data synced successfully',                  time: '1:45 AM' },
   ]
 
@@ -95,8 +95,8 @@ export default function MeterReaderHomePage() {
         {/* Completed */}
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-start gap-3 mb-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100">
-              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100">
+              <CheckCircle2 className="h-5 w-5 text-blue-600" />
             </div>
             <div>
               <p className="text-xs text-slate-500">Completed</p>
@@ -104,7 +104,7 @@ export default function MeterReaderHomePage() {
               <p className="text-[10px] text-slate-400">Readings completed</p>
             </div>
           </div>
-          <Link to="/meter-reader/history" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 hover:text-emerald-700">
+          <Link to="/meter-reader/history" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
             View Details <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
@@ -129,12 +129,12 @@ export default function MeterReaderHomePage() {
         {/* Sync Status */}
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-start gap-3 mb-3">
-            <div className={`flex h-11 w-11 items-center justify-center rounded-full ${online ? 'bg-emerald-100' : 'bg-red-100'}`}>
-              {online ? <Wifi className="h-5 w-5 text-emerald-600" /> : <WifiOff className="h-5 w-5 text-red-600" />}
+            <div className={`flex h-11 w-11 items-center justify-center rounded-full ${online ? 'bg-blue-100' : 'bg-red-100'}`}>
+              {online ? <Wifi className="h-5 w-5 text-blue-600" /> : <WifiOff className="h-5 w-5 text-red-600" />}
             </div>
             <div>
               <p className="text-xs text-slate-500">Sync Status</p>
-              <p className={`text-3xl font-extrabold leading-tight ${online ? 'text-emerald-600' : 'text-red-600'}`}>
+              <p className={`text-3xl font-extrabold leading-tight ${online ? 'text-blue-600' : 'text-red-600'}`}>
                 {online ? 'Online' : 'Offline'}
               </p>
               <p className="text-[10px] text-slate-400">
@@ -142,7 +142,7 @@ export default function MeterReaderHomePage() {
               </p>
             </div>
           </div>
-          <Link to="/meter-reader/sync" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 hover:text-emerald-700">
+          <Link to="/meter-reader/sync" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
             View Sync Center <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
@@ -157,7 +157,7 @@ export default function MeterReaderHomePage() {
           {[
             {
               to: '/meter-reader/search', icon: Search, label: 'Search Consumer',
-              desc: 'Find by ID, meter, name or phone', color: 'bg-emerald-600',
+              desc: 'Find by ID, meter, name or phone', color: 'bg-blue-600',
             },
             {
               to: '/meter-reader/take-reading', icon: Gauge, label: 'Take Reading',
@@ -207,10 +207,10 @@ export default function MeterReaderHomePage() {
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
             <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-emerald-600" />
+              <Users className="h-4 w-4 text-blue-600" />
               <h2 className="text-sm font-bold text-slate-900">Today's Assigned Consumers</h2>
             </div>
-            <Link to="/meter-reader/search" className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
+            <Link to="/meter-reader/search" className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1">
               View All <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
@@ -250,7 +250,7 @@ export default function MeterReaderHomePage() {
                   {/* Action */}
                   <Link
                     to={`/meter-reader/reading/${encodeURIComponent(c.consumer_code)}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 sm:px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 transition active:scale-[0.97] shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 sm:px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition active:scale-[0.97] shrink-0"
                   >
                     <Gauge className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">Take Reading</span>
@@ -276,10 +276,10 @@ export default function MeterReaderHomePage() {
             <div className="p-5 space-y-3">
               {[
                 { icon: <FileText className="h-4 w-4 text-slate-500" />,        label: 'Bills Generated',       value: String(billsGenerated),                       valueColor: 'text-slate-900' },
-                { icon: <DollarSign className="h-4 w-4 text-emerald-500" />,    label: 'Payments Collected',    value: `Rs. ${paymentsCollected.toLocaleString()}`,   valueColor: 'text-emerald-600 font-bold' },
+                { icon: <DollarSign className="h-4 w-4 text-blue-500" />,    label: 'Payments Collected',    value: `Rs. ${paymentsCollected.toLocaleString()}`,   valueColor: 'text-blue-600 font-bold' },
                 { icon: <Clock className="h-4 w-4 text-amber-500" />,           label: 'Pending Collection',    value: `Rs. ${pendingCollection.toLocaleString()}`,    valueColor: 'text-amber-600 font-bold' },
                 { icon: <AlertTriangle className="h-4 w-4 text-red-500" />,     label: 'Complaints Registered', value: String(complaintsRegistered),                  valueColor: 'text-slate-900' },
-                { icon: <CheckCircle2 className="h-4 w-4 text-emerald-500" />,  label: 'Complaints Resolved',   value: String(complaintsResolved),                    valueColor: 'text-slate-900' },
+                { icon: <CheckCircle2 className="h-4 w-4 text-blue-500" />,  label: 'Complaints Resolved',   value: String(complaintsResolved),                    valueColor: 'text-slate-900' },
               ].map((row) => (
                 <div key={row.label} className="flex items-center justify-between">
                   <div className="flex items-center gap-2">

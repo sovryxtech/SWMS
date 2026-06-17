@@ -22,12 +22,12 @@ export default function ConsumerConnectionPage() {
       </div>
 
       {/* Status banner */}
-      <div className={`flex items-center gap-3 rounded-xl border px-5 py-4 ${isActive ? 'border-emerald-200 bg-emerald-50' : 'border-rose-200 bg-rose-50'}`}>
+      <div className={`flex items-center gap-3 rounded-xl border px-5 py-4 ${isActive ? 'border-blue-200 bg-blue-50' : 'border-rose-200 bg-rose-50'}`}>
         {isActive
-          ? <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0" />
+          ? <CheckCircle2 className="h-6 w-6 text-blue-600 shrink-0" />
           : <AlertCircle className="h-6 w-6 text-rose-600 shrink-0" />}
         <div>
-          <p className={`text-sm font-bold ${isActive ? 'text-emerald-800' : 'text-rose-800'}`}>
+          <p className={`text-sm font-bold ${isActive ? 'text-blue-800' : 'text-rose-800'}`}>
             Connection is {isActive ? 'Active' : 'Inactive'}
           </p>
           <p className="text-xs text-slate-500">Consumer ID: <span className="font-mono font-semibold text-sky-700">{MOCK_CONSUMER.consumer_code}</span></p>
@@ -90,7 +90,7 @@ export default function ConsumerConnectionPage() {
             { label: 'Meter Number',     value: METER_NUMBER,               icon: Gauge,    color: 'bg-sky-100 text-sky-600'     },
             { label: 'Meter Size',       value: METER_SIZE,                 icon: Droplets, color: 'bg-cyan-100 text-cyan-600'   },
             { label: 'Previous Reading', value: `${previousReading} Units`, icon: Calendar, color: 'bg-slate-100 text-slate-600' },
-            { label: 'Current Reading',  value: `${currentReading} Units`,  icon: Gauge,    color: 'bg-emerald-100 text-emerald-600' },
+            { label: 'Current Reading',  value: `${currentReading} Units`,  icon: Gauge,    color: 'bg-blue-100 text-blue-600' },
           ].map((row) => (
             <div key={row.label} className="p-5">
               <div className={`flex h-10 w-10 items-center justify-center rounded-full mb-3 ${row.color.split(' ')[0]}`}>

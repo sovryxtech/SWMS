@@ -29,70 +29,52 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { StatusBadge } from "@/components/shared/StatusBadge";
+import { StatusBadge, StatCard } from "@/components/shared";
 
 /* ── Data ─────────────────────────────────────────────────────────── */
 
 const stats = [
   {
-    label: "Total Consumers",
+    label: "Registered Consumers",
     value: "12,458",
-    trend: "+3.5%",
-    sub: "from last month",
-    trendUp: true,
     icon: Users,
-    iconBg: "bg-blue-100",
-    iconColor: "text-blue-600",
+    variant: 'blue' as const,
+    status: "Active",
   },
   {
-    label: "Total Meters",
+    label: "Installed Meters",
     value: "13,982",
-    trend: "+2.8%",
-    sub: "from last month",
-    trendUp: true,
     icon: Droplets,
-    iconBg: "bg-emerald-100",
-    iconColor: "text-emerald-600",
+    variant: 'cyan' as const,
+    status: "Operational",
   },
   {
-    label: "Total Revenue",
+    label: "Revenue Collection",
     value: "Rs. 28,45,380",
-    trend: "+12.5%",
-    sub: "from last month",
-    trendUp: true,
     icon: Wallet,
-    iconBg: "bg-sky-100",
-    iconColor: "text-sky-600",
+    variant: 'emerald' as const,
+    status: "Collected",
   },
   {
-    label: "Pending Bills",
+    label: "Outstanding Bills",
     value: "2,156",
-    trend: null,
-    sub: "Rs. 18,75,860",
-    trendUp: false,
     icon: Receipt,
-    iconBg: "bg-amber-100",
-    iconColor: "text-amber-600",
+    variant: 'amber' as const,
+    status: "Needs Action",
   },
   {
-    label: "Complaints",
+    label: "Service Requests",
     value: "86",
-    trend: null,
-    sub: "23 are in progress",
-    trendUp: false,
     icon: AlertTriangle,
-    iconBg: "bg-rose-100",
-    iconColor: "text-rose-600",
+    variant: 'rose' as const,
+    status: "Pending",
   },
   {
-    label: "Low Stock Items",
+    label: "Inventory Alerts",
     value: "15",
-    trend: null,
-    sub: "Items need attention",
-    trendUp: false,
     icon: Package,
-    iconBg: "bg-violet-100",
-    iconColor: "text-violet-600",
+    variant: 'purple' as const,
+    status: "Critical",
   },
 ];
 
@@ -289,36 +271,16 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Stat cards ────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6 items-stretch">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
         {stats.map((stat) => (
-          <div
+          <StatCard
             key={stat.label}
-            className="flex h-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
-          >
-            <div className="flex items-center gap-2.5">
-              <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${stat.iconBg}`}
-              >
-                <stat.icon className={`h-5 w-5 ${stat.iconColor}`} />
-              </div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">
-                {stat.label}
-              </p>
-            </div>
-            <p className="mt-4 text-2xl font-semibold text-slate-900">{stat.value}</p>
-            {stat.trend && (
-              <div className="mt-3 inline-flex items-center gap-1 rounded-full bg-slate-50 px-2 py-1">
-                {stat.trendUp ? (
-                  <TrendingUp className="h-3 w-3 text-emerald-500" />
-                ) : (
-                  <TrendingUp className="h-3 w-3 text-rose-500 rotate-180" />
-                )}
-                <span className={`text-xs font-semibold ${stat.trendUp ? 'text-emerald-600' : 'text-rose-600'}`}>
-                  {stat.trend}
-                </span>
-              </div>
-            )}
-          </div>
+            label={stat.label}
+            value={stat.value}
+            icon={stat.icon}
+            variant={stat.variant}
+            status={stat.status}
+          />
         ))}
       </div>
 

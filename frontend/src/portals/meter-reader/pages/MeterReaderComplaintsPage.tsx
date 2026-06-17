@@ -23,7 +23,7 @@ const PRIORITY_COLOR: Record<string, string> = {
 const STATUS_ICON_MAP: Record<string, { icon: React.ReactNode; color: string }> = {
   pending:     { icon: <Clock className="h-3.5 w-3.5" />, color: 'text-amber-600' },
   in_progress: { icon: <AlertTriangle className="h-3.5 w-3.5" />, color: 'text-blue-600' },
-  resolved:    { icon: <CheckCircle2 className="h-3.5 w-3.5" />, color: 'text-emerald-600' },
+  resolved:    { icon: <CheckCircle2 className="h-3.5 w-3.5" />, color: 'text-blue-600' },
   closed:      { icon: <CheckCircle2 className="h-3.5 w-3.5" />, color: 'text-slate-500' },
 }
 
@@ -133,7 +133,7 @@ export default function MeterReaderComplaintsPage() {
     { label: 'Total Tickets',   value: String(stats.total),      sub: 'All complaints', color: 'text-blue-600',    bg: 'bg-blue-50',    icon: '📋' },
     { label: 'Open',            value: String(stats.open),       sub: 'Pending action', color: 'text-orange-600', bg: 'bg-orange-50', icon: '📂' },
     { label: 'In Progress',     value: String(stats.inProgress), sub: 'Being resolved', color: 'text-amber-600',  bg: 'bg-amber-50',  icon: '🔄' },
-    { label: 'Resolved',        value: String(stats.resolved),   sub: 'Closed tickets', color: 'text-emerald-600',bg: 'bg-emerald-50',icon: '✅' },
+    { label: 'Resolved',        value: String(stats.resolved),   sub: 'Closed tickets', color: 'text-blue-600',bg: 'bg-blue-50',icon: '✅' },
   ]
 
   return (
@@ -146,7 +146,7 @@ export default function MeterReaderComplaintsPage() {
         </div>
         <button
           onClick={() => navigate('/meter-reader/register-complaint')}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition shadow-sm"
+          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 transition shadow-sm"
         >
           <Plus className="h-4 w-4" />Register New Complaint
         </button>
@@ -179,7 +179,7 @@ export default function MeterReaderComplaintsPage() {
         <div className="p-5 space-y-4">
           {/* Search input */}
           <input
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 transition"
             placeholder="Search by ticket no, consumer name, mobile..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -191,7 +191,7 @@ export default function MeterReaderComplaintsPage() {
             <div className="min-w-[140px]">
               <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Ward</label>
               <select value={ward} onChange={(e) => setWard(e.target.value)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
                 <option value="">All Wards</option>
                 {WARDS.map((w) => <option key={w} value={w}>{w}</option>)}
               </select>
@@ -200,7 +200,7 @@ export default function MeterReaderComplaintsPage() {
             <div className="min-w-[140px]">
               <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Status</label>
               <select value={status} onChange={(e) => setStatus(e.target.value)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
                 <option value="">All Status</option>
                 <option value="pending">Open</option>
                 <option value="in_progress">In Progress</option>
@@ -211,7 +211,7 @@ export default function MeterReaderComplaintsPage() {
             <div className="min-w-[120px]">
               <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Priority</label>
               <select value={priority} onChange={(e) => setPriority(e.target.value)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
                 <option value="">All</option>
                 <option value="high">High</option>
                 <option value="medium">Medium</option>
@@ -221,7 +221,7 @@ export default function MeterReaderComplaintsPage() {
             {/* Buttons */}
             <div className="flex gap-2 ml-auto">
               <button onClick={handleSearch}
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition">
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700 transition">
                 <Search className="h-3.5 w-3.5" />Search
               </button>
               <button onClick={handleReset}
@@ -296,7 +296,7 @@ export default function MeterReaderComplaintsPage() {
               return (
                 <button key={p} onClick={() => setPage(p)}
                   className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold transition ${
-                    page === p ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    page === p ? 'border-blue-500 bg-blue-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}>
                   {p}
                 </button>
@@ -306,7 +306,7 @@ export default function MeterReaderComplaintsPage() {
             {totalPages > 5 && (
               <button onClick={() => setPage(totalPages)}
                 className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold transition ${
-                  page === totalPages ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  page === totalPages ? 'border-blue-500 bg-blue-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                 }`}>
                 {totalPages}
               </button>

@@ -194,7 +194,7 @@ export default function MeterReaderCollectPaymentPage() {
         </p>
         <Link
           to="/meter-reader/payments"
-          className="mt-3 text-sm font-bold text-emerald-600 hover:underline"
+          className="mt-3 text-sm font-bold text-blue-600 hover:underline"
         >
           ← Back to Payments
         </Link>
@@ -233,7 +233,7 @@ export default function MeterReaderCollectPaymentPage() {
             </button>
             <button
               onClick={() => navigate("/meter-reader/payments")}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700 transition"
             >
               Next →
             </button>
@@ -298,7 +298,7 @@ export default function MeterReaderCollectPaymentPage() {
       {/* Consumer information */}
       <Section
         title="Consumer Information"
-        icon={<User className="h-3.5 w-3.5 text-emerald-600" />}
+        icon={<User className="h-3.5 w-3.5 text-blue-600" />}
       >
         <div className="space-y-2 text-sm">
           {[
@@ -351,7 +351,7 @@ export default function MeterReaderCollectPaymentPage() {
       {/* Payment amount */}
       <Section
         title="Payment Amount"
-        icon={<CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />}
+        icon={<CheckCircle2 className="h-3.5 w-3.5 text-blue-600" />}
       >
         <div className="space-y-3">
           <div>
@@ -362,7 +362,7 @@ export default function MeterReaderCollectPaymentPage() {
               type="number"
               inputMode="numeric"
               autoFocus
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-lg font-bold text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-lg font-bold text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               placeholder="Rs. 0.00"
               value={amountStr}
               onChange={(e) => {
@@ -380,7 +380,7 @@ export default function MeterReaderCollectPaymentPage() {
                 onClick={() => setAmountStr(String(v))}
                 className={`rounded-xl border px-4 py-2 text-xs font-bold transition ${
                   amountPaid === v
-                    ? "border-emerald-500 bg-emerald-50 text-emerald-700"
+                    ? "border-blue-500 bg-blue-50 text-blue-700"
                     : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                 }`}
               >
@@ -408,7 +408,7 @@ export default function MeterReaderCollectPaymentPage() {
               key={m}
               className={`flex items-center gap-2 rounded-xl border cursor-pointer px-3 py-2.5 text-sm font-semibold transition ${
                 method === m
-                  ? "border-emerald-500 bg-emerald-50 text-emerald-700"
+                  ? "border-blue-500 bg-blue-50 text-blue-700"
                   : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
               }`}
             >
@@ -422,11 +422,11 @@ export default function MeterReaderCollectPaymentPage() {
               />
               <span
                 className={`h-4 w-4 rounded-full border-2 shrink-0 flex items-center justify-center ${
-                  method === m ? "border-emerald-500" : "border-slate-300"
+                  method === m ? "border-blue-500" : "border-slate-300"
                 }`}
               >
                 {method === m && (
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 block" />
+                  <span className="h-2 w-2 rounded-full bg-blue-500 block" />
                 )}
               </span>
               {m}
@@ -439,7 +439,7 @@ export default function MeterReaderCollectPaymentPage() {
               Transaction ID
             </label>
             <input
-              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition"
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
               placeholder={`Enter ${method} transaction ID`}
               value={txnId}
               onChange={(e) => setTxnId(e.target.value)}
@@ -480,7 +480,7 @@ export default function MeterReaderCollectPaymentPage() {
             <span
               className={
                 isPaid
-                  ? "text-emerald-600"
+                  ? "text-blue-600"
                   : isPartial
                     ? "text-amber-600"
                     : "text-slate-400"
@@ -503,17 +503,17 @@ export default function MeterReaderCollectPaymentPage() {
         <button
           onClick={handleSave}
           disabled={loading || amountPaid <= 0}
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-emerald-600 bg-white py-4 text-sm font-bold text-emerald-700 hover:bg-emerald-50 transition disabled:opacity-50 shadow-sm"
+          className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-blue-600 bg-white py-4 text-sm font-bold text-blue-700 hover:bg-blue-50 transition disabled:opacity-50 shadow-sm"
         >
           {loading && (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
           )}
           Save Payment
         </button>
         <button
           onClick={handleSave}
           disabled={loading || amountPaid <= 0}
-          className="flex flex-[1.5] items-center justify-center gap-2 rounded-xl bg-emerald-600 py-4 text-sm font-bold text-white hover:bg-emerald-700 transition disabled:opacity-50 shadow-sm"
+          className="flex flex-[1.5] items-center justify-center gap-2 rounded-xl bg-blue-600 py-4 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-50 shadow-sm"
         >
           <Printer className="h-4 w-4" />
           Save &amp; Print Receipt

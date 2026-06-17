@@ -174,7 +174,7 @@ export default function MeterReaderHistoryPage() {
         {(['synced', 'pending'] as const).map((t) => (
           <button key={t} type="button" onClick={() => setTab(t)}
             className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold capitalize transition ${
-              tab === t ? 'bg-emerald-600 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+              tab === t ? 'bg-blue-600 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
             }`}>
             {t === 'synced' ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />}
             {t} ({t === 'synced' ? filteredSynced.length : pending.filter((p) => !p.synced).length})
@@ -205,14 +205,14 @@ export default function MeterReaderHistoryPage() {
                     <td className="font-medium">{r.reading_date}</td>
                     <td>
                       <Link to={`/meter-reader/consumer/${encodeURIComponent(codeFor(r.consumer_id))}`}
-                        className="font-medium text-emerald-700 hover:underline">
+                        className="font-medium text-blue-700 hover:underline">
                         {nameFor(r.consumer_id)}
                       </Link>
                     </td>
                     <td className="font-mono text-xs text-slate-500">{meterFor(r.consumer_id)}</td>
                     <td>{r.previous_reading}</td>
                     <td>{r.current_reading}</td>
-                    <td className="font-semibold text-emerald-700">{r.consumption}</td>
+                    <td className="font-semibold text-blue-700">{r.consumption}</td>
                     <td className="text-xs text-slate-400 max-w-[120px] truncate">
                       {'remarks' in r ? (r as { remarks?: string }).remarks : '—'}
                     </td>
@@ -231,7 +231,7 @@ export default function MeterReaderHistoryPage() {
                           className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-sm"
                           title="Download Bill"
                         >
-                          <Download className="h-3.5 w-3.5 text-emerald-500" />
+                          <Download className="h-3.5 w-3.5 text-blue-500" />
                           Print
                         </button>
                       </div>
@@ -257,12 +257,12 @@ export default function MeterReaderHistoryPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <Link to={`/meter-reader/consumer/${encodeURIComponent(p.consumer_code)}`}
-                  className="font-mono text-sm font-bold text-emerald-700 hover:underline">
+                  className="font-mono text-sm font-bold text-blue-700 hover:underline">
                   {p.consumer_code}
                 </Link>
                 <p className="mt-0.5 text-sm text-slate-700">
                   {p.previous_reading} &rarr; {p.current_reading}
-                  <span className="ml-1 font-semibold text-emerald-700">({p.consumption} units)</span>
+                  <span className="ml-1 font-semibold text-blue-700">({p.consumption} units)</span>
                 </p>
                 <p className="text-xs text-slate-400">{p.reading_date}</p>
                 <div className="mt-1"><StatusBadge status="pending" /></div>
@@ -278,7 +278,7 @@ export default function MeterReaderHistoryPage() {
         </div>
       )}
 
-      <Link to="/meter-reader/sync" className="block text-center text-sm font-semibold text-emerald-600 hover:text-emerald-700">
+      <Link to="/meter-reader/sync" className="block text-center text-sm font-semibold text-blue-600 hover:text-blue-700">
         Open Sync Page &rarr;
       </Link>
 

@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { CalendarClock, Download, Gauge, Plus, RefreshCw, Repeat2, Upload, Wrench, XCircle, CheckCircle2 } from 'lucide-react'
 import {
   FilterSelect,
-  MetricCard,
   Panel,
   RowActions,
   SearchBox,
@@ -12,8 +11,17 @@ import {
   Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
-import { DataTable } from '@/components/shared'
+import { DataTable, StatCard, Copyright } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
+
+const stats = [
+  { label: 'Total Meters', value: '13,982', icon: Gauge, variant: 'blue' as const, status: 'Registered' },
+  { label: 'Active Meters', value: '12,895', icon: CheckCircle2, variant: 'emerald' as const, status: 'Operating' },
+  { label: 'Inactive Meters', value: '1,087', icon: XCircle, variant: 'rose' as const, status: 'Offline' },
+  { label: 'Under Maintenance', value: '152', icon: Wrench, variant: 'purple' as const, status: 'Servicing' },
+  { label: 'Calibrations Due', value: '236', icon: CalendarClock, variant: 'amber' as const, status: 'Pending' },
+  { label: 'Replacements Due', value: '98', icon: Repeat2, variant: 'cyan' as const, status: 'Required' },
+]
 
 interface MeterRow {
   id: string
@@ -78,13 +86,17 @@ export default function MeterReadingPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
-        <MetricCard label="Total Meters" value="13,982" icon={Gauge} tone="blue" />
-        <MetricCard label="Active Meters" value="12,895" icon={CheckCircle2} tone="emerald" />
-        <MetricCard label="Inactive Meters" value="1,087" icon={XCircle} tone="rose" />
-        <MetricCard label="Under Maintenance" value="152" icon={Wrench} tone="violet" />
-        <MetricCard label="Calibrations Due" value="236" icon={CalendarClock} tone="amber" />
-        <MetricCard label="Replacements Due" value="98" icon={Repeat2} tone="cyan" />
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+        {stats.map((stat) => (
+          <StatCard
+            key={stat.label}
+            label={stat.label}
+            value={stat.value}
+            icon={stat.icon}
+            variant={stat.variant}
+            status={stat.status}
+          />
+        ))}
       </div>
 
       <Panel

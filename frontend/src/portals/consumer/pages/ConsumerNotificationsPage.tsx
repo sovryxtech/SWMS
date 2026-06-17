@@ -67,7 +67,7 @@ function buildNotifications(bills: Bill[], complaints: Complaint[]): Notificatio
 
 const TYPE_ICON: Record<string, { icon: React.ReactNode; bg: string }> = {
   bill:        { icon: <Receipt className="h-5 w-5 text-amber-600" />,       bg: 'bg-amber-100' },
-  payment:     { icon: <CheckCircle2 className="h-5 w-5 text-emerald-600" />, bg: 'bg-emerald-100' },
+  payment:     { icon: <CheckCircle2 className="h-5 w-5 text-blue-600" />, bg: 'bg-blue-100' },
   complaint:   { icon: <AlertTriangle className="h-5 w-5 text-rose-600" />,   bg: 'bg-rose-100' },
   supply:      { icon: <Droplets className="h-5 w-5 text-sky-600" />,         bg: 'bg-sky-100' },
   maintenance: { icon: <Wrench className="h-5 w-5 text-violet-600" />,        bg: 'bg-violet-100' },

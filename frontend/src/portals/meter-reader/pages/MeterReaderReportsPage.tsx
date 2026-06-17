@@ -71,7 +71,7 @@ export default function MeterReaderReportsPage() {
       {/* Today's summary cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: "Today's Readings",  value: todayReadings.length, icon: Gauge,       color: 'bg-emerald-100 text-emerald-700' },
+          { label: "Today's Readings",  value: todayReadings.length, icon: Gauge,       color: 'bg-blue-100 text-blue-700' },
           { label: "Today's Units",     value: todayUnits,            icon: TrendingUp,  color: 'bg-blue-100 text-blue-700' },
           { label: 'Pending Sync',      value: pendingCount,          icon: WifiOff,     color: 'bg-amber-100 text-amber-700' },
           { label: 'Total Consumers',   value: consumers.length,      icon: Users,       color: 'bg-violet-100 text-violet-700' },
@@ -100,7 +100,7 @@ export default function MeterReaderReportsPage() {
             onClick={() => setTab(t.id as 'daily' | 'collection' | 'sync' | 'offline')}
             className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
               tab === t.id
-                ? 'bg-emerald-600 text-white shadow-sm'
+                ? 'bg-blue-600 text-white shadow-sm'
                 : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
@@ -163,10 +163,10 @@ export default function MeterReaderReportsPage() {
                     <tr key={row.date}>
                       <td className="font-medium">{row.date}</td>
                       <td>{row.count}</td>
-                      <td className="font-semibold text-emerald-700">{row.units}</td>
+                      <td className="font-semibold text-blue-700">{row.units}</td>
                       <td>{row.count > 0 ? Math.round(row.units / row.count) : 0}</td>
                       <td>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
                           <CheckCircle2 className="h-3 w-3" /> Synced
                         </span>
                       </td>
@@ -208,7 +208,7 @@ export default function MeterReaderReportsPage() {
                       <td className="font-medium">{nameFor(r.consumer_id)}</td>
                       <td>{r.previous_reading}</td>
                       <td>{r.current_reading}</td>
-                      <td className="font-semibold text-emerald-700">{r.consumption}</td>
+                      <td className="font-semibold text-blue-700">{r.consumption}</td>
                       <td>
                         <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
                           {r.source}
@@ -234,7 +234,7 @@ export default function MeterReaderReportsPage() {
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
               <p className="text-xs uppercase tracking-wide text-slate-400">Total Collected</p>
-              <p className="mt-1 text-2xl font-bold text-emerald-700">Rs. {totalCollected.toLocaleString()}</p>
+              <p className="mt-1 text-2xl font-bold text-blue-700">Rs. {totalCollected.toLocaleString()}</p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
               <p className="text-xs uppercase tracking-wide text-slate-400">Today's Collection</p>
@@ -258,7 +258,7 @@ export default function MeterReaderReportsPage() {
               {Object.entries(methodBreakdown).map(([method, amount]) => (
                 <div key={method} className="flex items-center justify-between">
                   <span className="font-medium capitalize text-slate-700">{method}</span>
-                  <span className="font-bold text-emerald-700">Rs. {amount.toLocaleString()}</span>
+                  <span className="font-bold text-blue-700">Rs. {amount.toLocaleString()}</span>
                 </div>
               ))}
               {Object.keys(methodBreakdown).length === 0 && (
@@ -278,7 +278,7 @@ export default function MeterReaderReportsPage() {
                     <p className="font-mono font-semibold text-slate-800">{p.receipt_number}</p>
                     <p className="text-xs text-slate-400">{p.payment_date} &middot; {p.payment_method}</p>
                   </div>
-                  <p className="font-bold text-emerald-700">Rs. {p.amount.toLocaleString()}</p>
+                  <p className="font-bold text-blue-700">Rs. {p.amount.toLocaleString()}</p>
                 </div>
               ))}
               {allPayments.length === 0 && (
@@ -295,7 +295,7 @@ export default function MeterReaderReportsPage() {
           <div className="grid grid-cols-3 gap-4">
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm text-center">
               <p className="text-xs uppercase tracking-wide text-slate-400">Uploaded Records</p>
-              <p className="mt-1 text-3xl font-bold text-emerald-700">{totalSynced}</p>
+              <p className="mt-1 text-3xl font-bold text-blue-700">{totalSynced}</p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm text-center">
               <p className="text-xs uppercase tracking-wide text-slate-400">Failed Records</p>
@@ -317,7 +317,7 @@ export default function MeterReaderReportsPage() {
                   <div key={h.id} className="flex items-center justify-between px-5 py-2.5 text-sm">
                     <span className="text-slate-600">{new Date(h.timestamp).toLocaleString()}</span>
                     <div className="flex gap-3">
-                      <span className="text-emerald-600 font-semibold">{h.synced} uploaded</span>
+                      <span className="text-blue-600 font-semibold">{h.synced} uploaded</span>
                       {h.failed > 0 && <span className="text-rose-600 font-semibold">{h.failed} failed</span>}
                     </div>
                   </div>
@@ -341,7 +341,7 @@ export default function MeterReaderReportsPage() {
           {/* Status banner */}
           <div className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm ${
             online
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+              ? 'border-blue-200 bg-blue-50 text-blue-800'
               : 'border-amber-200 bg-amber-50 text-amber-800'
           }`}>
             <WifiOff className="h-4 w-4 shrink-0" />
@@ -360,7 +360,7 @@ export default function MeterReaderReportsPage() {
                 <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-700">
                   {pending.filter((p) => !p.synced).length} pending
                 </span>
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-bold text-blue-700">
                   {pending.filter((p) => p.synced).length} synced
                 </span>
               </div>
@@ -393,17 +393,17 @@ export default function MeterReaderReportsPage() {
                         <td className="font-medium">{p.consumer_code}</td>
                         <td>{p.reading_date}</td>
                         <td>{p.previous_reading} → {p.current_reading}</td>
-                        <td className="font-semibold text-emerald-700">{p.consumption}</td>
+                        <td className="font-semibold text-blue-700">{p.consumption}</td>
                         <td>
                           {p.bill_generated ? (
-                            <span className="font-mono text-xs text-emerald-700">{p.bill_number}</span>
+                            <span className="font-mono text-xs text-blue-700">{p.bill_number}</span>
                           ) : (
                             <span className="text-slate-400">—</span>
                           )}
                         </td>
                         <td>
                           {p.synced ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
                               <CheckCircle2 className="h-3 w-3" /> Synced
                             </span>
                           ) : (

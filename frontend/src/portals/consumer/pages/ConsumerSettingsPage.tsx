@@ -119,7 +119,7 @@ export default function ConsumerSettingsPage() {
         <div className="divide-y divide-slate-100">
           {[
             { label: 'New Bill Generated',  sub: 'Get notified when your bill is ready',   on: billNotif,      toggle: () => setBillNotif(v => !v),      bg: 'bg-amber-100',   icon: <Bell className="h-5 w-5 text-amber-600" /> },
-            { label: 'Payment Received',    sub: 'Confirmation after successful payment',   on: paymentNotif,   toggle: () => setPaymentNotif(v => !v),    bg: 'bg-emerald-100', icon: <Bell className="h-5 w-5 text-emerald-600" /> },
+            { label: 'Payment Received',    sub: 'Confirmation after successful payment',   on: paymentNotif,   toggle: () => setPaymentNotif(v => !v),    bg: 'bg-blue-100', icon: <Bell className="h-5 w-5 text-blue-600" /> },
             { label: 'Complaint Updates',   sub: 'Status changes on your tickets',          on: complaintNotif, toggle: () => setComplaintNotif(v => !v),  bg: 'bg-rose-100',    icon: <Bell className="h-5 w-5 text-rose-600" /> },
             { label: 'Supply Notices',      sub: 'Maintenance and interruption alerts',     on: supplyNotif,    toggle: () => setSupplyNotif(v => !v),     bg: 'bg-sky-100',     icon: <Bell className="h-5 w-5 text-sky-600" /> },
           ].map((row) => (
@@ -190,7 +190,7 @@ export default function ConsumerSettingsPage() {
             className="flex items-center justify-between w-full px-5 py-4 text-left hover:bg-slate-50 transition"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100"><FileText className="h-5 w-5 text-green-600" /></div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100"><FileText className="h-5 w-5 text-blue-600" /></div>
               <p className="text-sm font-semibold text-slate-900">Terms & Conditions</p>
             </div>
             <ChevronRight className="h-5 w-5 text-slate-400" />

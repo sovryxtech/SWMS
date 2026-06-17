@@ -248,7 +248,7 @@ export default function ConsumerBillViewPage() {
           <div className="flex gap-3">
             <button
               onClick={handlePrint}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition shadow-sm"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 transition shadow-sm"
             >
               <Download className="h-4 w-4" /> Download Receipt
             </button>

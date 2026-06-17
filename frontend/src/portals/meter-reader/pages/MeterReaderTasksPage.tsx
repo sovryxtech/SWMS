@@ -51,7 +51,7 @@ const TYPE_ICON_MAP: Record<string, { icon: React.ReactNode; color: string }> = 
 const STATUS_ICON_MAP: Record<TaskStatus, { icon: React.ReactNode; color: string }> = {
   pending:     { icon: <Clock className="h-3.5 w-3.5" />, color: 'text-amber-600' },
   in_progress: { icon: <PlayCircle className="h-3.5 w-3.5" />, color: 'text-blue-600' },
-  completed:   { icon: <CheckCircle2 className="h-3.5 w-3.5" />, color: 'text-emerald-600' },
+  completed:   { icon: <CheckCircle2 className="h-3.5 w-3.5" />, color: 'text-blue-600' },
   cancelled:   { icon: <X className="h-3.5 w-3.5" />, color: 'text-slate-500' },
 }
 
@@ -170,8 +170,8 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-5 space-y-5">
         {/* Consumer Information */}
-        <div className="rounded-xl border border-slate-200 bg-emerald-50 overflow-hidden">
-          <div className="border-b border-emerald-200 px-4 py-2.5 bg-emerald-600">
+        <div className="rounded-xl border border-slate-200 bg-blue-50 overflow-hidden">
+          <div className="border-b border-blue-200 px-4 py-2.5 bg-blue-600">
             <div className="flex items-center gap-2">
               <User className="h-4 w-4 text-white" />
               <h3 className="text-sm font-bold text-white">Consumer Information</h3>
@@ -179,24 +179,24 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
           </div>
           <div className="p-4 space-y-2 text-xs">
             <div className="flex justify-between">
-              <span className="text-emerald-600">Consumer Name:</span>
-              <span className="font-bold text-emerald-900">{task.consumer_name}</span>
+              <span className="text-blue-600">Consumer Name:</span>
+              <span className="font-bold text-blue-900">{task.consumer_name}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-emerald-600">Consumer ID:</span>
-              <span className="font-bold text-emerald-900">{task.consumer_code}</span>
+              <span className="text-blue-600">Consumer ID:</span>
+              <span className="font-bold text-blue-900">{task.consumer_code}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-emerald-600">Mobile Number:</span>
-              <span className="font-bold text-emerald-900">9801234567</span>
+              <span className="text-blue-600">Mobile Number:</span>
+              <span className="font-bold text-blue-900">9801234567</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-emerald-600">Address:</span>
-              <span className="font-bold text-emerald-900">{task.address ?? '—'}</span>
+              <span className="text-blue-600">Address:</span>
+              <span className="font-bold text-blue-900">{task.address ?? '—'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-emerald-600">Meter No:</span>
-              <span className="font-bold text-emerald-900">MTR-00852</span>
+              <span className="text-blue-600">Meter No:</span>
+              <span className="font-bold text-blue-900">MTR-00852</span>
             </div>
           </div>
         </div>
@@ -269,10 +269,10 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
             </div>
             <div className="flex gap-2">
               <label className={`flex-1 flex items-center gap-2 rounded-lg border cursor-pointer px-3 py-2.5 text-xs font-semibold transition ${
-                task.status === 'completed' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-600'
+                task.status === 'completed' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-600'
               }`}>
                 <input type="radio" name="status" checked={task.status === 'completed'} readOnly className="sr-only" />
-                <span className={`h-3 w-3 rounded-full border-2 ${task.status === 'completed' ? 'border-emerald-500 bg-emerald-500' : 'border-slate-300'}`} />
+                <span className={`h-3 w-3 rounded-full border-2 ${task.status === 'completed' ? 'border-blue-500 bg-blue-500' : 'border-slate-300'}`} />
                 Completed
               </label>
               <label className={`flex-1 flex items-center gap-2 rounded-lg border cursor-pointer px-3 py-2.5 text-xs font-semibold transition ${
@@ -304,8 +304,8 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
             <input type="file" accept="image/*" onChange={handlePhotoChange} className="sr-only" />
             {photo ? (
               <div className="text-center">
-                <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600 mb-2" />
-                <p className="text-xs font-semibold text-emerald-700">{photo.name}</p>
+                <CheckCircle2 className="mx-auto h-8 w-8 text-blue-600 mb-2" />
+                <p className="text-xs font-semibold text-blue-700">{photo.name}</p>
               </div>
             ) : (
               <div className="text-center">
@@ -344,7 +344,7 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
             Current Location Captured
           </button>
           {latitude && longitude && (
-            <p className="mt-2 text-xs text-emerald-600 font-semibold">
+            <p className="mt-2 text-xs text-blue-600 font-semibold">
               Lat: {latitude}, Long: {longitude}
             </p>
           )}
@@ -361,7 +361,7 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
         </button>
         <button
           onClick={() => onUpdate('completed')}
-          className="flex-[2] rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition"
+          className="flex-[2] rounded-xl bg-blue-600 py-3 text-sm font-bold text-white hover:bg-blue-700 transition"
         >
           <CheckCircle2 className="inline h-4 w-4 mr-2" />
           Save Update & Complete Task
@@ -424,7 +424,7 @@ export default function MeterReaderTasksPage() {
     { label: 'Total Tasks',  value: String(stats.total),      sub: 'All assigned tasks', color: 'text-blue-600',    bg: 'bg-blue-50',    icon: '📋' },
     { label: 'Pending',      value: String(stats.pending),    sub: 'Tasks pending',      color: 'text-orange-600', bg: 'bg-orange-50', icon: '⏳' },
     { label: 'In Progress',  value: String(stats.inProgress), sub: 'Tasks in progress',  color: 'text-amber-600',  bg: 'bg-amber-50',  icon: '🔄' },
-    { label: 'Completed',    value: String(stats.completed),  sub: 'Tasks completed',    color: 'text-emerald-600',bg: 'bg-emerald-50',icon: '✅' },
+    { label: 'Completed',    value: String(stats.completed),  sub: 'Tasks completed',    color: 'text-blue-600',bg: 'bg-blue-50',icon: '✅' },
   ]
 
   return (
@@ -462,7 +462,7 @@ export default function MeterReaderTasksPage() {
         <div className="p-4 sm:p-5 space-y-4">
           {/* Search input */}
           <input
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 transition"
             placeholder="Search by task ID, consumer name, consumer ID..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -474,7 +474,7 @@ export default function MeterReaderTasksPage() {
             <div className="w-full sm:min-w-[140px] sm:w-auto">
               <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Task Type</label>
               <select value={taskType} onChange={(e) => setTaskType(e.target.value)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
                 <option value="">All Types</option>
                 <option value="Meter Reading">Meter Reading</option>
                 <option value="Complaint">Complaint</option>
@@ -489,7 +489,7 @@ export default function MeterReaderTasksPage() {
             <div className="w-full sm:min-w-[120px] sm:w-auto">
               <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Priority</label>
               <select value={priority} onChange={(e) => setPriority(e.target.value)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
                 <option value="">All Priorities</option>
                 <option value="high">High</option>
                 <option value="medium">Medium</option>
@@ -500,7 +500,7 @@ export default function MeterReaderTasksPage() {
             <div className="w-full sm:min-w-[120px] sm:w-auto">
               <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Status</label>
               <select value={status} onChange={(e) => setStatus(e.target.value)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
                 <option value="">All Status</option>
                 <option value="pending">Pending</option>
                 <option value="in_progress">In Progress</option>
@@ -510,7 +510,7 @@ export default function MeterReaderTasksPage() {
             {/* Buttons */}
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto sm:ml-auto">
               <button onClick={handleSearch}
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition">
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700 transition">
                 <Search className="h-3.5 w-3.5" />Search
               </button>
               <button onClick={handleReset}
@@ -585,7 +585,7 @@ export default function MeterReaderTasksPage() {
               return (
                 <button key={p} onClick={() => setPage(p)}
                   className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold transition ${
-                    page === p ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    page === p ? 'border-blue-500 bg-blue-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}>
                   {p}
                 </button>
@@ -595,7 +595,7 @@ export default function MeterReaderTasksPage() {
             {totalPages > 5 && (
               <button onClick={() => setPage(totalPages)}
                 className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold transition ${
-                  page === totalPages ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  page === totalPages ? 'border-blue-500 bg-blue-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                 }`}>
                 {totalPages}
               </button>

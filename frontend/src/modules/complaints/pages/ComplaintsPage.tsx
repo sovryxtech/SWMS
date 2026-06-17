@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { AlertTriangle, Bell, CheckCircle2, Clock3, Plus, RefreshCw, UserCheck } from 'lucide-react'
 import {
   FilterSelect,
-  MetricCard,
   Panel,
   RowActions,
   SearchBox,
@@ -12,9 +11,17 @@ import {
   Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
-import { DataTable } from '@/components/shared'
+import { DataTable, StatCard, Copyright } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
 import type { Complaint } from '@/types'
+
+const stats = [
+  { label: 'Total Complaints', value: '86', icon: Bell, variant: 'blue' as const, status: 'Registered' },
+  { label: 'Open Tickets', value: '24', icon: Clock3, variant: 'amber' as const, status: 'Awaiting' },
+  { label: 'Assigned', value: '39', icon: UserCheck, variant: 'purple' as const, status: 'Processing' },
+  { label: 'Resolved', value: '63', icon: CheckCircle2, variant: 'emerald' as const, status: 'Closed' },
+  { label: 'High Priority', value: '12', icon: AlertTriangle, variant: 'rose' as const, status: 'Critical' },
+]
 
 type ComplaintRow = Complaint & {
   area: string
@@ -75,12 +82,17 @@ export default function ComplaintsPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard label="Total Complaints" value="86" icon={Bell} tone="blue" />
-        <MetricCard label="Open Tickets" value="24" icon={Clock3} tone="amber" />
-        <MetricCard label="Assigned" value="39" icon={UserCheck} tone="violet" />
-        <MetricCard label="Resolved" value="63" icon={CheckCircle2} tone="emerald" />
-        <MetricCard label="High Priority" value="12" icon={AlertTriangle} tone="rose" />
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+        {stats.map((stat) => (
+          <StatCard
+            key={stat.label}
+            label={stat.label}
+            value={stat.value}
+            icon={stat.icon}
+            variant={stat.variant}
+            status={stat.status}
+          />
+        ))}
       </div>
 
       <Panel

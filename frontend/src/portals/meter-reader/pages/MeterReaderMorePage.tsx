@@ -12,7 +12,7 @@ const menuSections = [
     title: 'Field Operations',
     items: [
       { to: '/meter-reader/history', icon: History, label: 'Reading History', color: 'text-blue-600', bg: 'bg-blue-50' },
-      { to: '/meter-reader/payment-history', icon: FileText, label: 'Payment History', color: 'text-emerald-600', bg: 'bg-emerald-50' },
+      { to: '/meter-reader/payment-history', icon: FileText, label: 'Payment History', color: 'text-blue-600', bg: 'bg-blue-50' },
       { to: '/meter-reader/tasks', icon: CheckSquare, label: 'My Tasks', color: 'text-purple-600', bg: 'bg-purple-50' },
       { to: '/meter-reader/sync', icon: CloudUpload, label: 'Sync Data', color: 'text-amber-600', bg: 'bg-amber-50', badge: true },
     ],
@@ -28,7 +28,7 @@ const menuSections = [
   {
     title: 'Help & Support',
     items: [
-      { to: '/meter-reader/help', icon: HelpCircle, label: 'Help & Support', color: 'text-emerald-600', bg: 'bg-emerald-50' },
+      { to: '/meter-reader/help', icon: HelpCircle, label: 'Help & Support', color: 'text-blue-600', bg: 'bg-blue-50' },
       { to: '/meter-reader/privacy', icon: Shield, label: 'Privacy Policy', color: 'text-slate-600', bg: 'bg-slate-50' },
       { to: '/meter-reader/terms', icon: FileText, label: 'Terms of Service', color: 'text-slate-600', bg: 'bg-slate-50' },
     ],
@@ -51,15 +51,15 @@ export default function MeterReaderMorePage() {
       {/* Profile Card */}
       <Link
         to="/meter-reader/profile"
-        className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-emerald-50 to-teal-50 p-6 shadow-sm active:scale-[0.98] transition"
+        className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-blue-50 to-teal-50 p-6 shadow-sm active:scale-[0.98] transition"
       >
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 text-2xl font-bold text-white shadow-lg">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-teal-500 text-2xl font-bold text-white shadow-lg">
           {user?.name?.charAt(0)?.toUpperCase() ?? 'M'}
         </div>
         <div className="flex-1 min-w-0">
           <h2 className="text-lg font-bold text-slate-900">{user?.name ?? 'Meter Reader'}</h2>
           <p className="text-sm text-slate-600">Meter Reader</p>
-          <p className="text-xs text-emerald-600 font-semibold mt-1">View Profile →</p>
+          <p className="text-xs text-blue-600 font-semibold mt-1">View Profile →</p>
         </div>
         <ChevronRight className="h-5 w-5 text-slate-400" />
       </Link>

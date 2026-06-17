@@ -20,7 +20,7 @@ export default function MeterReaderConsumerPage() {
     return (
       <div className="rounded-xl border border-slate-200 bg-white py-16 text-center shadow-sm">
         <p className="text-slate-600">Consumer not found.</p>
-        <Link to="/meter-reader/search" className="mt-2 inline-block text-sm font-semibold text-emerald-700 hover:underline">
+        <Link to="/meter-reader/search" className="mt-2 inline-block text-sm font-semibold text-blue-700 hover:underline">
           &larr; Back to search
         </Link>
       </div>
@@ -29,14 +29,14 @@ export default function MeterReaderConsumerPage() {
 
   return (
     <div className="space-y-5">
-      <Link to="/meter-reader/search" className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline">
+      <Link to="/meter-reader/search" className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:underline">
         &larr; Back to search
       </Link>
 
       {/* Consumer Information */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="bg-emerald-700 px-5 py-4 text-white">
-          <p className="font-mono text-xs text-emerald-200">{consumer.consumer_code}</p>
+        <div className="bg-blue-700 px-5 py-4 text-white">
+          <p className="font-mono text-xs text-blue-200">{consumer.consumer_code}</p>
           <h1 className="mt-0.5 text-xl font-bold">{consumer.name}</h1>
           <div className="mt-2 flex gap-2">
             <StatusBadge status={consumer.connection_status} />
@@ -70,7 +70,7 @@ export default function MeterReaderConsumerPage() {
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-5 py-3.5">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <Gauge className="h-4 w-4 text-emerald-600" />
+              <Gauge className="h-4 w-4 text-blue-600" />
               Meter Information
             </h2>
           </div>
@@ -101,7 +101,7 @@ export default function MeterReaderConsumerPage() {
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-100 px-5 py-3.5">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <CreditCard className="h-4 w-4 text-emerald-600" />
+            <CreditCard className="h-4 w-4 text-blue-600" />
             Billing Information
           </h2>
         </div>

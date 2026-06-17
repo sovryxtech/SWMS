@@ -94,7 +94,7 @@ export default function MeterReaderBillPage() {
         <p className="text-sm text-slate-500">Consumer not found.</p>
         <Link
           to="/meter-reader/search"
-          className="mt-2 inline-block text-sm font-semibold text-emerald-700 hover:underline"
+          className="mt-2 inline-block text-sm font-semibold text-blue-700 hover:underline"
         >
           ← Back to search
         </Link>
@@ -186,7 +186,7 @@ export default function MeterReaderBillPage() {
               ? `/meter-reader/consumer/${encodeURIComponent(consumer.consumer_code)}`
               : "/meter-reader/search"
           }
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" /> {consumer.name}
         </Link>
@@ -242,7 +242,7 @@ export default function MeterReaderBillPage() {
                 `/meter-reader/payments?consumer=${encodeURIComponent(consumer.consumer_code)}`,
               )
             }
-            className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition shadow-sm"
+            className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 transition shadow-sm"
           >
             <CreditCard className="h-4 w-4" /> Collect Payment
           </button>
@@ -263,7 +263,7 @@ export default function MeterReaderBillPage() {
                 `/meter-reader/receipt/${encodeURIComponent(consumer.consumer_code)}`,
               )
             }
-            className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition shadow-sm"
+            className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 transition shadow-sm"
           >
             <Receipt className="h-4 w-4" /> View Receipt
           </button>

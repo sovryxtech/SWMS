@@ -4,6 +4,7 @@ import {
   Search, RefreshCw, Download, SlidersHorizontal,
   Banknote, Receipt, Diamond, ClipboardList, CreditCard,
 } from 'lucide-react'
+import { StatCard } from '@/components/shared'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -30,6 +31,13 @@ const mockConsumers: ConsumerRow[] = [
   { id: 3, consumer_name: 'Mohan Prasad Adhikari',consumer_phone: '9801234567', consumer_id: 'CNS-DEMO003', meter_no: 'MTR-2024-0003', last_bill_date: '1-May-2025', current_bill: 750,  due_amount: 750, advance: 0, status: 'overdue' },
 ]
 
+const paymentStats = [
+  { label: 'Total Outstanding', value: 'Rs. 1', icon: ClipboardList, variant: 'rose' as const, status: 'Pending' },
+  { label: 'Bills Due Today', value: '0', icon: Receipt, variant: 'amber' as const, status: 'Due' },
+  { label: 'Collected Today', value: 'Rs. 849', icon: Banknote, variant: 'blue' as const, status: 'Received' },
+  { label: 'Advance Balances', value: 'Rs. 0', icon: Diamond, variant: 'cyan' as const, status: 'Available' },
+]
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function StatusBadge({ status }: { status: PaymentStatus }) {
@@ -37,29 +45,12 @@ function StatusBadge({ status }: { status: PaymentStatus }) {
     due:     'bg-red-100 text-red-700 border border-red-200',
     overdue: 'bg-red-100 text-red-700 border border-red-200',
     partial: 'bg-amber-100 text-amber-700 border border-amber-200',
-    paid:    'bg-emerald-100 text-emerald-700 border border-emerald-200',
+    paid:    'bg-blue-100 text-blue-700 border border-blue-200',
   }
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${map[status]}`}>
       {status === 'due' || status === 'overdue' ? 'Due' : status === 'partial' ? 'Partial' : 'Paid'}
     </span>
-  )
-}
-
-function StatCard({ label, value, sub, icon, valueColor }: {
-  label: string; value: string; sub?: string; icon: React.ReactNode; valueColor?: string
-}) {
-  return (
-    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-50">
-        {icon}
-      </div>
-      <div>
-        <p className="text-xs text-slate-500">{label}</p>
-        <p className={`text-2xl font-bold leading-tight ${valueColor ?? 'text-slate-900'}`}>{value}</p>
-        {sub && <p className="text-[11px] text-slate-400">{sub}</p>}
-      </div>
-    </div>
   )
 }
 
@@ -102,11 +93,17 @@ function CollectPaymentTab() {
   return (
     <div className="space-y-4">
       {/* Stat Cards */}
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <StatCard label="Total Outstanding" value="Rs. 1"   sub="Across all consumers" valueColor="text-red-600"    icon={<ClipboardList className="h-6 w-6 text-slate-400" />} />
-        <StatCard label="Bills Due Today"   value="0"       sub="Consumers"            valueColor="text-orange-500" icon={<Receipt className="h-6 w-6 text-orange-300" />} />
-        <StatCard label="Collected Today"   value="Rs. 849" sub="Total collection"     valueColor="text-emerald-600"icon={<Banknote className="h-6 w-6 text-amber-400" />} />
-        <StatCard label="Advance Balances"  value="Rs. 0"   sub="Total advance"        valueColor="text-blue-600"   icon={<Diamond className="h-6 w-6 text-blue-300" />} />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {paymentStats.map((stat) => (
+          <StatCard
+            key={stat.label}
+            label={stat.label}
+            value={stat.value}
+            icon={stat.icon}
+            variant={stat.variant}
+            status={stat.status}
+          />
+        ))}
       </div>
 
       {/* Search Consumer Panel */}
@@ -122,7 +119,7 @@ function CollectPaymentTab() {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             placeholder="Search by consumer code, name, meter no, mobile..."
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
+            className="h-10 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition"
           />
           <div className="flex flex-wrap items-end gap-3">
             <div>
@@ -130,7 +127,7 @@ function CollectPaymentTab() {
               <select
                 value={ward}
                 onChange={(e) => setWard(e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
+                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition"
               >
                 {['All Wards','Ward 1','Ward 2','Ward 3','Ward 4','Ward 5'].map((o) => <option key={o}>{o}</option>)}
               </select>
@@ -140,7 +137,7 @@ function CollectPaymentTab() {
               <select
                 value={zone}
                 onChange={(e) => setZone(e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
+                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition"
               >
                 {['All Zones','Zone A','Zone B','Zone C'].map((o) => <option key={o}>{o}</option>)}
               </select>
@@ -150,7 +147,7 @@ function CollectPaymentTab() {
               <select
                 value={billStatus}
                 onChange={(e) => setBillStatus(e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
+                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition"
               >
                 {['All','Generated','Pending'].map((o) => <option key={o}>{o}</option>)}
               </select>
@@ -160,7 +157,7 @@ function CollectPaymentTab() {
               <select
                 value={paymentStatus}
                 onChange={(e) => setPaymentStatus(e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
+                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition"
               >
                 {['All','Due','Paid','Partial','Overdue'].map((o) => <option key={o}>{o}</option>)}
               </select>
@@ -169,7 +166,7 @@ function CollectPaymentTab() {
               <button
                 type="button"
                 onClick={handleSearch}
-                className="inline-flex h-9 items-center gap-2 rounded-lg bg-green-600 px-4 text-sm font-semibold text-white transition hover:bg-green-700"
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700"
               >
                 <Search className="h-4 w-4" /> Search
               </button>
@@ -243,7 +240,7 @@ function CollectPaymentTab() {
                       <button
                         type="button"
                         onClick={() => navigate(`/payments/collect/${row.id}`)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-green-600 px-3 text-xs font-semibold text-white transition hover:bg-green-700"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white transition hover:bg-blue-700"
                       >
                         Collect Payment
                       </button>
@@ -294,7 +291,7 @@ function PaymentHistoryTab() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search receipts..."
-              className="h-8 rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus:border-green-400 focus:ring-2 focus:ring-green-100 transition"
+              className="h-8 rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition"
             />
           </div>
           <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
@@ -314,7 +311,7 @@ function PaymentHistoryTab() {
           <tbody>
             {filtered.map((row) => (
               <tr key={row.id} className="border-b border-slate-100 text-sm hover:bg-slate-50/50 transition-colors">
-                <td className="px-4 py-3.5 font-mono text-xs text-green-700">{row.receipt}</td>
+                <td className="px-4 py-3.5 font-mono text-xs text-blue-700">{row.receipt}</td>
                 <td className="px-4 py-3.5 font-medium text-slate-800">{row.consumer}</td>
                 <td className="px-4 py-3.5 font-mono text-xs text-slate-600">{row.consumer_id}</td>
                 <td className="px-4 py-3.5 font-semibold text-slate-900">Rs. {row.amount.toLocaleString()}</td>
@@ -353,7 +350,7 @@ export default function PaymentsPage() {
         <button
           type="button"
           onClick={() => navigate('/payments/record')}
-          className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700"
+          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
         >
           <CreditCard className="h-4 w-4" /> Record Payment
         </button>

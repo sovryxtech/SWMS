@@ -46,7 +46,7 @@ const STATUS_CONFIG: Record<
   resolved: {
     label: "Resolved",
     icon: <CheckCircle2 className="h-3.5 w-3.5" />,
-    badgeClass: "bg-emerald-100 text-emerald-700",
+    badgeClass: "bg-blue-100 text-blue-700",
   },
   closed: {
     label: "Closed",
@@ -152,8 +152,8 @@ export default function ConsumerComplaintsPage() {
             label: "Resolved",
             value: stats.resolved,
             icon: "✅",
-            color: "text-emerald-600",
-            bg: "bg-emerald-50",
+            color: "text-blue-600",
+            bg: "bg-blue-50",
           },
         ].map((s) => (
           <div

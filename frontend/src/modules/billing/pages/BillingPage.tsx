@@ -5,11 +5,11 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import {
-  FilterSelect, MetricCard, Panel, RowActions,
+  FilterSelect, Panel, RowActions,
   SearchBox, SectionHeader, TableFooter, Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
-import { DataTable } from '@/components/shared'
+import { DataTable, StatCard, Copyright } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
 import type { Bill } from '@/types'
 
@@ -19,6 +19,44 @@ type BillRow = Bill & {
   area: string
   payment_status: 'paid' | 'partial' | 'pending' | 'overdue'
 }
+
+const stats = [
+  {
+    label: 'Total Billed',
+    value: 'Rs. 28,45,380',
+    icon: FileText,
+    variant: 'blue' as const,
+    status: 'This Month',
+  },
+  {
+    label: 'Total Paid',
+    value: 'Rs. 24,18,760',
+    icon: CheckCircle2,
+    variant: 'emerald' as const,
+    status: 'Collected',
+  },
+  {
+    label: 'Pending Amount',
+    value: 'Rs. 4,26,620',
+    icon: Clock3,
+    variant: 'amber' as const,
+    status: 'Awaiting',
+  },
+  {
+    label: 'Overdue Amount',
+    value: 'Rs. 1,25,860',
+    icon: AlertCircle,
+    variant: 'rose' as const,
+    status: 'Critical',
+  },
+  {
+    label: 'Bills Generated',
+    value: '2,156',
+    icon: FilePlus,
+    variant: 'purple' as const,
+    status: 'Active',
+  },
+]
 
 const BILLS: BillRow[] = [
   { id: 1,  bill_number: 'BIL-2081-1345', consumer_id: 1345, consumer: { id: 1345, name: 'Ram Kumar Shrestha',   consumer_code: 'CON-2081-1345', citizenship_number: null, phone: '9841234567', email: null, address: 'Ward No. 7, Tole 3',      ward_number: '7', municipality: 'Sample Municipality', district: 'Kathmandu', province: 'Bagmati', connection_type: 'Domestic',   connection_status: 'active',   connection_date: '2023-01-10', latitude: null, longitude: null, created_at: '' }, billing_period_start: '2024-05-01', billing_period_end: '2024-05-31', due_date: 'May 20, 2024', previous_reading: 1180, current_reading: 1250, consumption: 70,  usage_charge: 1000, service_charge: 250, penalty: 0,  total_amount: 1250, paid_amount: 1250, due_amount: 0,    status: 'generated', payment_method: 'eSewa',        paid_at: '2024-05-20', created_at: '2024-05-01', billing_cycle: 'May 2024', bill_date: 'May 01, 2024', area: 'Ward No. 7', payment_status: 'paid' },
@@ -66,12 +104,17 @@ export default function BillingPage() {
         description="Generate bills, track payment status, and monitor overdue balances."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard label="Total Billed (This Month)" value="Rs. 28,45,380" icon={FileText}     tone="blue"   />
-        <MetricCard label="Total Paid (This Month)"   value="Rs. 24,18,760" icon={CheckCircle2} tone="emerald"/>
-        <MetricCard label="Pending Amount"            value="Rs. 4,26,620"  icon={Clock3}        tone="amber"  />
-        <MetricCard label="Overdue Amount"            value="Rs. 1,25,860"  icon={AlertCircle}   tone="rose"   />
-        <MetricCard label="Bills Generated"           value="2,156"         icon={FilePlus}      tone="violet" />
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+        {stats.map((stat) => (
+          <StatCard
+            key={stat.label}
+            label={stat.label}
+            value={stat.value}
+            icon={stat.icon}
+            variant={stat.variant}
+            status={stat.status}
+          />
+        ))}
       </div>
 
       <Panel

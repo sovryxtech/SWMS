@@ -75,14 +75,14 @@ function ConsumerRow({
       <td className="px-4 py-3 text-xs text-slate-400">Rs. {advance.toLocaleString()}</td>
       <td className="px-4 py-3">
         <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold ${
-          isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+          isPaid ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-700'
         }`}>
           {isPaid ? 'Paid' : 'Due'}
         </span>
       </td>
       <td className="px-4 py-3">
         <button onClick={() => onCollect(consumer)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition active:scale-[0.97]">
+          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white hover:bg-blue-700 transition active:scale-[0.97]">
           Collect Payment
         </button>
       </td>
@@ -150,7 +150,7 @@ export default function MeterReaderPaymentsPage() {
   const statCards = [
     { label: 'Total Outstanding', value: `Rs. ${totalOutstanding.toLocaleString()}`, sub: 'Across all consumers', color: 'text-red-600',    bg: 'bg-red-50',    icon: '📋' },
     { label: 'Bills Due Today',   value: String(billsDueToday),                       sub: 'Consumers',           color: 'text-orange-600', bg: 'bg-orange-50', icon: '📅' },
-    { label: 'Collected Today',   value: `Rs. ${collectedToday.toLocaleString()}`,    sub: 'Total collection',    color: 'text-emerald-600',bg: 'bg-emerald-50',icon: '💰' },
+    { label: 'Collected Today',   value: `Rs. ${collectedToday.toLocaleString()}`,    sub: 'Total collection',    color: 'text-blue-600',bg: 'bg-blue-50',icon: '💰' },
     { label: 'Advance Balances',  value: `Rs. ${advanceBalances.toLocaleString()}`,   sub: 'Total advance',       color: 'text-blue-600',   bg: 'bg-blue-50',   icon: '💎' },
   ]
 
@@ -203,20 +203,20 @@ export default function MeterReaderPaymentsPage() {
               onClick={() => setActiveTab('collect')}
               className={`relative pb-3 px-2 text-sm font-bold transition-colors ${
                 activeTab === 'collect'
-                  ? 'text-emerald-600'
+                  ? 'text-blue-600'
                   : 'text-slate-500 hover:text-slate-700'
               }`}
             >
               Collect Payment
               {activeTab === 'collect' && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-600 rounded-full" />
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-full" />
               )}
             </button>
             <button
               onClick={() => setActiveTab('history')}
               className={`relative pb-3 px-2 text-sm font-bold transition-colors ${
                 activeTab === 'history'
-                  ? 'text-emerald-600'
+                  ? 'text-blue-600'
                   : 'text-slate-500 hover:text-slate-700'
               }`}
             >
@@ -225,7 +225,7 @@ export default function MeterReaderPaymentsPage() {
                 Payment History
               </span>
               {activeTab === 'history' && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-600 rounded-full" />
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-full" />
               )}
             </button>
           </div>
@@ -235,10 +235,10 @@ export default function MeterReaderPaymentsPage() {
           <>
             {/* Success banner */}
             {successMsg && (
-              <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3">
-                <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
-                <p className="text-sm font-semibold text-emerald-800">{successMsg}</p>
-                <button onClick={() => setSuccessMsg(null)} className="ml-auto text-emerald-500 hover:text-emerald-700"><X className="h-4 w-4" /></button>
+              <div className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 px-5 py-3">
+                <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0" />
+                <p className="text-sm font-semibold text-blue-800">{successMsg}</p>
+                <button onClick={() => setSuccessMsg(null)} className="ml-auto text-blue-500 hover:text-blue-700"><X className="h-4 w-4" /></button>
               </div>
             )}
 
@@ -269,7 +269,7 @@ export default function MeterReaderPaymentsPage() {
           <div className="p-4 sm:p-5 space-y-4">
             {/* Search input */}
             <input
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 transition"
               placeholder="Search by consumer code, name, meter no, mobile..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -281,7 +281,7 @@ export default function MeterReaderPaymentsPage() {
               <div className="w-full sm:min-w-[140px] sm:w-auto">
                 <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Ward</label>
                 <select value={ward} onChange={(e) => setWard(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
                   <option value="">All Wards</option>
                   {WARDS.map((w) => <option key={w} value={w}>{w}</option>)}
                 </select>
@@ -290,7 +290,7 @@ export default function MeterReaderPaymentsPage() {
               <div className="w-full sm:min-w-[140px] sm:w-auto">
                 <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Zone</label>
                 <select value={zone} onChange={(e) => setZone(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
                   <option value="">All Zones</option>
                   {ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
                 </select>
@@ -299,7 +299,7 @@ export default function MeterReaderPaymentsPage() {
               <div className="w-full sm:min-w-[120px] sm:w-auto">
                 <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Bill Status</label>
                 <select value={billStatus} onChange={(e) => setBillStatus(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
                   <option value="">All</option>
                   <option value="unpaid">Unpaid</option>
                   <option value="partial">Partial</option>
@@ -310,7 +310,7 @@ export default function MeterReaderPaymentsPage() {
               <div className="w-full sm:min-w-[120px] sm:w-auto">
                 <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Payment Status</label>
                 <select value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-400 cursor-pointer">
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
                   <option value="">All</option>
                   <option value="paid">Paid</option>
                   <option value="due">Due</option>
@@ -319,7 +319,7 @@ export default function MeterReaderPaymentsPage() {
               {/* Buttons */}
               <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto sm:ml-auto">
                 <button onClick={handleSearch}
-                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition">
+                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700 transition">
                   <Search className="h-3.5 w-3.5" />Search
                 </button>
                 <button onClick={handleReset}
@@ -399,7 +399,7 @@ export default function MeterReaderPaymentsPage() {
                 return (
                   <button key={p} onClick={() => setPage(p)}
                     className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold transition ${
-                      page === p ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      page === p ? 'border-blue-500 bg-blue-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                     }`}>
                     {p}
                   </button>
@@ -409,7 +409,7 @@ export default function MeterReaderPaymentsPage() {
               {totalPages > 5 && (
                 <button onClick={() => setPage(totalPages)}
                   className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold transition ${
-                    page === totalPages ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    page === totalPages ? 'border-blue-500 bg-blue-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}>
                   {totalPages}
                 </button>
@@ -429,12 +429,12 @@ export default function MeterReaderPaymentsPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl text-xl bg-emerald-50">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl text-xl bg-blue-50">
                     💰
                   </div>
                   <div className="min-w-0">
                     <p className="text-[11px] font-semibold text-slate-500 truncate">Today's Collection</p>
-                    <p className="text-lg font-extrabold leading-tight text-emerald-600">
+                    <p className="text-lg font-extrabold leading-tight text-blue-600">
                       Rs. {PAYMENT_HISTORY.filter(p => p.date.startsWith('2026-06-16')).reduce((s, p) => s + p.amount, 0).toLocaleString()}
                     </p>
                     <p className="text-[10px] text-slate-400">{PAYMENT_HISTORY.filter(p => p.date.startsWith('2026-06-16')).length} payments</p>
@@ -505,14 +505,14 @@ export default function MeterReaderPaymentsPage() {
                           <p className="font-bold text-slate-900 text-sm">{payment.consumerName}</p>
                         </td>
                         <td className="px-4 py-3 font-mono text-xs text-slate-700">{payment.consumerId}</td>
-                        <td className="px-4 py-3 text-sm font-bold text-emerald-600">Rs. {payment.amount.toLocaleString()}</td>
+                        <td className="px-4 py-3 text-sm font-bold text-blue-600">Rs. {payment.amount.toLocaleString()}</td>
                         <td className="px-4 py-3">
                           <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold bg-blue-100 text-blue-700">
                             {payment.method}
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold bg-emerald-100 text-emerald-700">
+                          <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold bg-blue-100 text-blue-700">
                             <CheckCircle2 className="h-3 w-3 mr-1" />
                             {payment.status}
                           </span>
@@ -577,12 +577,12 @@ export default function MeterReaderPaymentsPage() {
                   <div key={payment.id} className="p-4 hover:bg-slate-50/60 transition-colors">
                     <div className="flex items-start justify-between mb-3">
                       <div>
-                        <p className="font-mono text-xs text-emerald-600 font-bold">{payment.receiptNo}</p>
+                        <p className="font-mono text-xs text-blue-600 font-bold">{payment.receiptNo}</p>
                         <p className="text-[10px] text-slate-400 mt-0.5">
                           {formatDisplayDate(payment.date)} • {new Date(payment.date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                         </p>
                       </div>
-                      <span className="inline-flex items-center rounded-full px-2 py-1 text-[9px] font-bold bg-emerald-100 text-emerald-700">
+                      <span className="inline-flex items-center rounded-full px-2 py-1 text-[9px] font-bold bg-blue-100 text-blue-700">
                         <CheckCircle2 className="h-2.5 w-2.5 mr-1" />
                         PAID
                       </span>
@@ -594,7 +594,7 @@ export default function MeterReaderPaymentsPage() {
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-xs text-slate-500">Amount Paid</span>
-                        <span className="text-base font-extrabold text-emerald-600">Rs. {payment.amount.toLocaleString()}</span>
+                        <span className="text-base font-extrabold text-blue-600">Rs. {payment.amount.toLocaleString()}</span>
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-xs text-slate-500">Payment Method</span>
@@ -656,7 +656,7 @@ export default function MeterReaderPaymentsPage() {
               <div className="border-t border-slate-100 px-5 py-3 text-center">
                 <Link
                   to="/meter-reader/payment-history"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-600 hover:text-emerald-700 transition"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700 transition"
                 >
                   View Complete Payment History
                   <ChevronRight className="h-4 w-4" />

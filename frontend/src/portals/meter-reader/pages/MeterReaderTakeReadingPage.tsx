@@ -29,7 +29,7 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
 
   const statusColor =
     consumer.connection_status === 'active'
-      ? 'text-emerald-600 bg-emerald-50'
+      ? 'text-blue-600 bg-blue-50'
       : 'text-slate-500 bg-slate-100'
 
   return (
@@ -44,7 +44,7 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
         {/* Name + code + address */}
         <div className="min-w-0 flex-[1.5]">
           <p className="text-base font-bold text-slate-900">{consumer.name}</p>
-          <p className="text-xs font-semibold text-emerald-600">{consumer.consumer_code}</p>
+          <p className="text-xs font-semibold text-blue-600">{consumer.consumer_code}</p>
           <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-400">
             <MapPin className="h-3 w-3 shrink-0" /> {consumer.address}
           </p>
@@ -106,7 +106,7 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
           <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Status</p>
           <span className={`mt-1 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${statusColor}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${
-              consumer.connection_status === 'active' ? 'bg-emerald-500' : 'bg-slate-400'
+              consumer.connection_status === 'active' ? 'bg-blue-500' : 'bg-slate-400'
             }`} />
             <span className="capitalize">{consumer.connection_status}</span>
           </span>
@@ -125,10 +125,10 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
         {/* Take Reading button */}
         <button
           onClick={onTakeReading}
-          className="w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 transition active:scale-[0.98]"
+          className="w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition active:scale-[0.98]"
         >
           Take Reading
-          <span className="text-emerald-200">›</span>
+          <span className="text-blue-200">›</span>
         </button>
       </div>
     </div>
@@ -263,7 +263,7 @@ export default function MeterReaderTakeReadingPage() {
           <button
             type="button"
             onClick={runSearch}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 transition active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition active:scale-[0.98]"
           >
             <Search className="h-4 w-4" />
             Search
@@ -274,7 +274,7 @@ export default function MeterReaderTakeReadingPage() {
         {searched && (
           <div className={`mt-4 flex items-center justify-between rounded-lg px-4 py-2.5 text-sm font-semibold ${
             results.length > 0
-              ? 'bg-emerald-50 text-emerald-700'
+              ? 'bg-blue-50 text-blue-700'
               : 'bg-red-50 text-red-600'
           }`}>
             <span className="flex items-center gap-2">
@@ -286,7 +286,7 @@ export default function MeterReaderTakeReadingPage() {
               {results.length > 0 ? 'Consumer found' : 'No consumer found'}
             </span>
             {results.length > 0 && (
-              <span className="text-xs text-emerald-600 font-medium">
+              <span className="text-xs text-blue-600 font-medium">
                 {results.length} Result{results.length > 1 ? 's' : ''}
               </span>
             )}

@@ -67,9 +67,9 @@ export default function ConsumerProfilePage() {
       </div>
 
       {saved && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
-          <p className="text-sm font-semibold text-emerald-800">
+        <div className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3">
+          <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0" />
+          <p className="text-sm font-semibold text-blue-800">
             Profile updated successfully.
           </p>
         </div>

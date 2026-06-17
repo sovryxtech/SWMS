@@ -76,7 +76,7 @@ export default function ConsumerDashboardPage() {
       icon: CreditCard,
       bg: "bg-rose-100",
       color: "text-rose-600",
-      valueColor: outstanding > 0 ? "text-rose-700" : "text-emerald-600",
+      valueColor: outstanding > 0 ? "text-rose-700" : "text-blue-600",
       to: "/consumer/payments",
     },
     {
@@ -96,7 +96,7 @@ export default function ConsumerDashboardPage() {
       icon: AlertTriangle,
       bg: "bg-violet-100",
       color: "text-violet-600",
-      valueColor: openComplaints > 0 ? "text-violet-700" : "text-emerald-600",
+      valueColor: openComplaints > 0 ? "text-violet-700" : "text-blue-600",
       to: "/consumer/complaints",
     },
   ];
@@ -163,7 +163,7 @@ export default function ConsumerDashboardPage() {
           {" · "}Meter:{" "}
           <span className="font-mono font-semibold">{METER_NUMBER}</span>
           {" · "}Connection:{" "}
-          <span className="font-semibold capitalize text-emerald-600">
+          <span className="font-semibold capitalize text-blue-600">
             {MOCK_CONSUMER.connection_status}
           </span>
         </p>
@@ -318,7 +318,7 @@ export default function ConsumerDashboardPage() {
                 <span
                   className={`text-[10px] font-bold uppercase rounded-full px-2 py-0.5 ${
                     b.status === "paid"
-                      ? "bg-emerald-100 text-emerald-700"
+                      ? "bg-blue-100 text-blue-700"
                       : b.status === "unpaid"
                         ? "bg-amber-100 text-amber-700"
                         : "bg-rose-100 text-rose-700"

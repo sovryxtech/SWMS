@@ -30,7 +30,7 @@ export function MobileHeader({ onMenuClick, title = 'SWMS' }: MobileHeaderProps)
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600">
                 <Droplets className="h-5 w-5 text-white" />
               </div>
               <div className="hidden sm:block">
@@ -45,7 +45,7 @@ export function MobileHeader({ onMenuClick, title = 'SWMS' }: MobileHeaderProps)
             {/* Online Status */}
             <div className={cn(
               'flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold',
-              online ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
+              online ? 'bg-blue-50 text-blue-700' : 'bg-red-50 text-red-700'
             )}>
               {online ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
               <span className="hidden sm:inline">{online ? 'Online' : 'Offline'}</span>
@@ -75,7 +75,7 @@ export function MobileHeader({ onMenuClick, title = 'SWMS' }: MobileHeaderProps)
             {/* Profile */}
             <Link
               to="/meter-reader/profile"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-500 text-sm font-bold text-white shadow-sm"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 text-sm font-bold text-white shadow-sm"
             >
               {user?.name?.charAt(0)?.toUpperCase() ?? 'M'}
             </Link>
@@ -83,7 +83,7 @@ export function MobileHeader({ onMenuClick, title = 'SWMS' }: MobileHeaderProps)
         </div>
 
         {/* Greeting Banner */}
-        <div className="border-t border-slate-100 bg-gradient-to-r from-emerald-50 to-teal-50 px-4 py-3">
+        <div className="border-t border-slate-100 bg-gradient-to-r from-blue-50 to-teal-50 px-4 py-3">
           <p className="text-xs text-slate-600">
             {(() => {
               const h = new Date().getHours()
@@ -130,15 +130,15 @@ export function MobileHeader({ onMenuClick, title = 'SWMS' }: MobileHeaderProps)
                   <Link
                     to="/meter-reader/sync"
                     onClick={() => setShowNotif(false)}
-                    className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                    className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
                   >
                     Sync Now
                   </Link>
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-3 py-6">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100">
-                    <Wifi className="h-6 w-6 text-emerald-600" />
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
+                    <Wifi className="h-6 w-6 text-blue-600" />
                   </div>
                   <p className="text-center text-sm text-slate-600">
                     All records are synced! ✅

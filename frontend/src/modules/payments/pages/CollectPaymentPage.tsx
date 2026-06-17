@@ -135,7 +135,7 @@ function ReceiptScreen({
           <button
             type="button"
             onClick={onNext}
-            className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700"
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
           >
             Next →
           </button>
@@ -197,7 +197,7 @@ export default function CollectPaymentPage() {
   const paymentStatus = paid === 0 ? 'UNPAID' : paid >= totalPayable ? 'PAID' : 'PARTIAL'
 
   const statusColor =
-    paymentStatus === 'PAID' ? 'text-green-600'
+    paymentStatus === 'PAID' ? 'text-blue-600'
     : paymentStatus === 'PARTIAL' ? 'text-amber-600'
     : 'text-red-600'
 
@@ -321,7 +321,7 @@ export default function CollectPaymentPage() {
           ))}
           <div className="flex items-center justify-between py-4">
             <span className="text-sm font-extrabold uppercase tracking-wide text-slate-900">Total Payable</span>
-            <span className="text-base font-extrabold text-green-600">Rs. {totalPayable.toFixed(2)}</span>
+            <span className="text-base font-extrabold text-blue-600">Rs. {totalPayable.toFixed(2)}</span>
           </div>
         </div>
       </div>
@@ -329,8 +329,8 @@ export default function CollectPaymentPage() {
       {/* Payment Amount */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
-          <div className="flex h-4 w-4 items-center justify-center rounded-full border-2 border-green-500">
-            <div className="h-1.5 w-1.5 rounded-full bg-green-500" />
+          <div className="flex h-4 w-4 items-center justify-center rounded-full border-2 border-blue-500">
+            <div className="h-1.5 w-1.5 rounded-full bg-blue-500" />
           </div>
           <h2 className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Payment Amount</h2>
         </div>
@@ -341,7 +341,7 @@ export default function CollectPaymentPage() {
             min={0}
             value={amountReceived}
             onChange={(e) => setAmountReceived(e.target.value)}
-            className="h-14 w-full rounded-xl border border-slate-200 bg-white px-4 text-2xl font-bold text-slate-900 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
+            className="h-14 w-full rounded-xl border border-slate-200 bg-white px-4 text-2xl font-bold text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -349,8 +349,8 @@ export default function CollectPaymentPage() {
               onClick={() => setAmountReceived(String(totalPayable))}
               className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
                 parseFloat(amountReceived) === totalPayable
-                  ? 'border-green-500 bg-white text-green-700'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-green-400'
+                  ? 'border-blue-500 bg-white text-blue-700'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-blue-400'
               }`}
             >
               Full Amount
@@ -383,11 +383,11 @@ export default function CollectPaymentPage() {
                 type="button"
                 onClick={() => { setMethod(m); setTxnId('') }}
                 className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
-                  active ? 'border-green-400 bg-green-50 text-green-700' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                  active ? 'border-blue-400 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
                 }`}
               >
-                <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${active ? 'border-green-500' : 'border-slate-300'}`}>
-                  {active && <span className="h-2 w-2 rounded-full bg-green-500" />}
+                <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${active ? 'border-blue-500' : 'border-slate-300'}`}>
+                  {active && <span className="h-2 w-2 rounded-full bg-blue-500" />}
                 </span>
                 {m}
               </button>
@@ -407,7 +407,7 @@ export default function CollectPaymentPage() {
               value={txnId}
               onChange={(e) => setTxnId(e.target.value)}
               placeholder={`e.g. ${method === 'eSewa' ? 'ESW-123456' : method === 'Khalti' ? 'KHT-789012' : method === 'Card' ? 'CARD-001234' : 'TXN-001234'}`}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100 placeholder:text-slate-400"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 placeholder:text-slate-400"
             />
           </div>
         )}
@@ -450,7 +450,7 @@ export default function CollectPaymentPage() {
           type="button"
           onClick={handleSave}
           disabled={paid === 0}
-          className="flex-1 rounded-xl border border-green-600 bg-white py-3 text-sm font-semibold text-green-700 transition hover:bg-green-50 disabled:opacity-50"
+          className="flex-1 rounded-xl border border-blue-600 bg-white py-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-50 disabled:opacity-50"
         >
           Save Payment
         </button>
@@ -458,7 +458,7 @@ export default function CollectPaymentPage() {
           type="button"
           onClick={handleSavePrint}
           disabled={paid === 0}
-          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-700 disabled:opacity-50"
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50"
         >
           <Printer className="h-4 w-4" />
           Save &amp; Print Receipt

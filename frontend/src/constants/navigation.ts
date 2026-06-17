@@ -28,6 +28,7 @@ export const mainNav: NavItem[] = [
   { to: '/billing', icon: FileText, label: 'Billing' },
   { to: '/complaints', icon: Bell, label: 'Complaints' },
   { to: '/inventory', icon: Package, label: 'Inventory' },
+  { to: '/gis-network', icon: MapPin, label: 'GIS Network' },
   { to: '/employees', icon: UserCog, label: 'Employees' },
   { to: '/reports', icon: BarChart3, label: 'Reports' },
   { to: '/settings', icon: Settings, label: 'Settings' },

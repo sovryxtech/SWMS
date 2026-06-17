@@ -225,7 +225,7 @@ export default function MeterReaderReceiptPage() {
         </p>
         <Link
           to="/meter-reader/search"
-          className="mt-2 inline-block text-sm font-semibold text-emerald-700 hover:underline"
+          className="mt-2 inline-block text-sm font-semibold text-blue-700 hover:underline"
         >
           ← Search consumers
         </Link>
@@ -239,7 +239,7 @@ export default function MeterReaderReceiptPage() {
       <div className="flex items-center justify-between print:hidden">
         <Link
           to={`/meter-reader/consumer/${encodeURIComponent(consumer.consumer_code)}`}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" /> {consumer.name}
         </Link>
@@ -325,7 +325,7 @@ export default function MeterReaderReceiptPage() {
           </button>
           <button
             onClick={handlePrint}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-100 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-200"
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-100 px-4 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-200"
           >
             <Download className="h-3.5 w-3.5" /> Save PDF
           </button>
@@ -339,7 +339,7 @@ export default function MeterReaderReceiptPage() {
         </p>
         <div className="flex flex-wrap gap-2">
           {[
-            { label: "WhatsApp", color: "bg-emerald-100 text-emerald-700" },
+            { label: "WhatsApp", color: "bg-blue-100 text-blue-700" },
             { label: "Send SMS", color: "bg-blue-100 text-blue-700" },
             { label: "Email", color: "bg-violet-100 text-violet-700" },
           ].map((s) => (
@@ -357,7 +357,7 @@ export default function MeterReaderReceiptPage() {
       <div className="grid gap-3 sm:grid-cols-2 print:hidden">
         <button
           onClick={() => navigate("/meter-reader/search")}
-          className="flex items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition"
+          className="flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 transition"
         >
           Next Consumer
         </button>

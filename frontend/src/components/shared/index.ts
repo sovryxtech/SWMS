@@ -1,4 +1,5 @@
 export * from "./AgentationLoader";
+export * from "./Copyright";
 export * from "./DataTable";
 export * from "./ProtectedRoute";
 export * from "./RoleRoute";

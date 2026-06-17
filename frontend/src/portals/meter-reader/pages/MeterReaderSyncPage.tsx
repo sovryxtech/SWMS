@@ -65,7 +65,7 @@ export default function MeterReaderSyncPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { label: 'Total Records', value: String(stats.total), sub: 'All Records', color: 'text-blue-600', bg: 'bg-blue-50', icon: '💾' },
-          { label: 'Synced', value: String(stats.synced), sub: 'Records Synced', color: 'text-emerald-600', bg: 'bg-emerald-50', icon: '✅' },
+          { label: 'Synced', value: String(stats.synced), sub: 'Records Synced', color: 'text-blue-600', bg: 'bg-blue-50', icon: '✅' },
           { label: 'Pending', value: String(stats.pending), sub: 'Records Pending', color: 'text-amber-600', bg: 'bg-amber-50', icon: '⏳' },
           { label: 'Failed', value: String(stats.failed), sub: 'Failed Records', color: 'text-red-600', bg: 'bg-red-50', icon: '❌' },
         ].map((s) => (
@@ -95,16 +95,16 @@ export default function MeterReaderSyncPage() {
             <div className="p-5">
               <div className="flex items-center gap-3">
                 <div className={`flex h-12 w-12 items-center justify-center rounded-full ${
-                  isOnline ? 'bg-emerald-100' : 'bg-red-100'
+                  isOnline ? 'bg-blue-100' : 'bg-red-100'
                 }`}>
                   {isOnline ? (
-                    <Wifi className="h-6 w-6 text-emerald-600" />
+                    <Wifi className="h-6 w-6 text-blue-600" />
                   ) : (
                     <WifiOff className="h-6 w-6 text-red-600" />
                   )}
                 </div>
                 <div>
-                  <p className={`text-lg font-bold ${isOnline ? 'text-emerald-600' : 'text-red-600'}`}>
+                  <p className={`text-lg font-bold ${isOnline ? 'text-blue-600' : 'text-red-600'}`}>
                     {isOnline ? 'Online' : 'Offline'}
                   </p>
                   <p className="text-sm text-slate-500">
@@ -128,8 +128,8 @@ export default function MeterReaderSyncPage() {
                 <div>
                   <p className="text-lg font-bold text-slate-900">{lastSync}</p>
                   <div className="flex items-center gap-1.5 mt-1">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                    <span className="text-sm text-emerald-600 font-semibold">Successfully Synced</span>
+                    <CheckCircle2 className="h-4 w-4 text-blue-500" />
+                    <span className="text-sm text-blue-600 font-semibold">Successfully Synced</span>
                   </div>
                 </div>
               </div>
@@ -154,7 +154,7 @@ export default function MeterReaderSyncPage() {
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <DollarSign className="h-4 w-4 text-emerald-600" />
+                  <DollarSign className="h-4 w-4 text-blue-600" />
                   <span className="text-sm font-semibold text-slate-700">Payments</span>
                 </div>
                 <span className="text-sm font-bold text-slate-900">{pendingItems.payments}</span>
@@ -181,12 +181,12 @@ export default function MeterReaderSyncPage() {
             </div>
             <div className="p-5">
               <div className="text-center mb-4">
-                <p className="text-3xl font-extrabold text-emerald-600">{syncProgress}%</p>
+                <p className="text-3xl font-extrabold text-blue-600">{syncProgress}%</p>
                 <p className="text-sm text-slate-500">{stats.synced} / {stats.total} Records Synced</p>
               </div>
               <div className="w-full bg-slate-100 rounded-full h-3 mb-4">
                 <div
-                  className="bg-emerald-500 h-3 rounded-full transition-all duration-500"
+                  className="bg-blue-500 h-3 rounded-full transition-all duration-500"
                   style={{ width: `${syncProgress}%` }}
                 />
               </div>
@@ -242,8 +242,8 @@ export default function MeterReaderSyncPage() {
         <div className="p-5 space-y-3">
           {MOCK_SYNC_HISTORY.map((record) => (
             <div key={record.id} className="flex items-center gap-3 p-3 rounded-lg bg-slate-50">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100">
+                <CheckCircle2 className="h-4 w-4 text-blue-600" />
               </div>
               <div className="flex-1">
                 <p className="text-sm font-semibold text-slate-900">{record.type}</p>
@@ -251,7 +251,7 @@ export default function MeterReaderSyncPage() {
               </div>
               <div className="text-right">
                 <p className="text-xs font-semibold text-slate-700">{record.time}</p>
-                <CheckCircle2 className="h-4 w-4 text-emerald-500 ml-auto" />
+                <CheckCircle2 className="h-4 w-4 text-blue-500 ml-auto" />
               </div>
             </div>
           ))}

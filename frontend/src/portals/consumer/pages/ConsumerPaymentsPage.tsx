@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 const PAYMENT_METHODS = [
-  { value: "esewa", label: "eSewa", color: "bg-green-600" },
+  { value: "esewa", label: "eSewa", color: "bg-blue-600" },
   { value: "khalti", label: "Khalti", color: "bg-purple-600" },
   { value: "imepay", label: "IME Pay", color: "bg-amber-600" },
   { value: "connectips", label: "Connect IPS", color: "bg-blue-600" },
@@ -187,22 +187,22 @@ export default function ConsumerPaymentsPage() {
         <div
           className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${
             message.type === "success"
-              ? "border-emerald-200 bg-emerald-50"
+              ? "border-blue-200 bg-blue-50"
               : "border-rose-200 bg-rose-50"
           }`}
         >
           <CheckCircle2
-            className={`h-5 w-5 shrink-0 ${message.type === "success" ? "text-emerald-600" : "text-rose-600"}`}
+            className={`h-5 w-5 shrink-0 ${message.type === "success" ? "text-blue-600" : "text-rose-600"}`}
           />
           <p
-            className={`text-sm font-semibold ${message.type === "success" ? "text-emerald-800" : "text-rose-800"}`}
+            className={`text-sm font-semibold ${message.type === "success" ? "text-blue-800" : "text-rose-800"}`}
           >
             {message.text}
           </p>
           {paidBillId !== null && (
             <Link
               to={`/consumer/bills/${paidBillId}`}
-              className="ml-4 inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-4 py-2 text-sm font-bold text-emerald-700 hover:bg-emerald-50 transition"
+              className="ml-4 inline-flex items-center gap-1.5 rounded-xl border border-blue-300 bg-white px-4 py-2 text-sm font-bold text-blue-700 hover:bg-blue-50 transition"
             >
               <Receipt className="h-4 w-4" /> View Receipt
             </Link>
@@ -301,7 +301,7 @@ export default function ConsumerPaymentsPage() {
             </div>
           ) : (
             <div className="p-8 text-center">
-              <CheckCircle2 className="mx-auto mb-3 h-12 w-12 text-emerald-500" />
+              <CheckCircle2 className="mx-auto mb-3 h-12 w-12 text-blue-500" />
               <p className="text-sm font-semibold text-slate-700">
                 No outstanding bills!
               </p>
@@ -396,7 +396,7 @@ export default function ConsumerPaymentsPage() {
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
                           p.payment_status === "completed"
-                            ? "bg-emerald-100 text-emerald-700"
+                            ? "bg-blue-100 text-blue-700"
                             : "bg-slate-100 text-slate-600"
                         }`}
                       >

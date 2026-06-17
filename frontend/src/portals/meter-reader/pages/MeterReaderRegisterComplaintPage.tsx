@@ -154,9 +154,9 @@ export default function MeterReaderRegisterComplaintPage() {
 
       {/* Success message */}
       {success && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
-          <p className="text-sm font-semibold text-emerald-800">Complaint registered successfully! Redirecting...</p>
+        <div className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 px-5 py-3">
+          <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0" />
+          <p className="text-sm font-semibold text-blue-800">Complaint registered successfully! Redirecting...</p>
         </div>
       )}
 
@@ -178,7 +178,7 @@ export default function MeterReaderRegisterComplaintPage() {
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
               <div className="flex items-center gap-2">
-                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">1</div>
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">1</div>
                 <h2 className="text-sm font-bold text-slate-800">Search Consumer</h2>
               </div>
             </div>
@@ -189,7 +189,7 @@ export default function MeterReaderRegisterComplaintPage() {
                   onClick={() => setSearchMode('consumer_id')}
                   className={`flex-1 rounded-lg px-3 py-2.5 text-xs font-bold transition ${
                     searchMode === 'consumer_id'
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-blue-600 text-white'
                       : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -199,7 +199,7 @@ export default function MeterReaderRegisterComplaintPage() {
                   onClick={() => setSearchMode('meter_no')}
                   className={`flex-1 rounded-lg px-3 py-2.5 text-xs font-bold transition ${
                     searchMode === 'meter_no'
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-blue-600 text-white'
                       : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -209,7 +209,7 @@ export default function MeterReaderRegisterComplaintPage() {
                   onClick={() => setSearchMode('mobile')}
                   className={`flex-1 rounded-lg px-3 py-2.5 text-xs font-bold transition ${
                     searchMode === 'mobile'
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-blue-600 text-white'
                       : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -220,7 +220,7 @@ export default function MeterReaderRegisterComplaintPage() {
               {/* Search input */}
               <div className="flex gap-2">
                 <input
-                  className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 transition"
+                  className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 transition"
                   placeholder={`Enter ${searchMode.replace('_', ' ')}`}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -229,7 +229,7 @@ export default function MeterReaderRegisterComplaintPage() {
                 <button
                   onClick={handleSearch}
                   disabled={searching}
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-50"
                 >
                   {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
                   Search
@@ -238,27 +238,27 @@ export default function MeterReaderRegisterComplaintPage() {
 
               {/* Consumer info (if found) */}
               {consumer && (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
                   <div className="flex items-center gap-2 mb-3">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                    <span className="text-xs font-bold text-emerald-800">Consumer Found</span>
+                    <CheckCircle2 className="h-4 w-4 text-blue-600" />
+                    <span className="text-xs font-bold text-blue-800">Consumer Found</span>
                   </div>
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-emerald-600">Consumer Name:</span>
-                      <span className="font-bold text-emerald-900">{consumer.name}</span>
+                      <span className="text-blue-600">Consumer Name:</span>
+                      <span className="font-bold text-blue-900">{consumer.name}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-emerald-600">Consumer ID:</span>
-                      <span className="font-bold text-emerald-900">{consumer.consumer_code}</span>
+                      <span className="text-blue-600">Consumer ID:</span>
+                      <span className="font-bold text-blue-900">{consumer.consumer_code}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-emerald-600">Meter No:</span>
-                      <span className="font-bold text-emerald-900">{meter?.meter_number ?? '—'}</span>
+                      <span className="text-blue-600">Meter No:</span>
+                      <span className="font-bold text-blue-900">{meter?.meter_number ?? '—'}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-emerald-600">Mobile No:</span>
-                      <span className="font-bold text-emerald-900">{consumer.phone ?? '—'}</span>
+                      <span className="text-blue-600">Mobile No:</span>
+                      <span className="font-bold text-blue-900">{consumer.phone ?? '—'}</span>
                     </div>
                   </div>
                 </div>
@@ -271,7 +271,7 @@ export default function MeterReaderRegisterComplaintPage() {
             <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
               <div className="flex items-center gap-2">
                 <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                  consumer ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-400'
+                  consumer ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-400'
                 }`}>2</div>
                 <h2 className="text-sm font-bold text-slate-800">Complaint Information</h2>
               </div>
@@ -286,7 +286,7 @@ export default function MeterReaderRegisterComplaintPage() {
                   value={complaintType}
                   onChange={(e) => setComplaintType(e.target.value)}
                   disabled={!consumer}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition disabled:bg-slate-50"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition disabled:bg-slate-50"
                 >
                   <option value="">Select Complaint Type</option>
                   {COMPLAINT_TYPES.map((type) => (
@@ -306,7 +306,7 @@ export default function MeterReaderRegisterComplaintPage() {
                       key={p}
                       className={`flex items-center gap-2 rounded-lg border cursor-pointer px-4 py-3 text-xs font-semibold transition ${
                         priority === p
-                          ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                          ? 'border-blue-500 bg-blue-50 text-blue-700'
                           : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                       } ${!consumer ? 'opacity-50 pointer-events-none' : ''}`}
                     >
@@ -320,7 +320,7 @@ export default function MeterReaderRegisterComplaintPage() {
                         className="sr-only"
                       />
                       <span className={`h-3.5 w-3.5 rounded-full border-2 flex-shrink-0 ${
-                        priority === p ? 'border-emerald-500 bg-emerald-500' : 'border-slate-300'
+                        priority === p ? 'border-blue-500 bg-blue-500' : 'border-slate-300'
                       }`} />
                       <span className="capitalize">{p}</span>
                     </label>
@@ -337,7 +337,7 @@ export default function MeterReaderRegisterComplaintPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   disabled={!consumer}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition resize-none min-h-[120px] disabled:bg-slate-50"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition resize-none min-h-[120px] disabled:bg-slate-50"
                   placeholder="Describe the issue in detail..."
                 />
               </div>
@@ -348,7 +348,7 @@ export default function MeterReaderRegisterComplaintPage() {
                   Upload Photo <span className="text-slate-400">(Optional)</span>
                 </label>
                 <div className="flex gap-2">
-                  <label className="flex-1 flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-8 cursor-pointer hover:border-emerald-400 hover:bg-emerald-50/50 transition">
+                  <label className="flex-1 flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-8 cursor-pointer hover:border-blue-400 hover:bg-blue-50/50 transition">
                     <input
                       type="file"
                       accept="image/*"
@@ -358,8 +358,8 @@ export default function MeterReaderRegisterComplaintPage() {
                     />
                     {photo ? (
                       <div className="text-center">
-                        <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600 mb-2" />
-                        <p className="text-xs font-semibold text-emerald-700">{photo.name}</p>
+                        <CheckCircle2 className="mx-auto h-8 w-8 text-blue-600 mb-2" />
+                        <p className="text-xs font-semibold text-blue-700">{photo.name}</p>
                         <p className="text-[10px] text-slate-400 mt-0.5">{(photo.size / 1024).toFixed(1)} KB</p>
                       </div>
                     ) : (
@@ -385,7 +385,7 @@ export default function MeterReaderRegisterComplaintPage() {
                     value={latitude}
                     onChange={(e) => setLatitude(e.target.value)}
                     disabled={!consumer}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition disabled:bg-slate-50"
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition disabled:bg-slate-50"
                   />
                   <input
                     type="text"
@@ -393,7 +393,7 @@ export default function MeterReaderRegisterComplaintPage() {
                     value={longitude}
                     onChange={(e) => setLongitude(e.target.value)}
                     disabled={!consumer}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition disabled:bg-slate-50"
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition disabled:bg-slate-50"
                   />
                 </div>
                 <button
@@ -419,7 +419,7 @@ export default function MeterReaderRegisterComplaintPage() {
             <button
               onClick={handleSubmit}
               disabled={!consumer || !complaintType || !description.trim() || saving}
-              className="flex-[2] inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white hover:bg-emerald-700 transition disabled:opacity-50"
+              className="flex-[2] inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-50"
             >
               {saving ? (
                 <>
@@ -441,7 +441,7 @@ export default function MeterReaderRegisterComplaintPage() {
           {/* Consumer Information */}
           {consumer && (
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-              <div className="border-b border-slate-100 px-5 py-3.5 bg-emerald-600">
+              <div className="border-b border-slate-100 px-5 py-3.5 bg-blue-600">
                 <div className="flex items-center gap-2">
                   <User className="h-4 w-4 text-white" />
                   <h3 className="text-sm font-bold text-white">Consumer Information</h3>

@@ -65,7 +65,7 @@ function ConsumerRow({ consumer, onTakeReading }: { consumer: Consumer; onTakeRe
           </div>
           <div className="min-w-0">
             <p className="text-sm font-bold text-slate-900">{consumer.name}</p>
-            <p className="text-xs font-medium text-emerald-600">{consumer.consumer_code}</p>
+            <p className="text-xs font-medium text-blue-600">{consumer.consumer_code}</p>
           </div>
         </div>
       </td>
@@ -149,7 +149,7 @@ function Pagination({
               onClick={() => onChange(p as number)}
               className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold transition ${
                 page === p
-                  ? 'border-emerald-500 bg-emerald-500 text-white shadow-sm'
+                  ? 'border-blue-500 bg-blue-500 text-white shadow-sm'
                   : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -224,9 +224,9 @@ export default function MeterReaderSearchPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           icon={
-            <ClipboardList className="h-6 w-6 text-emerald-600" />
+            <ClipboardList className="h-6 w-6 text-blue-600" />
           }
-          iconBg="bg-emerald-100"
+          iconBg="bg-blue-100"
           label="Today's Assigned"
           value={stats.totalAssigned}
           sub="Total consumers"
@@ -243,8 +243,8 @@ export default function MeterReaderSearchPage() {
           sub="Remaining"
         />
         <StatCard
-          icon={<CheckCircle2 className="h-6 w-6 text-emerald-500" />}
-          iconBg="bg-emerald-50"
+          icon={<CheckCircle2 className="h-6 w-6 text-blue-500" />}
+          iconBg="bg-blue-50"
           label="Completed"
           value={stats.completed}
           sub="Today"
@@ -266,26 +266,26 @@ export default function MeterReaderSearchPage() {
             onClick={() => { setActiveTab('assigned'); setPage(1) }}
             className={`relative mr-6 py-3 text-sm font-semibold transition ${
               activeTab === 'assigned'
-                ? 'text-emerald-600'
+                ? 'text-blue-600'
                 : 'text-slate-500 hover:text-slate-700'
             }`}
           >
             Assigned List
             {activeTab === 'assigned' && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-emerald-500" />
+              <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-blue-500" />
             )}
           </button>
           <button
             onClick={() => { setActiveTab('search'); setPage(1) }}
             className={`relative py-3 text-sm font-semibold transition ${
               activeTab === 'search'
-                ? 'text-emerald-600'
+                ? 'text-blue-600'
                 : 'text-slate-500 hover:text-slate-700'
             }`}
           >
             Search Consumer
             {activeTab === 'search' && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-emerald-500" />
+              <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-blue-500" />
             )}
           </button>
         </div>

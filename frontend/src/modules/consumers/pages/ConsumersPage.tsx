@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { ClipboardCheck, Plus, RefreshCw, UserCheck, UserPlus, UserX, Users } from 'lucide-react'
 import {
   FilterSelect,
-  MetricCard,
   Panel,
   RowActions,
   SearchBox,
@@ -12,7 +11,7 @@ import {
   Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
-import { DataTable } from '@/components/shared'
+import { DataTable, StatCard, Copyright } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
 import { consumers } from '@/modules/consumers/data'
 import type { Consumer } from '@/types'
@@ -20,6 +19,51 @@ import type { Consumer } from '@/types'
 type ConsumerRow = Consumer & {
   last_payment: string
 }
+
+const stats = [
+  {
+    label: 'Total Consumers',
+    value: '12,458',
+    icon: Users,
+    variant: 'blue' as const,
+    status: 'Active',
+  },
+  {
+    label: 'Active Connections',
+    value: '11,932',
+    icon: UserCheck,
+    variant: 'emerald' as const,
+    status: 'Connected',
+  },
+  {
+    label: 'Inactive Connections',
+    value: '526',
+    icon: UserX,
+    variant: 'rose' as const,
+    status: 'Disconnected',
+  },
+  {
+    label: 'New This Month',
+    value: '248',
+    icon: UserPlus,
+    variant: 'cyan' as const,
+    status: 'Added',
+  },
+  {
+    label: 'Pending Verification',
+    value: '42',
+    icon: ClipboardCheck,
+    variant: 'amber' as const,
+    status: 'Needs Action',
+  },
+  {
+    label: 'Defaulters',
+    value: '156',
+    icon: UserX,
+    variant: 'purple' as const,
+    status: 'Critical',
+  },
+]
 
 export default function ConsumersPage() {
   const navigate = useNavigate()
@@ -67,13 +111,17 @@ export default function ConsumersPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
-        <MetricCard label="Total Consumers" value="12,458" icon={Users} tone="blue" />
-        <MetricCard label="Active Connections" value="11,932" icon={UserCheck} tone="emerald" />
-        <MetricCard label="Inactive Connections" value="526" icon={UserX} tone="rose" />
-        <MetricCard label="New This Month" value="248" icon={UserPlus} tone="violet" />
-        <MetricCard label="Pending Verification" value="42" icon={ClipboardCheck} tone="amber" />
-        <MetricCard label="Defaulters" value="156" icon={UserX} tone="rose" />
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+        {stats.map((stat) => (
+          <StatCard
+            key={stat.label}
+            label={stat.label}
+            value={stat.value}
+            icon={stat.icon}
+            variant={stat.variant}
+            status={stat.status}
+          />
+        ))}
       </div>
 
       <Panel

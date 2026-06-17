@@ -130,10 +130,10 @@ export default function MeterReaderEditProfilePage() {
 
       {/* Success / Error banners */}
       {success && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
-          <p className="text-sm font-semibold text-emerald-800">{success}</p>
-          <button onClick={() => setSuccess(null)} className="ml-auto text-emerald-500 hover:text-emerald-700">
+        <div className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 px-5 py-3">
+          <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0" />
+          <p className="text-sm font-semibold text-blue-800">{success}</p>
+          <button onClick={() => setSuccess(null)} className="ml-auto text-blue-500 hover:text-blue-700">
             <X className="h-4 w-4" />
           </button>
         </div>

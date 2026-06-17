@@ -42,9 +42,9 @@ export default function ConsumerHelpPage() {
       </div>
 
       {success && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
-          <p className="text-sm font-semibold text-emerald-800">Support ticket submitted! We'll get back to you shortly.</p>
+        <div className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3">
+          <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0" />
+          <p className="text-sm font-semibold text-blue-800">Support ticket submitted! We'll get back to you shortly.</p>
         </div>
       )}
 
@@ -61,12 +61,12 @@ export default function ConsumerHelpPage() {
           </div>
         </a>
         <a href="mailto:support@swms.gov.np" className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100">
-            <Mail className="h-6 w-6 text-emerald-600" />
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100">
+            <Mail className="h-6 w-6 text-blue-600" />
           </div>
           <div>
             <p className="text-sm font-bold text-slate-900">Email Support</p>
-            <p className="text-xs text-emerald-600 font-semibold">support@swms.gov.np</p>
+            <p className="text-xs text-blue-600 font-semibold">support@swms.gov.np</p>
             <p className="text-[10px] text-slate-400">Response within 24 hours</p>
           </div>
         </a>

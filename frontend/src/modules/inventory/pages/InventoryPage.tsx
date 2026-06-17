@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { AlertTriangle, Download, Package, Plus, RefreshCw, TrendingDown, Upload, Warehouse } from 'lucide-react'
 import {
   FilterSelect,
-  MetricCard,
   Panel,
   RowActions,
   SearchBox,
@@ -13,7 +12,7 @@ import {
   Toolbar,
 } from '@/components/admin'
 import { Button, Dropdown } from '@/components/ui'
-import { DataTable } from '@/components/shared'
+import { DataTable, StatCard, Copyright } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
 import { useQuery } from '@/hooks'
 import api from '@/services/api'
@@ -192,12 +191,12 @@ export default function InventoryPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard label="Total Stock Items" value={totalStockItemsCount.toLocaleString()} icon={Package} tone="blue" />
-        <MetricCard label="Low Stock Items" value={lowStockItemsCount.toString()} icon={AlertTriangle} tone="rose" />
-        <MetricCard label="Stock Value" value={`Rs. ${totalStockValue.toLocaleString()}`} icon={Warehouse} tone="emerald" />
-        <MetricCard label="Issued Assets" value="28" icon={Upload} tone="violet" />
-        <MetricCard label="Reorder Requests" value={lowStockItemsCount.toString()} icon={TrendingDown} tone="amber" />
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+        <StatCard label="Total Stock Items" value={totalStockItemsCount.toLocaleString()} icon={Package} variant="blue" status="In Stock" />
+        <StatCard label="Low Stock Items" value={lowStockItemsCount.toString()} icon={AlertTriangle} variant="rose" status="Critical" />
+        <StatCard label="Stock Value" value={`Rs. ${totalStockValue.toLocaleString()}`} icon={Warehouse} variant="emerald" status="Assets" />
+        <StatCard label="Issued Assets" value="28" icon={Upload} variant="purple" status="Deployed" />
+        <StatCard label="Reorder Requests" value={lowStockItemsCount.toString()} icon={TrendingDown} variant="amber" status="Pending" />
       </div>
 
       <Panel

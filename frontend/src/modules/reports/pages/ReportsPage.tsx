@@ -10,14 +10,13 @@ import {
   YAxis,
 } from 'recharts'
 import {
-  MetricCard,
   Panel,
   RowActions,
   SectionHeader,
   TableFooter,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
-import { DataTable } from '@/components/shared'
+import { DataTable, StatCard, Copyright } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
 
 type ReportKey = 'daily-collection' | 'monthly-revenue' | 'outstanding' | 'consumers' | 'complaints'
@@ -155,12 +154,12 @@ export default function ReportsPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard label="Monthly Revenue" value="Rs. 30,50,000" icon={TrendingUp} tone="emerald" />
-        <MetricCard label="Outstanding Balance" value="Rs. 24,50,000" icon={FileText} tone="amber" />
-        <MetricCard label="Active Consumers" value="11,932" icon={Users} tone="blue" />
-        <MetricCard label="Complaint SLA" value="2.4 days" icon={Bell} tone="violet" />
-        <MetricCard label="Exports Generated" value="128" icon={Download} tone="cyan" />
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+        <StatCard label="Monthly Revenue" value="Rs. 30,50,000" icon={TrendingUp} variant="emerald" status="Collected" />
+        <StatCard label="Outstanding Balance" value="Rs. 24,50,000" icon={FileText} variant="amber" status="Pending" />
+        <StatCard label="Active Consumers" value="11,932" icon={Users} variant="blue" status="Registered" />
+        <StatCard label="Complaint SLA" value="2.4 days" icon={Bell} variant="purple" status="Average" />
+        <StatCard label="Exports Generated" value="128" icon={Download} variant="cyan" status="This Month" />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">

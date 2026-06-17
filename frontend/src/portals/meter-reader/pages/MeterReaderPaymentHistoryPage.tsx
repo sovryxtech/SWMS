@@ -134,7 +134,7 @@ export default function MeterReaderPaymentHistoryPage() {
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <p className="text-xs font-semibold text-slate-500">Total Collected</p>
-          <p className="text-2xl font-bold text-emerald-600 mt-1">Rs. {totalAmount.toLocaleString()}</p>
+          <p className="text-2xl font-bold text-blue-600 mt-1">Rs. {totalAmount.toLocaleString()}</p>
           <p className="text-xs text-slate-400 mt-1">{filteredPayments.length} payments</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -169,7 +169,7 @@ export default function MeterReaderPaymentHistoryPage() {
             placeholder="Search by consumer name, ID, or receipt no..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-2xl border border-slate-200 bg-white pl-12 pr-4 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition"
+            className="w-full rounded-2xl border border-slate-200 bg-white pl-12 pr-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
           />
         </div>
 
@@ -184,7 +184,7 @@ export default function MeterReaderPaymentHistoryPage() {
               onClick={() => setDateFilter(filter.value)}
               className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition ${
                 dateFilter === filter.value
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-blue-600 text-white'
                   : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -209,7 +209,7 @@ export default function MeterReaderPaymentHistoryPage() {
                   <h3 className="font-bold text-slate-900">{payment.consumerName}</h3>
                   <p className="text-xs text-slate-500 font-mono mt-0.5">{payment.consumerId}</p>
                 </div>
-                <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
+                <span className="inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">
                   PAID ✓
                 </span>
               </div>
@@ -221,7 +221,7 @@ export default function MeterReaderPaymentHistoryPage() {
                 </div>
                 <div>
                   <p className="text-xs text-slate-500">Amount</p>
-                  <p className="font-bold text-emerald-600">Rs. {payment.amount.toLocaleString()}</p>
+                  <p className="font-bold text-blue-600">Rs. {payment.amount.toLocaleString()}</p>
                 </div>
                 <div>
                   <p className="text-xs text-slate-500">Date & Time</p>
@@ -273,7 +273,7 @@ export default function MeterReaderPaymentHistoryPage() {
                     }
                     printReceipt(receiptData)
                   }}
-                  className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition"
+                  className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition"
                 >
                   <Printer className="h-4 w-4" />
                   Print Receipt
@@ -315,7 +315,7 @@ export default function MeterReaderPaymentHistoryPage() {
                     }
                     printReceipt(receiptData)
                   }}
-                  className="flex items-center justify-center gap-2 rounded-xl border-2 border-emerald-600 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-600 hover:bg-emerald-50 transition"
+                  className="flex items-center justify-center gap-2 rounded-xl border-2 border-blue-600 bg-white px-4 py-2.5 text-sm font-semibold text-blue-600 hover:bg-blue-50 transition"
                 >
                   <Download className="h-4 w-4" />
                 </button>

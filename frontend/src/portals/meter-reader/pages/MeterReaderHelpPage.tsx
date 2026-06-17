@@ -26,7 +26,7 @@ const CATEGORIES = ['Technical', 'Payments', 'Account', 'App Bug', 'Feature Requ
 const STATUS_COLOR: Record<string, string> = {
   'Open':        'bg-blue-100 text-blue-700',
   'In Progress': 'bg-amber-100 text-amber-700',
-  'Resolved':    'bg-emerald-100 text-emerald-700',
+  'Resolved':    'bg-blue-100 text-blue-700',
   'Closed':      'bg-slate-100 text-slate-600',
 }
 
@@ -86,10 +86,10 @@ export default function MeterReaderHelpPage() {
       </div>
 
       {successMsg && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
-          <p className="text-sm font-semibold text-emerald-800">{successMsg}</p>
-          <button onClick={() => setSuccessMsg(null)} className="ml-auto text-emerald-500 hover:text-emerald-700"><X className="h-4 w-4" /></button>
+        <div className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 px-5 py-3">
+          <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0" />
+          <p className="text-sm font-semibold text-blue-800">{successMsg}</p>
+          <button onClick={() => setSuccessMsg(null)} className="ml-auto text-blue-500 hover:text-blue-700"><X className="h-4 w-4" /></button>
         </div>
       )}
 
@@ -100,7 +100,7 @@ export default function MeterReaderHelpPage() {
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[
             { icon: <Book className="h-6 w-6 text-blue-600" />,        bg: 'bg-blue-100',    label: 'User Guide',       sub: 'Learn how to use the app' },
-            { icon: <MessageCircle className="h-6 w-6 text-green-600" />, bg: 'bg-green-100',  label: 'Live Chat',        sub: 'Chat with support team' },
+            { icon: <MessageCircle className="h-6 w-6 text-blue-600" />, bg: 'bg-blue-100',  label: 'Live Chat',        sub: 'Chat with support team' },
             { icon: <Video className="h-6 w-6 text-amber-600" />,       bg: 'bg-amber-100',   label: 'Video Tutorials',  sub: 'Watch tutorials and learn' },
             { icon: <Headphones className="h-6 w-6 text-purple-600" />, bg: 'bg-purple-100',  label: 'Contact Support',  sub: 'Get help from our team' },
           ].map((c) => (
@@ -150,7 +150,7 @@ export default function MeterReaderHelpPage() {
               <p className="text-sm text-slate-600">Need more help? Contact our support team.</p>
               {[
                 { icon: <Phone className="h-5 w-5 text-white" />, bg: 'bg-blue-600',    label: 'Call Us',       val: '01-5971234',             border: 'border-blue-200 bg-blue-50' },
-                { icon: <Mail className="h-5 w-5 text-white" />,  bg: 'bg-emerald-600', label: 'Email Us',      val: 'support@swms.com.np',    border: 'border-emerald-200 bg-emerald-50' },
+                { icon: <Mail className="h-5 w-5 text-white" />,  bg: 'bg-blue-600', label: 'Email Us',      val: 'support@swms.com.np',    border: 'border-blue-200 bg-blue-50' },
                 { icon: <Clock className="h-5 w-5 text-white" />, bg: 'bg-slate-600',   label: 'Support Hours', val: '8:00 AM - 6:00 PM (Sunday - Friday)', border: 'border-slate-200 bg-slate-50' },
               ].map((c) => (
                 <div key={c.label} className={`flex items-center gap-3 p-3 rounded-lg border ${c.border}`}>

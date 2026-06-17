@@ -93,8 +93,8 @@ export default function MeterReaderSettingsPage() {
           {/* Date & Time */}
           <div className="flex items-center justify-between px-5 py-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100">
-                <Clock className="h-5 w-5 text-emerald-600" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100">
+                <Clock className="h-5 w-5 text-blue-600" />
               </div>
               <div>
                 <p className="text-sm font-semibold text-slate-900">Date & Time</p>
@@ -162,8 +162,8 @@ export default function MeterReaderSettingsPage() {
           {/* Sync on Wi-Fi Only */}
           <div className="flex items-center justify-between px-5 py-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100">
-                <Wifi className="h-5 w-5 text-emerald-600" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100">
+                <Wifi className="h-5 w-5 text-blue-600" />
               </div>
               <div>
                 <p className="text-sm font-semibold text-slate-900">Sync on Wi-Fi Only</p>
@@ -173,7 +173,7 @@ export default function MeterReaderSettingsPage() {
             <button
               onClick={() => setWifiOnly(!wifiOnly)}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                wifiOnly ? 'bg-emerald-600' : 'bg-slate-200'
+                wifiOnly ? 'bg-blue-600' : 'bg-slate-200'
               }`}
             >
               <span
@@ -253,8 +253,8 @@ export default function MeterReaderSettingsPage() {
             className="flex items-center justify-between w-full px-5 py-4 text-left hover:bg-slate-50 transition"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100">
-                <FileText className="h-5 w-5 text-green-600" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100">
+                <FileText className="h-5 w-5 text-blue-600" />
               </div>
               <div>
                 <p className="text-sm font-semibold text-slate-900">Terms & Conditions</p>

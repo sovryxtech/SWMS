@@ -31,6 +31,7 @@ import RolesPage from "@/modules/roles-permissions/pages/RolesPage";
 import ReportsPage from "@/modules/reports/pages/ReportsPage";
 import SettingsPage from "@/modules/settings/pages/SettingsPage";
 import GisPage from "@/modules/gis/pages/GisPage";
+import GISNetworkPage from "@/modules/gis/pages/GISNetworkPage";
 
 import ConsumerLoginPage from "@/portals/consumer/pages/ConsumerLoginPage";
 import ConsumerRegisterPage from "@/portals/consumer/pages/ConsumerRegisterPage";
@@ -280,6 +281,7 @@ export function AppRouter() {
           <Route path="/add-inventory" element={<AddInventoryPage />} />
           <Route path="/stock-out" element={<StockOutPage />} />
           <Route path="/gis" element={<GisPage />} />
+          <Route path="/gis-network" element={<GISNetworkPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/employees" element={<EmployeesPage />} />
           <Route path="/employees/new" element={<EmployeeCreatePage />} />
