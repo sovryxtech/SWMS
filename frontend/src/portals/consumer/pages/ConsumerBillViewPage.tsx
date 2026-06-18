@@ -5,6 +5,8 @@ import {
   type BillDocumentData,
 } from "@/components/shared";
 import { getMockBills, getMockPayments, MOCK_CONSUMER } from "@/mocks/mockData";
+import QrPanel from "@/components/payments/QrPanel";
+import { getLocalSetting } from "@/services/settings";
 
 const METER_NUMBER = "MTR-00852";
 const METER_SIZE = "15mm";
@@ -70,8 +72,21 @@ export default function ConsumerBillViewPage() {
 
   const isPaid = bill.status === "paid";
   const payment = isPaid ? payments.find((p) => p.bill_id === bill.id) : null;
+
+  // Read tax percent and billing defaults from local settings (fallbacks applied)
+  const billingDefaults = (getLocalSetting("billing.defaults") as any) ?? {};
+  const minCharge =
+    typeof billingDefaults.minimum_charge === "number"
+      ? billingDefaults.minimum_charge
+      : 50;
+  const taxesSetting = (getLocalSetting("billing.taxes") as any) ?? {
+    percent: 0,
+  };
+  const taxPercent =
+    typeof taxesSetting.percent === "number" ? taxesSetting.percent : 0;
+
   const vatAmt = Math.round(
-    (bill.usage_charge + bill.service_charge + MIN_CHARGE) * 0.05,
+    (bill.usage_charge + bill.service_charge + minCharge) * (taxPercent / 100),
   );
 
   /* Determine doc type */
@@ -230,19 +245,24 @@ export default function ConsumerBillViewPage() {
       {/* ── Screen-only: bottom action buttons ── */}
       <div className="flex justify-center print:hidden">
         {!isPaid ? (
-          <div className="flex gap-3">
-            <Link
-              to="/consumer/payments"
-              className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-sky-700 transition shadow-sm"
-            >
-              <CreditCard className="h-4 w-4" /> Pay Now
-            </Link>
-            <Link
-              to="/consumer/bills"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
-            >
-              ← Back to Bills
-            </Link>
+          <div className="flex items-center gap-4">
+            <div>
+              <QrPanel amount={bill.due_amount} size="sm" />
+            </div>
+            <div className="flex gap-3">
+              <Link
+                to="/consumer/payments"
+                className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-sky-700 transition shadow-sm"
+              >
+                <CreditCard className="h-4 w-4" /> Pay Now
+              </Link>
+              <Link
+                to="/consumer/bills"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
+              >
+                ← Back to Bills
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="flex gap-3">

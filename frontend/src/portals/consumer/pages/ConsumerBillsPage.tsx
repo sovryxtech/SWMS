@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import QrPanel from "@/components/payments/QrPanel";
 import {
   Receipt,
   Download,
@@ -166,6 +167,12 @@ function BillDetailCard({ bill }: { bill: Bill }) {
           >
             <Download className="h-4 w-4" /> Download PDF
           </Link>
+
+          {bill.due_amount > 0 && (
+            <div className="ml-auto">
+              <QrPanel amount={bill.due_amount} size="sm" />
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -19,8 +19,7 @@ import {
   calculateBillAmount,
 } from "@/mocks/meterReaderStore";
 import { getMockReadings, getMockBills } from "@/mocks/mockData";
-
-const MIN_CHARGE = 50;
+import { getLocalSetting } from "@/services/settings";
 
 function fmtDate(d?: string | null): string {
   if (!d) return "—";
@@ -135,14 +134,34 @@ export default function MeterReaderBillPage() {
     consumedUnits: consumption,
     meterStatus: "NORMAL",
 
-    minimumCharge: MIN_CHARGE,
+    minimumCharge: (() => {
+      const billingDefaults =
+        (getLocalSetting("billing.defaults") as any) ?? {};
+      return typeof billingDefaults.minimum_charge === "number"
+        ? billingDefaults.minimum_charge
+        : 50;
+    })(),
     consumptionCharge: amounts?.usage_charge ?? 0,
     serviceCharge: amounts?.service_charge ?? 0,
-    vatTax: amounts
-      ? Math.round(
-          (amounts.usage_charge + amounts.service_charge + MIN_CHARGE) * 0.05,
-        )
-      : 0,
+    vatTax: (() => {
+      const billingDefaults =
+        (getLocalSetting("billing.defaults") as any) ?? {};
+      const minCharge =
+        typeof billingDefaults.minimum_charge === "number"
+          ? billingDefaults.minimum_charge
+          : 50;
+      const taxesSetting = (getLocalSetting("billing.taxes") as any) ?? {
+        percent: 0,
+      };
+      const taxPercent =
+        typeof taxesSetting.percent === "number" ? taxesSetting.percent : 0;
+      return amounts
+        ? Math.round(
+            (amounts.usage_charge + amounts.service_charge + minCharge) *
+              (taxPercent / 100),
+          )
+        : 0;
+    })(),
     currentBill: amounts?.total_amount ?? 0,
     previousDue: amounts?.previousDue ?? 0,
     advanceAdjustment: 0,

@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { getMockBills, getMockPayments, payMockBill } from "@/mocks/mockData";
+import QrPanel from "@/components/payments/QrPanel";
 import {
   CreditCard,
   QrCode,
   Download,
-  Share2,
   CheckCircle2,
   Clock,
   Receipt,
@@ -21,59 +21,6 @@ const PAYMENT_METHODS = [
   { value: "connectips", label: "Connect IPS", color: "bg-blue-600" },
   { value: "bank_transfer", label: "Bank Transfer", color: "bg-slate-600" },
 ];
-
-function QRBox({ amount }: { amount: number }) {
-  return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="rounded-2xl border-2 border-sky-200 bg-sky-50 p-5">
-        {/* Fake QR pattern */}
-        <div className="w-36 h-36 grid grid-cols-7 gap-px bg-white rounded-lg overflow-hidden p-2">
-          {Array.from({ length: 49 }).map((_, i) => {
-            const corners = [0, 1, 5, 6, 7, 13, 14, 35, 41, 42, 43, 47, 48];
-            const filled =
-              corners.includes(i) ||
-              (i % 3 === 1 && i > 13 && i < 35) ||
-              (i % 5 === 0 && i > 7);
-            return (
-              <div
-                key={i}
-                className={`rounded-sm ${filled ? "bg-slate-900" : "bg-white"}`}
-              />
-            );
-          })}
-        </div>
-        <div className="mt-3 text-center">
-          <div className="flex h-8 w-8 mx-auto items-center justify-center rounded-full bg-sky-600 mb-2">
-            <QrCode className="h-4 w-4 text-white" />
-          </div>
-          <p className="text-2xl font-extrabold text-slate-900">
-            Rs. {amount.toLocaleString()}
-          </p>
-          <p className="text-xs text-slate-500 mt-0.5">Scan to pay</p>
-        </div>
-      </div>
-      <div className="flex items-center gap-2 flex-wrap justify-center">
-        <span className="text-xs text-slate-500 font-medium">Supported:</span>
-        {["eSewa", "Khalti", "IME Pay", "Connect IPS"].map((m) => (
-          <span
-            key={m}
-            className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[10px] font-bold text-slate-600"
-          >
-            {m}
-          </span>
-        ))}
-      </div>
-      <div className="flex gap-3">
-        <button className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
-          <Download className="h-3.5 w-3.5" /> Download QR
-        </button>
-        <button className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
-          <Share2 className="h-3.5 w-3.5" /> Share QR
-        </button>
-      </div>
-    </div>
-  );
-}
 
 export default function ConsumerPaymentsPage() {
   const [refresh, setRefresh] = useState(0);
@@ -327,7 +274,7 @@ export default function ConsumerPaymentsPage() {
                   Scan the QR code below to pay your water bill instantly
                 </p>
               </div>
-              <QRBox amount={unpaid.due_amount} />
+              <QrPanel amount={unpaid.due_amount} size="md" />
             </div>
           ) : (
             <div className="p-8 text-center">

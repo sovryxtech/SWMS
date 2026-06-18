@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import QrPanel from "@/components/payments/QrPanel";
 import {
   Receipt,
   CreditCard,
@@ -217,19 +218,25 @@ export default function ConsumerDashboardPage() {
                 Rs. {current.due_amount.toLocaleString()}
               </p>
             </div>
-            <div className="flex gap-3">
-              <Link
-                to="/consumer/bills"
-                className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-white px-4 py-2.5 text-sm font-bold text-amber-700 hover:bg-amber-50 transition"
-              >
-                <FileText className="h-4 w-4" /> View Bill
-              </Link>
-              <Link
-                to="/consumer/payments"
-                className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-sky-700 transition shadow-sm"
-              >
-                <CreditCard className="h-4 w-4" /> Pay Now
-              </Link>
+            <div className="flex items-center gap-4">
+              <div>
+                <QrPanel amount={current.due_amount} size="sm" />
+              </div>
+
+              <div className="flex gap-3">
+                <Link
+                  to="/consumer/bills"
+                  className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-white px-4 py-2.5 text-sm font-bold text-amber-700 hover:bg-amber-50 transition"
+                >
+                  <FileText className="h-4 w-4" /> View Bill
+                </Link>
+                <Link
+                  to="/consumer/payments"
+                  className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-sky-700 transition shadow-sm"
+                >
+                  <CreditCard className="h-4 w-4" /> Pay Now
+                </Link>
+              </div>
             </div>
           </div>
         </div>

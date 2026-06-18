@@ -32,6 +32,7 @@ import ReportsPage from "@/modules/reports/pages/ReportsPage";
 import SettingsPage from "@/modules/settings/pages/SettingsPage";
 import GisPage from "@/modules/gis/pages/GisPage";
 import GISNetworkPage from "@/modules/gis/pages/GISNetworkPage";
+import BillingConfigPage from "@/modules/settings/pages/BillingConfigPage";
 
 import ConsumerLoginPage from "@/portals/consumer/pages/ConsumerLoginPage";
 import ConsumerRegisterPage from "@/portals/consumer/pages/ConsumerRegisterPage";
@@ -211,10 +212,7 @@ export function AppRouter() {
             path="/meter-reader/collect-payment/:code"
             element={<MeterReaderCollectPaymentPage />}
           />
-          <Route
-            path="/meter-reader/more"
-            element={<MeterReaderMorePage />}
-          />
+          <Route path="/meter-reader/more" element={<MeterReaderMorePage />} />
           <Route
             path="/meter-reader/receipt/:code"
             element={<MeterReaderReceiptPage />}
@@ -273,7 +271,10 @@ export function AppRouter() {
           <Route path="/billing/:id" element={<BillViewPage />} />
           <Route path="/payments" element={<PaymentsPage />} />
           <Route path="/payments/record" element={<RecordPaymentPage />} />
-          <Route path="/payments/collect/:id" element={<CollectPaymentPage />} />
+          <Route
+            path="/payments/collect/:id"
+            element={<CollectPaymentPage />}
+          />
           <Route path="/meter-reading" element={<MeterReadingPage />} />
           <Route path="/complaints" element={<ComplaintsPage />} />
           <Route path="/add-complaint" element={<AddComplaintPage />} />
@@ -287,6 +288,7 @@ export function AppRouter() {
           <Route path="/employees/new" element={<EmployeeCreatePage />} />
           <Route path="/roles-permissions" element={<RolesPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/settings/billing" element={<BillingConfigPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

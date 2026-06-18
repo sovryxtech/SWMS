@@ -14,6 +14,7 @@ use App\Modules\GIS\Controllers\GISController;
 use App\Modules\Dashboard\Controllers\DashboardController;
 use App\Modules\CitizenPortal\Controllers\CitizenPortalController;
 use App\Modules\Report\Controllers\ReportController;
+use App\Modules\Settings\Controllers\SettingsController;
 
 // Public routes
 Route::prefix('auth')->group(function () {
@@ -89,4 +90,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('reports/outstanding', [ReportController::class, 'outstandingReport']);
     Route::get('reports/consumers', [ReportController::class, 'consumerReport']);
     Route::get('reports/complaints', [ReportController::class, 'complaintReport']);
+
+    // Settings
+    Route::apiResource('settings', SettingsController::class);
+    Route::get('settings/key/{key}', [SettingsController::class, 'getByKey'])->where('key', '.*');
+    Route::put('settings/key/{key}', [SettingsController::class, 'updateByKey'])->where('key', '.*');
 });
