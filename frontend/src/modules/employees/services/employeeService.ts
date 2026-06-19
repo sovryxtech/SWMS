@@ -1,0 +1,73 @@
+import api from "@/api/client";
+import { endpoints } from "@/services/endpoints";
+import type { User } from "@/types";
+
+export interface EmployeeListParams {
+  page?: number;
+  per_page?: number;
+  search?: string;
+  department?: string;
+  role?: string;
+  status?: string;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+  from: number;
+  to: number;
+}
+
+export interface Employee extends User {
+  employee_id?: string;
+  department: string;
+  designation?: string;
+  assigned_area?: string;
+  last_active?: string;
+  date_of_joining?: string;
+  salary_grade?: string;
+  employment_status?: string;
+  attendance_record?: string;
+  remarks?: string;
+  documents_count?: number;
+}
+
+export interface EmployeeStats {
+  total: number;
+  active: number;
+  inactive: number;
+  technicians: number;
+  admins: number;
+}
+
+export async function fetchEmployees(params?: EmployeeListParams): Promise<PaginatedResponse<Employee>> {
+  const res = await api.get(endpoints.employees.list, { params });
+  const body = res.data;
+  return {
+    data: body.data ?? [],
+    current_page: body.meta?.current_page,
+    last_page: body.meta?.last_page,
+    per_page: body.meta?.per_page,
+    total: body.meta?.total,
+    from: body.meta?.from,
+    to: body.meta?.to,
+  } as PaginatedResponse<Employee>;
+}
+
+export async function createEmployee(data: Partial<Employee>): Promise<Employee> {
+  const res = await api.post(endpoints.employees.create, data);
+  return res.data?.data ?? res.data;
+}
+
+export async function updateEmployee(id: number, data: Partial<Employee>): Promise<Employee> {
+  const res = await api.put(endpoints.employees.update(id), data);
+  return res.data?.data ?? res.data;
+}
+
+export async function fetchEmployeeStats(): Promise<EmployeeStats> {
+  const res = await api.get(`${endpoints.employees.list}/stats`);
+  return res.data?.data ?? res.data;
+}

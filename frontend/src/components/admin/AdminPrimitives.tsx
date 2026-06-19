@@ -237,44 +237,63 @@ interface TableFooterProps {
   total: number
   page?: number
   pages?: number
+  onPageChange?: (page: number) => void
 }
 
-export function TableFooter({ from, to, total, page = 1, pages = 3 }: TableFooterProps) {
-  const visiblePages = Array.from({ length: Math.min(pages, 3) }, (_, index) => index + 1)
+export function TableFooter({ from, to, total = 0, page = 1, pages = 1, onPageChange }: TableFooterProps) {
+  const visiblePages = (() => {
+    if (pages <= 5) return Array.from({ length: pages }, (_, i) => i + 1)
+    const start = Math.max(1, Math.min(page - 2, pages - 4))
+    const end = Math.min(pages, start + 4)
+    return Array.from({ length: end - start + 1 }, (_, i) => start + i)
+  })()
 
   return (
     <div className="flex flex-col gap-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
       <span>
         Showing {from} to {to} of {total.toLocaleString()} entries
       </span>
-      <div className="flex items-center gap-1">
-        <IconButton label="Previous page" className="h-8 w-8">
-          <ChevronLeft className="h-4 w-4" />
-        </IconButton>
-        {visiblePages.map((item) => (
+      {pages > 1 && onPageChange && (
+        <div className="flex items-center gap-1">
           <button
-            key={item}
             type="button"
-            className={cn(
-              'h-8 min-w-8 rounded-lg px-2 text-xs font-semibold transition',
-              item === page ? 'bg-blue-600 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50',
-            )}
+            disabled={page <= 1}
+            onClick={() => onPageChange(page - 1)}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {item}
+            <ChevronLeft className="h-4 w-4" />
           </button>
-        ))}
-        {pages > 3 && (
-          <>
-            <span className="px-2 text-slate-400">...</span>
-            <button type="button" className="h-8 min-w-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">
-              {pages}
+          {visiblePages.map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => onPageChange(p)}
+              className={cn(
+                'h-8 min-w-8 rounded-lg px-2 text-xs font-semibold transition',
+                p === page ? 'bg-blue-600 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50',
+              )}
+            >
+              {p}
             </button>
-          </>
-        )}
-        <IconButton label="Next page" className="h-8 w-8">
-          <ChevronRight className="h-4 w-4" />
-        </IconButton>
-      </div>
+          ))}
+          {pages > 5 && page < pages - 2 && (
+            <>
+              <span className="px-1 text-slate-400">...</span>
+              <button type="button" onClick={() => onPageChange(pages)} className="h-8 min-w-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                {pages}
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            disabled={page >= pages}
+            onClick={() => onPageChange(page + 1)}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      )}
     </div>
   )
 }

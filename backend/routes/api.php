@@ -6,6 +6,7 @@ use App\Modules\Consumer\Controllers\ConsumerController;
 use App\Modules\Billing\Controllers\BillController;
 use App\Modules\Billing\Controllers\PaymentController;
 use App\Modules\MeterReading\Controllers\MeterReadingController;
+use App\Modules\MeterReading\Controllers\MetersController;
 use App\Modules\Complaint\Controllers\ComplaintController;
 use App\Modules\Employee\Controllers\EmployeeController;
 use App\Modules\Inventory\Controllers\InventoryController;
@@ -57,6 +58,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // Payments
     Route::get('payments', [PaymentController::class, 'index']);
     Route::post('payments/process', [PaymentController::class, 'process']);
+
+    // Meters
+    Route::get('meters/stats', [MetersController::class, 'stats']);
+    Route::apiResource('meters', MetersController::class);
 
     // Meter Readings
     Route::get('meter-readings', [MeterReadingController::class, 'index']);

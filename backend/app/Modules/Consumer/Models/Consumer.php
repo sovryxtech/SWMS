@@ -20,8 +20,17 @@ class Consumer extends Model
         'consumer_code', 'name', 'citizenship_number', 'phone', 'email',
         'address', 'ward_number', 'municipality', 'district', 'province',
         'connection_type', 'connection_status', 'connection_date',
-        'latitude', 'longitude', 'created_by',
+        'latitude', 'longitude', 'profile_photo_path', 'created_by',
     ];
+
+    protected $appends = ['profile_photo'];
+
+    public function getProfilePhotoAttribute(): ?string
+    {
+        return $this->profile_photo_path
+            ? asset('storage/' . $this->profile_photo_path)
+            : null;
+    }
 
     protected static function booted(): void
     {

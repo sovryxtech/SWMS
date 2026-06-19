@@ -36,7 +36,7 @@ export function DataTable<T extends object>({
     )
   }
 
-  if (!data.length) {
+  if (!data || !data.length) {
     return (
       <div className="py-16 text-center text-sm text-slate-500">{emptyMessage}</div>
     )

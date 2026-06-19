@@ -1,6 +1,6 @@
-﻿import React, { useState, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Upload, X, Camera } from 'lucide-react'
+﻿import React, { useState, useEffect, useRef } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { Upload, X, Camera, Loader2, MapPin } from 'lucide-react'
 import {
   FormActions,
   FormPageLayout,
@@ -11,6 +11,8 @@ import {
   formInp,
   formLbl,
 } from '@/components/admin'
+import { createConsumer, updateConsumer, fetchConsumer } from '../services/consumerService'
+import LocationPicker from '@/components/map/LocationPicker'
 
 type DocItem = { type: string; file: File }
 
@@ -19,38 +21,57 @@ const req = <span className="text-rose-500"> *</span>
 
 export default function AddConsumerPage() {
   const navigate = useNavigate()
+  const { id } = useParams()
+  const isEdit = Boolean(id)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const photoInputRef = useRef<HTMLInputElement>(null)
   const [showSuccess, setShowSuccess] = useState(false)
   const [selectedDocType, setSelectedDocType] = useState('')
   const [documents, setDocuments] = useState<DocItem[]>([])
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
+  const [photoFile, setPhotoFile] = useState<File | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [loading, setLoading] = useState(isEdit)
 
   const [form, setForm] = useState({
-    consumerId: '',
-    fullName: '',
-    fatherName: '',
-    grandfatherName: '',
-    dob: '',
-    gender: '',
-    mobile: '',
+    name: '',
+    phone: '',
     email: '',
-    citizenshipId: '',
+    citizenship_number: '',
     province: '',
     district: '',
     municipality: '',
-    ward: '',
-    streetAddress: '',
-    houseNumber: '',
-    meterNumber: '',
-    connectionType: '',
-    registrationDate: '',
-    wardArea: '',
-    propertyType: '',
-    landArea: '',
-    floors: '',
-    expectedUsage: '',
+    ward_number: '',
+    address: '',
+    connection_type: '',
+    connection_date: '',
+    latitude: null as number | null,
+    longitude: null as number | null,
   })
+
+  useEffect(() => {
+    if (!id) return
+    fetchConsumer(Number(id))
+      .then((c) => {
+        setForm({
+          name: c.name ?? '',
+          phone: c.phone ?? '',
+          email: c.email ?? '',
+          citizenship_number: c.citizenship_number ?? '',
+          province: c.province ?? '',
+          district: c.district ?? '',
+          municipality: c.municipality ?? '',
+          ward_number: c.ward_number ?? '',
+          address: c.address ?? '',
+          connection_type: c.connection_type ?? '',
+          connection_date: c.connection_date ?? '',
+          latitude: c.latitude ?? null,
+          longitude: c.longitude ?? null,
+        })
+      })
+      .catch(() => navigate('/consumers'))
+      .finally(() => setLoading(false))
+  }, [id, navigate])
 
   const set = (k: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -62,7 +83,6 @@ export default function AddConsumerPage() {
       e.currentTarget.value = ''
       return
     }
-
     const files = Array.from(e.target.files ?? []).map((f) => ({ type: selectedDocType, file: f }))
     setDocuments((prev) => [...prev, ...files])
     e.currentTarget.value = ''
@@ -73,10 +93,9 @@ export default function AddConsumerPage() {
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
+      setPhotoFile(file)
       const reader = new FileReader()
-      reader.onloadend = () => {
-        setPhotoPreview(reader.result as string)
-      }
+      reader.onloadend = () => setPhotoPreview(reader.result as string)
       reader.readAsDataURL(file)
     }
     e.currentTarget.value = ''
@@ -84,64 +103,80 @@ export default function AddConsumerPage() {
 
   const removePhoto = () => {
     setPhotoPreview(null)
+    setPhotoFile(null)
     if (photoInputRef.current) photoInputRef.current.value = ''
   }
 
   const handleReset = () => {
     setForm({
-      consumerId: '',
-      fullName: '',
-      fatherName: '',
-      grandfatherName: '',
-      dob: '',
-      gender: '',
-      mobile: '',
-      email: '',
-      citizenshipId: '',
-      province: '',
-      district: '',
-      municipality: '',
-      ward: '',
-      streetAddress: '',
-      houseNumber: '',
-      meterNumber: '',
-      connectionType: '',
-      registrationDate: '',
-      wardArea: '',
-      propertyType: '',
-      landArea: '',
-      floors: '',
-      expectedUsage: '',
+      name: '', phone: '', email: '', citizenship_number: '',
+      province: '', district: '', municipality: '', ward_number: '',
+      address: '', connection_type: '', connection_date: '',
+      latitude: null, longitude: null,
     })
     setDocuments([])
     setSelectedDocType('')
     setPhotoPreview(null)
+    setPhotoFile(null)
     if (photoInputRef.current) photoInputRef.current.value = ''
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!form.fullName || !form.mobile || !form.province || !form.district || !form.municipality || !form.ward || !form.streetAddress || !form.meterNumber || !form.connectionType || !form.registrationDate || !form.wardArea) {
+    if (!form.name || !form.phone || !form.province || !form.district || !form.municipality || !form.ward_number || !form.connection_type || !form.connection_date) {
       alert('Please complete all required fields before submitting.')
       return
     }
 
-    if (!documents.length) {
-      alert('Please upload at least one document')
-      return
+    setSubmitting(true)
+    try {
+      const payload: Record<string, unknown> = {
+        ...form,
+        connection_status: isEdit ? undefined : 'active',
+      }
+      if (photoFile) {
+        const fd = new FormData()
+        for (const [k, v] of Object.entries(payload)) {
+          if (v !== undefined) fd.append(k, String(v))
+        }
+        fd.append('profile_photo', photoFile)
+        if (isEdit && id) {
+          fd.append('_method', 'PUT')
+          await updateConsumer(Number(id), fd)
+        } else {
+          await createConsumer(fd)
+        }
+      } else {
+        if (isEdit && id) {
+          await updateConsumer(Number(id), payload)
+        } else {
+          await createConsumer(payload)
+        }
+      }
+      setShowSuccess(true)
+      setTimeout(() => navigate('/consumers'), 1400)
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Failed to save consumer'
+      alert(msg)
     }
+    setSubmitting(false)
+  }
 
-    setShowSuccess(true)
-    setTimeout(() => navigate('/consumers'), 1400)
+  if (loading) {
+    return (
+      <div className="flex h-[40vh] items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+      </div>
+    )
   }
 
   return (
     <FormPageLayout
-      title="Register New Consumer"
-      description="Complete the consumer registration in separate sections."
+      title={isEdit ? 'Edit Consumer' : 'Register New Consumer'}
+      description={isEdit ? 'Update consumer information.' : 'Complete the consumer registration in separate sections.'}
       backTo="/consumers"
       maxWidth="6xl"
-      success={{ show: showSuccess, message: 'Consumer registered successfully', tone: 'emerald' }}
+      success={{ show: showSuccess, message: isEdit ? 'Consumer updated successfully' : 'Consumer registered successfully', tone: 'emerald' }}
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         <FormSection eyebrow="Personal details" title="Consumer information" accent="blue">
@@ -177,45 +212,20 @@ export default function AddConsumerPage() {
               </div>
             </div>
             <div>
-              <label className={formLbl}>Consumer ID</label>
-              <input name="consumerId" value={form.consumerId} onChange={set('consumerId')} placeholder="Enter consumer ID" className={formInp} />
-            </div>
-            <div>
-              <label className={formLbl}>Citizenship / ID Number</label>
-              <input name="citizenshipId" value={form.citizenshipId} onChange={set('citizenshipId')} placeholder="Enter ID number" className={formInp} />
-            </div>
-            <div>
               <label className={formLbl}>Full Name{req}</label>
-              <input name="fullName" required value={form.fullName} onChange={set('fullName')} placeholder="Enter full name" className={formInp} />
+              <input required value={form.name} onChange={set('name')} placeholder="Enter full name" className={formInp} />
             </div>
             <div>
               <label className={formLbl}>Mobile Number{req}</label>
-              <input name="mobile" required value={form.mobile} onChange={set('mobile')} placeholder="Enter mobile number" className={formInp} />
+              <input required value={form.phone} onChange={set('phone')} placeholder="Enter mobile number" className={formInp} />
             </div>
             <div>
               <label className={formLbl}>Email Address</label>
-              <input name="email" type="email" value={form.email} onChange={set('email')} placeholder="Enter email" className={formInp} />
+              <input type="email" value={form.email} onChange={set('email')} placeholder="Enter email" className={formInp} />
             </div>
             <div>
-              <label className={formLbl}>Date of Birth</label>
-              <input name="dob" type="date" value={form.dob} onChange={set('dob')} className={formInp} />
-            </div>
-            <div>
-              <label className={formLbl}>Father&apos;s Name</label>
-              <input name="fatherName" value={form.fatherName} onChange={set('fatherName')} placeholder="Enter father's name" className={formInp} />
-            </div>
-            <div>
-              <label className={formLbl}>Grandfather&apos;s Name</label>
-              <input name="grandfatherName" value={form.grandfatherName} onChange={set('grandfatherName')} placeholder="Enter grandfather's name" className={formInp} />
-            </div>
-            <div className="md:col-span-2">
-              <label className={formLbl}>Gender</label>
-              <select name="gender" value={form.gender} onChange={set('gender')} className={`${formInp} cursor-pointer`}>
-                <option value="">Select gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
+              <label className={formLbl}>Citizenship / ID Number</label>
+              <input value={form.citizenship_number} onChange={set('citizenship_number')} placeholder="Enter ID number" className={formInp} />
             </div>
           </div>
         </FormSection>
@@ -224,88 +234,62 @@ export default function AddConsumerPage() {
           <div className={formGrid}>
             <div>
               <label className={formLbl}>Province{req}</label>
-              <input name="province" required value={form.province} onChange={set('province')} placeholder="Enter province" className={formInp} />
+              <input required value={form.province} onChange={set('province')} placeholder="Enter province" className={formInp} />
             </div>
             <div>
               <label className={formLbl}>District{req}</label>
-              <input name="district" required value={form.district} onChange={set('district')} placeholder="Enter district" className={formInp} />
+              <input required value={form.district} onChange={set('district')} placeholder="Enter district" className={formInp} />
             </div>
             <div>
               <label className={formLbl}>Municipality{req}</label>
-              <input name="municipality" required value={form.municipality} onChange={set('municipality')} placeholder="Enter municipality" className={formInp} />
+              <input required value={form.municipality} onChange={set('municipality')} placeholder="Enter municipality" className={formInp} />
             </div>
             <div>
               <label className={formLbl}>Ward No.{req}</label>
-              <input name="ward" required value={form.ward} onChange={set('ward')} placeholder="Enter ward number" className={formInp} />
+              <input required value={form.ward_number} onChange={set('ward_number')} placeholder="Enter ward number" className={formInp} />
             </div>
-            <div>
+            <div className="md:col-span-2">
               <label className={formLbl}>Street Address{req}</label>
-              <input name="streetAddress" required value={form.streetAddress} onChange={set('streetAddress')} placeholder="Enter street address" className={formInp} />
-            </div>
-            <div>
-              <label className={formLbl}>House Number</label>
-              <input name="houseNumber" value={form.houseNumber} onChange={set('houseNumber')} placeholder="Enter house number" className={formInp} />
+              <input required value={form.address} onChange={set('address')} placeholder="Enter street address" className={formInp} />
             </div>
           </div>
         </FormSection>
 
-        <FormSection eyebrow="Connection & property" title="Service information" accent="amber">
+        <FormSection eyebrow="Connection" title="Service information" accent="amber">
           <div className={formGrid}>
             <div>
-              <label className={formLbl}>Meter Number{req}</label>
-              <input name="meterNumber" required value={form.meterNumber} onChange={set('meterNumber')} placeholder="Enter meter number" className={formInp} />
-            </div>
-            <div>
               <label className={formLbl}>Connection Type{req}</label>
-              <select name="connectionType" required value={form.connectionType} onChange={set('connectionType')} className={`${formInp} cursor-pointer`}>
+              <select required value={form.connection_type} onChange={set('connection_type')} className={`${formInp} cursor-pointer`}>
                 <option value="">Select connection type</option>
-                <option value="Domestic">Domestic</option>
-                <option value="Commercial">Commercial</option>
-                <option value="Institutional">Institutional</option>
-                <option value="Industrial">Industrial</option>
+                <option value="domestic">Domestic</option>
+                <option value="commercial">Commercial</option>
+                <option value="institutional">Institutional</option>
+                <option value="industrial">Industrial</option>
               </select>
             </div>
             <div>
-              <label className={formLbl}>Registration Date{req}</label>
-              <input name="registrationDate" type="date" required value={form.registrationDate} onChange={set('registrationDate')} className={formInp} />
+              <label className={formLbl}>Connection Date{req}</label>
+              <input type="date" required value={form.connection_date} onChange={set('connection_date')} className={formInp} />
             </div>
-            <div>
-              <label className={formLbl}>Ward / Area{req}</label>
-              <input name="wardArea" required value={form.wardArea} onChange={set('wardArea')} placeholder="Enter ward or area" className={formInp} />
-            </div>
-            <div>
-              <label className={formLbl}>Property Type</label>
-              <select name="propertyType" value={form.propertyType} onChange={set('propertyType')} className={`${formInp} cursor-pointer`}>
-                <option value="">Select property type</option>
-                <option value="Residential">Residential</option>
-                <option value="Commercial">Commercial</option>
-                <option value="Industrial">Industrial</option>
-              </select>
-            </div>
-            <div>
-              <label className={formLbl}>Land Area</label>
-              <input name="landArea" value={form.landArea} onChange={set('landArea')} placeholder="Enter land area" className={formInp} />
-            </div>
-            <div>
-              <label className={formLbl}>Number of Floors</label>
-              <select name="floors" value={form.floors} onChange={set('floors')} className={`${formInp} cursor-pointer`}>
-                <option value="">Select floors</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5+">5+</option>
-              </select>
-            </div>
-            <div className="md:col-span-2">
-              <label className={formLbl}>Expected Water Usage</label>
-              <select name="expectedUsage" value={form.expectedUsage} onChange={set('expectedUsage')} className={`${formInp} cursor-pointer`}>
-                <option value="">Select usage estimate</option>
-                <option value="Low (< 10 units)">Low (&lt; 10 units)</option>
-                <option value="Medium (10–20 units)">Medium (10–20 units)</option>
-                <option value="High (> 20 units)">High (&gt; 20 units)</option>
-              </select>
-            </div>
+          </div>
+        </FormSection>
+
+        <FormSection eyebrow="Map location" title="Set consumer location" accent="violet">
+          <p className="mb-3 text-xs text-slate-500">Click on the map to set the consumer's location.</p>
+          <LocationPicker
+            latitude={form.latitude}
+            longitude={form.longitude}
+            onChange={(lat, lng) => setForm((prev) => ({ ...prev, latitude: lat, longitude: lng }))}
+          />
+          <div className="mt-3 flex gap-4 text-xs text-slate-500">
+            <span className="flex items-center gap-1">
+              <MapPin className="h-3.5 w-3.5 text-blue-500" />
+              Lat: {form.latitude?.toFixed(6) ?? '—'}
+            </span>
+            <span className="flex items-center gap-1">
+              <MapPin className="h-3.5 w-3.5 text-blue-500" />
+              Lng: {form.longitude?.toFixed(6) ?? '—'}
+            </span>
           </div>
         </FormSection>
 
@@ -315,13 +299,10 @@ export default function AddConsumerPage() {
             <select value={selectedDocType} onChange={(e) => setSelectedDocType(e.target.value)} className={`${formInp} cursor-pointer`}>
               <option value="">Select document type</option>
               {docTypes.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
+                <option key={type} value={type}>{type}</option>
               ))}
             </select>
           </div>
-
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -337,7 +318,6 @@ export default function AddConsumerPage() {
                 <p className="text-xs text-slate-500 mt-0.5">PDF, JPG, PNG, DOC. Max 5MB per file.</p>
               </div>
             </div>
-
             {documents.length > 0 && (
               <div className="mt-4 flex flex-col gap-2.5" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                 {documents.map((document, index) => (
@@ -346,11 +326,7 @@ export default function AddConsumerPage() {
                       <p className="text-sm font-semibold text-slate-900 truncate">{document.file.name}</p>
                       <p className="text-[11px] text-slate-500 mt-0.5">{document.type}</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => removeDoc(index)}
-                      className="ml-3 flex items-center gap-1 text-xs font-semibold text-rose-500 shrink-0"
-                    >
+                    <button type="button" onClick={() => removeDoc(index)} className="ml-3 flex items-center gap-1 text-xs font-semibold text-rose-500 shrink-0">
                       <X size={14} /> Remove
                     </button>
                   </div>
@@ -368,8 +344,9 @@ export default function AddConsumerPage() {
             <button type="button" onClick={() => navigate('/consumers')} className={formBtnSecondary}>
               Cancel
             </button>
-            <button type="submit" className={formBtnPrimary}>
-              Register Consumer
+            <button type="submit" disabled={submitting} className={formBtnPrimary}>
+              {submitting ? <Loader2 className="inline h-4 w-4 animate-spin mr-1" /> : null}
+              {isEdit ? 'Update Consumer' : 'Register Consumer'}
             </button>
           </div>
         </FormActions>

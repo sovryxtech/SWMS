@@ -21,7 +21,7 @@ class InventoryController extends Controller
             $query->lowStock();
         }
 
-        $items = $query->orderBy('name')->paginate($request->per_page ?? 15);
+        $items = $query->orderBy('created_at', 'desc')->paginate($request->per_page ?? 15);
 
         return $this->paginatedSuccess($items);
     }

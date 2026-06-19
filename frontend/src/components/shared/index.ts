@@ -7,3 +7,5 @@ export * from "./StatCard";
 export * from "./StatusBadge";
 export * from "./UnifiedBillDocument";
 export * from "./ReceiptPrinter";
+export * from "./Avatar";
+export * from "./NewBadge";

@@ -1,0 +1,244 @@
+import { useCallback, useReducer } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { CalendarClock, Gauge, Plus, RefreshCw, Repeat2, Wrench, XCircle, CheckCircle2 } from 'lucide-react'
+import {
+  FilterSelect,
+  Panel,
+  RowActions,
+  SearchBox,
+  SectionHeader,
+  TableFooter,
+  Toolbar,
+} from '@/components/admin'
+import { Button } from '@/components/ui'
+import { DataTable, NewBadge, StatCard } from '@/components/shared'
+import { StatusBadge } from '@/components/shared'
+import { usePageData } from '@/hooks/usePageData'
+import { fetchMeters, deleteMeter } from '../services/meterService'
+import type { Meter } from '@/types'
+import type { MeterListParams } from '../services/meterService'
+
+const stats = [
+  { label: 'Total Meters', value: '13,982', icon: Gauge, variant: 'blue' as const, status: 'Registered' },
+  { label: 'Active Meters', value: '12,895', icon: CheckCircle2, variant: 'emerald' as const, status: 'Operating' },
+  { label: 'Inactive Meters', value: '1,087', icon: XCircle, variant: 'rose' as const, status: 'Offline' },
+  { label: 'Under Maintenance', value: '152', icon: Wrench, variant: 'purple' as const, status: 'Servicing' },
+  { label: 'Calibrations Due', value: '236', icon: CalendarClock, variant: 'amber' as const, status: 'Pending' },
+  { label: 'Replacements Due', value: '98', icon: Repeat2, variant: 'cyan' as const, status: 'Required' },
+]
+
+interface MeterRow {
+  id: string
+  serial: string
+  consumer: string
+  type: string
+  location: string
+  installation_date: string
+  installation_year: string
+  status: 'active' | 'inactive' | 'under_maintenance'
+  last_reading: string
+  created_at: string
+}
+
+const meterToRow = (m: Meter): MeterRow => ({
+  id: `MTR-${String(m.id).padStart(5, '0')}`,
+  serial: m.meter_number,
+  consumer: m.consumer?.name ?? `Consumer #${m.consumer_id}`,
+  type: m.meter_type,
+  location: m.location_description ?? '-',
+  installation_date: m.installation_date?.slice(0, 10) ?? '-',
+  installation_year: m.installation_date?.slice(0, 4) ?? '-',
+  status: m.status as 'active' | 'inactive' | 'under_maintenance',
+  last_reading: m.current_reading != null ? `${Number(m.current_reading).toLocaleString()} KL` : '-',
+  created_at: m.created_at,
+})
+
+interface PageData {
+  rows: MeterRow[]
+  total: number
+  from: number
+  to: number
+  pages: number
+}
+
+interface FilterState {
+  search: string
+  status: string
+  type: string
+  area: string
+  year: string
+  page: number
+}
+
+type FilterAction =
+  | { type: 'SET_SEARCH'; payload: string }
+  | { type: 'SET_STATUS'; payload: string }
+  | { type: 'SET_TYPE'; payload: string }
+  | { type: 'SET_AREA'; payload: string }
+  | { type: 'SET_YEAR'; payload: string }
+  | { type: 'SET_PAGE'; payload: number }
+  | { type: 'RESET' }
+
+const initialFilter: FilterState = {
+  search: '',
+  status: 'All Status',
+  type: 'All Type',
+  area: 'All Area / Zone',
+  year: 'All Installation Year',
+  page: 1,
+}
+
+function filterReducer(state: FilterState, action: FilterAction): FilterState {
+  switch (action.type) {
+    case 'SET_SEARCH': return { ...state, search: action.payload, page: 1 }
+    case 'SET_STATUS': return { ...state, status: action.payload, page: 1 }
+    case 'SET_TYPE':   return { ...state, type: action.payload, page: 1 }
+    case 'SET_AREA':   return { ...state, area: action.payload, page: 1 }
+    case 'SET_YEAR':   return { ...state, year: action.payload, page: 1 }
+    case 'SET_PAGE':   return { ...state, page: action.payload }
+    case 'RESET':      return { ...initialFilter }
+    default:           return state
+  }
+}
+
+export default function MetersPage() {
+  const navigate = useNavigate()
+  const [filter, dispatch] = useReducer(filterReducer, initialFilter)
+  const { search, status, type, area, year, page } = filter
+
+  const cacheKey = `meters:${search}:${status}:${type}:${area}:${year}:${page}`
+
+  const fetcher = useCallback(async () => {
+    const params: MeterListParams = { page, per_page: 15 }
+    if (search) params.search = search
+    if (status !== 'All Status') params.status = status.toLowerCase().replace(/\s+/g, '_')
+    if (type !== 'All Type') params.meter_type = type
+    if (area !== 'All Area / Zone') params.area = area
+    if (year !== 'All Installation Year') params.year = year
+
+    const res = await fetchMeters(params)
+    const rows = (res.data || []).map(meterToRow)
+    return { rows, total: res.total, from: res.from, to: res.to, pages: res.last_page }
+  }, [page, search, status, type, area, year])
+
+  const { data, loading } = usePageData<PageData>(cacheKey, fetcher)
+
+  const rows = data?.rows ?? []
+  const total = data?.total ?? 0
+  const from = data?.from ?? 0
+  const to = data?.to ?? 0
+  const pages = data?.pages ?? 0
+
+  const resetFilters = () => dispatch({ type: 'RESET' })
+
+  return (
+    <div className="space-y-4">
+      <SectionHeader
+        title="Meter Fleet"
+        description="Track installed meters, calibration workload, and replacement planning."
+        actions={
+          <>
+            <Button variant="primary" size="sm" onClick={() => navigate('/meter-reading/add')}>
+              <Plus className="h-4 w-4" /> Add Meter
+            </Button>
+          </>
+        }
+      />
+
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+        {stats.map((stat) => (
+          <StatCard
+            key={stat.label}
+            label={stat.label}
+            value={stat.value}
+            icon={stat.icon}
+            variant={stat.variant}
+            status={stat.status}
+          />
+        ))}
+      </div>
+
+      <Panel
+        title="Meter Registry"
+        description="Search meters by ID, serial number, consumer, or zone."
+        footer={
+          total > 0 && (
+            <TableFooter
+              from={rows.length ? from : 0}
+              to={to}
+              total={total}
+              page={page}
+              pages={pages}
+              onPageChange={(p) => dispatch({ type: 'SET_PAGE', payload: p })}
+            />
+          )
+        }
+      >
+        <Toolbar>
+          <SearchBox value={search} onChange={(v) => dispatch({ type: 'SET_SEARCH', payload: v })} placeholder="Search by meter ID, serial number or consumer..." />
+          <FilterSelect value={status} onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v })} options={['All Status', 'Active', 'Inactive', 'Under Maintenance']} />
+          <FilterSelect value={type} onChange={(v) => dispatch({ type: 'SET_TYPE', payload: v })} options={['All Type', 'Water Meter 15mm', 'Water Meter 20mm', 'Water Meter 25mm']} />
+          <FilterSelect value={area} onChange={(v) => dispatch({ type: 'SET_AREA', payload: v })} options={['All Area / Zone', 'Ward No. 1', 'Ward No. 2', 'Ward No. 3', 'Ward No. 4', 'Ward No. 5', 'Ward No. 6', 'Ward No. 7', 'Ward No. 8']} />
+          <FilterSelect value={year} onChange={(v) => dispatch({ type: 'SET_YEAR', payload: v })} options={['All Installation Year', '2021', '2022', '2023', '2024']} />
+          <Button variant="secondary" size="sm" onClick={resetFilters}>
+            <RefreshCw className="h-4 w-4" /> Reset
+          </Button>
+        </Toolbar>
+
+        <DataTable<MeterRow>
+          loading={loading && !data}
+          data={rows}
+          keyField="id"
+          columns={[
+            { key: 'id', header: 'Meter ID' },
+            {
+              key: 'serial',
+              header: 'Serial Number',
+              render: (row) => (
+                <span>
+                  {row.serial}
+                  <NewBadge date={row.created_at} />
+                </span>
+              ),
+            },
+            { key: 'consumer', header: 'Consumer Name' },
+            { key: 'type', header: 'Type' },
+            { key: 'location', header: 'Location' },
+            { key: 'installation_date', header: 'Installation Date' },
+            { key: 'status', header: 'Status', render: (row) => <StatusBadge status={row.status} /> },
+            {
+              key: 'last_reading',
+              header: 'Last Reading',
+              render: (row) => (
+                <div>
+                  <p className="font-semibold text-slate-900">{row.last_reading}</p>
+                  {row.last_reading !== '-' && <p className="text-xs text-slate-500">May 24, 2024</p>}
+                </div>
+              ),
+            },
+            {
+              key: 'action',
+              header: 'Action',
+              render: (row) => (
+                <RowActions
+                  label={`Meter ${row.id}`}
+                  onView={() => navigate(`/meter-reading/${row.id.replace('MTR-', '')}`)}
+                  onEdit={() => navigate(`/meter-reading/${row.id.replace('MTR-', '')}/edit`)}
+                  onDelete={async () => {
+                    if (!window.confirm(`Delete meter ${row.serial}? This action cannot be undone.`)) return
+                    try {
+                      await deleteMeter(Number(row.id.replace('MTR-', '')))
+                      window.location.reload()
+                    } catch {
+                      window.alert('Failed to delete meter')
+                    }
+                  }}
+                />
+              ),
+            },
+          ]}
+        />
+      </Panel>
+    </div>
+  )
+}

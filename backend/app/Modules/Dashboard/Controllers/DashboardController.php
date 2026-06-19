@@ -124,12 +124,15 @@ class DashboardController extends Controller
     {
         [$from, $to] = $this->resolveDateRange($request);
 
+        $perPage = (int) $request->get('per_page', 6);
+        $page    = (int) $request->get('page', 1);
+
         $query = Bill::with('consumer')->orderBy('created_at', 'desc');
 
         if ($from) $query->where('created_at', '>=', $from);
         if ($to)   $query->where('created_at', '<=', $to);
 
-        $bills = $query->limit(10)->get();
+        $bills = $query->paginate($perPage, ['*'], 'page', $page);
 
         return $this->success($bills);
     }

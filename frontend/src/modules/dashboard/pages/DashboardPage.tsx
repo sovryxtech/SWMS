@@ -1,3 +1,4 @@
+import { useState, useEffect, useReducer, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   Users,
@@ -10,15 +11,16 @@ import {
   FilePlus,
   Plus,
   CheckCircle2,
-  Package,
   BarChart3,
   TrendingUp,
   Calendar,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Eye,
   Download,
   Upload,
-  Wrench,
+  Loader2,
 } from "lucide-react";
 import {
   AreaChart,
@@ -28,251 +30,227 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
 } from "recharts";
 import { StatusBadge, StatCard } from "@/components/shared";
+import { usePageData } from "@/hooks/usePageData";
+import {
+  fetchSummary,
+  fetchMonthlyRevenue,
+  fetchCollectionEfficiency,
+  fetchRecentBills,
+  hasCachedBills,
+  getCachedBills,
+} from "../services/dashboardService";
+import type { RecentBill } from "../services/types";
 
-/* ── Data ─────────────────────────────────────────────────────────── */
+function formatCurrency(amount: number): string {
+  return `Rs. ${amount.toLocaleString("en-IN")}`;
+}
 
-const stats = [
-  {
-    label: "Registered Consumers",
-    value: "12,458",
-    icon: Users,
-    variant: 'blue' as const,
-    status: "Active",
-  },
-  {
-    label: "Installed Meters",
-    value: "13,982",
-    icon: Droplets,
-    variant: 'cyan' as const,
-    status: "Operational",
-  },
-  {
-    label: "Revenue Collection",
-    value: "Rs. 28,45,380",
-    icon: Wallet,
-    variant: 'emerald' as const,
-    status: "Collected",
-  },
-  {
-    label: "Outstanding Bills",
-    value: "2,156",
-    icon: Receipt,
-    variant: 'amber' as const,
-    status: "Needs Action",
-  },
-  {
-    label: "Service Requests",
-    value: "86",
-    icon: AlertTriangle,
-    variant: 'rose' as const,
-    status: "Pending",
-  },
-  {
-    label: "Inventory Alerts",
-    value: "15",
-    icon: Package,
-    variant: 'purple' as const,
-    status: "Critical",
-  },
-];
-
-const revenueData = [
-  { month: "Nov", revenue: 8500 },
-  { month: "Dec", revenue: 12000 },
-  { month: "Jan", revenue: 18000 },
-  { month: "Feb", revenue: 21000 },
-  { month: "Mar", revenue: 26000 },
-  { month: "Apr", revenue: 31000 },
-  { month: "May", revenue: 38000 },
-];
+function formatNumber(n: number): string {
+  return n.toLocaleString("en-IN");
+}
 
 const actions = [
-  {
-    label: "Add Consumer",
-    icon: Plus,
-    iconBg: "bg-blue-500",
-    to: "/consumers",
-  },
-  {
-    label: "Generate Bill",
-    icon: FilePlus,
-    iconBg: "bg-blue-500",
-    to: "/billing",
-  },
-  {
-    label: "Record Reading",
-    icon: ClipboardList,
-    iconBg: "bg-blue-500",
-    to: "/meter-reading",
-  },
-  {
-    label: "Receive Payment",
-    icon: DollarSign,
-    iconBg: "bg-emerald-500",
-    to: "/payments",
-  },
-  {
-    label: "New Complaint",
-    icon: AlertTriangle,
-    iconBg: "bg-rose-500",
-    to: "/complaints",
-  },
-  {
-    label: "Stock In",
-    icon: Download,
-    iconBg: "bg-blue-500",
-    to: "/inventory",
-  },
-  {
-    label: "Stock Out",
-    icon: Upload,
-    iconBg: "bg-amber-500",
-    to: "/inventory",
-  },
-  {
-    label: "View Reports",
-    icon: BarChart3,
-    iconBg: "bg-rose-500",
-    to: "/reports",
-  },
+  { label: "Add Consumer", icon: Plus, iconBg: "bg-blue-500", to: "/add-consumer" },
+  { label: "Generate Bill", icon: FilePlus, iconBg: "bg-blue-500", to: "/billing/generate" },
+  { label: "Record Reading", icon: ClipboardList, iconBg: "bg-blue-500", to: "/meter-reading" },
+  { label: "Receive Payment", icon: DollarSign, iconBg: "bg-emerald-500", to: "/payments/record" },
+  { label: "New Complaint", icon: AlertTriangle, iconBg: "bg-rose-500", to: "/add-complaint" },
+  { label: "Stock In", icon: Download, iconBg: "bg-blue-500", to: "/inventory" },
+  { label: "Stock Out", icon: Upload, iconBg: "bg-amber-500", to: "/stock-out" },
+  { label: "View Reports", icon: BarChart3, iconBg: "bg-rose-500", to: "/reports" },
 ];
 
-const bills = [
-  {
-    id: "BIL-2081-1345",
-    consumer: "Ram Kumar Shrestha",
-    month: "Baishakh 2081",
-    due: "2081-02-32",
-    amount: "Rs. 1,250",
-    status: "pending",
-  },
-  {
-    id: "BIL-2081-1344",
-    consumer: "Sita Devi Adhikari",
-    month: "Baishakh 2081",
-    due: "2081-02-32",
-    amount: "Rs. 950",
-    status: "paid",
-  },
-  {
-    id: "BIL-2081-1343",
-    consumer: "Mohan Bahadur Khadka",
-    month: "Baishakh 2081",
-    due: "2081-02-32",
-    amount: "Rs. 1,800",
-    status: "partial",
-  },
-  {
-    id: "BIL-2081-1342",
-    consumer: "Laxmi Kumari Thapa",
-    month: "Baishakh 2081",
-    due: "2081-02-32",
-    amount: "Rs. 1,150",
-    status: "pending",
-  },
-  {
-    id: "BIL-2081-1341",
-    consumer: "Gopal Prasad Paudel",
-    month: "Baishakh 2081",
-    due: "2081-02-32",
-    amount: "Rs. 850",
-    status: "paid",
-  },
-];
+const BILLS_PER_PAGE = 6;
 
-const notifications = [
-  {
-    time: "10:30 AM",
-    text: "Payment of Rs. 1,250 received from Ram Kumar Shrestha.",
-    icon: DollarSign,
-    iconBg: "bg-blue-500",
-  },
-  {
-    time: "10:15 AM",
-    text: "Meter reading of MTR-1256 recorded successfully.",
-    icon: CheckCircle2,
-    iconBg: "bg-blue-500",
-  },
-  {
-    time: "09:45 AM",
-    text: "New complaint received from Ward No. 7.",
-    icon: AlertTriangle,
-    iconBg: "bg-amber-500",
-  },
-  {
-    time: "09:10 AM",
-    text: "Stock of 15mm Pipe is running low.",
-    icon: Package,
-    iconBg: "bg-rose-500",
-  },
-];
+function initialBillsState(period: string): BillsState {
+  const cached = getCachedBills(period, 1, BILLS_PER_PAGE);
+  if (cached) {
+    return { items: cached.bills, total: cached.total, page: 1, loading: false };
+  }
+  return { items: [], total: 0, page: 1, loading: true };
+}
 
-const lowStock = [
-  { item: "15mm Pipe", available: "12 mtr", icon: Wrench },
-  { item: "20mm Valve", available: "5 pcs", icon: Wrench },
-  { item: "Water Meter 15mm", available: "3 pcs", icon: Droplets },
-  { item: "PPR Pipe 25mm", available: "8 mtr", icon: Wrench },
-];
+const PERIOD_OPTIONS = [
+  { label: "This Month", value: "this_month" },
+  { label: "Last Month", value: "last_month" },
+  { label: "Last 3 Months", value: "last_3_months" },
+  { label: "Last 6 Months", value: "last_6_months" },
+  { label: "This Year", value: "this_year" },
+  { label: "All Time", value: "all_time" },
+] as const;
 
-const systemOverview = [
-  {
-    label: "Total Users",
-    value: "42",
-    icon: Users,
-    iconBg: "bg-blue-100",
-    iconColor: "text-blue-600",
-  },
-  {
-    label: "Active Users",
-    value: "28",
-    icon: Users,
-    iconBg: "bg-emerald-100",
-    iconColor: "text-emerald-600",
-  },
-  {
-    label: "Today's Readings",
-    value: "1,245",
-    icon: Droplets,
-    iconBg: "bg-sky-100",
-    iconColor: "text-sky-600",
-  },
-  {
-    label: "Today's Collection",
-    value: "Rs. 1,45,230",
-    icon: Wallet,
-    iconBg: "bg-emerald-100",
-    iconColor: "text-emerald-600",
-  },
-];
+interface BillsState {
+  items: RecentBill[];
+  total: number;
+  page: number;
+  loading: boolean;
+}
 
-/* ── Component ────────────────────────────────────────────────────── */
+type BillsAction =
+  | { type: "loading" }
+  | { type: "loaded"; items: RecentBill[]; total: number }
+  | { type: "page"; page: number };
+
+function billsReducer(state: BillsState, action: BillsAction): BillsState {
+  switch (action.type) {
+    case "loading":
+      return { ...state, loading: true };
+    case "loaded":
+      return { items: action.items, total: action.total, page: state.page, loading: false };
+    case "page":
+      return { ...state, page: action.page };
+  }
+}
 
 export default function DashboardPage() {
+  const [period, setPeriod] = useState("this_month");
+  const { data, loading } = usePageData(`dashboard_${period}`, () =>
+    Promise.all([
+      fetchSummary(period),
+      fetchMonthlyRevenue(period),
+      fetchCollectionEfficiency(period),
+    ]).then(([summary, monthlyRevenue, collectionEfficiency]) => ({
+      summary,
+      monthlyRevenue,
+      collectionEfficiency,
+    })),
+  );
+  const { summary = null, monthlyRevenue = [], collectionEfficiency = null } = data ?? {};
+  const [periodOpen, setPeriodOpen] = useState(false);
+  const periodRef = useRef<HTMLDivElement>(null);
+
+  const [billsState, dispatchBills] = useReducer(billsReducer, period, initialBillsState);
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (periodRef.current && !periodRef.current.contains(e.target as Node)) {
+        setPeriodOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
+
+  const currentPeriodLabel = PERIOD_OPTIONS.find((o) => o.value === period)?.label ?? "This Month";
+  const billsLastPage = Math.max(1, Math.ceil(billsState.total / BILLS_PER_PAGE));
+
+  const billsFetchedRef = useRef("");
+  useEffect(() => {
+    const key = `${period}_${billsState.page}`;
+    if (billsFetchedRef.current === key) return;
+    billsFetchedRef.current = key;
+
+    let cancelled = false;
+    if (!hasCachedBills(period, billsState.page, BILLS_PER_PAGE)) {
+      dispatchBills({ type: "loading" });
+    }
+    fetchRecentBills(period, billsState.page, BILLS_PER_PAGE)
+      .then((res) => {
+        if (!cancelled) {
+          dispatchBills({ type: "loaded", items: res.bills, total: res.total });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) dispatchBills({ type: "loaded", items: [], total: 0 });
+      });
+    return () => { cancelled = true; };
+  }, [billsState.page, period]);
+
+  useEffect(() => {
+    if (billsFetchedRef.current.split("_")[0] !== period && billsFetchedRef.current) {
+      dispatchBills({ type: "page", page: 1 });
+    }
+  }, [period]);
+
+  if (loading && !summary) {
+    return (
+      <div className="flex h-[60vh] items-center justify-center">
+        <div className="flex flex-col items-center gap-3 text-slate-400">
+          <Loader2 className="h-8 w-8 animate-spin" />
+          <p className="text-sm font-medium">Loading dashboard…</p>
+        </div>
+      </div>
+    );
+  }
+
+  const isRefreshing = loading && summary;
+
+  const statCards = [
+    { label: "Registered Consumers", value: formatNumber(summary?.total_consumers ?? 0), icon: Users, variant: "blue" as const, status: "Active" },
+    { label: "New Consumers", value: formatNumber(summary?.new_consumers ?? 0), icon: Users, variant: "cyan" as const, status: "This Period" },
+    { label: "Revenue Collection", value: formatCurrency(summary?.total_collected ?? 0), icon: Wallet, variant: "emerald" as const, status: "Collected" },
+    { label: "Outstanding Bills", value: formatCurrency(summary?.outstanding ?? 0), icon: Receipt, variant: "amber" as const, status: "Needs Action" },
+    { label: "Pending Complaints", value: formatNumber(summary?.pending_complaints ?? 0), icon: AlertTriangle, variant: "rose" as const, status: "Pending" },
+    { label: "Meter Readings", value: formatNumber(summary?.meter_readings_count ?? 0), icon: Droplets, variant: "purple" as const, status: "Recorded" },
+  ];
+
+  const chartData = monthlyRevenue.map((r) => ({
+    month: r.month,
+    revenue: r.total,
+  }));
+
+  const billRows = billsState.items.map((b) => ({
+    id: b.bill_number ?? String(b.id),
+    consumer: b.consumer?.name ?? b.consumer_name ?? "—",
+    month: b.billing_month ?? "",
+    due: b.due_date ?? "",
+    amount: formatCurrency(b.due_amount ?? b.amount ?? 0),
+    status: b.status,
+  }));
+
   return (
     <div className="space-y-4">
       {/* ── Date / filter row ─────────────────────────────────────── */}
+      {isRefreshing && (
+        <div className="flex items-center justify-center gap-2 rounded-lg bg-blue-50 px-4 py-2 text-xs font-medium text-blue-700">
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          Updating data…
+        </div>
+      )}
       <div className="flex items-center justify-end gap-2">
         <button
           type="button"
           className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
         >
           <Calendar className="h-4 w-4 text-slate-400" />
-          May 24, 2024
+          {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
         </button>
-        <button
-          type="button"
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
-        >
-          This Month
-          <ChevronDown className="h-4 w-4 text-slate-400" />
-        </button>
+        <div ref={periodRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setPeriodOpen((o) => !o)}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+          >
+            {currentPeriodLabel}
+            <ChevronDown className="h-4 w-4 text-slate-400" />
+          </button>
+          {periodOpen && (
+            <div className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+              {PERIOD_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => { setPeriod(opt.value); setPeriodOpen(false); }}
+                  className={`flex w-full px-4 py-2.5 text-left text-xs font-medium transition hover:bg-slate-50 ${
+                    opt.value === period ? "bg-blue-50 text-blue-700" : "text-slate-700"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* ── Stat cards ────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
-        {stats.map((stat) => (
+        {statCards.map((stat) => (
           <StatCard
             key={stat.label}
             label={stat.label}
@@ -284,14 +262,17 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      {/* ── Middle row: chart | quick actions | notifications ─────── */}
+      {/* ── Middle row: chart | collection efficiency | notifications ─────── */}
       <div className="grid gap-4 xl:grid-cols-[2fr_1.5fr_1.3fr]">
         {/* Revenue chart */}
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between px-5 pt-4 pb-2">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Revenue Overview
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-slate-900">
+                Revenue Overview
+              </h2>
+              {isRefreshing && <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-500" />}
+            </div>
             <button
               type="button"
               className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
@@ -301,141 +282,129 @@ export default function DashboardPage() {
             </button>
           </div>
           <div className="h-[260px] px-2 pb-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={revenueData}
-                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-              >
-                <defs>
-                  <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="#f1f5f9"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="month"
-                  tick={{ fontSize: 11, fill: "#94a3b8" }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  tick={{ fontSize: 11, fill: "#94a3b8" }}
-                  axisLine={false}
-                  tickLine={false}
-                  tickFormatter={(v: number) => `${v / 1000}K`}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: 10,
-                    borderColor: "#e2e8f0",
-                    fontSize: 12,
-                    boxShadow: "0 4px 20px rgba(15,23,42,0.1)",
-                  }}
-                  formatter={(value) => [
-                    `Rs. ${Number(value ?? 0).toLocaleString()}`,
-                    "Revenue",
-                  ]}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="revenue"
-                  stroke="#3b82f6"
-                  strokeWidth={2.5}
-                  fill="url(#revenueGrad)"
-                  dot={{
-                    r: 4,
-                    fill: "#fff",
-                    stroke: "#3b82f6",
-                    strokeWidth: 2,
-                  }}
-                  activeDot={{ r: 5, fill: "#3b82f6" }}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+            {chartData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={chartData}
+                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                >
+                  <defs>
+                    <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.18} />
+                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}K`} />
+                  <Tooltip
+                    contentStyle={{ borderRadius: 10, borderColor: "#e2e8f0", fontSize: 12, boxShadow: "0 4px 20px rgba(15,23,42,0.1)" }}
+                    formatter={(value) => [`Rs. ${Number(value ?? 0).toLocaleString("en-IN")}`, "Revenue"]}
+                  />
+                  <Area type="monotone" dataKey="revenue" stroke="#3b82f6" strokeWidth={2.5} fill="url(#revenueGrad)" dot={{ r: 4, fill: "#fff", stroke: "#3b82f6", strokeWidth: 2 }} activeDot={{ r: 5, fill: "#3b82f6" }} />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex h-full items-center justify-center text-xs text-slate-400">No revenue data</div>
+            )}
           </div>
         </div>
 
-        {/* Quick actions */}
+        {/* Collection efficiency */}
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
-          <div className="border-b border-slate-100 px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Quick Actions
-            </h2>
+          <div className="flex items-center gap-2 px-5 py-4">
+            <h2 className="text-sm font-semibold text-slate-900">Collection Efficiency</h2>
+            {isRefreshing && <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-500" />}
           </div>
-          <div className="grid grid-cols-4 p-2">
-            {actions.map((action) => (
-              <Link
-                key={action.label}
-                to={action.to}
-                className="flex flex-col items-center gap-2 rounded-xl p-3 text-center transition hover:bg-slate-50"
-              >
-                <div
-                  className={`flex h-11 w-11 items-center justify-center rounded-full ${action.iconBg} shadow-sm`}
-                >
-                  <action.icon className="h-5 w-5 text-white" />
-                </div>
-                <span className="text-[10px] font-medium leading-tight text-slate-600">
-                  {action.label}
+          <div className="space-y-4 px-5 pb-5">
+            <div className="flex items-center justify-center">
+              <div className="relative">
+                <ResponsiveContainer width={140} height={140}>
+                  <PieChart>
+                    <Pie
+                      data={
+                        collectionEfficiency
+                          ? [
+                              { name: "Collected", value: collectionEfficiency.total_collected },
+                              { name: "Outstanding", value: Math.max(0, collectionEfficiency.total_billed - collectionEfficiency.total_collected) },
+                            ]
+                          : [{ name: "Empty", value: 1 }]
+                      }
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={42}
+                      outerRadius={62}
+                      startAngle={90}
+                      endAngle={-270}
+                      dataKey="value"
+                      strokeWidth={0}
+                      isAnimationActive={false}
+                    >
+                      <Cell fill="#10b981" />
+                      <Cell fill="#f59e0b" />
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+                <span className="absolute inset-0 flex items-center justify-center text-lg font-bold text-slate-800">
+                  {collectionEfficiency ? `${collectionEfficiency.efficiency}%` : "—"}
                 </span>
-              </Link>
-            ))}
+              </div>
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-500">Total Billed</span>
+                <span className="font-medium text-slate-800">{formatCurrency(collectionEfficiency?.total_billed ?? 0)}</span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-500">Collected</span>
+                <span className="font-medium text-emerald-600">{formatCurrency(collectionEfficiency?.total_collected ?? 0)}</span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-500">Outstanding</span>
+                <span className="font-medium text-amber-600">{formatCurrency((collectionEfficiency?.total_billed ?? 0) - (collectionEfficiency?.total_collected ?? 0))}</span>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Recent notifications */}
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Recent Notifications
-            </h2>
-            <Link
-              to="/reports"
-              className="text-xs font-semibold text-blue-600 hover:text-blue-700"
-            >
-              View All
-            </Link>
+            <h2 className="text-sm font-semibold text-slate-900">Recent Notifications</h2>
+            <Link to="/reports" className="text-xs font-semibold text-blue-600 hover:text-blue-700">View All</Link>
           </div>
           <div className="divide-y divide-slate-50 px-3 py-1">
-            {notifications.map((note) => (
-              <div key={note.time} className="flex items-start gap-3 py-3">
-                <div
-                  className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${note.iconBg}`}
-                >
+            {[
+              { time: "Today", text: `Revenue collected: ${formatCurrency(summary?.total_collected ?? 0)}`, icon: TrendingUp, iconBg: "bg-emerald-500" },
+              { time: "Today", text: `${summary?.payments_count ?? 0} payments processed`, icon: CheckCircle2, iconBg: "bg-blue-500" },
+              { time: "Today", text: `${summary?.pending_complaints ?? 0} pending complaints`, icon: AlertTriangle, iconBg: "bg-amber-500" },
+              { time: "Today", text: `${summary?.overdue_bills_count ?? 0} overdue bills need attention`, icon: Receipt, iconBg: "bg-rose-500" },
+            ].map((note, i) => (
+              <div key={i} className="flex items-start gap-3 py-3">
+                <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${note.iconBg}`}>
                   <note.icon className="h-3.5 w-3.5 text-white" />
                 </div>
-                <p className="flex-1 text-xs leading-relaxed text-slate-700">
-                  {note.text}
-                </p>
-                <span className="shrink-0 pt-0.5 text-[10px] font-medium text-slate-400">
-                  {note.time}
-                </span>
+                <p className="flex-1 text-xs leading-relaxed text-slate-700">{note.text}</p>
+                <span className="shrink-0 pt-0.5 text-[10px] font-medium text-slate-400">{note.time}</span>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* ── Bottom row: bills | low stock + system overview ───────── */}
+      {/* ── Bottom row: bills | system overview ───────────────────── */}
       <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
         {/* Recent bills */}
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between px-5 py-4">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Recent Bills
-            </h2>
-            <Link
-              to="/billing"
-              className="text-xs font-semibold text-blue-600 hover:text-blue-700"
-            >
-              View All
-            </Link>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-slate-900">Recent Bills</h2>
+              {billsState.loading && billsState.items.length > 0 && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-500" />
+              )}
+            </div>
+            <Link to="/billing" className="text-xs font-semibold text-blue-600 hover:text-blue-700">View All</Link>
           </div>
-
           <div className="overflow-x-auto">
             <table className="data-table">
               <thead>
@@ -450,115 +419,122 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {bills.map((bill) => (
+                {billsState.loading && billsState.items.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-8 text-center">
+                      <Loader2 className="mx-auto h-5 w-5 animate-spin text-slate-300" />
+                    </td>
+                  </tr>
+                ) : billRows.length > 0 ? billRows.map((bill) => (
                   <tr key={bill.id}>
                     <td className="font-medium text-slate-800">{bill.id}</td>
                     <td>{bill.consumer}</td>
                     <td className="text-slate-500">{bill.month}</td>
                     <td className="text-slate-500">{bill.due}</td>
-                    <td className="font-medium text-slate-800">
-                      {bill.amount}
-                    </td>
+                    <td className="font-medium text-slate-800">{bill.amount}</td>
+                    <td><StatusBadge status={bill.status} /></td>
                     <td>
-                      <StatusBadge status={bill.status} />
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-300 hover:text-blue-600"
-                        aria-label="View bill"
-                      >
+                      <button type="button" className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-300 hover:text-blue-600" aria-label="View bill">
                         <Eye className="h-3.5 w-3.5" />
                       </button>
                     </td>
                   </tr>
-                ))}
+                )) : (
+                  <tr>
+                    <td colSpan={7} className="py-8 text-center text-xs text-slate-400">No bills found</td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
-
           <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
-            <span>Showing 1 to 5 of 1,256 entries</span>
+            <span>
+              Showing {billsState.total > 0 ? (billsState.page - 1) * BILLS_PER_PAGE + 1 : 0}–
+              {Math.min(billsState.page * BILLS_PER_PAGE, billsState.total)} of {billsState.total} entries
+            </span>
             <div className="flex items-center gap-1">
-              {["«", "1", "2", "3", "4", "...", "252", "»"].map((p, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className={`rounded px-2 py-1 transition ${p === "1" ? "bg-blue-600 text-white" : "hover:bg-slate-100 text-slate-600"}`}
-                >
-                  {p}
-                </button>
-              ))}
+              <button
+                type="button"
+                disabled={billsState.page <= 1}
+                onClick={() => dispatchBills({ type: "page", page: billsState.page - 1 })}
+                className="rounded-lg border border-slate-200 p-1.5 text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              {Array.from({ length: Math.min(billsLastPage, 5) }, (_, i) => {
+                const start = Math.max(1, Math.min(billsState.page - 2, billsLastPage - 4));
+                const p = start + i;
+                if (p > billsLastPage) return null;
+                return (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => dispatchBills({ type: "page", page: p })}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                      p === billsState.page
+                        ? "bg-blue-600 text-white shadow-sm"
+                        : "text-slate-600 hover:bg-slate-100"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                disabled={billsState.page >= billsLastPage}
+                onClick={() => dispatchBills({ type: "page", page: billsState.page + 1 })}
+                className="rounded-lg border border-slate-200 p-1.5 text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
         </div>
 
         {/* Right column */}
         <div className="flex flex-col gap-4">
-          {/* Low stock alert */}
+          {/* Quick actions */}
           <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
-            <div className="flex items-center justify-between px-5 py-4">
-              <h2 className="text-sm font-semibold text-slate-900">
-                Low Stock Alert
-              </h2>
-              <Link
-                to="/inventory"
-                className="text-xs font-semibold text-blue-600 hover:text-blue-700"
-              >
-                View All
-              </Link>
+            <div className="border-b border-slate-100 px-5 py-3.5">
+              <h2 className="text-sm font-semibold text-slate-900">Quick Actions</h2>
             </div>
-            <div className="space-y-0.5 px-3 pb-3">
-              {lowStock.map((item) => (
-                <div
-                  key={item.item}
-                  className="flex items-center gap-3 rounded-lg px-2 py-2.5 transition hover:bg-slate-50"
+            <div className="grid grid-cols-4 p-2">
+              {actions.map((action) => (
+                <Link
+                  key={action.label}
+                  to={action.to}
+                  className="flex flex-col items-center gap-2 rounded-xl p-3 text-center transition hover:bg-slate-50"
                 >
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-rose-500" />
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100">
-                    <item.icon className="h-3.5 w-3.5 text-slate-500" />
+                  <div className={`flex h-11 w-11 items-center justify-center rounded-full ${action.iconBg} shadow-sm`}>
+                    <action.icon className="h-5 w-5 text-white" />
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-slate-800">
-                      {item.item}
-                    </p>
-                    <p className="text-[10px] text-slate-400">
-                      Available: {item.available}
-                    </p>
-                  </div>
-                  <span className="shrink-0 rounded-full bg-rose-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-rose-700">
-                    Low Stock
-                  </span>
-                </div>
+                  <span className="text-[10px] font-medium leading-tight text-slate-600">{action.label}</span>
+                </Link>
               ))}
             </div>
           </div>
 
           {/* System overview */}
           <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
-            <div className="px-5 py-4">
-              <h2 className="text-sm font-semibold text-slate-900">
-                System Overview
-              </h2>
+            <div className="flex items-center gap-2 px-5 py-4">
+              <h2 className="text-sm font-semibold text-slate-900">System Overview</h2>
+              {isRefreshing && <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-500" />}
             </div>
             <div className="grid grid-cols-2 gap-3 px-3 pb-4">
-              {systemOverview.map((item) => (
-                <div
-                  key={item.label}
-                  className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3"
-                >
-                  <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${item.iconBg}`}
-                  >
+              {[
+                { label: "Total Users", value: formatNumber(summary?.total_users ?? 0), icon: Users, iconBg: "bg-blue-100", iconColor: "text-blue-600" },
+                { label: "Active Consumers", value: formatNumber(summary?.active_consumers ?? 0), icon: Users, iconBg: "bg-emerald-100", iconColor: "text-emerald-600" },
+                { label: "Meter Readings", value: formatNumber(summary?.meter_readings_count ?? 0), icon: Droplets, iconBg: "bg-sky-100", iconColor: "text-sky-600" },
+                { label: "Payments Count", value: formatNumber(summary?.payments_count ?? 0), icon: Wallet, iconBg: "bg-emerald-100", iconColor: "text-emerald-600" },
+              ].map((item) => (
+                <div key={item.label} className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3">
+                  <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${item.iconBg}`}>
                     <item.icon className={`h-4 w-4 ${item.iconColor}`} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] font-medium text-slate-500">
-                      {item.label}
-                    </p>
-                    <p className="truncate text-sm font-bold text-slate-900">
-                      {item.value}
-                    </p>
+                    <p className="text-[10px] font-medium text-slate-500">{item.label}</p>
+                    <p className="truncate text-sm font-bold text-slate-900">{item.value}</p>
                   </div>
                 </div>
               ))}

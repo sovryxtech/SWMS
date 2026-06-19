@@ -48,8 +48,12 @@ class ConsumerController extends Controller
 
     public function store(ConsumerRequest $request)
     {
+        $data = $request->validated();
+        if ($request->hasFile('profile_photo')) {
+            $data['profile_photo_path'] = $request->file('profile_photo')->store('profile-photos', 'public');
+        }
         $consumer = Consumer::create([
-            ...$request->validated(),
+            ...$data,
             'created_by' => $request->user()->id,
         ]);
 
@@ -88,6 +92,7 @@ class ConsumerController extends Controller
         $data = (new \App\Modules\Consumer\Resources\ConsumerResource($consumer))->toArray(request());
         $data['payments']    = $consumer->payments;
         $data['complaints']  = $consumer->complaints;
+        $data['bills']       = $consumer->bills;
         $data['consumption_summary'] = $consumption;
 
         return $this->success($data);
@@ -95,7 +100,11 @@ class ConsumerController extends Controller
 
     public function update(ConsumerRequest $request, Consumer $consumer)
     {
-        $consumer->update($request->validated());
+        $data = $request->validated();
+        if ($request->hasFile('profile_photo')) {
+            $data['profile_photo_path'] = $request->file('profile_photo')->store('profile-photos', 'public');
+        }
+        $consumer->update($data);
 
         return $this->success(
             new ConsumerResource($consumer),

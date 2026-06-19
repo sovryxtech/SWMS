@@ -11,7 +11,9 @@ import AdminLoginPage from "@/portals/admin/pages/AdminLoginPage";
 import DashboardPage from "@/modules/dashboard/pages/DashboardPage";
 import ConsumersPage from "@/modules/consumers/pages/ConsumersPage";
 import AddConsumerPage from "@/modules/consumers/pages/AddConsumerPage";
-import AddMeterPage from "@/modules/consumers/pages/AddMeterPage";
+import ItMeterAddPage from "@/modules/meter-reading/pages/MeterAddPage";
+import ItMeterEditPage from "@/modules/meter-reading/pages/MeterEditPage";
+import ItMeterDetailPage from "@/modules/meter-reading/pages/MeterDetailPage";
 import ConsumerDetailsPage from "@/modules/consumers/pages/ConsumerDetailsPage";
 import BillingPage from "@/modules/billing/pages/BillingPage";
 import BillViewPage from "@/modules/billing/pages/BillViewPage";
@@ -19,7 +21,7 @@ import GenerateBillPage from "@/modules/billing/pages/GenerateBillPage";
 import PaymentsPage from "@/modules/payments/pages/PaymentsPage";
 import CollectPaymentPage from "@/modules/payments/pages/CollectPaymentPage";
 import RecordPaymentPage from "@/modules/payments/pages/RecordPaymentPage";
-import MeterReadingPage from "@/modules/meter-reading/pages/MeterReadingPage";
+import MetersPage from "@/modules/meter-reading/pages/MetersPage";
 import ComplaintsPage from "@/modules/complaints/pages/ComplaintsPage";
 import AddComplaintPage from "@/modules/complaints/pages/AddComplaintPage";
 import InventoryPage from "@/modules/inventory/pages/InventoryPage";
@@ -264,8 +266,9 @@ export function AppRouter() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/consumers" element={<ConsumersPage />} />
           <Route path="/consumers/:id" element={<ConsumerDetailsPage />} />
+          <Route path="/consumers/:id/edit" element={<AddConsumerPage />} />
           <Route path="/add-consumer" element={<AddConsumerPage />} />
-          <Route path="/add-meter" element={<AddMeterPage />} />
+          <Route path="/add-meter" element={<Navigate to="/meter-reading/add" replace />} />
           <Route path="/billing" element={<BillingPage />} />
           <Route path="/billing/generate" element={<GenerateBillPage />} />
           <Route path="/billing/:id" element={<BillViewPage />} />
@@ -275,7 +278,10 @@ export function AppRouter() {
             path="/payments/collect/:id"
             element={<CollectPaymentPage />}
           />
-          <Route path="/meter-reading" element={<MeterReadingPage />} />
+          <Route path="/meter-reading" element={<MetersPage />} />
+          <Route path="/meter-reading/add" element={<ItMeterAddPage />} />
+          <Route path="/meter-reading/:id" element={<ItMeterDetailPage />} />
+          <Route path="/meter-reading/:id/edit" element={<ItMeterEditPage />} />
           <Route path="/complaints" element={<ComplaintsPage />} />
           <Route path="/add-complaint" element={<AddComplaintPage />} />
           <Route path="/inventory" element={<InventoryPage />} />

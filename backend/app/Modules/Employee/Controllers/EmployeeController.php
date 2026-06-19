@@ -17,7 +17,7 @@ class EmployeeController extends Controller
             $query->byRole($request->role);
         }
 
-        $employees = $query->orderBy('name')->paginate($request->per_page ?? 15);
+        $employees = $query->orderBy('created_at', 'desc')->paginate($request->per_page ?? 15);
 
         return $this->paginatedSuccess($employees);
     }

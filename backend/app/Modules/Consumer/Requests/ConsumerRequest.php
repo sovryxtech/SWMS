@@ -28,6 +28,7 @@ class ConsumerRequest extends FormRequest
             'connection_date' => 'nullable|date',
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
+            'profile_photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
         ];
 
         if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {

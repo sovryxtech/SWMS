@@ -21,7 +21,7 @@ class AssetController extends Controller
             $query->where('status', $request->status);
         }
 
-        $assets = $query->orderBy('name')->paginate($request->per_page ?? 15);
+        $assets = $query->orderBy('created_at', 'desc')->paginate($request->per_page ?? 15);
 
         return $this->paginatedSuccess($assets);
     }

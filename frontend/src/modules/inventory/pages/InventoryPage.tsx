@@ -14,7 +14,7 @@ import {
 import { Button, Dropdown } from '@/components/ui'
 import { DataTable, StatCard, Copyright } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
-import { useQuery } from '@/hooks'
+import { usePageData } from '@/hooks/usePageData'
 import api from '@/services/api'
 import { endpoints } from '@/services/endpoints'
 
@@ -76,10 +76,9 @@ export default function InventoryPage() {
   const [category, setCategory] = useState('All Category')
   const [status, setStatus] = useState('All Status')
 
-  const { data: inventory, initialLoading: loadingInv } = useQuery({
-    key: 'inventory-list',
-    enabled: tab === 'inventory',
-    fetcher: async () => {
+  const { data: inventory, loading: loadingInv } = usePageData<InventoryItem[]>(
+    'inventory',
+    async () => {
       try {
         const { data: res } = await api.get<{ data: InventoryItem[] }>(endpoints.inventory.list)
         return res.data ?? []
@@ -88,12 +87,11 @@ export default function InventoryPage() {
         return []
       }
     },
-  })
+  )
 
-  const { data: assets, initialLoading: loadingAssets } = useQuery({
-    key: 'assets-list',
-    enabled: tab === 'assets',
-    fetcher: async () => {
+  const { data: assets, loading: loadingAssets } = usePageData<AssetRow[]>(
+    'assets',
+    async () => {
       try {
         const { data: res } = await api.get<{ data: AssetRow[] }>(endpoints.inventory.assets)
         return res.data ?? []
@@ -102,7 +100,7 @@ export default function InventoryPage() {
         return []
       }
     },
-  })
+  )
 
   // Load custom added items from localStorage for local persistence
   const [localItems] = useState<InventoryItem[]>(() => {

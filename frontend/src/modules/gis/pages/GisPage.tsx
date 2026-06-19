@@ -1,16 +1,13 @@
 import { MapPin } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
-import { useQuery } from '@/hooks'
+import { usePageData } from '@/hooks/usePageData'
 import api from '@/services/api'
 import { endpoints } from '@/services/endpoints'
 
 export default function GisPage() {
-  const { data, initialLoading } = useQuery({
-    key: 'gis-map-data',
-    fetcher: async () => {
-      const { data: res } = await api.get<{ data: unknown }>(endpoints.gis.mapData)
-      return res.data
-    },
+  const { data, loading } = usePageData('gis-map-data', async () => {
+    const { data: res } = await api.get<{ data: unknown }>(endpoints.gis.mapData)
+    return res.data
   })
 
   const points = Array.isArray(data) ? data : []
@@ -37,8 +34,8 @@ export default function GisPage() {
             <h3 className="text-sm font-bold">Locations</h3>
           </div>
           <div className="max-h-80 overflow-y-auto p-3">
-            {initialLoading && <p className="text-sm text-slate-500">Loading…</p>}
-            {!initialLoading && !points.length && (
+            {loading && <p className="text-sm text-slate-500">Loading…</p>}
+            {!loading && !points.length && (
               <p className="text-sm text-slate-500">No map data available.</p>
             )}
             {points.slice(0, 20).map((p: Record<string, unknown>, i) => (

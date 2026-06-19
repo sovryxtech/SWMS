@@ -12,6 +12,9 @@ import {
   CreditCard,
 } from "lucide-react";
 import { StatCard } from "@/components/shared";
+import { usePageData } from "@/hooks/usePageData";
+import { fetchPayments } from "../services/paymentService";
+import type { Payment } from "@/types";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -29,47 +32,6 @@ interface ConsumerRow {
   advance: number;
   status: PaymentStatus;
 }
-
-// ── Mock Data ─────────────────────────────────────────────────────────────────
-
-const mockConsumers: ConsumerRow[] = [
-  {
-    id: 1,
-    consumer_name: "Ram Bahadur Thapa",
-    consumer_phone: "9841234567",
-    consumer_id: "CNS-DEMO001",
-    meter_no: "MTR-2024-0001",
-    last_bill_date: "1-May-2025",
-    current_bill: 850,
-    due_amount: 1,
-    advance: 0,
-    status: "due",
-  },
-  {
-    id: 2,
-    consumer_name: "Sita Kumari Sharma",
-    consumer_phone: "9852345678",
-    consumer_id: "CNS-DEMO002",
-    meter_no: "MTR-2024-0002",
-    last_bill_date: "1-May-2025",
-    current_bill: 1200,
-    due_amount: 400,
-    advance: 0,
-    status: "partial",
-  },
-  {
-    id: 3,
-    consumer_name: "Mohan Prasad Adhikari",
-    consumer_phone: "9801234567",
-    consumer_id: "CNS-DEMO003",
-    meter_no: "MTR-2024-0003",
-    last_bill_date: "1-May-2025",
-    current_bill: 750,
-    due_amount: 750,
-    advance: 0,
-    status: "overdue",
-  },
-];
 
 const paymentStats = [
   {
@@ -124,6 +86,27 @@ function StatusBadge({ status }: { status: PaymentStatus }) {
   );
 }
 
+function mapPaymentToRow(p: Payment): ConsumerRow {
+  const raw = p.payment_status?.toLowerCase() ?? "";
+  let status: PaymentStatus = "due";
+  if (raw === "paid" || raw === "partial" || raw === "overdue") {
+    status = raw as PaymentStatus;
+  }
+
+  return {
+    id: p.id,
+    consumer_name: "",
+    consumer_phone: "",
+    consumer_id: String(p.consumer_id),
+    meter_no: "",
+    last_bill_date: p.payment_date,
+    current_bill: p.amount,
+    due_amount: p.amount,
+    advance: 0,
+    status,
+  };
+}
+
 // ── Collect Payment Tab ───────────────────────────────────────────────────────
 
 function CollectPaymentTab() {
@@ -133,25 +116,27 @@ function CollectPaymentTab() {
   const [zone, setZone] = useState("All Zones");
   const [billStatus, setBillStatus] = useState("All");
   const [paymentStatus, setPaymentStatus] = useState("All");
-  const [searched, setSearched] = useState(true);
-  const [results, setResults] = useState<ConsumerRow[]>(mockConsumers);
+  const [cacheKey, setCacheKey] = useState("payments:default");
+
+  const { data, loading } = usePageData(
+    cacheKey,
+    async () => {
+      const params: Record<string, string | undefined> = {};
+      const q = query.trim();
+      if (q) params.search = q;
+      if (paymentStatus !== "All") params.payment_status = paymentStatus.toLowerCase();
+
+      const res = await fetchPayments(params);
+      return (res.data ?? []).map(mapPaymentToRow);
+    },
+  );
+
+  const results = data ?? [];
 
   const handleSearch = () => {
-    const q = query.trim().toLowerCase();
-    setResults(
-      mockConsumers.filter((c) => {
-        const matchesSearch =
-          !q ||
-          c.consumer_name.toLowerCase().includes(q) ||
-          c.consumer_id.toLowerCase().includes(q) ||
-          c.meter_no.toLowerCase().includes(q) ||
-          c.consumer_phone.includes(q);
-        const matchesStatus =
-          paymentStatus === "All" || c.status === paymentStatus.toLowerCase();
-        return matchesSearch && matchesStatus;
-      }),
-    );
-    setSearched(true);
+    const q = query.trim();
+    const ps = paymentStatus !== "All" ? paymentStatus.toLowerCase() : "";
+    setCacheKey(`payments:${q}|${ps}`);
   };
 
   const handleReset = () => {
@@ -160,8 +145,7 @@ function CollectPaymentTab() {
     setZone("All Zones");
     setBillStatus("All");
     setPaymentStatus("All");
-    setResults(mockConsumers);
-    setSearched(true);
+    setCacheKey("payments:default");
   };
 
   return (
@@ -288,60 +272,69 @@ function CollectPaymentTab() {
       </div>
 
       {/* Search Results */}
-      {searched && (
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900">
-                Search Results
-              </h3>
-              <p className="text-[11px] text-slate-400">
-                Showing consumers with outstanding payments
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleReset}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
-              >
-                <RefreshCw className="h-3.5 w-3.5" /> Refresh
-              </button>
-              <button
-                type="button"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
-              >
-                <Download className="h-3.5 w-3.5" /> Export
-              </button>
-            </div>
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900">
+              Search Results
+            </h3>
+            <p className="text-[11px] text-slate-400">
+              Showing consumers with outstanding payments
+            </p>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px]">
-              <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/60">
-                  {[
-                    "#",
-                    "CONSUMER",
-                    "CONSUMER ID",
-                    "METER NO",
-                    "LAST BILL DATE",
-                    "CURRENT BILL",
-                    "DUE AMOUNT",
-                    "ADVANCE",
-                    "STATUS",
-                    "ACTION",
-                  ].map((h) => (
-                    <th
-                      key={h}
-                      className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-500"
-                    >
-                      {h}
-                    </th>
-                  ))}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            </button>
+            <button
+              type="button"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+            >
+              <Download className="h-3.5 w-3.5" /> Export
+            </button>
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[900px]">
+            <thead>
+              <tr className="border-b border-slate-100 bg-slate-50/60">
+                {[
+                  "#",
+                  "CONSUMER",
+                  "CONSUMER ID",
+                  "METER NO",
+                  "LAST BILL DATE",
+                  "CURRENT BILL",
+                  "DUE AMOUNT",
+                  "ADVANCE",
+                  "STATUS",
+                  "ACTION",
+                ].map((h) => (
+                  <th
+                    key={h}
+                    className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-slate-500"
+                  >
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td
+                    colSpan={10}
+                    className="py-12 text-center text-sm text-slate-400"
+                  >
+                    Loading...
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {results.map((row, idx) => (
+              ) : (
+                results.map((row, idx) => (
                   <tr
                     key={row.id}
                     className="border-b border-slate-100 text-sm hover:bg-slate-50/50 transition-colors"
@@ -386,22 +379,22 @@ function CollectPaymentTab() {
                       </button>
                     </td>
                   </tr>
-                ))}
-                {results.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={10}
-                      className="py-12 text-center text-sm text-slate-400"
-                    >
-                      No consumers found matching your search.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                ))
+              )}
+              {!loading && results.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={10}
+                    className="py-12 text-center text-sm text-slate-400"
+                  >
+                    No consumers found matching your search.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -26,11 +26,12 @@ class ConsumerResource extends JsonResource
             'connection_date' => $this->connection_date,
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
+            'profile_photo' => $this->profile_photo,
             'meters' => $this->whenLoaded('meters'),
             'bills_count' => $this->whenCounted('bills'),
             'total_billed' => $this->total_billed,
             'total_paid' => $this->total_paid,
-            'created_at' => $this->created_at,
+            'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
 }

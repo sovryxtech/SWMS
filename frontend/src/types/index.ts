@@ -25,6 +25,7 @@ export interface Consumer {
   connection_date: string | null
   latitude: number | null
   longitude: number | null
+  profile_photo: string | null
   meters?: Meter[]
   bills_count?: number
   total_billed?: number
@@ -36,12 +37,15 @@ export interface Meter {
   id: number
   meter_number: string
   consumer_id: number
+  consumer?: Consumer
   meter_type: string
   initial_reading: number
   current_reading: number
   installation_date: string | null
   last_reading_date: string | null
+  location_description: string | null
   status: string
+  created_at: string
 }
 
 export interface MeterReading {
@@ -165,4 +169,11 @@ export interface ApiResponse<T> {
   success: boolean
   message: string
   data: T
+}
+
+export interface ConsumerDetail extends Consumer {
+  payments?: Payment[]
+  complaints?: Complaint[]
+  consumption_summary?: { month: string; consumption: number }[]
+  bills?: Bill[]
 }

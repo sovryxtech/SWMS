@@ -1,27 +1,48 @@
+import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { MapPin, Phone, Mail, CalendarDays, FileText, TrendingUp } from 'lucide-react'
-import { StatusBadge } from '@/components/shared'
-import { getConsumerById } from '@/modules/consumers/data'
+import { MapPin, Phone, Loader2, AlertTriangle } from 'lucide-react'
+import LocationView from '@/components/map/LocationView'
+import { Avatar, StatusBadge } from '@/components/shared'
+import { fetchConsumer } from '../services/consumerService'
 import type { Consumer } from '@/types'
 
-function renderDetail(label: string, value: string | number | null | undefined) {
+function renderDetail(label: string, value: unknown) {
+  const display = typeof value === 'string' || typeof value === 'number' ? value : '—'
   return (
     <div className="space-y-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <p className="text-xs uppercase tracking-[0.2em] text-slate-400">{label}</p>
-      <p className="text-sm font-medium text-slate-900">{value ?? '—'}</p>
+      <p className="text-sm font-medium text-slate-900">{display}</p>
     </div>
   )
 }
 
 export default function ConsumerDetailsPage() {
   const { id } = useParams()
-  const consumer = id ? getConsumerById(Number(id)) : undefined
+  const [consumer, setConsumer] = useState<Consumer | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    if (!id) return
+    fetchConsumer(Number(id))
+      .then(setConsumer)
+      .catch(() => setConsumer(null))
+      .finally(() => setLoading(false))
+  }, [id])
+
+  if (loading) {
+    return (
+      <div className="flex h-[40vh] items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+      </div>
+    )
+  }
 
   if (!consumer) {
     return (
-      <div className="text-center py-12">
-        <p className="text-slate-500">Consumer not found.</p>
-        <Link to="/consumers" className="mt-2 inline-block text-sky-600 text-sm font-semibold hover:underline">
+      <div className="flex h-[40vh] flex-col items-center justify-center gap-3">
+        <AlertTriangle className="h-8 w-8 text-slate-300" />
+        <p className="text-sm text-slate-500">Consumer not found.</p>
+        <Link to="/consumers" className="text-sm font-semibold text-sky-600 hover:underline">
           ← Back to consumers
         </Link>
       </div>
@@ -30,8 +51,13 @@ export default function ConsumerDetailsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="flex flex-wrap items-center gap-4">
+        {consumer.profile_photo ? (
+          <img src={consumer.profile_photo} alt="" className="h-16 w-16 shrink-0 rounded-full object-cover" />
+        ) : (
+          <Avatar name={consumer.name} size="lg" />
+        )}
+        <div className="min-w-0 flex-1">
           <Link to="/consumers" className="text-sm font-semibold text-sky-600 hover:underline">
             ← Back to consumers
           </Link>
@@ -97,31 +123,35 @@ export default function ConsumerDetailsPage() {
 
           <div className="grid gap-4 sm:grid-cols-3">
             {renderDetail('Bills count', consumer.bills_count ?? 0)}
-            {renderDetail('Total billed', `Rs. ${consumer.total_billed ?? 0}`)}
-            {renderDetail('Total paid', `Rs. ${consumer.total_paid ?? 0}`)}
+            {renderDetail('Total billed', `Rs. ${(consumer.total_billed ?? 0).toLocaleString('en-IN')}`)}
+            {renderDetail('Total paid', `Rs. ${(consumer.total_paid ?? 0).toLocaleString('en-IN')}`)}
           </div>
         </div>
 
         <div className="space-y-4">
+          {consumer.latitude != null && consumer.longitude != null && (
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="mb-3 flex items-center gap-3 text-slate-700">
+                <MapPin className="h-4 w-4" />
+                <p className="text-sm font-semibold">Location</p>
+              </div>
+              <LocationView
+                latitude={consumer.latitude}
+                longitude={consumer.longitude}
+                label={consumer.name}
+              />
+            </div>
+          )}
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-center gap-3 text-slate-700">
-              <TrendingUp className="h-4 w-4" />
+              <MapPin className="h-4 w-4" />
               <p className="text-sm font-semibold">Quick stats</p>
             </div>
             <div className="mt-4 grid gap-3">
-              {renderDetail('Last payment', consumer.last_payment)}
-              {renderDetail('Latitude', consumer.latitude ?? 'N/A')}
-              {renderDetail('Longitude', consumer.longitude ?? 'N/A')}
-              {renderDetail('Account added', consumer.created_at)}
+              {renderDetail('Latitude', consumer.latitude ?? '—')}
+              {renderDetail('Longitude', consumer.longitude ?? '—')}
+              {renderDetail('Account created', consumer.created_at)}
             </div>
-          </div>
-
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center gap-3 text-slate-700">
-              <FileText className="h-4 w-4" />
-              <p className="text-sm font-semibold">Notes</p>
-            </div>
-            <p className="mt-4 text-sm text-slate-500">This page shows a summary of the consumer account and connection records. Billing, meter reading, or complaint history may be linked from the consumer record in the next iteration.</p>
           </div>
         </div>
       </div>

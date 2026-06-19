@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Modules\MeterReading\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Modules\MeterReading\Models\Meter;
+use Illuminate\Http\Request;
+
+class MetersController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = Meter::with('consumer');
+
+        if ($request->filled('search')) {
+            $term = $request->search;
+            $query->where(function ($q) use ($term) {
+                $q->where('meter_number', 'like', "%{$term}%")
+                  ->orWhereHas('consumer', fn($cq) => $cq->where('name', 'like', "%{$term}%")
+                      ->orWhere('consumer_code', 'like', "%{$term}%"));
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('meter_type')) {
+            $query->where('meter_type', $request->meter_type);
+        }
+
+        if ($request->filled('year')) {
+            $query->whereYear('installation_date', $request->year);
+        }
+
+        if ($request->filled('area')) {
+            $ward = str_replace('Ward No. ', '', $request->area);
+            $query->whereHas('consumer', fn($q) => $q->where('ward_number', $ward));
+        }
+
+        $meters = $query->orderBy('created_at', 'desc')
+            ->paginate($request->per_page ?? 15);
+
+        return $this->paginatedSuccess($meters);
+    }
+
+    public function show(Meter $meter)
+    {
+        $meter->load('consumer');
+        return $this->success($meter);
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'meter_number' => 'required|string|max:100|unique:meters,meter_number',
+            'consumer_id' => 'required|exists:consumers,id',
+            'meter_type' => 'required|string|max:50',
+            'initial_reading' => 'required|numeric|min:0',
+            'current_reading' => 'nullable|numeric|min:0',
+            'installation_date' => 'nullable|date',
+            'status' => 'sometimes|string|in:active,inactive,under_maintenance',
+            'location_description' => 'nullable|string|max:255',
+        ]);
+
+        if (!isset($validated['current_reading'])) {
+            $validated['current_reading'] = $validated['initial_reading'];
+        }
+
+        $meter = Meter::create($validated);
+
+        return $this->success($meter, 'Meter created successfully', 201);
+    }
+
+    public function update(Request $request, Meter $meter)
+    {
+        $validated = $request->validate([
+            'meter_number' => 'sometimes|string|max:100|unique:meters,meter_number,' . $meter->id,
+            'consumer_id' => 'sometimes|exists:consumers,id',
+            'meter_type' => 'sometimes|string|max:50',
+            'initial_reading' => 'sometimes|numeric|min:0',
+            'current_reading' => 'sometimes|numeric|min:0',
+            'installation_date' => 'nullable|date',
+            'status' => 'sometimes|string|in:active,inactive,under_maintenance',
+            'location_description' => 'nullable|string|max:255',
+        ]);
+
+        $meter->update($validated);
+
+        return $this->success($meter, 'Meter updated successfully');
+    }
+
+    public function destroy(Meter $meter)
+    {
+        $meter->delete();
+        return $this->success(null, 'Meter deleted successfully');
+    }
+
+    public function stats()
+    {
+        $total = Meter::count();
+        $active = Meter::where('status', 'active')->count();
+        $inactive = Meter::where('status', 'inactive')->count();
+        $maintenance = Meter::where('status', 'under_maintenance')->count();
+
+        return $this->success([
+            'total' => $total,
+            'active' => $active,
+            'inactive' => $inactive,
+            'under_maintenance' => $maintenance,
+        ]);
+    }
+}

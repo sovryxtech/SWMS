@@ -1,8 +1,7 @@
-import { useState } from 'react'
+import { useState, useReducer, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ClipboardCheck, Plus, RefreshCw, UserCheck, UserPlus, UserX, Users } from 'lucide-react'
+import { ClipboardCheck, Loader2, Plus, RefreshCw, UserCheck, UserPlus, UserX, Users } from 'lucide-react'
 import {
-  FilterSelect,
   Panel,
   RowActions,
   SearchBox,
@@ -11,91 +10,87 @@ import {
   Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
-import { DataTable, StatCard, Copyright } from '@/components/shared'
+import { Avatar, DataTable, NewBadge, StatCard } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
-import { consumers } from '@/modules/consumers/data'
+import { fetchConsumers, fetchConsumerStats, deleteConsumer } from '../services/consumerService'
+import { usePageData, clearPageCache } from '@/hooks/usePageData'
 import type { Consumer } from '@/types'
 
-type ConsumerRow = Consumer & {
-  last_payment: string
+interface FilterState {
+  search: string
+  status: string
+  type: string
+  page: number
 }
 
-const stats = [
-  {
-    label: 'Total Consumers',
-    value: '12,458',
-    icon: Users,
-    variant: 'blue' as const,
-    status: 'Active',
-  },
-  {
-    label: 'Active Connections',
-    value: '11,932',
-    icon: UserCheck,
-    variant: 'emerald' as const,
-    status: 'Connected',
-  },
-  {
-    label: 'Inactive Connections',
-    value: '526',
-    icon: UserX,
-    variant: 'rose' as const,
-    status: 'Disconnected',
-  },
-  {
-    label: 'New This Month',
-    value: '248',
-    icon: UserPlus,
-    variant: 'cyan' as const,
-    status: 'Added',
-  },
-  {
-    label: 'Pending Verification',
-    value: '42',
-    icon: ClipboardCheck,
-    variant: 'amber' as const,
-    status: 'Needs Action',
-  },
-  {
-    label: 'Defaulters',
-    value: '156',
-    icon: UserX,
-    variant: 'purple' as const,
-    status: 'Critical',
-  },
-]
+type FilterAction =
+  | { type: 'SET_SEARCH'; payload: string }
+  | { type: 'SET_STATUS'; payload: string }
+  | { type: 'SET_TYPE'; payload: string }
+  | { type: 'SET_PAGE'; payload: number }
+  | { type: 'RESET' }
+
+function filterReducer(state: FilterState, action: FilterAction): FilterState {
+  switch (action.type) {
+    case 'SET_SEARCH': return { ...state, search: action.payload, page: 1 }
+    case 'SET_STATUS': return { ...state, status: action.payload, page: 1 }
+    case 'SET_TYPE':   return { ...state, type: action.payload, page: 1 }
+    case 'SET_PAGE':   return { ...state, page: action.payload }
+    case 'RESET':      return { search: '', status: '', type: '', page: 1 }
+    default:           return state
+  }
+}
+
+interface PageData {
+  consumers: Consumer[]
+  pagination: { total: number; last_page: number; from: number; to: number }
+  stats: { total: number; active: number; inactive: number; new_this_month: number }
+}
 
 export default function ConsumersPage() {
   const navigate = useNavigate()
-  const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('All Status')
-  const [type, setType] = useState('All Connection Type')
-  const [area, setArea] = useState('All Area')
+  const [filter, dispatch] = useReducer(filterReducer, { search: '', status: '', type: '', page: 1 })
+  const { search, status, type, page } = filter
+  const [deleting, setDeleting] = useState<number | null>(null)
 
-  const filtered = consumers.filter((consumer) => {
-    const matchesSearch = [
-      consumer.name,
-      consumer.consumer_code,
-      consumer.phone,
-      consumer.ward_number,
-      consumer.connection_type,
-    ]
-      .join(' ')
-      .toLowerCase()
-      .includes(search.toLowerCase())
-    const matchesStatus = status === 'All Status' || consumer.connection_status.toLowerCase() === status.toLowerCase()
-    const matchesType = type === 'All Connection Type' || consumer.connection_type === type
-    const matchesArea = area === 'All Area' || `Ward ${consumer.ward_number}` === area
+  const cacheKey = `consumers_${search}_${status}_${type}_${page}`
+  const fetcher = useCallback(async () => {
+    const [cRes, sRes] = await Promise.all([
+      fetchConsumers({ page, per_page: 10, search: search || undefined, connection_status: status || undefined, connection_type: type || undefined }),
+      page === 1 ? fetchConsumerStats() : Promise.resolve(null),
+    ])
+    return {
+      consumers: cRes.data,
+      pagination: { total: cRes.total, last_page: cRes.last_page, from: cRes.from, to: cRes.to },
+      stats: sRes ?? { total: 0, active: 0, inactive: 0, new_this_month: 0 },
+    }
+  }, [page, search, status, type])
 
-    return matchesSearch && matchesStatus && matchesType && matchesArea
-  })
+  const { data, loading, refresh } = usePageData<PageData>(cacheKey, fetcher)
 
-  const resetFilters = () => {
-    setSearch('')
-    setStatus('All Status')
-    setType('All Connection Type')
-    setArea('All Area')
+  const consumers = data?.consumers ?? []
+  const pagination = data?.pagination ?? { total: 0, last_page: 1, from: 0, to: 0 }
+  const stats = data?.stats ?? { total: 0, active: 0, inactive: 0, new_this_month: 0 }
+
+  const handleDelete = async (id: number, name: string) => {
+    if (!window.confirm(`Delete consumer "${name}"? This action cannot be undone.`)) return
+    setDeleting(id)
+    try {
+      await deleteConsumer(id)
+      clearPageCache(cacheKey)
+      refresh()
+    } catch { /* ignore */ }
+    setDeleting(null)
   }
+
+  const statCards = [
+    { label: 'Total Consumers', value: stats.total.toLocaleString('en-IN'), icon: Users, variant: 'blue' as const, status: 'Registered' },
+    { label: 'Active Connections', value: stats.active.toLocaleString('en-IN'), icon: UserCheck, variant: 'emerald' as const, status: 'Connected' },
+    { label: 'Inactive Connections', value: stats.inactive.toLocaleString('en-IN'), icon: UserX, variant: 'rose' as const, status: 'Disconnected' },
+    { label: 'New This Month', value: stats.new_this_month.toLocaleString('en-IN'), icon: UserPlus, variant: 'cyan' as const, status: 'Added' },
+    { label: 'Pending Verification', value: '—', icon: ClipboardCheck, variant: 'amber' as const, status: 'Needs Action' },
+    { label: 'Defaulters', value: '—', icon: UserX, variant: 'purple' as const, status: 'Critical' },
+  ]
 
   return (
     <div className="space-y-5">
@@ -112,7 +107,7 @@ export default function ConsumersPage() {
       />
 
       <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
-        {stats.map((stat) => (
+        {statCards.map((stat) => (
           <StatCard
             key={stat.label}
             label={stat.label}
@@ -127,56 +122,105 @@ export default function ConsumersPage() {
       <Panel
         title="Consumer Directory"
         description="Search, filter, and review water connection profiles."
-        footer={<TableFooter from={filtered.length ? 1 : 0} to={filtered.length} total={12458} pages={1246} />}
+        footer={
+          pagination.total > 0 && (
+            <TableFooter
+              from={pagination.from}
+              to={pagination.to}
+              total={pagination.total}
+              page={page}
+              pages={pagination.last_page}
+              onPageChange={(p) => dispatch({ type: 'SET_PAGE', payload: p })}
+            />
+          )
+        }
       >
         <Toolbar>
-          <SearchBox value={search} onChange={setSearch} placeholder="Search by name, ID or mobile..." />
-          <FilterSelect value={status} onChange={setStatus} options={['All Status', 'Active', 'Pending', 'Inactive']} />
-          <FilterSelect value={type} onChange={setType} options={['All Connection Type', 'Domestic', 'Commercial']} />
-          <FilterSelect value={area} onChange={setArea} options={['All Area', 'Ward 1', 'Ward 2', 'Ward 3', 'Ward 4', 'Ward 5', 'Ward 6', 'Ward 7', 'Ward 8']} />
-          <Button variant="secondary" size="sm" onClick={resetFilters}>
+          <SearchBox value={search} onChange={(v) => dispatch({ type: 'SET_SEARCH', payload: v })} placeholder="Search by name, ID or mobile..." />
+          <select
+            value={status}
+            onChange={(e) => dispatch({ type: 'SET_STATUS', payload: e.target.value })}
+            className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-3 focus:ring-blue-100"
+          >
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="suspended">Suspended</option>
+            <option value="disconnected">Disconnected</option>
+          </select>
+          <select
+            value={type}
+            onChange={(e) => dispatch({ type: 'SET_TYPE', payload: e.target.value })}
+            className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-3 focus:ring-blue-100"
+          >
+            <option value="">All Connection Type</option>
+            <option value="domestic">Domestic</option>
+            <option value="commercial">Commercial</option>
+            <option value="industrial">Industrial</option>
+            <option value="institutional">Institutional</option>
+          </select>
+          <Button variant="secondary" size="sm" onClick={() => dispatch({ type: 'RESET' })}>
             <RefreshCw className="h-4 w-4" /> Reset
           </Button>
         </Toolbar>
 
-        <DataTable<ConsumerRow>
-          loading={false}
-          data={filtered}
+        <DataTable<Consumer>
+          loading={loading && !data}
+          data={consumers}
           keyField="id"
           columns={[
             { key: 'consumer_code', header: 'Consumer ID' },
-            { key: 'name', header: 'Consumer Name' },
-            { key: 'phone', header: 'Mobile Number' },
-            { key: 'ward_number', header: 'Area', render: (row) => `Ward No. ${row.ward_number}` },
+            {
+              key: 'name',
+              header: 'Consumer Name',
+              render: (row) => (
+                <div className="flex items-center gap-3">
+                  {row.profile_photo ? (
+                    <img src={row.profile_photo} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
+                  ) : (
+                    <Avatar name={row.name} size="sm" />
+                  )}
+                  <span className="font-semibold text-slate-900">{row.name}</span>
+                  <NewBadge date={row.created_at} />
+                </div>
+              ),
+            },
+            { key: 'phone', header: 'Mobile Number', render: (row) => row.phone ?? '—' },
+            { key: 'ward_number', header: 'Area', render: (row) => row.ward_number ? `Ward No. ${row.ward_number}` : '—' },
             {
               key: 'connection_type',
               header: 'Connection Type',
-              render: (row) => <span className="badge badge-blue">{row.connection_type}</span>,
+              render: (row) => <span className="badge badge-blue capitalize">{row.connection_type}</span>,
             },
             {
               key: 'connection_status',
               header: 'Status',
               render: (row) => <StatusBadge status={row.connection_status} />,
             },
-            { key: 'last_payment', header: 'Last Payment' },
             {
               key: 'action',
               header: 'Action',
               render: (row) => (
-                <RowActions
-                  label={row.name}
-                  onView={() => navigate(`/consumers/${row.id}`)}
-                  onEdit={() => navigate(`/consumers/${row.id}/edit`)}
-                  onDelete={() => {
-                    if (window.confirm(`Delete ${row.name}?`)) {
-                      window.alert('Delete action is not implemented in this demo.')
-                    }
-                  }}
-                />
+                <div className="flex items-center gap-2">
+                  <RowActions
+                    label={row.name}
+                    onView={() => navigate(`/consumers/${row.id}`)}
+                    onEdit={() => navigate(`/consumers/${row.id}/edit`)}
+                    onDelete={() => handleDelete(row.id, row.name)}
+                  />
+                  {deleting === row.id && <Loader2 className="h-4 w-4 animate-spin text-rose-500" />}
+                </div>
               ),
             },
           ]}
         />
+
+        {loading && data && (
+          <div className="flex items-center justify-center gap-2 border-t border-slate-100 px-4 py-2 text-xs text-blue-600">
+            <Loader2 className="h-3 w-3 animate-spin" />
+            Refreshing…
+          </div>
+        )}
       </Panel>
     </div>
   )
