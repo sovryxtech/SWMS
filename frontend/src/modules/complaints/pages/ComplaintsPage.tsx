@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AlertTriangle, Bell, CheckCircle2, Clock3, Loader2, Plus, RefreshCw, UserCheck } from 'lucide-react'
+import { AlertTriangle, Bell, CheckCircle2, Clock3, Loader2, Plus, UserCheck } from 'lucide-react'
 import {
-  FilterSelect,
+  FilterPanel,
+  FilterPanelSelect,
   Panel,
   RowActions,
-  SearchBox,
   SectionHeader,
   TableFooter,
-  Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
 import { DataTable, StatCard, StatusBadge, LocationFilter } from '@/components/shared'
@@ -141,6 +140,25 @@ export default function ComplaintsPage() {
         ))}
       </div>
 
+      <FilterPanel
+        title="Search Complaints"
+        searchValue={search}
+        onSearchChange={onSearchChange}
+        searchPlaceholder="Search by ticket, subject, consumer or assignee..."
+        onReset={resetFilters}
+        filters={
+          <>
+            <FilterPanelSelect value={status}   onChange={onStatusChange}   options={['All Status', 'Open', 'Assigned', 'In Progress', 'Resolved']}                         label="Status"   />
+            <FilterPanelSelect value={priority} onChange={onPriorityChange} options={['All Priority', 'High', 'Medium', 'Low']}                                              label="Priority" />
+            <FilterPanelSelect value={category} onChange={onCategoryChange} options={['All Category', 'Supply', 'Meter', 'Billing', 'Leakage', 'Connection']}               label="Category" />
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Location</span>
+              <LocationFilter value={location} onChange={(v) => { setLocation(v); setPage(1) }} />
+            </div>
+          </>
+        }
+      />
+
       <Panel
         title="Complaint Register"
         description="Review service tickets by category, priority, status, and ward."
@@ -157,16 +175,6 @@ export default function ComplaintsPage() {
           )
         }
       >
-        <Toolbar>
-          <SearchBox value={search} onChange={onSearchChange} placeholder="Search by ticket, subject, consumer or assignee..." />
-          <FilterSelect value={status} onChange={onStatusChange} options={['All Status', 'Open', 'Assigned', 'In Progress', 'Resolved']} />
-          <FilterSelect value={priority} onChange={onPriorityChange} options={['All Priority', 'High', 'Medium', 'Low']} />
-          <FilterSelect value={category} onChange={onCategoryChange} options={['All Category', 'Supply', 'Meter', 'Billing', 'Leakage', 'Connection']} />
-          <LocationFilter value={location} onChange={(v) => { setLocation(v); setPage(1) }} />
-          <Button variant="secondary" size="sm" onClick={resetFilters}>
-            <RefreshCw className="h-4 w-4" /> Reset
-          </Button>
-        </Toolbar>
 
         <DataTable<ComplaintRow>
           loading={loading && !data}

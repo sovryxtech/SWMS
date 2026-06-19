@@ -1,14 +1,13 @@
 import { useCallback, useReducer } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarClock, Gauge, Plus, RefreshCw, Repeat2, Wrench, XCircle, CheckCircle2 } from 'lucide-react'
+import { CalendarClock, Gauge, Plus, Repeat2, Wrench, XCircle, CheckCircle2 } from 'lucide-react'
 import {
-  FilterSelect,
+  FilterPanel,
+  FilterPanelSelect,
   Panel,
   RowActions,
-  SearchBox,
   SectionHeader,
   TableFooter,
-  Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
 import { DataTable, LocationFilter, NewBadge, StatCard } from '@/components/shared'
@@ -162,6 +161,25 @@ export default function MetersPage() {
         ))}
       </div>
 
+      <FilterPanel
+        title="Search Meters"
+        searchValue={search}
+        onSearchChange={(v) => dispatch({ type: 'SET_SEARCH', payload: v })}
+        searchPlaceholder="Search by meter ID, serial number or consumer..."
+        onReset={resetFilters}
+        filters={
+          <>
+            <FilterPanelSelect value={status} onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v })} options={['All Status', 'Active', 'Inactive', 'Under Maintenance']}              label="Status" />
+            <FilterPanelSelect value={type}   onChange={(v) => dispatch({ type: 'SET_TYPE',   payload: v })} options={['All Type', 'Water Meter 15mm', 'Water Meter 20mm', 'Water Meter 25mm']} label="Type"   />
+            <FilterPanelSelect value={year}   onChange={(v) => dispatch({ type: 'SET_YEAR',   payload: v })} options={['All Installation Year', '2021', '2022', '2023', '2024']}              label="Install Year" />
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Location</span>
+              <LocationFilter value={location} onChange={(v) => dispatch({ type: 'SET_LOCATION', payload: v })} />
+            </div>
+          </>
+        }
+      />
+
       <Panel
         title="Meter Registry"
         description="Search meters by ID, serial number, consumer, or zone."
@@ -178,16 +196,6 @@ export default function MetersPage() {
           )
         }
       >
-        <Toolbar>
-          <SearchBox value={search} onChange={(v) => dispatch({ type: 'SET_SEARCH', payload: v })} placeholder="Search by meter ID, serial number or consumer..." />
-          <FilterSelect value={status} onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v })} options={['All Status', 'Active', 'Inactive', 'Under Maintenance']} />
-          <FilterSelect value={type} onChange={(v) => dispatch({ type: 'SET_TYPE', payload: v })} options={['All Type', 'Water Meter 15mm', 'Water Meter 20mm', 'Water Meter 25mm']} />
-          <LocationFilter value={location} onChange={(v) => dispatch({ type: 'SET_LOCATION', payload: v })} />
-          <FilterSelect value={year} onChange={(v) => dispatch({ type: 'SET_YEAR', payload: v })} options={['All Installation Year', '2021', '2022', '2023', '2024']} />
-          <Button variant="secondary" size="sm" onClick={resetFilters}>
-            <RefreshCw className="h-4 w-4" /> Reset
-          </Button>
-        </Toolbar>
 
         <DataTable<MeterRow>
           loading={loading && !data}

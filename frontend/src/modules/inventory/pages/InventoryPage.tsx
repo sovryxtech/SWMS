@@ -1,15 +1,14 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AlertTriangle, Download, Package, Plus, RefreshCw, TrendingDown, Upload, Warehouse } from 'lucide-react'
+import { AlertTriangle, Download, Package, Plus, TrendingDown, Upload, Warehouse } from 'lucide-react'
 import {
-  FilterSelect,
+  FilterPanel,
+  FilterPanelSelect,
   Panel,
   RowActions,
-  SearchBox,
   SectionHeader,
   SegmentedTabs,
   TableFooter,
-  Toolbar,
 } from '@/components/admin'
 import { Button, Dropdown } from '@/components/ui'
 import { DataTable, StatCard, Copyright, LocationFilter } from '@/components/shared'
@@ -226,6 +225,34 @@ export default function InventoryPage() {
         <StatCard label="Reorder Requests" value={lowStockItemsCount.toString()} icon={TrendingDown} variant="amber" status="Pending" />
       </div>
 
+      <FilterPanel
+        title={tab === 'inventory' ? 'Search Inventory' : 'Search Assets'}
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={tab === 'inventory' ? 'Search by ID, name, supplier, location...' : 'Search by asset, tag, assignee or location...'}
+        onReset={resetFilters}
+        filters={
+          <>
+            <FilterPanelSelect
+              label="Category"
+              value={category}
+              onChange={setCategory}
+              options={tab === 'inventory' ? ['All Category', 'Pipe', 'Valve', 'Meter', 'Fitting', 'Consumable', 'Equipment', 'Tools', 'Office Supplies'] : ['All Category', 'Field Tool', 'Workshop', 'Device']}
+            />
+            <FilterPanelSelect
+              label="Status"
+              value={status}
+              onChange={setStatus}
+              options={tab === 'inventory' ? ['All Status', 'Available', 'Low Stock', 'Out Of Stock'] : ['All Status', 'Available', 'Low Stock', 'Issued']}
+            />
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Location</span>
+              <LocationFilter value={location} onChange={setLocation} />
+            </div>
+          </>
+        }
+      />
+
       <Panel
         title={tab === 'inventory' ? 'Stock Register' : 'Asset Register'}
         description={tab === 'inventory' ? 'Track parts, materials, meters, and consumables.' : 'Track field tools, devices, and assigned operational assets.'}
@@ -244,19 +271,6 @@ export default function InventoryPage() {
         }
         footer={<TableFooter from={currentCount ? 1 : 0} to={currentCount} total={footerTotal} pages={tab === 'inventory' ? Math.ceil(footerTotal / 15) : 8} />}
       >
-        <Toolbar>
-          <SearchBox value={search} onChange={setSearch} placeholder={tab === 'inventory' ? 'Search by ID, name, supplier, location...' : 'Search by asset, tag, assignee or location...'} />
-          <FilterSelect
-            value={category}
-            onChange={setCategory}
-            options={tab === 'inventory' ? ['All Category', 'Pipe', 'Valve', 'Meter', 'Fitting', 'Consumable', 'Equipment', 'Tools', 'Office Supplies'] : ['All Category', 'Field Tool', 'Workshop', 'Device']}
-          />
-          <FilterSelect value={status} onChange={setStatus} options={tab === 'inventory' ? ['All Status', 'Available', 'Low Stock', 'Out Of Stock'] : ['All Status', 'Available', 'Low Stock', 'Issued']} />
-          <LocationFilter value={location} onChange={setLocation} />
-          <Button variant="secondary" size="sm" onClick={resetFilters}>
-            <RefreshCw className="h-4 w-4" /> Reset
-          </Button>
-        </Toolbar>
 
         {tab === 'inventory' ? (
           <DataTable<InventoryItem>

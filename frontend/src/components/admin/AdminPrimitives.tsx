@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { ChevronLeft, ChevronRight, Eye, Pencil, Search, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Eye, Pencil, RefreshCw, Search, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type Tone = 'blue' | 'emerald' | 'amber' | 'rose' | 'violet' | 'cyan' | 'slate'
@@ -91,6 +91,123 @@ export function Toolbar({ children, className }: { children: ReactNode; classNam
   return (
     <div className={cn('flex flex-col gap-2.5 border-b border-slate-100 bg-slate-50/80 px-4 py-3 lg:flex-row lg:items-center', className)}>
       {children}
+    </div>
+  )
+}
+
+// ── FilterPanel ───────────────────────────────────────────────────────────────
+// Two-row filter layout: full-width search on top, labeled dropdowns + action
+// buttons on the bottom row. Matches the design seen on the Payments page.
+
+interface FilterPanelProps {
+  /** Full-width search input value */
+  searchValue: string
+  /** Called on every keystroke in the search input */
+  onSearchChange: (value: string) => void
+  /** Placeholder text for the search input */
+  searchPlaceholder?: string
+  /** Called when the Search button is clicked (or Enter is pressed) */
+  onSearch?: () => void
+  /** Called when the Reset button is clicked */
+  onReset?: () => void
+  /** Labeled dropdowns and any extra controls rendered between the dropdowns and the action buttons */
+  filters?: ReactNode
+  /** Extra action buttons added after Search/Reset (e.g. Export, Advanced Filter) */
+  extraActions?: ReactNode
+  /** Title shown in the panel header with a search icon */
+  title?: string
+  className?: string
+}
+
+export function FilterPanel({
+  searchValue,
+  onSearchChange,
+  searchPlaceholder = 'Search…',
+  onSearch,
+  onReset,
+  filters,
+  extraActions,
+  title = 'Search',
+  className,
+}: FilterPanelProps) {
+  return (
+    <div className={cn('rounded-xl border border-slate-200 bg-white shadow-sm', className)}>
+      {/* Panel header */}
+      <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-3">
+        <Search className="h-4 w-4 text-slate-400" />
+        <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
+      </div>
+
+      {/* Filter body */}
+      <div className="space-y-3 px-5 pb-4 pt-4">
+        {/* Row 1 – search input */}
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            value={searchValue}
+            onChange={(e) => onSearchChange(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && onSearch?.()}
+            placeholder={searchPlaceholder}
+            className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+          />
+        </div>
+
+        {/* Row 2 – dropdowns + action buttons */}
+        <div className="flex flex-wrap items-end gap-3">
+          {filters}
+
+          <div className="ml-auto flex items-center gap-2">
+            {onSearch && (
+              <button
+                type="button"
+                onClick={onSearch}
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700"
+              >
+                <Search className="h-3.5 w-3.5" /> Search
+              </button>
+            )}
+            {onReset && (
+              <button
+                type="button"
+                onClick={onReset}
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+              >
+                <RefreshCw className="h-3.5 w-3.5" /> Reset
+              </button>
+            )}
+            {extraActions}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ── FilterPanelSelect ─────────────────────────────────────────────────────────
+// A labeled dropdown intended to be used inside FilterPanel's `filters` prop.
+
+interface FilterPanelSelectProps {
+  label: string
+  value: string
+  options: string[]
+  onChange: (value: string) => void
+  className?: string
+}
+
+export function FilterPanelSelect({ label, value, options, onChange, className }: FilterPanelSelectProps) {
+  return (
+    <div className={cn('flex flex-col gap-1', className)}>
+      <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{label}</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+      >
+        {options.map((o) => (
+          <option key={o}>{o}</option>
+        ))}
+      </select>
     </div>
   )
 }

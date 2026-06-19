@@ -1,13 +1,13 @@
 import { useState, useReducer, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ClipboardCheck, Loader2, Plus, RefreshCw, UserCheck, UserPlus, UserX, Users } from 'lucide-react'
+import { ClipboardCheck, Loader2, Plus, UserCheck, UserPlus, UserX, Users } from 'lucide-react'
 import {
+  FilterPanel,
+  FilterPanelSelect,
   Panel,
   RowActions,
-  SearchBox,
   SectionHeader,
   TableFooter,
-  Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
 import { Avatar, DataTable, LocationFilter, NewBadge, StatCard } from '@/components/shared'
@@ -124,6 +124,37 @@ export default function ConsumersPage() {
         ))}
       </div>
 
+      <FilterPanel
+        title="Search Consumer"
+        searchValue={search}
+        onSearchChange={(v) => dispatch({ type: 'SET_SEARCH', payload: v })}
+        searchPlaceholder="Search by name, ID or mobile..."
+        onReset={() => dispatch({ type: 'RESET' })}
+        filters={
+          <>
+            <FilterPanelSelect
+              label="Status"
+              value={status || 'All Status'}
+              onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v === 'All Status' ? '' : v.toLowerCase() })}
+              options={['All Status', 'Active', 'Inactive', 'Suspended', 'Disconnected']}
+            />
+            <FilterPanelSelect
+              label="Connection Type"
+              value={type || 'All Connection Type'}
+              onChange={(v) => dispatch({ type: 'SET_TYPE', payload: v === 'All Connection Type' ? '' : v.toLowerCase() })}
+              options={['All Connection Type', 'Domestic', 'Commercial', 'Industrial', 'Institutional']}
+            />
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Location</span>
+              <LocationFilter
+                value={location}
+                onChange={(v) => dispatch({ type: 'SET_LOCATION', payload: v })}
+              />
+            </div>
+          </>
+        }
+      />
+
       <Panel
         title="Consumer Directory"
         description="Search, filter, and review water connection profiles."
@@ -140,38 +171,6 @@ export default function ConsumersPage() {
           )
         }
       >
-        <Toolbar>
-          <SearchBox value={search} onChange={(v) => dispatch({ type: 'SET_SEARCH', payload: v })} placeholder="Search by name, ID or mobile..." />
-          <select
-            value={status}
-            onChange={(e) => dispatch({ type: 'SET_STATUS', payload: e.target.value })}
-            className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-3 focus:ring-blue-100"
-          >
-            <option value="">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-            <option value="suspended">Suspended</option>
-            <option value="disconnected">Disconnected</option>
-          </select>
-          <select
-            value={type}
-            onChange={(e) => dispatch({ type: 'SET_TYPE', payload: e.target.value })}
-            className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-3 focus:ring-blue-100"
-          >
-            <option value="">All Connection Type</option>
-            <option value="domestic">Domestic</option>
-            <option value="commercial">Commercial</option>
-            <option value="industrial">Industrial</option>
-            <option value="institutional">Institutional</option>
-          </select>
-          <LocationFilter
-            value={location}
-            onChange={(v) => dispatch({ type: 'SET_LOCATION', payload: v })}
-          />
-          <Button variant="secondary" size="sm" onClick={() => dispatch({ type: 'RESET' })}>
-            <RefreshCw className="h-4 w-4" /> Reset
-          </Button>
-        </Toolbar>
 
         <DataTable<Consumer>
           loading={loading && !data}

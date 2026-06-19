@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Briefcase, Plus, RefreshCw, ShieldCheck, UserCheck, UserX, Users } from 'lucide-react'
+import { Briefcase, Plus, ShieldCheck, UserCheck, UserX, Users } from 'lucide-react'
 import {
-  FilterSelect,
+  FilterPanel,
+  FilterPanelSelect,
   Panel,
   RowActions,
-  SearchBox,
   SectionHeader,
   TableFooter,
-  Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
 import { Avatar, DataTable, LocationFilter, NewBadge, StatCard } from '@/components/shared'
@@ -95,6 +94,25 @@ export default function EmployeesPage() {
         <StatCard label="Admin Users" value={(stats?.admins ?? 0).toString()} icon={ShieldCheck} variant="amber" status="Office" />
       </div>
 
+      <FilterPanel
+        title="Search Employees"
+        searchValue={search}
+        onSearchChange={handleSearchChange}
+        searchPlaceholder="Search by ID, name, department, remarks..."
+        onReset={resetFilters}
+        filters={
+          <>
+            <FilterPanelSelect value={role}   onChange={handleRoleChange}   options={['All Roles', 'System Administrator', 'Billing Staff', 'Accountant', 'Technician', 'Meter Reader']}                    label="Role"       />
+            <FilterPanelSelect value={dept}   onChange={handleDeptChange}   options={['All Departments', 'Administration', 'Billing', 'Finance', 'Maintenance', 'Field Reading', 'Field Operations']}  label="Department" />
+            <FilterPanelSelect value={status} onChange={handleStatusChange} options={['All Status', 'Active', 'Inactive']}                                                                                label="Status"     />
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Location</span>
+              <LocationFilter value={location} onChange={(val) => { setLocation(val); setPage(1) }} />
+            </div>
+          </>
+        }
+      />
+
       <Panel
         title="Staff Register"
         description="Search employees by ID, name, designation, department, or system role."
@@ -111,16 +129,6 @@ export default function EmployeesPage() {
           )
         }
       >
-        <Toolbar>
-          <SearchBox value={search} onChange={handleSearchChange} placeholder="Search by ID, name, department, remarks..." />
-          <FilterSelect value={role} onChange={handleRoleChange} options={['All Roles', 'System Administrator', 'Billing Staff', 'Accountant', 'Technician', 'Meter Reader']} />
-          <FilterSelect value={dept} onChange={handleDeptChange} options={['All Departments', 'Administration', 'Billing', 'Finance', 'Maintenance', 'Field Reading', 'Field Operations']} />
-          <FilterSelect value={status} onChange={handleStatusChange} options={['All Status', 'Active', 'Inactive']} />
-          <LocationFilter value={location} onChange={(val) => { setLocation(val); setPage(1) }} />
-          <Button variant="secondary" size="sm" onClick={resetFilters}>
-            <RefreshCw className="h-4 w-4" /> Reset
-          </Button>
-        </Toolbar>
 
         <DataTable<Employee>
           loading={loading && !data}

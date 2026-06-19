@@ -2,11 +2,14 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   AlertCircle, CheckCircle2, Clock3, FileText, FilePlus,
-  RefreshCw,
 } from 'lucide-react'
 import {
-  FilterSelect, Panel, RowActions,
-  SearchBox, SectionHeader, TableFooter, Toolbar,
+  FilterPanel,
+  FilterPanelSelect,
+  Panel,
+  RowActions,
+  SectionHeader,
+  TableFooter,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
 import { DataTable, LocationFilter, StatCard, StatusBadge } from '@/components/shared'
@@ -169,6 +172,25 @@ export default function BillingPage() {
         ))}
       </div>
 
+      <FilterPanel
+        title="Search Bills"
+        searchValue={search}
+        onSearchChange={setSearchAndReset}
+        searchPlaceholder="Search by bill no., consumer name or ID..."
+        onReset={resetFilters}
+        filters={
+          <>
+            <FilterPanelSelect label="Billing Cycle"  value={cycle}   onChange={setCycleAndReset}   options={['All Cycles', 'May 2024', 'Apr 2024', 'Mar 2024']} />
+            <FilterPanelSelect label="Bill Status"    value={status}  onChange={setStatusAndReset}  options={['All Status', 'Generated', 'Pending']} />
+            <FilterPanelSelect label="Payment Status" value={payment} onChange={setPaymentAndReset} options={['All', 'Paid', 'Partial', 'Pending', 'Overdue']} />
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Location</span>
+              <LocationFilter value={location} onChange={setLocationAndReset} />
+            </div>
+          </>
+        }
+      />
+
       <Panel
         title="Bill Register"
         description="Review generated bills by cycle, status, payment state, and service area."
@@ -185,16 +207,6 @@ export default function BillingPage() {
           )
         }
       >
-        <Toolbar>
-          <SearchBox value={search} onChange={setSearchAndReset} placeholder="Search by bill no., consumer name or ID..." />
-          <FilterSelect label="Billing Cycle"  value={cycle}   onChange={setCycleAndReset}   options={['All Cycles', 'May 2024', 'Apr 2024', 'Mar 2024']} />
-          <FilterSelect label="Bill Status"    value={status}  onChange={setStatusAndReset}  options={['All Status', 'Generated', 'Pending']} />
-          <FilterSelect label="Payment Status" value={payment} onChange={setPaymentAndReset} options={['All', 'Paid', 'Partial', 'Pending', 'Overdue']} />
-          <LocationFilter value={location} onChange={setLocationAndReset} />
-          <Button variant="secondary" size="sm" onClick={resetFilters}>
-            <RefreshCw className="h-4 w-4" /> Reset
-          </Button>
-        </Toolbar>
 
         <DataTable<BillRow>
           loading={loading && !data}
