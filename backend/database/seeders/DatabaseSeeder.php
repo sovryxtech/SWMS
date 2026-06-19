@@ -18,37 +18,35 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(UserCredentialSeeder::class);
+
         // ── 1. Users ──────────────────────────────────────────────────────
-        $admin = User::create([
+        $admin = User::updateOrCreate(['email' => 'admin@swms.com'], [
             'name'      => 'Super Admin',
-            'email'     => 'admin@swms.com',
             'phone'     => '9800000000',
             'password'  => Hash::make('password'),
             'role'      => 'super_admin',
             'is_active' => true,
         ]);
 
-        $billing = User::create([
+        $billing = User::updateOrCreate(['email' => 'billing@swms.com'], [
             'name'      => 'Billing Staff',
-            'email'     => 'billing@swms.com',
             'phone'     => '9800000001',
             'password'  => Hash::make('password'),
             'role'      => 'billing_staff',
             'is_active' => true,
         ]);
 
-        User::create([
+        User::updateOrCreate(['email' => 'reader@swms.com'], [
             'name'      => 'Meter Reader',
-            'email'     => 'reader@swms.com',
             'phone'     => '9800000002',
             'password'  => Hash::make('password'),
             'role'      => 'meter_reader',
             'is_active' => true,
         ]);
 
-        User::create([
+        User::updateOrCreate(['email' => 'tech@swms.com'], [
             'name'      => 'Technician',
-            'email'     => 'tech@swms.com',
             'phone'     => '9800000003',
             'password'  => Hash::make('password'),
             'role'      => 'technician',
