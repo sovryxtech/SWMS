@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(UserCredentialSeeder::class);
+        $this->call(LocationSeeder::class);
 
         // ── 1. Users ──────────────────────────────────────────────────────
         $admin = User::updateOrCreate(['email' => 'admin@swms.com'], [

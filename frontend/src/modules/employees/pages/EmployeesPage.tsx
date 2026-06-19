@@ -11,7 +11,7 @@ import {
   Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
-import { Avatar, DataTable, NewBadge, StatCard } from '@/components/shared'
+import { Avatar, DataTable, LocationFilter, NewBadge, StatCard } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
 import { usePageData } from '@/hooks/usePageData'
 import { fetchEmployees, fetchEmployeeStats } from '../services/employeeService'
@@ -28,13 +28,14 @@ export default function EmployeesPage() {
   const [status, setStatus] = useState('All Status')
   const [dept, setDept] = useState('All Departments')
   const [page, setPage] = useState(1)
+  const [location, setLocation] = useState({ province_id: null as number | null, district_id: null as number | null, palika_id: null as number | null, ward_id: null as number | null })
 
   const handleSearchChange = (value: string) => { setSearch(value); setPage(1) }
   const handleRoleChange = (value: string) => { setRole(value); setPage(1) }
   const handleDeptChange = (value: string) => { setDept(value); setPage(1) }
   const handleStatusChange = (value: string) => { setStatus(value); setPage(1) }
 
-  const cacheKey = `employees:${page}:${search}:${role}:${status}:${dept}`
+  const cacheKey = `employees:${page}:${search}:${role}:${status}:${dept}:${location.province_id ?? ''}:${location.district_id ?? ''}:${location.palika_id ?? ''}:${location.ward_id ?? ''}`
 
   const { data, loading } = usePageData<EmployeesPageData>(cacheKey, async () => {
     const [employees, stats] = await Promise.all([
@@ -45,6 +46,10 @@ export default function EmployeesPage() {
         department: dept !== 'All Departments' ? dept : undefined,
         role: role !== 'All Roles' ? role.toLowerCase().replace(/\s+/g, '_') : undefined,
         status: status !== 'All Status' ? status.toLowerCase() : undefined,
+        province_id: location.province_id ?? undefined,
+        district_id: location.district_id ?? undefined,
+        palika_id: location.palika_id ?? undefined,
+        ward_id: location.ward_id ?? undefined,
       }),
       fetchEmployeeStats(),
     ])
@@ -56,6 +61,7 @@ export default function EmployeesPage() {
     setRole('All Roles')
     setStatus('All Status')
     setDept('All Departments')
+    setLocation({ province_id: null, district_id: null, palika_id: null, ward_id: null })
     setPage(1)
   }
 
@@ -110,6 +116,7 @@ export default function EmployeesPage() {
           <FilterSelect value={role} onChange={handleRoleChange} options={['All Roles', 'System Administrator', 'Billing Staff', 'Accountant', 'Technician', 'Meter Reader']} />
           <FilterSelect value={dept} onChange={handleDeptChange} options={['All Departments', 'Administration', 'Billing', 'Finance', 'Maintenance', 'Field Reading', 'Field Operations']} />
           <FilterSelect value={status} onChange={handleStatusChange} options={['All Status', 'Active', 'Inactive']} />
+          <LocationFilter value={location} onChange={(val) => { setLocation(val); setPage(1) }} />
           <Button variant="secondary" size="sm" onClick={resetFilters}>
             <RefreshCw className="h-4 w-4" /> Reset
           </Button>

@@ -96,8 +96,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('reports/consumers', [ReportController::class, 'consumerReport']);
     Route::get('reports/complaints', [ReportController::class, 'complaintReport']);
 
-    // Settings
+        // Settings
     Route::apiResource('settings', SettingsController::class);
     Route::get('settings/key/{key}', [SettingsController::class, 'getByKey'])->where('key', '.*');
     Route::put('settings/key/{key}', [SettingsController::class, 'updateByKey'])->where('key', '.*');
+
+    // Locations
+    Route::prefix('locations')->group(function () {
+        Route::get('provinces', [\App\Modules\Location\Controllers\LocationController::class, 'provinces']);
+        Route::get('districts', [\App\Modules\Location\Controllers\LocationController::class, 'districts']);
+        Route::get('palikas', [\App\Modules\Location\Controllers\LocationController::class, 'palikas']);
+        Route::get('wards', [\App\Modules\Location\Controllers\LocationController::class, 'wards']);
+        Route::get('all', [\App\Modules\Location\Controllers\LocationController::class, 'all']);
+    });
 });

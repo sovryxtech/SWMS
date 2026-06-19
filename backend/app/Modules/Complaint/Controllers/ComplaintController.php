@@ -29,6 +29,22 @@ class ComplaintController extends Controller
             $query->where('consumer_id', $request->consumer_id);
         }
 
+        if ($request->filled('province_id')) {
+            $query->where('province_id', $request->province_id);
+        }
+
+        if ($request->filled('district_id')) {
+            $query->where('district_id', $request->district_id);
+        }
+
+        if ($request->filled('palika_id')) {
+            $query->where('palika_id', $request->palika_id);
+        }
+
+        if ($request->filled('ward_no')) {
+            $query->where('ward_no', $request->ward_no);
+        }
+
         $complaints = $query->orderBy('created_at', 'desc')
             ->paginate($request->per_page ?? 15);
 
@@ -43,6 +59,11 @@ class ComplaintController extends Controller
             'description' => 'required|string',
             'category' => 'nullable|string|max:100',
             'priority' => 'nullable|string|in:low,medium,high,critical',
+            'province_id' => 'nullable|exists:provinces,id',
+            'district_id' => 'nullable|exists:districts,id',
+            'palika_id' => 'nullable|exists:palikas,id',
+            'ward_no' => 'nullable|integer|min:1|max:99',
+            'ward_id' => 'nullable|exists:wards,id',
         ]);
 
         $complaint = Complaint::create([
@@ -54,6 +75,11 @@ class ComplaintController extends Controller
             'priority' => $validated['priority'] ?? 'medium',
             'status' => 'pending',
             'created_by' => $request->user()->id,
+            'province_id' => $validated['province_id'] ?? null,
+            'district_id' => $validated['district_id'] ?? null,
+            'palika_id' => $validated['palika_id'] ?? null,
+            'ward_no' => $validated['ward_no'] ?? null,
+            'ward_id' => $validated['ward_id'] ?? null,
         ]);
 
         return $this->success($complaint, 'Complaint registered successfully', 201);

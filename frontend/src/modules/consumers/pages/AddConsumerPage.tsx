@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Upload, X, Camera, Loader2, MapPin } from 'lucide-react'
+import { Download, Upload, X, Camera, Loader2, MapPin } from 'lucide-react'
 import {
   FormActions,
   FormPageLayout,
@@ -11,8 +11,10 @@ import {
   formInp,
   formLbl,
 } from '@/components/admin'
+import { LocationFields } from '@/components/shared'
 import { createConsumer, updateConsumer, fetchConsumer } from '../services/consumerService'
 import LocationPicker from '@/components/map/LocationPicker'
+import type { ConsumerDocument } from '@/types'
 
 type DocItem = { type: string; file: File }
 
@@ -30,6 +32,7 @@ export default function AddConsumerPage() {
   const [documents, setDocuments] = useState<DocItem[]>([])
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [photoFile, setPhotoFile] = useState<File | null>(null)
+  const [existingDocs, setExistingDocs] = useState<ConsumerDocument[]>([])
   const [submitting, setSubmitting] = useState(false)
   const [loading, setLoading] = useState(isEdit)
 
@@ -38,10 +41,11 @@ export default function AddConsumerPage() {
     phone: '',
     email: '',
     citizenship_number: '',
-    province: '',
-    district: '',
-    municipality: '',
-    ward_number: '',
+    province_id: null as number | null,
+    district_id: null as number | null,
+    palika_id: null as number | null,
+    ward_id: null as number | null,
+    area_name: '',
     address: '',
     connection_type: '',
     connection_date: '',
@@ -58,16 +62,19 @@ export default function AddConsumerPage() {
           phone: c.phone ?? '',
           email: c.email ?? '',
           citizenship_number: c.citizenship_number ?? '',
-          province: c.province ?? '',
-          district: c.district ?? '',
-          municipality: c.municipality ?? '',
-          ward_number: c.ward_number ?? '',
+          province_id: c.province_id ?? null,
+          district_id: c.district_id ?? null,
+          palika_id: c.palika_id ?? null,
+          ward_id: c.ward_id ?? null,
+          area_name: c.area_name ?? '',
           address: c.address ?? '',
           connection_type: c.connection_type ?? '',
           connection_date: c.connection_date ?? '',
           latitude: c.latitude ?? null,
           longitude: c.longitude ?? null,
         })
+        if (c.profile_photo) setPhotoPreview(c.profile_photo)
+        if (c.documents) setExistingDocs(c.documents)
       })
       .catch(() => navigate('/consumers'))
       .finally(() => setLoading(false))
@@ -76,6 +83,16 @@ export default function AddConsumerPage() {
   const set = (k: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
       setForm((prev) => ({ ...prev, [k]: e.target.value }))
+
+  const handleLocationChange = (vals: {
+    province_id: number | null
+    district_id: number | null
+    palika_id: number | null
+    ward_id: number | null
+    area_name?: string | null
+  }) => {
+    setForm((prev) => ({ ...prev, ...vals, area_name: vals.area_name ?? '' }))
+  }
 
   const handleDocUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!selectedDocType) {
@@ -110,7 +127,7 @@ export default function AddConsumerPage() {
   const handleReset = () => {
     setForm({
       name: '', phone: '', email: '', citizenship_number: '',
-      province: '', district: '', municipality: '', ward_number: '',
+      province_id: null, district_id: null, palika_id: null, ward_id: null, area_name: '',
       address: '', connection_type: '', connection_date: '',
       latitude: null, longitude: null,
     })
@@ -123,7 +140,7 @@ export default function AddConsumerPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!form.name || !form.phone || !form.province || !form.district || !form.municipality || !form.ward_number || !form.connection_type || !form.connection_date) {
+    if (!form.name || !form.phone || !form.province_id || !form.district_id || !form.palika_id || !form.ward_id || !form.connection_type || !form.connection_date) {
       alert('Please complete all required fields before submitting.')
       return
     }
@@ -134,14 +151,18 @@ export default function AddConsumerPage() {
         ...form,
         connection_status: isEdit ? undefined : 'active',
       }
-      if (photoFile) {
+      const hasFiles = photoFile || documents.length > 0
+      if (hasFiles) {
         const fd = new FormData()
         for (const [k, v] of Object.entries(payload)) {
-          if (v !== undefined) fd.append(k, String(v))
+          if (v !== null && v !== undefined) fd.append(k, String(v))
         }
-        fd.append('profile_photo', photoFile)
+        if (photoFile) fd.append('profile_photo', photoFile)
+        documents.forEach((doc, idx) => {
+          fd.append(`documents[${idx}]`, doc.file)
+          fd.append(`document_types[${idx}]`, doc.type)
+        })
         if (isEdit && id) {
-          fd.append('_method', 'PUT')
           await updateConsumer(Number(id), fd)
         } else {
           await createConsumer(fd)
@@ -231,27 +252,18 @@ export default function AddConsumerPage() {
         </FormSection>
 
         <FormSection eyebrow="Address details" title="Permanent address" accent="emerald">
-          <div className={formGrid}>
-            <div>
-              <label className={formLbl}>Province{req}</label>
-              <input required value={form.province} onChange={set('province')} placeholder="Enter province" className={formInp} />
-            </div>
-            <div>
-              <label className={formLbl}>District{req}</label>
-              <input required value={form.district} onChange={set('district')} placeholder="Enter district" className={formInp} />
-            </div>
-            <div>
-              <label className={formLbl}>Municipality{req}</label>
-              <input required value={form.municipality} onChange={set('municipality')} placeholder="Enter municipality" className={formInp} />
-            </div>
-            <div>
-              <label className={formLbl}>Ward No.{req}</label>
-              <input required value={form.ward_number} onChange={set('ward_number')} placeholder="Enter ward number" className={formInp} />
-            </div>
-            <div className="md:col-span-2">
-              <label className={formLbl}>Street Address{req}</label>
-              <input required value={form.address} onChange={set('address')} placeholder="Enter street address" className={formInp} />
-            </div>
+          <LocationFields
+            provinceId={form.province_id}
+            districtId={form.district_id}
+            palikaId={form.palika_id}
+            wardId={form.ward_id}
+            areaName={form.area_name}
+            onChange={handleLocationChange}
+            showArea={true}
+          />
+          <div className="mt-4">
+            <label className={formLbl}>Street Address{req}</label>
+            <input required value={form.address} onChange={set('address')} placeholder="Enter street address" className={formInp} />
           </div>
         </FormSection>
 
@@ -294,8 +306,35 @@ export default function AddConsumerPage() {
         </FormSection>
 
         <FormSection eyebrow="Upload documents" title="Required attachments" accent="blue">
+          {existingDocs.length > 0 && (
+            <div className="mb-5">
+              <p className="mb-2 text-xs font-semibold text-slate-500">Existing Documents</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {existingDocs.map((doc) => (
+                  <a
+                    key={doc.id}
+                    href={doc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 p-3 transition hover:bg-slate-100"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Download className="h-4 w-4 shrink-0 text-sky-500" />
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-800 capitalize">{doc.document_type}</p>
+                        <p className="truncate text-xs text-slate-400">{doc.original_name}</p>
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">
+                      View
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="mb-4">
-            <label className={formLbl}>Document Type</label>
+            <label className={formLbl}>Add New Document</label>
             <select value={selectedDocType} onChange={(e) => setSelectedDocType(e.target.value)} className={`${formInp} cursor-pointer`}>
               <option value="">Select document type</option>
               {docTypes.map((type) => (

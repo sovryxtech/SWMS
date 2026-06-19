@@ -10,6 +10,10 @@ export interface ConsumerListParams {
   connection_type?: string;
   connection_status?: string;
   payment_status?: string;
+  province_id?: number;
+  district_id?: number;
+  palika_id?: number;
+  ward_id?: number;
 }
 
 export interface PaginatedResponse<T> {
@@ -62,8 +66,14 @@ export async function createConsumer(data: FormData | Partial<Consumer>): Promis
 }
 
 export async function updateConsumer(id: number, data: FormData | Partial<Consumer>): Promise<Consumer> {
-  const headers = data instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : {}
-  const res = await api.put(endpoints.consumers.update(id), data, { headers })
+  if (data instanceof FormData) {
+    if (!data.has('_method')) data.append('_method', 'PUT')
+    const res = await api.post(endpoints.consumers.update(id), data, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    return res.data?.data ?? res.data
+  }
+  const res = await api.put(endpoints.consumers.update(id), data)
   return res.data?.data ?? res.data
 }
 

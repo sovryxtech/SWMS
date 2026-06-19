@@ -13,6 +13,7 @@ import {
   formLbl,
   formTextarea,
 } from '@/components/admin'
+import { LocationFields } from '@/components/shared'
 
 const req = <span className="text-rose-500"> *</span>
 
@@ -30,15 +31,22 @@ export default function AddComplaintPage() {
     subject: '',
     description: '',
     priority: 'medium',
-    location: '',
     reporterName: '',
     reporterPhone: '',
     reporterEmail: '',
+    province_id: null as number | null,
+    district_id: null as number | null,
+    palika_id: null as number | null,
+    ward_id: null as number | null,
   })
 
   const set = (k: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
       setForm((prev) => ({ ...prev, [k]: e.target.value }))
+
+  const handleLocationChange = (vals: { province_id: number | null; district_id: number | null; palika_id: number | null; ward_id: number | null }) => {
+    setForm((prev) => ({ ...prev, ...vals }))
+  }
 
   const handleReset = () => {
     setForm({
@@ -49,10 +57,13 @@ export default function AddComplaintPage() {
       subject: '',
       description: '',
       priority: 'medium',
-      location: '',
       reporterName: '',
       reporterPhone: '',
       reporterEmail: '',
+      province_id: null,
+      district_id: null,
+      palika_id: null,
+      ward_id: null,
     })
   }
 
@@ -62,6 +73,25 @@ export default function AddComplaintPage() {
       alert('Please complete all required fields before submitting.')
       return
     }
+
+    const payload = {
+      consumer_id: form.consumerId,
+      consumer_name: form.consumerName,
+      consumer_phone: form.consumerPhone,
+      category: form.category,
+      subject: form.subject,
+      description: form.description,
+      priority: form.priority,
+      reporter_name: form.reporterName,
+      reporter_phone: form.reporterPhone,
+      reporter_email: form.reporterEmail,
+      province_id: form.province_id,
+      district_id: form.district_id,
+      palika_id: form.palika_id,
+      ward_id: form.ward_id,
+    }
+
+    console.log('Submitting complaint:', payload)
 
     setShowSuccess(true)
     setTimeout(() => navigate('/complaints'), 1400)
@@ -95,9 +125,19 @@ export default function AddComplaintPage() {
               <label className={formLbl}>Consumer Phone</label>
               <input name="consumerPhone" value={form.consumerPhone} onChange={set('consumerPhone')} placeholder="Auto-filled from selection" className={formInpDisabled} disabled />
             </div>
-            <div>
-              <label className={formLbl}>Complaint Location</label>
-              <input name="location" value={form.location} onChange={set('location')} placeholder="Enter complaint location (address/area)" className={formInp} />
+          </div>
+        </FormSection>
+
+        <FormSection eyebrow="Complaint Location" title="Location details" accent="blue">
+          <div className={formGrid}>
+            <div className="md:col-span-2">
+              <LocationFields
+                provinceId={form.province_id}
+                districtId={form.district_id}
+                palikaId={form.palika_id}
+                wardId={form.ward_id}
+                onChange={handleLocationChange}
+              />
             </div>
           </div>
         </FormSection>

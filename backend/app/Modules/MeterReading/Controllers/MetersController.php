@@ -38,6 +38,22 @@ class MetersController extends Controller
             $query->whereHas('consumer', fn($q) => $q->where('ward_number', $ward));
         }
 
+        if ($request->filled('province_id')) {
+            $query->where('province_id', $request->province_id);
+        }
+
+        if ($request->filled('district_id')) {
+            $query->where('district_id', $request->district_id);
+        }
+
+        if ($request->filled('palika_id')) {
+            $query->where('palika_id', $request->palika_id);
+        }
+
+        if ($request->filled('ward_no')) {
+            $query->where('ward_no', $request->ward_no);
+        }
+
         $meters = $query->orderBy('created_at', 'desc')
             ->paginate($request->per_page ?? 15);
 
@@ -61,6 +77,11 @@ class MetersController extends Controller
             'installation_date' => 'nullable|date',
             'status' => 'sometimes|string|in:active,inactive,under_maintenance',
             'location_description' => 'nullable|string|max:255',
+            'province_id' => 'nullable|exists:provinces,id',
+            'district_id' => 'nullable|exists:districts,id',
+            'palika_id' => 'nullable|exists:palikas,id',
+            'ward_no' => 'nullable|integer|min:1|max:99',
+            'ward_id' => 'nullable|exists:wards,id',
         ]);
 
         if (!isset($validated['current_reading'])) {
@@ -83,6 +104,11 @@ class MetersController extends Controller
             'installation_date' => 'nullable|date',
             'status' => 'sometimes|string|in:active,inactive,under_maintenance',
             'location_description' => 'nullable|string|max:255',
+            'province_id' => 'nullable|exists:provinces,id',
+            'district_id' => 'nullable|exists:districts,id',
+            'palika_id' => 'nullable|exists:palikas,id',
+            'ward_no' => 'nullable|integer|min:1|max:99',
+            'ward_id' => 'nullable|exists:wards,id',
         ]);
 
         $meter->update($validated);

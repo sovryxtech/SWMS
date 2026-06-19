@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Package, DollarSign, MapPin, ClipboardList } from 'lucide-react'
 import api from '@/services/api'
 import { endpoints } from '@/services/endpoints'
+import { LocationFields } from '@/components/shared'
 import {
   FormActions,
   FormPageLayout,
@@ -45,6 +46,10 @@ export default function AddInventoryPage() {
     purchase_date: new Date().toISOString().split('T')[0],
     stock_location: '',
     remarks: '',
+    province_id: null as number | null,
+    district_id: null as number | null,
+    palika_id: null as number | null,
+    ward_id: null as number | null,
   })
 
   const [totalCost, setTotalCost] = useState(0)
@@ -60,6 +65,15 @@ export default function AddInventoryPage() {
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
       setForm((prev) => ({ ...prev, [k]: e.target.value }))
 
+  const handleLocationChange = (vals: {
+    province_id: number | null
+    district_id: number | null
+    palika_id: number | null
+    ward_id: number | null
+  }) => {
+    setForm((prev) => ({ ...prev, ...vals }))
+  }
+
   const handleReset = () => {
     setForm({
       item_code: '',
@@ -73,6 +87,10 @@ export default function AddInventoryPage() {
       purchase_date: new Date().toISOString().split('T')[0],
       stock_location: '',
       remarks: '',
+      province_id: null,
+      district_id: null,
+      palika_id: null,
+      ward_id: null,
     })
   }
 
@@ -111,6 +129,10 @@ export default function AddInventoryPage() {
       supplier: form.supplier.trim() || undefined,
       purchase_date: form.purchase_date,
       stock_location: form.stock_location.trim() || undefined,
+      province_id: form.province_id,
+      district_id: form.district_id,
+      palika_id: form.palika_id,
+      ward_id: form.ward_id,
       remarks: form.remarks.trim() || undefined,
       description: form.remarks.trim() || undefined, // fallback
     }
@@ -312,7 +334,7 @@ export default function AddInventoryPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className={formLbl}>Supplier Name</label>
                 <input
@@ -334,17 +356,21 @@ export default function AddInventoryPage() {
                   className={formInp}
                 />
               </div>
+            </div>
 
-              <div>
-                <label className={formLbl}>Stock Location</label>
-                <input
-                  name="stock_location"
-                  value={form.stock_location}
-                  onChange={set('stock_location')}
-                  placeholder="e.g. Shelf A-4, Rack B"
-                  className={formInp}
-                />
-              </div>
+            <div className="mt-4">
+              <h4 className="text-sm font-semibold text-slate-700 mb-3">Store Location</h4>
+              <LocationFields
+                provinceId={form.province_id}
+                districtId={form.district_id}
+                palikaId={form.palika_id}
+                wardId={form.ward_id}
+                onChange={handleLocationChange}
+                provinceLabel="Store Province"
+                districtLabel="Store District"
+                palikaLabel="Store Palika"
+                wardLabel="Store Ward"
+              />
             </div>
           </div>
 

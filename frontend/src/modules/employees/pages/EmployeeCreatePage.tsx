@@ -11,6 +11,9 @@ import {
   formInp,
   formLbl,
 } from '@/components/admin'
+import { LocationFields } from '@/components/shared'
+import { fetchWards } from '@/modules/locations/services/locationService'
+import type { Ward } from '@/types/location'
 
 const req = <span className="text-rose-500"> *</span>
 
@@ -127,6 +130,11 @@ export default function EmployeeCreatePage() {
     designation: '',
     department: '',
     address: '',
+    province_id: null as number | null,
+    district_id: null as number | null,
+    palika_id: null as number | null,
+    ward_id: null as number | null,
+    work_ward_id: null as number | null,
     date_of_joining: new Date().toISOString().split('T')[0],
     salary_grade: '',
     employment_status: 'Permanent',
@@ -137,6 +145,16 @@ export default function EmployeeCreatePage() {
   const [documents, setDocuments] = useState<FileItem[]>([])
   const [showSuccess, setShowSuccess] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [workWards, setWorkWards] = useState<Ward[]>([])
+
+  useEffect(() => {
+    if (form.palika_id) {
+      fetchWards(form.palika_id).then(setWorkWards)
+      setForm((prev) => ({ ...prev, work_ward_id: null }))
+    } else {
+      setTimeout(() => setWorkWards([]))
+    }
+  }, [form.palika_id])
 
   const steps = [
     { title: 'Personal Info', icon: UserPlus },
@@ -157,6 +175,10 @@ export default function EmployeeCreatePage() {
         return newErrors
       })
     }
+  }
+
+  const handleLocationChange = (vals: { province_id: number | null; district_id: number | null; palika_id: number | null; ward_id: number | null }) => {
+    setForm((prev) => ({ ...prev, ...vals }))
   }
 
   const validateStep = (step: number): boolean => {
@@ -220,6 +242,11 @@ export default function EmployeeCreatePage() {
       designation: '',
       department: '',
       address: '',
+      province_id: null,
+      district_id: null,
+      palika_id: null,
+      ward_id: null,
+      work_ward_id: null,
       date_of_joining: new Date().toISOString().split('T')[0],
       salary_grade: '',
       employment_status: 'Permanent',
@@ -254,6 +281,11 @@ export default function EmployeeCreatePage() {
       designation: form.designation,
       department: form.department,
       address: form.address.trim() || undefined,
+      province_id: form.province_id,
+      district_id: form.district_id,
+      palika_id: form.palika_id,
+      ward_id: form.ward_id,
+      work_ward_id: form.work_ward_id,
       date_of_joining: form.date_of_joining,
       salary_grade: form.salary_grade.trim() || undefined,
       employment_status: form.employment_status,
@@ -273,6 +305,11 @@ export default function EmployeeCreatePage() {
         phone: newEmployee.phone,
         role: newEmployee.role,
         password: form.password,
+        province_id: newEmployee.province_id,
+        district_id: newEmployee.district_id,
+        palika_id: newEmployee.palika_id,
+        ward_id: newEmployee.ward_id,
+        work_ward_id: newEmployee.work_ward_id,
       })
     } catch (apiError) {
       console.warn('API employee creation failed or offline, falling back to local sync:', apiError)
@@ -422,6 +459,17 @@ export default function EmployeeCreatePage() {
                     className={formInp}
                   />
                 </div>
+
+                <div className="md:col-span-2 border-t border-slate-200 pt-4 mt-2">
+                  <h4 className="text-md font-semibold text-slate-800 mb-3">Permanent Address</h4>
+                  <LocationFields
+                    provinceId={form.province_id}
+                    districtId={form.district_id}
+                    palikaId={form.palika_id}
+                    wardId={form.ward_id}
+                    onChange={handleLocationChange}
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -485,6 +533,28 @@ export default function EmployeeCreatePage() {
                     placeholder="e.g. Grade V / Rs. 38,000"
                     className={formInp}
                   />
+                </div>
+              </div>
+
+              <div className="border-t border-slate-200 pt-4">
+                <h4 className="text-md font-semibold text-slate-800 mb-3">Work Area</h4>
+                <div className="max-w-xs">
+                  <label className={formLbl}>Work Ward</label>
+                  <select
+                    value={form.work_ward_id ?? ''}
+                    onChange={(e) => {
+                      const val = e.target.value
+                      setForm((prev) => ({ ...prev, work_ward_id: val ? Number(val) : null }))
+                    }}
+                    className={formInp}
+                    style={{ cursor: 'pointer' }}
+                    disabled={!form.palika_id}
+                  >
+                    <option value="">Select work ward</option>
+                    {workWards.map((w) => (
+                      <option key={w.id} value={w.id}>{w.ward_number} - {w.name}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
             </div>

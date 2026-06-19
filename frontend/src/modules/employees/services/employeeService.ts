@@ -9,6 +9,10 @@ export interface EmployeeListParams {
   department?: string;
   role?: string;
   status?: string;
+  province_id?: number;
+  district_id?: number;
+  palika_id?: number;
+  ward_id?: number;
 }
 
 export interface PaginatedResponse<T> {

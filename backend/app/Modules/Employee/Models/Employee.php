@@ -2,7 +2,11 @@
 
 namespace App\Modules\Employee\Models;
 
+use App\Modules\Location\Models\Province;
+use App\Modules\Location\Models\District;
+use App\Modules\Location\Models\Palika;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Employee extends Model
@@ -12,6 +16,7 @@ class Employee extends Model
     protected $fillable = [
         'employee_code', 'user_id', 'designation', 'department',
         'joining_date', 'salary', 'phone', 'address', 'is_active',
+        'province_id', 'district_id', 'palika_id', 'ward_no', 'ward_id', 'ward_name', 'work_ward_no',
     ];
 
     protected function casts(): array
@@ -25,6 +30,21 @@ class Employee extends Model
     public function user()
     {
         return $this->belongsTo(\App\Models\User::class);
+    }
+
+    public function province(): BelongsTo
+    {
+        return $this->belongsTo(Province::class);
+    }
+
+    public function district(): BelongsTo
+    {
+        return $this->belongsTo(District::class);
+    }
+
+    public function palika(): BelongsTo
+    {
+        return $this->belongsTo(Palika::class);
     }
 
     public function scopeActive($query)

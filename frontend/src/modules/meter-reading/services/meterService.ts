@@ -9,7 +9,10 @@ export interface MeterListParams {
   status?: string;
   meter_type?: string;
   year?: string;
-  area?: string;
+  province_id?: number;
+  district_id?: number;
+  palika_id?: number;
+  ward_id?: number;
 }
 
 export interface PaginatedMeters {

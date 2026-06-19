@@ -11,7 +11,7 @@ import {
   Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
-import { DataTable, NewBadge, StatCard } from '@/components/shared'
+import { DataTable, LocationFilter, NewBadge, StatCard } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
 import { usePageData } from '@/hooks/usePageData'
 import { fetchMeters, deleteMeter } from '../services/meterService'
@@ -65,7 +65,7 @@ interface FilterState {
   search: string
   status: string
   type: string
-  area: string
+  location: { province_id: number | null; district_id: number | null; palika_id: number | null; ward_id: number | null }
   year: string
   page: number
 }
@@ -74,7 +74,7 @@ type FilterAction =
   | { type: 'SET_SEARCH'; payload: string }
   | { type: 'SET_STATUS'; payload: string }
   | { type: 'SET_TYPE'; payload: string }
-  | { type: 'SET_AREA'; payload: string }
+  | { type: 'SET_LOCATION'; payload: FilterState['location'] }
   | { type: 'SET_YEAR'; payload: string }
   | { type: 'SET_PAGE'; payload: number }
   | { type: 'RESET' }
@@ -83,7 +83,7 @@ const initialFilter: FilterState = {
   search: '',
   status: 'All Status',
   type: 'All Type',
-  area: 'All Area / Zone',
+  location: { province_id: null, district_id: null, palika_id: null, ward_id: null },
   year: 'All Installation Year',
   page: 1,
 }
@@ -93,7 +93,7 @@ function filterReducer(state: FilterState, action: FilterAction): FilterState {
     case 'SET_SEARCH': return { ...state, search: action.payload, page: 1 }
     case 'SET_STATUS': return { ...state, status: action.payload, page: 1 }
     case 'SET_TYPE':   return { ...state, type: action.payload, page: 1 }
-    case 'SET_AREA':   return { ...state, area: action.payload, page: 1 }
+    case 'SET_LOCATION': return { ...state, location: action.payload, page: 1 }
     case 'SET_YEAR':   return { ...state, year: action.payload, page: 1 }
     case 'SET_PAGE':   return { ...state, page: action.payload }
     case 'RESET':      return { ...initialFilter }
@@ -104,22 +104,26 @@ function filterReducer(state: FilterState, action: FilterAction): FilterState {
 export default function MetersPage() {
   const navigate = useNavigate()
   const [filter, dispatch] = useReducer(filterReducer, initialFilter)
-  const { search, status, type, area, year, page } = filter
+  const { search, status, type, location, year, page } = filter
+  const { province_id, district_id, palika_id, ward_id } = location
 
-  const cacheKey = `meters:${search}:${status}:${type}:${area}:${year}:${page}`
+  const cacheKey = `meters:${search}:${status}:${type}:${province_id}:${district_id}:${palika_id}:${ward_id}:${year}:${page}`
 
   const fetcher = useCallback(async () => {
     const params: MeterListParams = { page, per_page: 15 }
     if (search) params.search = search
     if (status !== 'All Status') params.status = status.toLowerCase().replace(/\s+/g, '_')
     if (type !== 'All Type') params.meter_type = type
-    if (area !== 'All Area / Zone') params.area = area
+    if (province_id) params.province_id = province_id
+    if (district_id) params.district_id = district_id
+    if (palika_id) params.palika_id = palika_id
+    if (ward_id) params.ward_id = ward_id
     if (year !== 'All Installation Year') params.year = year
 
     const res = await fetchMeters(params)
     const rows = (res.data || []).map(meterToRow)
     return { rows, total: res.total, from: res.from, to: res.to, pages: res.last_page }
-  }, [page, search, status, type, area, year])
+  }, [page, search, status, type, province_id, district_id, palika_id, ward_id, year])
 
   const { data, loading } = usePageData<PageData>(cacheKey, fetcher)
 
@@ -178,7 +182,7 @@ export default function MetersPage() {
           <SearchBox value={search} onChange={(v) => dispatch({ type: 'SET_SEARCH', payload: v })} placeholder="Search by meter ID, serial number or consumer..." />
           <FilterSelect value={status} onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v })} options={['All Status', 'Active', 'Inactive', 'Under Maintenance']} />
           <FilterSelect value={type} onChange={(v) => dispatch({ type: 'SET_TYPE', payload: v })} options={['All Type', 'Water Meter 15mm', 'Water Meter 20mm', 'Water Meter 25mm']} />
-          <FilterSelect value={area} onChange={(v) => dispatch({ type: 'SET_AREA', payload: v })} options={['All Area / Zone', 'Ward No. 1', 'Ward No. 2', 'Ward No. 3', 'Ward No. 4', 'Ward No. 5', 'Ward No. 6', 'Ward No. 7', 'Ward No. 8']} />
+          <LocationFilter value={location} onChange={(v) => dispatch({ type: 'SET_LOCATION', payload: v })} />
           <FilterSelect value={year} onChange={(v) => dispatch({ type: 'SET_YEAR', payload: v })} options={['All Installation Year', '2021', '2022', '2023', '2024']} />
           <Button variant="secondary" size="sm" onClick={resetFilters}>
             <RefreshCw className="h-4 w-4" /> Reset

@@ -3,6 +3,9 @@
 namespace App\Modules\Complaint\Models;
 
 use App\Modules\Consumer\Models\Consumer;
+use App\Modules\Location\Models\Province;
+use App\Modules\Location\Models\District;
+use App\Modules\Location\Models\Palika;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -15,6 +18,7 @@ class Complaint extends Model
         'ticket_number', 'consumer_id', 'subject', 'description',
         'category', 'priority', 'status', 'assigned_to', 'assigned_at',
         'resolved_at', 'resolution_notes', 'created_by',
+        'province_id', 'district_id', 'palika_id', 'ward_no', 'ward_id', 'ward_name',
     ];
 
     protected function casts(): array
@@ -38,6 +42,21 @@ class Complaint extends Model
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(\App\Models\User::class, 'created_by');
+    }
+
+    public function province(): BelongsTo
+    {
+        return $this->belongsTo(Province::class);
+    }
+
+    public function district(): BelongsTo
+    {
+        return $this->belongsTo(District::class);
+    }
+
+    public function palika(): BelongsTo
+    {
+        return $this->belongsTo(Palika::class);
     }
 
     public function scopePending($query)

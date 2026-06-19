@@ -2,7 +2,11 @@
 
 namespace App\Modules\Inventory\Models;
 
+use App\Modules\Location\Models\Province;
+use App\Modules\Location\Models\District;
+use App\Modules\Location\Models\Palika;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class InventoryItem extends Model
@@ -12,7 +16,23 @@ class InventoryItem extends Model
     protected $fillable = [
         'item_code', 'name', 'category', 'unit', 'quantity',
         'min_quantity', 'unit_price', 'supplier', 'description',
+        'province_id', 'district_id', 'palika_id', 'ward_no', 'ward_id', 'ward_name',
     ];
+
+    public function province(): BelongsTo
+    {
+        return $this->belongsTo(Province::class);
+    }
+
+    public function district(): BelongsTo
+    {
+        return $this->belongsTo(District::class);
+    }
+
+    public function palika(): BelongsTo
+    {
+        return $this->belongsTo(Palika::class);
+    }
 
     public function scopeLowStock($query)
     {

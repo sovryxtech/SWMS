@@ -11,6 +11,7 @@ import {
   formInp,
   formLbl,
 } from '@/components/admin'
+import { LocationFields } from '@/components/shared'
 import { createMeter } from '../services/meterService'
 import { searchConsumers } from '@/modules/consumers/services/consumerService'
 import type { Consumer, Meter } from '@/types'
@@ -33,6 +34,10 @@ export default function MeterAddPage() {
     installation_date: '',
     status: 'active',
     location_description: '',
+    province_id: null as number | null,
+    district_id: null as number | null,
+    palika_id: null as number | null,
+    ward_id: null as number | null,
   })
 
   useEffect(() => {
@@ -67,6 +72,15 @@ export default function MeterAddPage() {
     setConsumerResults([])
   }
 
+  const handleLocationChange = (vals: {
+    province_id: number | null
+    district_id: number | null
+    palika_id: number | null
+    ward_id: number | null
+  }) => {
+    setForm((prev) => ({ ...prev, ...vals }))
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.meter_number || !form.consumer_id) {
@@ -84,6 +98,10 @@ export default function MeterAddPage() {
         installation_date: form.installation_date || null,
         status: form.status,
         location_description: form.location_description || null,
+        province_id: form.province_id,
+        district_id: form.district_id,
+        palika_id: form.palika_id,
+        ward_id: form.ward_id,
       }
       if (form.current_reading) {
         payload.current_reading = Number(form.current_reading)
@@ -190,6 +208,24 @@ export default function MeterAddPage() {
                 onChange={setField('location_description')}
                 placeholder="e.g. Behind the main building, near the gate"
                 className={formInp}
+              />
+            </div>
+          </div>
+        </FormSection>
+
+        <FormSection eyebrow="Meter Location" title="Meter location" accent="amber">
+          <div className={formGrid}>
+            <div className="md:col-span-2">
+              <LocationFields
+                provinceId={form.province_id}
+                districtId={form.district_id}
+                palikaId={form.palika_id}
+                wardId={form.ward_id}
+                onChange={handleLocationChange}
+                provinceLabel="Meter Province"
+                districtLabel="Meter District"
+                palikaLabel="Meter Palika"
+                wardLabel="Meter Ward No."
               />
             </div>
           </div>

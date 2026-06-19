@@ -10,7 +10,7 @@ import {
   Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
-import { Avatar, DataTable, NewBadge, StatCard } from '@/components/shared'
+import { Avatar, DataTable, LocationFilter, NewBadge, StatCard } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
 import { fetchConsumers, fetchConsumerStats, deleteConsumer } from '../services/consumerService'
 import { usePageData, clearPageCache } from '@/hooks/usePageData'
@@ -20,6 +20,7 @@ interface FilterState {
   search: string
   status: string
   type: string
+  location: { province_id: number | null; district_id: number | null; palika_id: number | null; ward_id: number | null }
   page: number
 }
 
@@ -27,16 +28,20 @@ type FilterAction =
   | { type: 'SET_SEARCH'; payload: string }
   | { type: 'SET_STATUS'; payload: string }
   | { type: 'SET_TYPE'; payload: string }
+  | { type: 'SET_LOCATION'; payload: { province_id: number | null; district_id: number | null; palika_id: number | null; ward_id: number | null } }
   | { type: 'SET_PAGE'; payload: number }
   | { type: 'RESET' }
+
+const INITIAL_LOCATION = { province_id: null, district_id: null, palika_id: null, ward_id: null }
 
 function filterReducer(state: FilterState, action: FilterAction): FilterState {
   switch (action.type) {
     case 'SET_SEARCH': return { ...state, search: action.payload, page: 1 }
     case 'SET_STATUS': return { ...state, status: action.payload, page: 1 }
     case 'SET_TYPE':   return { ...state, type: action.payload, page: 1 }
+    case 'SET_LOCATION': return { ...state, location: action.payload, page: 1 }
     case 'SET_PAGE':   return { ...state, page: action.payload }
-    case 'RESET':      return { search: '', status: '', type: '', page: 1 }
+    case 'RESET':      return { search: '', status: '', type: '', location: INITIAL_LOCATION, page: 1 }
     default:           return state
   }
 }
@@ -49,14 +54,14 @@ interface PageData {
 
 export default function ConsumersPage() {
   const navigate = useNavigate()
-  const [filter, dispatch] = useReducer(filterReducer, { search: '', status: '', type: '', page: 1 })
-  const { search, status, type, page } = filter
+  const [filter, dispatch] = useReducer(filterReducer, { search: '', status: '', type: '', location: INITIAL_LOCATION, page: 1 })
+  const { search, status, type, location, page } = filter
   const [deleting, setDeleting] = useState<number | null>(null)
 
-  const cacheKey = `consumers_${search}_${status}_${type}_${page}`
+  const cacheKey = `consumers_${search}_${status}_${type}_${location.province_id}_${location.district_id}_${location.palika_id}_${location.ward_id}_${page}`
   const fetcher = useCallback(async () => {
     const [cRes, sRes] = await Promise.all([
-      fetchConsumers({ page, per_page: 10, search: search || undefined, connection_status: status || undefined, connection_type: type || undefined }),
+      fetchConsumers({ page, per_page: 10, search: search || undefined, connection_status: status || undefined, connection_type: type || undefined, province_id: location.province_id ?? undefined, district_id: location.district_id ?? undefined, palika_id: location.palika_id ?? undefined, ward_id: location.ward_id ?? undefined }),
       page === 1 ? fetchConsumerStats() : Promise.resolve(null),
     ])
     return {
@@ -64,7 +69,7 @@ export default function ConsumersPage() {
       pagination: { total: cRes.total, last_page: cRes.last_page, from: cRes.from, to: cRes.to },
       stats: sRes ?? { total: 0, active: 0, inactive: 0, new_this_month: 0 },
     }
-  }, [page, search, status, type])
+  }, [page, search, status, type, location])
 
   const { data, loading, refresh } = usePageData<PageData>(cacheKey, fetcher)
 
@@ -159,6 +164,10 @@ export default function ConsumersPage() {
             <option value="industrial">Industrial</option>
             <option value="institutional">Institutional</option>
           </select>
+          <LocationFilter
+            value={location}
+            onChange={(v) => dispatch({ type: 'SET_LOCATION', payload: v })}
+          />
           <Button variant="secondary" size="sm" onClick={() => dispatch({ type: 'RESET' })}>
             <RefreshCw className="h-4 w-4" /> Reset
           </Button>

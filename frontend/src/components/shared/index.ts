@@ -9,3 +9,5 @@ export * from "./UnifiedBillDocument";
 export * from "./ReceiptPrinter";
 export * from "./Avatar";
 export * from "./NewBadge";
+export { default as LocationFields } from "../location/LocationFields";
+export { default as LocationFilter } from "../location/LocationFilter";

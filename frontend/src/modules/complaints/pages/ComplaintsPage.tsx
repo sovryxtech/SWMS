@@ -11,8 +11,7 @@ import {
   Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
-import { DataTable, StatCard } from '@/components/shared'
-import { StatusBadge } from '@/components/shared'
+import { DataTable, StatCard, StatusBadge, LocationFilter } from '@/components/shared'
 import { usePageData, clearPageCache } from '@/hooks/usePageData'
 import { fetchComplaints, fetchComplaintStats, deleteComplaint } from '../services/complaintService'
 import type { Complaint } from '@/types'
@@ -44,7 +43,7 @@ export default function ComplaintsPage() {
   const [status, setStatus] = useState('All Status')
   const [priority, setPriority] = useState('All Priority')
   const [category, setCategory] = useState('All Category')
-  const [area, setArea] = useState('All Area')
+  const [location, setLocation] = useState({ province_id: null as number | null, district_id: null as number | null, palika_id: null as number | null, ward_id: null as number | null })
   const [page, setPage] = useState(1)
 
   const buildParams = () => {
@@ -53,10 +52,10 @@ export default function ComplaintsPage() {
     if (status !== 'All Status') params.status = status.toLowerCase().replace(/\s+/g, '_')
     if (priority !== 'All Priority') params.priority = priority
     if (category !== 'All Category') params.category = category
-    if (area !== 'All Area') {
-      const ward = area.replace('Ward No. ', '')
-      params.ward_number = ward
-    }
+    if (location.province_id) params.province_id = location.province_id
+    if (location.district_id) params.district_id = location.district_id
+    if (location.palika_id) params.palika_id = location.palika_id
+    if (location.ward_id) params.ward_id = location.ward_id
     return params
   }
 
@@ -90,14 +89,13 @@ export default function ComplaintsPage() {
   const onStatusChange = (v: string) => { setStatus(v); setPage(1) }
   const onPriorityChange = (v: string) => { setPriority(v); setPage(1) }
   const onCategoryChange = (v: string) => { setCategory(v); setPage(1) }
-  const onAreaChange = (v: string) => { setArea(v); setPage(1) }
 
   const resetFilters = () => {
     setSearch('')
     setStatus('All Status')
     setPriority('All Priority')
     setCategory('All Category')
-    setArea('All Area')
+    setLocation({ province_id: null, district_id: null, palika_id: null, ward_id: null })
     setPage(1)
   }
 
@@ -164,7 +162,7 @@ export default function ComplaintsPage() {
           <FilterSelect value={status} onChange={onStatusChange} options={['All Status', 'Open', 'Assigned', 'In Progress', 'Resolved']} />
           <FilterSelect value={priority} onChange={onPriorityChange} options={['All Priority', 'High', 'Medium', 'Low']} />
           <FilterSelect value={category} onChange={onCategoryChange} options={['All Category', 'Supply', 'Meter', 'Billing', 'Leakage', 'Connection']} />
-          <FilterSelect value={area} onChange={onAreaChange} options={['All Area', 'Ward No. 1', 'Ward No. 2', 'Ward No. 3', 'Ward No. 4', 'Ward No. 5', 'Ward No. 6', 'Ward No. 7', 'Ward No. 8']} />
+          <LocationFilter value={location} onChange={(v) => { setLocation(v); setPage(1) }} />
           <Button variant="secondary" size="sm" onClick={resetFilters}>
             <RefreshCw className="h-4 w-4" /> Reset
           </Button>

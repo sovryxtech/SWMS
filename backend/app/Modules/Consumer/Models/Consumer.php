@@ -5,9 +5,14 @@ namespace App\Modules\Consumer\Models;
 use App\Modules\Billing\Models\Bill;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Complaint\Models\Complaint;
+use App\Modules\Location\Models\Province;
+use App\Modules\Location\Models\District;
+use App\Modules\Location\Models\Palika;
+use App\Modules\Location\Models\Ward;
 use App\Modules\MeterReading\Models\Meter;
 use App\Modules\MeterReading\Models\MeterReading;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
@@ -21,6 +26,7 @@ class Consumer extends Model
         'address', 'ward_number', 'municipality', 'district', 'province',
         'connection_type', 'connection_status', 'connection_date',
         'latitude', 'longitude', 'profile_photo_path', 'created_by',
+        'province_id', 'district_id', 'palika_id', 'ward_no', 'ward_id', 'ward_name', 'area_name',
     ];
 
     protected $appends = ['profile_photo'];
@@ -28,7 +34,7 @@ class Consumer extends Model
     public function getProfilePhotoAttribute(): ?string
     {
         return $this->profile_photo_path
-            ? asset('storage/' . $this->profile_photo_path)
+            ? '/storage/' . $this->profile_photo_path
             : null;
     }
 
@@ -39,6 +45,26 @@ class Consumer extends Model
                 $consumer->consumer_code = 'CNS-' . strtoupper(Str::random(8));
             }
         });
+    }
+
+    public function province(): BelongsTo
+    {
+        return $this->belongsTo(Province::class);
+    }
+
+    public function district(): BelongsTo
+    {
+        return $this->belongsTo(District::class);
+    }
+
+    public function palika(): BelongsTo
+    {
+        return $this->belongsTo(Palika::class);
+    }
+
+    public function ward(): BelongsTo
+    {
+        return $this->belongsTo(Ward::class);
     }
 
     public function meters(): HasMany
@@ -64,6 +90,11 @@ class Consumer extends Model
     public function complaints(): HasMany
     {
         return $this->hasMany(Complaint::class);
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(ConsumerDocument::class);
     }
 
     public function scopeActive($query)

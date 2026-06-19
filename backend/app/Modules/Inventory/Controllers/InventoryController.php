@@ -21,6 +21,22 @@ class InventoryController extends Controller
             $query->lowStock();
         }
 
+        if ($request->filled('province_id')) {
+            $query->where('province_id', $request->province_id);
+        }
+
+        if ($request->filled('district_id')) {
+            $query->where('district_id', $request->district_id);
+        }
+
+        if ($request->filled('palika_id')) {
+            $query->where('palika_id', $request->palika_id);
+        }
+
+        if ($request->filled('ward_no')) {
+            $query->where('ward_no', $request->ward_no);
+        }
+
         $items = $query->orderBy('created_at', 'desc')->paginate($request->per_page ?? 15);
 
         return $this->paginatedSuccess($items);
@@ -37,6 +53,11 @@ class InventoryController extends Controller
             'unit_price' => 'nullable|numeric|min:0',
             'supplier' => 'nullable|string|max:200',
             'description' => 'nullable|string',
+            'province_id' => 'nullable|exists:provinces,id',
+            'district_id' => 'nullable|exists:districts,id',
+            'palika_id' => 'nullable|exists:palikas,id',
+            'ward_no' => 'nullable|integer|min:1|max:99',
+            'ward_id' => 'nullable|exists:wards,id',
         ]);
 
         $validated['item_code'] = 'INV-' . strtoupper(Str::random(8));
@@ -56,6 +77,11 @@ class InventoryController extends Controller
             'min_quantity' => 'nullable|integer|min:0',
             'unit_price' => 'nullable|numeric|min:0',
             'supplier' => 'nullable|string|max:200',
+            'province_id' => 'nullable|exists:provinces,id',
+            'district_id' => 'nullable|exists:districts,id',
+            'palika_id' => 'nullable|exists:palikas,id',
+            'ward_no' => 'nullable|integer|min:1|max:99',
+            'ward_id' => 'nullable|exists:wards,id',
         ]);
 
         $inventoryItem->update($validated);

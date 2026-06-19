@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AlertTriangle, Download, Package, Plus, RefreshCw, TrendingDown, Upload, Warehouse } from 'lucide-react'
 import {
@@ -12,7 +12,7 @@ import {
   Toolbar,
 } from '@/components/admin'
 import { Button, Dropdown } from '@/components/ui'
-import { DataTable, StatCard, Copyright } from '@/components/shared'
+import { DataTable, StatCard, Copyright, LocationFilter } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
 import { usePageData } from '@/hooks/usePageData'
 import api from '@/services/api'
@@ -35,6 +35,10 @@ interface InventoryItem {
   supplier?: string
   purchase_date?: string
   stock_location?: string
+  province_id?: number | null
+  district_id?: number | null
+  palika_id?: number | null
+  ward_id?: number | null
   remarks?: string
   description?: string
   last_updated?: string
@@ -75,12 +79,25 @@ export default function InventoryPage() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All Category')
   const [status, setStatus] = useState('All Status')
+  const [location, setLocation] = useState({ province_id: null as number | null, district_id: null as number | null, palika_id: null as number | null, ward_id: null as number | null })
+  const locationRef = useRef(location)
+  useEffect(() => { locationRef.current = location }, [location])
 
-  const { data: inventory, loading: loadingInv } = usePageData<InventoryItem[]>(
+  const buildLocationParams = () => {
+    const l = locationRef.current
+    const params: Record<string, string | number> = {}
+    if (l.province_id) params.province_id = l.province_id
+    if (l.district_id) params.district_id = l.district_id
+    if (l.palika_id) params.palika_id = l.palika_id
+    if (l.ward_id) params.ward_id = l.ward_id
+    return params
+  }
+
+  const { data: inventory, loading: loadingInv, refresh: refreshInventory } = usePageData<InventoryItem[]>(
     'inventory',
     async () => {
       try {
-        const { data: res } = await api.get<{ data: InventoryItem[] }>(endpoints.inventory.list)
+        const { data: res } = await api.get<{ data: InventoryItem[] }>(endpoints.inventory.list, { params: buildLocationParams() })
         return res.data ?? []
       } catch (err) {
         console.error(err)
@@ -89,11 +106,11 @@ export default function InventoryPage() {
     },
   )
 
-  const { data: assets, loading: loadingAssets } = usePageData<AssetRow[]>(
+  const { data: assets, loading: loadingAssets, refresh: refreshAssets } = usePageData<AssetRow[]>(
     'assets',
     async () => {
       try {
-        const { data: res } = await api.get<{ data: AssetRow[] }>(endpoints.inventory.assets)
+        const { data: res } = await api.get<{ data: AssetRow[] }>(endpoints.inventory.assets, { params: buildLocationParams() })
         return res.data ?? []
       } catch (err) {
         console.error(err)
@@ -101,6 +118,12 @@ export default function InventoryPage() {
       }
     },
   )
+
+  useEffect(() => {
+    refreshInventory()
+    refreshAssets()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location])
 
   // Load custom added items from localStorage for local persistence
   const [localItems] = useState<InventoryItem[]>(() => {
@@ -133,8 +156,13 @@ export default function InventoryPage() {
 
     const matchesCategory = category === 'All Category' || item.category === category
     const matchesStatus = status === 'All Status' || itemStatus === status.toLowerCase().replace(/\s+/g, '_')
+    const matchesLocation =
+      (!location.province_id || item.province_id === location.province_id) &&
+      (!location.district_id || item.district_id === location.district_id) &&
+      (!location.palika_id || item.palika_id === location.palika_id) &&
+      (!location.ward_id || item.ward_id === location.ward_id)
 
-    return matchesSearch && matchesCategory && matchesStatus
+    return matchesSearch && matchesCategory && matchesStatus && matchesLocation
   })
 
   const filteredAssets = assetRows.filter((asset) => {
@@ -149,6 +177,7 @@ export default function InventoryPage() {
     setSearch('')
     setCategory('All Category')
     setStatus('All Status')
+    setLocation({ province_id: null, district_id: null, palika_id: null, ward_id: null })
   }
 
   // Calculate dynamic KPIs from the merged inventory register
@@ -223,6 +252,7 @@ export default function InventoryPage() {
             options={tab === 'inventory' ? ['All Category', 'Pipe', 'Valve', 'Meter', 'Fitting', 'Consumable', 'Equipment', 'Tools', 'Office Supplies'] : ['All Category', 'Field Tool', 'Workshop', 'Device']}
           />
           <FilterSelect value={status} onChange={setStatus} options={tab === 'inventory' ? ['All Status', 'Available', 'Low Stock', 'Out Of Stock'] : ['All Status', 'Available', 'Low Stock', 'Issued']} />
+          <LocationFilter value={location} onChange={setLocation} />
           <Button variant="secondary" size="sm" onClick={resetFilters}>
             <RefreshCw className="h-4 w-4" /> Reset
           </Button>

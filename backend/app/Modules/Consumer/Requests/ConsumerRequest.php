@@ -29,6 +29,12 @@ class ConsumerRequest extends FormRequest
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
             'profile_photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
+            'province_id' => 'nullable|exists:provinces,id',
+            'district_id' => 'nullable|exists:districts,id',
+            'palika_id' => 'nullable|exists:palikas,id',
+            'ward_no' => 'nullable|integer|min:1|max:99',
+            'ward_id' => 'nullable|exists:wards,id',
+            'area_name' => 'nullable|string|max:100',
         ];
 
         if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {

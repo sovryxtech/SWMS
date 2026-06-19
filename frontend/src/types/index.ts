@@ -26,6 +26,16 @@ export interface Consumer {
   latitude: number | null
   longitude: number | null
   profile_photo: string | null
+  province_id: number | null
+  district_id: number | null
+  palika_id: number | null
+  ward_no: number | null
+  ward_id: number | null
+  ward_name: string | null
+  area_name: string | null
+  province_name?: string
+  district_name?: string
+  palika_name?: string
   meters?: Meter[]
   bills_count?: number
   total_billed?: number
@@ -45,6 +55,12 @@ export interface Meter {
   last_reading_date: string | null
   location_description: string | null
   status: string
+  province_id: number | null
+  district_id: number | null
+  palika_id: number | null
+  ward_no: number | null
+  ward_id: number | null
+  ward_name: string | null
   created_at: string
 }
 
@@ -128,26 +144,71 @@ export interface Complaint {
   assigned_at: string | null
   resolved_at: string | null
   resolution_notes: string | null
+  province_id: number | null
+  district_id: number | null
+  palika_id: number | null
+  ward_no: number | null
+  ward_id: number | null
+  ward_name: string | null
+  created_at: string
+}
+
+export interface Employee {
+  id: number
+  employee_code: string
+  user_id: number
+  user?: User
+  designation: string | null
+  department: string | null
+  joining_date: string | null
+  salary: number | null
+  phone: string | null
+  address: string | null
+  province_id: number | null
+  district_id: number | null
+  palika_id: number | null
+  ward_no: number | null
+  ward_id: number | null
+  ward_name: string | null
+  work_ward_no: number | null
+  is_active: boolean
+  created_at: string
+}
+
+export interface InventoryItem {
+  id: number
+  item_code: string
+  name: string
+  category: string
+  unit: string
+  quantity: number
+  min_quantity: number
+  unit_price: number
+  total_cost?: number
+  supplier: string | null
+  description: string | null
+  stock_location?: string | null
+  province_id: number | null
+  district_id: number | null
+  palika_id: number | null
+  ward_no: number | null
+  ward_id: number | null
+  ward_name: string | null
   created_at: string
 }
 
 export interface DashboardSummary {
-  // All-time structural counts
   total_consumers: number
   active_consumers: number
   total_users: number
   outstanding: number
   overdue_bills_count: number
-
-  // Period-scoped metrics
   total_bills: number
   total_collected: number
   pending_complaints: number
   new_consumers: number
   payments_count: number
   meter_readings_count: number
-
-  // Period metadata returned by backend
   period?: string
   date_from?: string
   date_to?: string
@@ -171,9 +232,20 @@ export interface ApiResponse<T> {
   data: T
 }
 
+export interface ConsumerDocument {
+  id: number
+  consumer_id: number
+  document_type: string
+  file_path: string
+  original_name: string
+  url: string
+  created_at: string
+}
+
 export interface ConsumerDetail extends Consumer {
   payments?: Payment[]
   complaints?: Complaint[]
+  documents?: ConsumerDocument[]
   consumption_summary?: { month: string; consumption: number }[]
   bills?: Bill[]
 }

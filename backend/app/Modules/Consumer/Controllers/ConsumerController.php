@@ -12,7 +12,8 @@ class ConsumerController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Consumer::withCount('bills', 'meters')
+        $query = Consumer::with(['province', 'district', 'palika'])
+            ->withCount('bills', 'meters')
             ->withBillsSummary();
 
         if ($request->filled('search')) {
@@ -31,6 +32,22 @@ class ConsumerController extends Controller
             $query->where('connection_status', $request->connection_status);
         }
 
+        if ($request->filled('province_id')) {
+            $query->where('province_id', $request->province_id);
+        }
+
+        if ($request->filled('district_id')) {
+            $query->where('district_id', $request->district_id);
+        }
+
+        if ($request->filled('palika_id')) {
+            $query->where('palika_id', $request->palika_id);
+        }
+
+        if ($request->filled('ward_no')) {
+            $query->where('ward_no', $request->ward_no);
+        }
+
         // Filter by payment status: paid = has no unpaid bills, due = has unpaid bills
         if ($request->filled('payment_status')) {
             if ($request->payment_status === 'paid') {
@@ -46,6 +63,22 @@ class ConsumerController extends Controller
         return $this->paginatedSuccess($consumers);
     }
 
+    private function handleDocuments(Consumer $consumer, ConsumerRequest $request): void
+    {
+        if ($request->hasFile('documents')) {
+            $types = $request->input('document_types', []);
+            foreach ($request->file('documents') as $i => $file) {
+                $type = $types[$i] ?? 'other';
+                $path = $file->store('consumer-documents', 'public');
+                $consumer->documents()->create([
+                    'document_type' => $type,
+                    'file_path' => $path,
+                    'original_name' => $file->getClientOriginalName(),
+                ]);
+            }
+        }
+    }
+
     public function store(ConsumerRequest $request)
     {
         $data = $request->validated();
@@ -57,6 +90,8 @@ class ConsumerController extends Controller
             'created_by' => $request->user()->id,
         ]);
 
+        $this->handleDocuments($consumer, $request);
+
         return $this->success(
             new ConsumerResource($consumer),
             'Consumer created successfully',
@@ -67,7 +102,9 @@ class ConsumerController extends Controller
     public function show(Consumer $consumer)
     {
         $consumer->load([
+            'province', 'district', 'palika',
             'meters',
+            'documents',
             'bills' => function ($q) {
                 $q->latest()->limit(12);
             },
@@ -93,6 +130,7 @@ class ConsumerController extends Controller
         $data['payments']    = $consumer->payments;
         $data['complaints']  = $consumer->complaints;
         $data['bills']       = $consumer->bills;
+        $data['documents']   = $consumer->documents;
         $data['consumption_summary'] = $consumption;
 
         return $this->success($data);
@@ -105,6 +143,8 @@ class ConsumerController extends Controller
             $data['profile_photo_path'] = $request->file('profile_photo')->store('profile-photos', 'public');
         }
         $consumer->update($data);
+
+        $this->handleDocuments($consumer, $request);
 
         return $this->success(
             new ConsumerResource($consumer),

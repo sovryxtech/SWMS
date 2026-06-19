@@ -9,8 +9,7 @@ import {
   SearchBox, SectionHeader, TableFooter, Toolbar,
 } from '@/components/admin'
 import { Button } from '@/components/ui'
-import { DataTable, StatCard } from '@/components/shared'
-import { StatusBadge } from '@/components/shared'
+import { DataTable, LocationFilter, StatCard, StatusBadge } from '@/components/shared'
 import { usePageData } from '@/hooks/usePageData'
 import { fetchBills } from '../services/billingService'
 import type { Bill } from '@/types'
@@ -99,17 +98,25 @@ export default function BillingPage() {
   const [cycle, setCycle] = useState('All Cycles')
   const [status, setStatus] = useState('All Status')
   const [payment, setPayment] = useState('All')
-  const [area, setArea] = useState('All Area')
+  const [location, setLocation] = useState<{ province_id: number|null; district_id: number|null; palika_id: number|null; ward_id: number|null }>({
+    province_id: null,
+    district_id: null,
+    palika_id: null,
+    ward_id: null,
+  })
   const [page, setPage] = useState(1)
 
-  const cacheKey = `bills:${search}:${cycle}:${status}:${payment}:${area}:${page}`
+  const cacheKey = `bills:${search}:${cycle}:${status}:${payment}:${JSON.stringify(location)}:${page}`
 
   const { data, loading, refresh } = usePageData<BillingPageData>(cacheKey, async () => {
     const params: Record<string, unknown> = { page, per_page: PER_PAGE }
     if (search) params.search = search
     if (status !== 'All Status') params.status = status.toLowerCase()
     if (payment !== 'All') params.payment_status = payment.toLowerCase()
-    if (area !== 'All Area') params.ward = area
+    if (location.province_id) params.province_id = location.province_id
+    if (location.district_id) params.district_id = location.district_id
+    if (location.palika_id) params.palika_id = location.palika_id
+    if (location.ward_id) params.ward_id = location.ward_id
     if (cycle !== 'All Cycles') params.billing_cycle = cycle
 
     const res = await fetchBills(params as BillListParams)
@@ -128,14 +135,14 @@ export default function BillingPage() {
   const setCycleAndReset = (val: string) => { setCycle(val); setPage(1) }
   const setStatusAndReset = (val: string) => { setStatus(val); setPage(1) }
   const setPaymentAndReset = (val: string) => { setPayment(val); setPage(1) }
-  const setAreaAndReset = (val: string) => { setArea(val); setPage(1) }
+  const setLocationAndReset = (val: typeof location) => { setLocation(val); setPage(1) }
 
   const resetFilters = () => {
     setSearch('')
     setCycle('All Cycles')
     setStatus('All Status')
     setPayment('All')
-    setArea('All Area')
+    setLocation({ province_id: null, district_id: null, palika_id: null, ward_id: null })
     setPage(1)
   }
 
@@ -183,7 +190,7 @@ export default function BillingPage() {
           <FilterSelect label="Billing Cycle"  value={cycle}   onChange={setCycleAndReset}   options={['All Cycles', 'May 2024', 'Apr 2024', 'Mar 2024']} />
           <FilterSelect label="Bill Status"    value={status}  onChange={setStatusAndReset}  options={['All Status', 'Generated', 'Pending']} />
           <FilterSelect label="Payment Status" value={payment} onChange={setPaymentAndReset} options={['All', 'Paid', 'Partial', 'Pending', 'Overdue']} />
-          <FilterSelect label="Area / Zone"    value={area}    onChange={setAreaAndReset}    options={['All Area', 'Ward No. 1', 'Ward No. 2', 'Ward No. 3', 'Ward No. 4', 'Ward No. 5', 'Ward No. 6', 'Ward No. 7', 'Ward No. 8', 'Ward No. 9']} />
+          <LocationFilter value={location} onChange={setLocationAndReset} />
           <Button variant="secondary" size="sm" onClick={resetFilters}>
             <RefreshCw className="h-4 w-4" /> Reset
           </Button>
