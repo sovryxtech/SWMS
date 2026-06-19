@@ -1,695 +1,749 @@
-/**
- * SWMS Landing Page - Wireframe with project assets
- *
- * This component is a visual/layout-focused landing page that uses real
- * project assets (logo, hero image, payment logos) and the project's
- * service/payment lists. Content is displayed in a wireframe style
- * (placeholder blocks + real logos and labels) to preserve the visual
- * design focus.
- *
- * Notes:
- * - Placeholder geometry, spacing and layout remain the priority.
- * - No personal or sensitive data added.
- */
-
-import React from "react";
 import { Link } from "react-router-dom";
 import {
-  Phone,
-  Mail,
-  Clock,
-  Receipt,
-  CreditCard,
-  UserPlus,
-  FileText,
-  MessageSquare,
-  Download,
-  BarChart3,
-  Settings,
-  Gauge,
   AlertTriangle,
-  DollarSign,
-  Users,
-  Droplets,
-  MapPin,
+  BarChart3,
   CheckCircle2,
+  ChevronDown,
+  CircleGauge,
+  Clock3,
+  CreditCard,
+  Download,
+  Droplet,
+  FileCheck2,
+  FileText,
+  Home,
+  Info,
+  Landmark,
+  LockKeyhole,
+  Mail,
+  Map,
+  MapPin,
+  MessageCircle,
+  Phone,
+  ReceiptText,
+  ShieldCheck,
+  Timer,
+  UserCheck,
+  UserPlus,
+  Users,
+  Wrench,
 } from "lucide-react";
 
-// Project assets
-import swmsLogoIcon from "@/assets/swms-logo-icon.png";
-import heroImg from "@/assets/hero.png";
 import esewaLogo from "@/assets/esewa-logo.png";
-import khaltiLogo from "@/assets/khalti-logo.png";
 import fonepayLogo from "@/assets/fonepay-logo.png";
+import khaltiLogo from "@/assets/khalti-logo.png";
+import swmsLogoIcon from "@/assets/swms-logo-icon.png";
 
-// Quick access services (from project)
-const quickAccessServices = [
-  { icon: Receipt, label: "Check Bill Details", href: "#" },
-  { icon: CreditCard, label: "Payment History", href: "#" },
-  { icon: UserPlus, label: "New Connection Application", href: "#" },
-  { icon: FileText, label: "Application Status", href: "#" },
-  { icon: MessageSquare, label: "Submit Complaint", href: "#" },
-  { icon: Download, label: "Download Forms", href: "#" },
-  { icon: BarChart3, label: "View Statistics", href: "#" },
-  { icon: Settings, label: "Service Requests", href: "#" },
+const shell = "mx-auto max-w-[1224px]";
+
+const navItems = [
+  "Home",
+  "About Us",
+  "Services",
+  "Consumer Information",
+  "Notices & News",
+  "Reports & Statistics",
+  "Downloads",
+  "Complaints & Feedback",
+  "Contact",
 ];
 
-// Services (from project)
-const services = [
-  { title: "Handle Complaint", icon: FileText },
-  { title: "New Connection (Domestic / Commercial)", icon: UserPlus },
-  { title: "Meter Reading Information", icon: Gauge },
-  { title: "Bill Information", icon: Receipt },
-  { title: "Payment Information", icon: CreditCard },
-  { title: "Revenue Collection", icon: DollarSign },
-  { title: "Report Leakage", icon: AlertTriangle },
-  { title: "Application Status", icon: FileText },
+const contactItems: Array<{
+  label: string;
+  value: string;
+  icon: typeof Phone;
+}> = [
+  { label: "Phone:", value: "01-1234567", icon: Phone },
+  { label: "Email:", value: "info@kwso.gov.np", icon: Mail },
+  { label: "Office Hours:", value: "10:00 AM - 5:00 PM", icon: Clock3 },
 ];
 
-// Notices (kept short; from project sample)
+const quickServices = [
+  { label: "Check\nBill Details", icon: FileText },
+  { label: "Payment\nHistory", icon: CreditCard },
+  { label: "New Connection\nApplication", icon: UserPlus },
+  { label: "Application\nStatus", icon: FileCheck2 },
+  { label: "Submit\nComplaint", icon: MessageCircle },
+  { label: "Download\nForms", icon: Download },
+  { label: "View\nStatistics", icon: BarChart3 },
+  { label: "Service\nRequests", icon: Wrench },
+];
+
 const notices = [
   {
+    type: "NOTICE",
+    color: "bg-red-600",
+    title: "Water supply may be interrupted due to maintenance work.",
     date: "2026-06-18",
-    type: "INFO",
-    title: "Planned maintenance notice",
-    color: "blue",
   },
   {
-    date: "2026-06-16",
     type: "INFO",
-    title: "Service update available",
-    color: "blue",
+    color: "bg-blue-600",
+    title: "New online payment options are now available.",
+    date: "2026-06-15",
   },
   {
-    date: "2026-06-06",
+    type: "NEWS",
+    color: "bg-emerald-700",
+    title: "Our mobile app is now available on Google Play and App Store.",
+    date: "2026-06-10",
+  },
+  {
     type: "INFO",
-    title: "Meter reading schedule",
-    color: "green",
+    color: "bg-blue-600",
+    title: "Regular meter reading will be conducted from June 20.",
+    date: "2026-06-05",
+  },
+  {
+    type: "NOTICE",
+    color: "bg-red-600",
+    title: "Public awareness program on water conservation.",
+    date: "2026-06-01",
   },
 ];
+
+const services = [
+  ["Submit Complaint", UserPlus],
+  ["New Connection (Domestic / Commercial)", UserPlus],
+  ["Meter Reading Information", CircleGauge],
+  ["Billing Information", ReceiptText],
+  ["Payment Information", CreditCard],
+  ["Revenue Collection", Landmark],
+  ["Report Leakage", FileText],
+  ["Application Status", FileCheck2],
+] as const;
 
 const stats = [
-  {
-    value: "12,458",
-    label: "Total Consumers",
-    subLabel: "(This Month)",
-    icon: Users,
-    color: "text-blue-600",
-  },
-  {
-    value: "10,982",
-    label: "Active Water Connections",
-    icon: Droplets,
-    color: "text-cyan-600",
-  },
-  {
-    value: "Rs. 48,75,230",
-    label: "Revenue Generated",
-    subLabel: "(This Month)",
-    icon: DollarSign,
-    color: "text-emerald-600",
-  },
-  {
-    value: "325",
-    label: "Total Officers",
-    icon: Users,
-    color: "text-purple-600",
-  },
-  {
-    value: "52",
-    label: "Service Areas",
-    icon: MapPin,
-    color: "text-orange-600",
-  },
-  {
-    value: "1,245",
-    label: "Resolved Complaints",
-    icon: CheckCircle2,
-    color: "text-green-600",
-  },
+  ["12,458", "Total Consumers", Users],
+  ["10,982", "Active Connections", Wrench],
+  ["Rs. 48,75,230", "Revenue Collection\n(This Month)", CircleGauge],
+  ["325", "Field Officers", UserCheck],
+  ["52", "Service Areas", MapPin],
+  ["1,245", "Resolved Complaints", ShieldCheck],
+] as const;
+
+const benefits = [
+  "Online Payment",
+  "24/7 Service Access",
+  "Accurate Billing",
+  "Transparent Information",
+  "Digital Meter Reading",
+  "Efficient Management",
+  "Save Water",
+  "Environment Friendly",
 ];
 
-// Payment partners (use local assets where available)
-const paymentPartners = [
+const trustItems = [
+  ["Clean & Safe Water", "For Healthy Life", Droplet],
+  ["24/7", "Service Access", Clock3],
+  ["Transparent", "Billing System", ShieldCheck],
+  ["Regular", "Water Supply", Timer],
+  ["Leakage Control", "For Water Conservation", Wrench],
+] as const;
+
+const paymentOptions = [
   {
     name: "eSewa",
     logo: esewaLogo,
-    accent: "bg-green-600",
+    color: "bg-[#159342]",
+    ring: "text-[#159342]",
+    button: "Pay with eSewa",
+    note: "* eSewa service charge may apply",
     features: [
       "Pay Water Bills Online",
       "View Payment History",
       "Secure & Reliable",
-      "Instant Confirmation",
+      "Available 24/7",
     ],
   },
   {
     name: "Khalti",
     logo: khaltiLogo,
-    accent: "bg-purple-600",
+    color: "bg-[#551b8c]",
+    ring: "text-[#551b8c]",
+    button: "Pay with Khalti",
+    note: "* Khalti service charge may apply",
     features: [
-      "QR & Link Payments",
-      "Instant Confirmation",
-      "Payment Receipts",
-      "Mobile Friendly",
+      "Pay Water Bills via Khalti",
+      "QR Scan & Pay",
+      "Instant Payment Confirmation",
+      "Secure & Easy to Use",
     ],
   },
   {
     name: "Fonepay",
     logo: fonepayLogo,
-    accent: "bg-red-600",
+    color: "bg-[#e50012]",
+    ring: "text-[#e50012]",
+    button: "Pay with Fonepay",
+    note: "* Applicable bank charges may apply",
     features: [
+      "Pay Water Bills via Fonepay",
       "Multiple Payment Options",
-      "Secure & Instant",
-      "Network-wide Availability",
+      "Secure & Instant Payment",
+      "Wide Network Support",
     ],
   },
   {
     name: "Connect IPS",
-    logo: null, // logo not present in assets, will render placeholder text
-    accent: "bg-blue-900",
+    logo: null,
+    color: "bg-[#0046ad]",
+    ring: "text-[#0046ad]",
+    button: "Pay with Connect IPS",
+    note: "* Bank charges may apply",
     features: [
-      "Bank to Biller Transfer",
-      "Real-Time Processing",
-      "Secure Transactions",
+      "Pay Water Bills via Connect IPS",
+      "Direct Bank Transfer",
+      "Secure & Reliable",
+      "Real-time Payment",
     ],
   },
 ];
 
+const footerGroups = [
+  {
+    title: "Important Links",
+    links: [
+      "Consumer Portal",
+      "Meter Reading Info",
+      "Bill Payment",
+      "Tariff Rates",
+      "Service Areas",
+      "Application Status",
+    ],
+  },
+  {
+    title: "Consumer Information",
+    links: [
+      "How to Pay Bills",
+      "New Connection Guide",
+      "Required Documents",
+      "Rights & Responsibilities",
+      "Water Conservation Tips",
+      "Frequently Asked Questions (FAQ)",
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      "Download Forms",
+      "Annual Reports",
+      "Publications",
+      "News & Updates",
+      "Tenders",
+      "Vacancy",
+    ],
+  },
+];
+
+function SectionHeader({
+  title,
+  action,
+}: {
+  title: string;
+  action?: string;
+}) {
+  return (
+    <div className="mb-3 flex items-center justify-between">
+      <h2 className="text-[22px] font-extrabold text-[#003f8c]">{title}</h2>
+      {action ? (
+        <a
+          href="#"
+          className="flex items-center gap-1 text-[12px] font-semibold text-[#003f8c]"
+        >
+          {action} <span className="text-[16px] leading-none">→</span>
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+function QrMark() {
+  return (
+    <div className="grid h-[76px] w-[76px] grid-cols-7 grid-rows-7 gap-[2px] border-4 border-white bg-white p-[3px] shadow-sm">
+      {Array.from({ length: 49 }).map((_, i) => {
+        const x = i % 7;
+        const y = Math.floor(i / 7);
+        const finder =
+          (x < 2 && y < 2) || (x > 4 && y < 2) || (x < 2 && y > 4);
+        const noise = [3, 5, 10, 17, 19, 24, 26, 30, 34, 37, 40, 45].includes(
+          i,
+        );
+        return (
+          <span
+            key={i}
+            className={`${finder || noise ? "bg-black" : "bg-white"}`}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white">
-      {/* Utility Header */}
-      <div className="h-10 bg-[#00235c] text-white text-xs flex items-center justify-between px-8">
-        <div className="flex items-center gap-6">
-          <a href="#" className="hover:text-blue-300">
-            Latest Notices
-          </a>
-          <span className="text-blue-500">|</span>
-          <a href="#" className="hover:text-blue-300">
-            Sitemap
-          </a>
-          <span className="text-blue-500">|</span>
-          <a href="#" className="hover:text-blue-300">
-            FAQ
-          </a>
-        </div>
-        <div className="flex items-center gap-4">
-          <span className="font-semibold">English</span>
-          <span className="text-blue-500">|</span>
-          <a href="#" className="hover:text-blue-300">
-            नेपाली
-          </a>
-          <span className="text-blue-500">|</span>
-          <button className="hover:text-blue-300">A−</button>
-          <button className="hover:text-blue-300 mx-1">A</button>
-          <button className="hover:text-blue-300">A+</button>
+    <main className="min-h-screen bg-[#eaf4fd] text-[#061a38]">
+      <div className="bg-[#003f8c] text-white">
+        <div className={`${shell} flex h-10 items-center justify-end gap-4 text-[13px]`}>
+          {["Latest Notices", "Sitemap", "FAQ", "Contact", "Employee Email"].map(
+            (item) => (
+              <a
+                key={item}
+                href="#"
+                className="border-r border-white/45 pr-4 last:border-r-0"
+              >
+                {item}
+              </a>
+            ),
+          )}
+          <span className="ml-28">English</span>
+          <span className="text-white/60">|</span>
+          <span>Nepali</span>
+          <span className="text-white/60">|</span>
+          <span>A-</span>
+          <span>A</span>
+          <span>A+</span>
+          <Clock3 className="h-4 w-4" />
         </div>
       </div>
 
-      {/* Organization Header */}
-      <header className="h-28 bg-white border-b border-slate-200 flex items-center">
-        <div className="w-full max-w-7xl mx-auto px-8 flex items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <img
-              src={swmsLogoIcon}
-              alt="Logo"
-              className="h-16 w-16 object-contain"
-            />
+      <header className="bg-white">
+        <div className={`${shell} flex h-[160px] items-center justify-between gap-8`}>
+          <div className="flex items-center gap-8">
+            <div className="flex w-[76px] shrink-0 flex-col items-center">
+              <img
+                src={swmsLogoIcon}
+                alt="KVWSL"
+                className="h-[78px] w-[66px] object-contain"
+              />
+              <span className="-mt-1 text-[16px] font-extrabold text-[#003f8c]">
+                SWMS
+              </span>
+            </div>
             <div>
-              <h1 className="text-xl font-bold text-blue-900 leading-tight">
-                Kathmandu Valley
+              <h1 className="max-w-[430px] text-[32px] font-extrabold leading-[1.05] text-[#003f8c]">
+                
+                <br />
+                Soveryx Tech Pvt. Ltd.
               </h1>
-              <h2 className="text-2xl font-extrabold text-blue-700 leading-tight">
-                Water Supply Limited
-              </h2>
-              <p className="text-xs text-slate-600 mt-1">
+              <p className="mt-1 text-[15px] font-semibold text-[#003f8c]">
                 Smart Water Management System (SWMS)
               </p>
-              <p className="text-xs text-blue-600 font-medium italic">
+              <p className="mt-1 text-[16px] font-bold italic text-[#0a67ad]">
                 Clean Water, Healthy Life
               </p>
             </div>
           </div>
 
-          <div className="hidden lg:flex items-center gap-8">
-            <div className="flex items-center gap-2 text-sm">
-              <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center">
-                <Phone className="h-5 w-5 text-blue-600" />
+          <div className="hidden flex-1 items-center justify-end divide-x divide-slate-300 lg:flex">
+            {contactItems.map(({ label, value, icon: Icon }) => (
+              <div
+                key={label}
+                className="flex min-w-[210px] items-center gap-4 px-7 first:pl-0 last:pr-0"
+              >
+                <Icon className="h-8 w-8 text-[#003f8c]" />
+                <div className="text-[14px] leading-tight">
+                  <p className="font-extrabold text-[#003f8c]">{label}</p>
+                  <p className="mt-1 font-semibold text-black">{value}</p>
+                </div>
               </div>
-              <div>
-                <div className="h-3 bg-slate-200 rounded w-20"></div>
-                <div className="h-3 bg-slate-100 rounded w-24 mt-1"></div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 text-sm">
-              <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center">
-                <Mail className="h-5 w-5 text-blue-600" />
-              </div>
-              <div>
-                <div className="h-3 bg-slate-200 rounded w-20"></div>
-                <div className="h-3 bg-slate-100 rounded w-24 mt-1"></div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 text-sm">
-              <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center">
-                <Clock className="h-5 w-5 text-blue-600" />
-              </div>
-              <div>
-                <div className="h-3 bg-slate-200 rounded w-20"></div>
-                <div className="h-3 bg-slate-100 rounded w-24 mt-1"></div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </header>
 
-      {/* Primary Navigation */}
-      <nav className="h-16 bg-blue-700 flex items-center shadow-md">
-        <div className="w-full max-w-7xl mx-auto px-8 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <div className="px-4 py-2 bg-[#00337c] text-white rounded">
-              Home
-            </div>
-            <div className="px-4 py-2 text-white">About</div>
-            <div className="px-4 py-2 text-white">Services</div>
-            <div className="px-4 py-2 text-white">Notices</div>
-            <div className="px-4 py-2 text-white">Reports</div>
+      <nav className="bg-[#003f8c] shadow-[0_3px_9px_rgba(0,0,0,0.18)]">
+        <div className={`${shell} flex h-12 items-center`}>
+          <div className="flex min-w-0 flex-1 items-center overflow-hidden">
+            {navItems.map((item, index) => (
+              <a
+                key={item}
+                href="#"
+                className={`flex h-12 shrink-0 items-center gap-2 border-r border-white/25 px-4 text-[13px] font-bold text-white ${
+                  index === 0 ? "bg-[#0053b4]" : ""
+                }`}
+              >
+                {index === 0 ? <Home className="h-5 w-5 fill-white" /> : null}
+                {item}
+              </a>
+            ))}
           </div>
           <Link
             to="/consumer/login"
-            className="bg-red-600 text-white px-4 py-2 rounded font-bold"
+            className="ml-2 flex h-9 w-[118px] items-center justify-center gap-2 rounded bg-[#e32724] text-[13px] font-bold text-white shadow"
           >
+            <LockKeyhole className="h-5 w-5" />
             Login
+            <ChevronDown className="h-4 w-4" />
           </Link>
         </div>
       </nav>
 
-      {/* Alert Strip */}
-      <div className="h-12 bg-red-50 border-l-4 border-red-500 flex items-center">
-        <div className="w-full max-w-7xl mx-auto px-8 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-8 h-6 bg-red-600 rounded flex-shrink-0"></div>
-            <div className="flex-1">
-              <div className="h-2 bg-red-200 rounded w-96"></div>
+      <section className="border-b border-red-200 bg-[#fff4f1]">
+        <div className={`${shell} flex h-12 items-center gap-5 text-[13px]`}>
+          <AlertTriangle className="h-6 w-6 text-[#e32724]" />
+          <span className="rounded bg-[#e32724] px-3 py-2 font-extrabold text-white">
+            Important Notice
+          </span>
+          <span className="font-bold">Date: June 18, 2026</span>
+          <span className="text-slate-500">|</span>
+          <span className="flex-1">
+            Water supply may be interrupted between 10:00 AM and 4:00 PM due to
+            maintenance work.
+          </span>
+          <a href="#" className="font-extrabold text-[#003f8c]">
+            View All Notices <span className="text-lg">→</span>
+          </a>
+        </div>
+      </section>
+
+      <section className="relative h-[320px] overflow-hidden bg-white">
+        <div className="absolute inset-0 bg-[linear-gradient(102deg,#ffffff_0%,#ffffff_43%,rgba(255,255,255,0.86)_61%,rgba(255,255,255,0.2)_100%)]" />
+        <div className="absolute left-[33%] top-[-130px] h-[520px] w-[900px] rotate-[-12deg] rounded-[50%] border-[5px] border-slate-200/70" />
+        <div className="absolute left-[42%] top-[-85px] h-[460px] w-[820px] rotate-[-12deg] rounded-[50%] border-[5px] border-slate-200/70" />
+        <div className="absolute right-[6%] top-[120px] h-[260px] w-[620px] rotate-[28deg] border-t-[6px] border-[#7f45d8]/70" />
+        <div className="relative mx-auto h-full max-w-[1224px]">
+          <div className="flex h-full max-w-[620px] flex-col justify-center pb-3">
+            <p className="text-[24px] font-extrabold leading-none text-[#003f8c]">
+              Welcome to
+            </p>
+            <h2 className="mt-3 text-[43px] font-black leading-[1.08] text-[#003f8c]">
+              Smart Water
+              <br />
+              Management System (SWMS)
+            </h2>
+            <p className="mt-2 max-w-[535px] text-[17px] font-bold leading-[1.48] text-[#092f65]">
+              Integrated digital platform for water supply management, billing,
+              meter reading, revenue collection, and consumer services.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-4">
+              <Link
+                to="/consumer/login"
+                className="flex h-12 items-center gap-2 rounded bg-[#0057bd] px-5 text-[14px] font-extrabold text-white shadow"
+              >
+                <FileText className="h-5 w-5" />
+                Consumer Portal
+              </Link>
+              <a
+                href="/consumer/login"
+                className="flex h-12 items-center gap-2 rounded bg-[#07863d] px-6 text-[14px] font-extrabold text-white shadow"
+              >
+                <ReceiptText className="h-5 w-5" />
+                Pay Water Bill
+              </a>
+              <Link
+                to="/consumer/register"
+                className="flex h-12 items-center gap-2 rounded border border-[#003f8c] bg-white px-6 text-[14px] font-extrabold text-[#003f8c] shadow-sm"
+              >
+                <UserPlus className="h-5 w-5" />
+                Apply for New Connection
+              </Link>
             </div>
           </div>
-          <div className="h-2 bg-red-300 rounded w-20 flex-shrink-0"></div>
+        </div>
+      </section>
+
+      <div className={`${shell}`}>
+        <section className="rounded-md border border-slate-300 bg-white p-5 shadow-[0_2px_10px_rgba(0,54,129,0.15)]">
+          <SectionHeader title="Quick Access Services" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+            {quickServices.map(({ label, icon: Icon }) => (
+              <a
+                key={label}
+                href="#"
+                className="flex h-[145px] flex-col items-center justify-center rounded-md border border-slate-200 bg-white p-3 text-center shadow-sm transition hover:border-[#003f8c] hover:bg-blue-50"
+              >
+                <Icon className="mb-3 h-[46px] w-[46px] text-[#003f8c]" />
+                <span className="whitespace-pre-line text-[16px] font-bold leading-tight text-[#061a38]">
+                  {label}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-3 grid gap-3 lg:grid-cols-[1.05fr_0.72fr_1fr]">
+          <div className="h-[365px] rounded-md border border-slate-300 bg-white p-4 shadow-sm">
+            <SectionHeader title="Notices & News" action="View All Notices" />
+            <div className="space-y-3">
+              {notices.map((notice) => (
+                <div
+                  key={`${notice.type}-${notice.date}`}
+                  className="grid grid-cols-[58px_1fr_88px] items-start gap-3 text-[12px]"
+                >
+                  <span
+                    className={`rounded px-2 py-1 text-center text-[11px] font-extrabold text-white ${notice.color}`}
+                  >
+                    {notice.type}
+                  </span>
+                  <span className="leading-snug">{notice.title}</span>
+                  <span className="text-right text-slate-600">
+                    {notice.date}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="h-[365px] rounded-md border border-slate-300 bg-white p-4 shadow-sm">
+            <SectionHeader title="Services" action="View All Services" />
+            <div className="divide-y divide-slate-200">
+              {services.map(([label, Icon]) => (
+                <a
+                  key={label}
+                  href="#"
+                  className="flex items-center gap-3 py-[9px] text-[12px] font-bold"
+                >
+                  <Icon className="h-4 w-4 text-[#003f8c]" />
+                  {label}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="h-[365px] rounded-md border border-slate-300 bg-white p-4 shadow-sm">
+            <SectionHeader title="SWMS Statistics" action="View All Statistics" />
+            <div className="grid grid-cols-2 gap-3">
+              {stats.map(([value, label, Icon], index) => (
+                <div
+                  key={value}
+                  className="flex h-[77px] items-center gap-4 rounded-md border border-slate-200 bg-white px-4 py-3"
+                >
+                  <Icon
+                    className={`h-9 w-9 ${
+                      index === 2 ? "text-[#058743]" : "text-[#003f8c]"
+                    }`}
+                  />
+                  <div>
+                    <p className="text-[22px] font-black leading-tight text-[#003f8c]">
+                      {value}
+                    </p>
+                    <p className="whitespace-pre-line text-[12px] font-semibold leading-tight">
+                      {label}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-3 grid gap-3 lg:grid-cols-[1fr_1fr]">
+          <div className="relative h-[240px] overflow-hidden rounded-md border border-slate-300 bg-[#f7fbff] p-5 shadow-sm">
+            <h2 className="mb-2 text-[22px] font-extrabold text-[#003f8c]">
+              Why SWMS?
+            </h2>
+            <div className="grid max-w-[390px] grid-cols-2 gap-x-8 gap-y-[18px]">
+              {benefits.map((benefit) => (
+                <div key={benefit} className="flex items-center gap-2">
+                  <CheckCircle2 className="h-5 w-5 fill-[#058743] text-white" />
+                  <span className="text-[13px] font-bold">{benefit}</span>
+                </div>
+              ))}
+            </div>
+            <div className="absolute bottom-0 right-6 hidden h-[190px] w-[255px] md:block">
+              <div className="absolute bottom-5 left-7 h-[145px] w-[74px] rounded-[18px] border-[7px] border-[#061a38] bg-white shadow-lg">
+                <div className="mx-auto mt-1 h-1.5 w-7 rounded-full bg-slate-400" />
+                <div className="m-2 grid grid-cols-3 gap-1">
+                  {Array.from({ length: 12 }).map((_, i) => (
+                    <span
+                      key={i}
+                      className="h-4 rounded bg-[#e8f3ff] last:col-span-3 last:h-9 last:rounded-full last:bg-[#0a67d0]"
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className="absolute bottom-4 right-7 h-[86px] w-[86px] rounded-full border-[10px] border-slate-400 bg-[radial-gradient(circle,#f6f1dc_0_45%,#9b8a65_46%_51%,#d8d2ba_52%)] shadow-xl" />
+              <div className="absolute inset-y-0 right-0 w-[120px] bg-[radial-gradient(circle_at_20%_30%,rgba(14,139,213,0.38)_0_3px,transparent_4px),radial-gradient(circle_at_70%_55%,rgba(14,139,213,0.45)_0_4px,transparent_5px)]" />
+            </div>
+          </div>
+
+          <div className="h-[240px] rounded-md border border-slate-300 bg-[#f7fbff] p-5 shadow-sm">
+            <SectionHeader title="Water Supply Service Areas" />
+            <div className="grid items-center gap-4 md:grid-cols-[1fr_180px]">
+              <div className="relative h-[150px]">
+                <div className="absolute left-1 top-8 h-20 w-40 rotate-[-8deg] rounded-[38%_62%_50%_44%] bg-[#6aa8fb] opacity-80" />
+                <div className="absolute left-24 top-4 h-28 w-48 rotate-[5deg] rounded-[45%_42%_55%_50%] bg-[#83c2f4] opacity-80" />
+                <div className="absolute left-[240px] top-0 h-32 w-48 rotate-[9deg] rounded-[46%_54%_35%_65%] bg-[#66c58b] opacity-85" />
+                <div className="absolute left-[120px] top-10 text-[15px] font-semibold">
+                  Kathmandu
+                </div>
+                <div className="absolute left-[150px] top-[105px] text-[15px] font-semibold">
+                  Lalitpur
+                </div>
+                <div className="absolute left-[315px] top-[62px] text-[15px] font-semibold">
+                  Bhaktapur
+                </div>
+              </div>
+              <div className="space-y-4 text-[13px]">
+                {[
+                  ["Kathmandu Area", "bg-[#0055b8]"],
+                  ["Lalitpur Area", "bg-[#3d91e4]"],
+                  ["Bhaktapur Area", "bg-[#5ab47d]"],
+                ].map(([label, color]) => (
+                  <div key={label} className="flex items-center gap-3">
+                    <span className={`h-4 w-4 rounded-full ${color}`} />
+                    {label}
+                  </div>
+                ))}
+                <button className="mt-4 flex h-[50px] items-center gap-3 rounded border border-[#003f8c] bg-white px-5 font-extrabold text-[#003f8c]">
+                  <Map className="h-6 w-6" />
+                  View All Areas
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-3 grid h-[64px] rounded-md border border-slate-300 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-5">
+          {trustItems.map(([title, subtitle, Icon]) => (
+            <div
+              key={title}
+              className="flex items-center justify-center gap-4 border-b border-r border-slate-200 px-4 last:border-r-0 sm:border-b-0"
+            >
+              <Icon className="h-8 w-8 text-[#003f8c]" />
+              <div>
+                <p className="text-[13px] font-extrabold text-[#003f8c]">
+                  {title}
+                </p>
+                <p className="text-[12px]">{subtitle}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+
+        <section className="mt-3 rounded-md border border-slate-300 bg-white p-4 shadow-sm">
+          <h2 className="text-[22px] font-extrabold text-[#003f8c]">
+            Online Payment Options
+          </h2>
+          <p className="mb-3 text-[13px]">
+            Pay your water bills securely through our partner platforms.
+          </p>
+          <div className="grid gap-4 lg:grid-cols-4">
+            {paymentOptions.map((option) => (
+              <article
+                key={option.name}
+                className="h-[224px] rounded-md border border-slate-300 bg-white p-4"
+              >
+                <div className="mb-5 flex h-[50px] items-center justify-center">
+                  {option.logo ? (
+                    <img
+                      src={option.logo}
+                      alt={option.name}
+                      className="max-h-[42px] max-w-[170px] object-contain"
+                    />
+                  ) : (
+                    <div className="font-serif text-[24px] italic text-[#0046ad]">
+                      connect<span className="font-bold">IPS</span>
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  {option.features.map((feature) => (
+                    <p
+                      key={feature}
+                      className="flex items-center gap-2 text-[12px] font-semibold"
+                    >
+                      <CheckCircle2 className={`h-4 w-4 ${option.ring}`} />
+                      {feature}
+                    </p>
+                  ))}
+                </div>
+                <button
+                  className={`mt-4 h-[25px] w-full rounded text-[12px] font-extrabold text-white ${option.color}`}
+                >
+                  {option.button}
+                </button>
+                <p className="mt-2 text-center text-[10px] text-slate-600">
+                  {option.note}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <div className="mt-2 flex h-[32px] items-center justify-center gap-3 bg-white text-[13px] font-extrabold text-[#003f8c]">
+          <Info className="h-5 w-5" />
+          For any queries, contact us at 01-1234567 or email info@kwso.gov.np.
+          We are here to help you!
         </div>
       </div>
 
-      {/* Hero Section */}
-      <section className="py-16 bg-gradient-to-b from-blue-50 via-white to-slate-50">
-        <div className="w-full max-w-7xl mx-auto px-8">
-          <div className="grid grid-cols-2 gap-12 items-center h-96">
-            <div className="space-y-6">
-              <div className="h-3 bg-blue-200 rounded w-24" />
-              <div className="space-y-2">
-                <div className="text-6xl font-extrabold text-[#00337c]">
-                  Smart Water
-                </div>
-                <div className="text-6xl font-extrabold text-[#00337c]">
-                  Management System
-                </div>
-              </div>
-              <p className="text-lg text-slate-700 leading-relaxed mb-6">
-                Integrated digital platform for water supply management,
-                billing, meter reading, revenue collection, and consumer
-                services.
-              </p>
-
-              <div className="flex flex-wrap gap-3 pt-4">
-                <Link
-                  to="/consumer/login"
-                  className="bg-[#003c8f] text-white px-6 py-3 rounded-md font-bold"
-                >
-                  Consumer Portal
-                </Link>
-                <button className="bg-emerald-600 text-white px-6 py-3 rounded-md font-bold">
-                  Pay Water Bill
-                </button>
-                <Link
-                  to="/consumer/register"
-                  className="border-2 border-[#003c8f] px-6 py-3 rounded-md font-bold text-[#003c8f]"
-                >
-                  Apply for New Connection
-                </Link>
-              </div>
-            </div>
-
-            <div className="relative h-96">
-              <div className="absolute inset-0 rounded-2xl overflow-hidden shadow-2xl border border-blue-200">
-                <img
-                  src={heroImg}
-                  alt="Hero"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Quick Services Panel */}
-      <section className="relative -mt-20 pb-16 z-10">
-        <div className="w-full max-w-7xl mx-auto px-8">
-          <div className="bg-white rounded-xl border border-slate-200 shadow-xl p-8">
-            <h3 className="text-center font-bold text-blue-900 mb-8">
-              Quick Access Services
+      <footer className="mt-0 bg-[#003f8c] text-white">
+        <div className={`${shell} grid gap-7 py-8 md:grid-cols-[1.25fr_1fr_1.35fr_1fr_1.55fr]`}>
+          <div>
+            <h3 className="mb-2 text-[16px] font-extrabold text-white">
+              About KVWSL
             </h3>
-
-            <div className="grid grid-cols-8 gap-4">
-              {quickAccessServices.map((s, i) => (
-                <a
-                  key={i}
-                  href={s.href}
-                  className="flex flex-col items-center gap-3 p-4 rounded-lg hover:bg-blue-50 transition text-center"
-                >
-                  <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mx-auto">
-                    <s.icon className="h-6 w-6 text-blue-600" />
-                  </div>
-                  <div className="text-xs font-medium text-slate-700">
-                    {s.label}
-                  </div>
-                </a>
-              ))}
-            </div>
+            <p className="text-[12px] leading-relaxed">
+              Kathmandu Valley Water Supply Limited is committed to providing
+              clean, safe and continuous water supply services to the people of
+              the Kathmandu Valley.
+            </p>
+            <p className="mt-1 text-[13px] font-bold">Visit: www.kvwsl.gov.np</p>
           </div>
-        </div>
-      </section>
-
-      {/* Information Dashboard */}
-      <section className="py-16 bg-slate-50">
-        <div className="w-full max-w-7xl mx-auto px-8">
-          <div className="grid grid-cols-3 gap-8 h-[500px]">
-            {/* Notices */}
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-md flex flex-col">
-              <div className="h-12 bg-blue-700" />
-              <div className="flex-1 overflow-auto">
-                {notices.map((n, idx) => (
-                  <div
-                    key={idx}
-                    className="px-6 py-4 border-b border-slate-100 hover:bg-blue-50"
+          {footerGroups.map((group) => (
+            <div key={group.title} className="border-l border-white/35 pl-5">
+              <h3 className="mb-2 text-[16px] font-extrabold text-white">
+                {group.title}
+              </h3>
+              <ul className="space-y-1 text-[12px]">
+                {group.links.map((link) => (
+                  <li key={link}>› {link}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div className="border-l border-white/35 pl-5">
+            <h3 className="mb-2 text-[16px] font-extrabold text-white">
+              Contact Us
+            </h3>
+            <div className="grid grid-cols-[18px_1fr] gap-x-2 gap-y-1 text-[12px]">
+              <MapPin className="h-4 w-4" />
+              <span>Kathmandu Valley Water Supply Limited</span>
+              <MapPin className="h-4 w-4" />
+              <span>Tripureshwor, Kathmandu, Nepal</span>
+              <Phone className="h-4 w-4" />
+              <span>Phone: 01-1234567</span>
+              <Mail className="h-4 w-4" />
+              <span>Email: info@kwso.gov.np</span>
+              <Info className="h-4 w-4" />
+              <span>Website: www.kwso.gov.np</span>
+            </div>
+            <div className="mt-3 flex items-end justify-between gap-4">
+              <div className="flex gap-3">
+                {["f", "t", "▶"].map((item) => (
+                  <span
+                    key={item}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-500 text-[17px] font-black"
                   >
-                    <div className="flex items-center gap-2 mb-2">
-                      <div
-                        className={`text-xs font-bold px-2.5 py-1 rounded ${n.color === "blue" ? "bg-blue-600 text-white" : "bg-green-600 text-white"}`}
-                      >
-                        {n.type}
-                      </div>
-                      <div className="text-xs text-slate-500">{n.date}</div>
-                    </div>
-                    <div className="text-sm text-slate-700">{n.title}</div>
-                  </div>
+                    {item}
+                  </span>
                 ))}
               </div>
-            </div>
-
-            {/* Services */}
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-md flex flex-col">
-              <div className="h-12 bg-blue-700" />
-              <div className="flex-1 overflow-auto">
-                {services.map((sv, i) => (
-                  <div
-                    key={i}
-                    className="px-6 py-4 border-b border-slate-100 hover:bg-blue-50 flex items-center gap-3"
-                  >
-                    <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center">
-                      <sv.icon className="h-5 w-5 text-blue-600" />
-                    </div>
-                    <div className="text-sm text-slate-700">{sv.title}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Statistics (2-column grid from project stats) */}
-            <div className="space-y-4">
-              {Array.from({ length: 3 }).map((_, rowIdx) => (
-                <div key={rowIdx} className="grid grid-cols-2 gap-4">
-                  {stats.slice(rowIdx * 2, rowIdx * 2 + 2).map((stat, sIdx) => (
-                    <div
-                      key={sIdx}
-                      className="bg-white rounded-lg border p-4 shadow-sm flex items-center gap-3"
-                    >
-                      <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center">
-                        <stat.icon className={`h-6 w-6 ${stat.color}`} />
-                      </div>
-                      <div>
-                        <p className="text-2xl font-extrabold">{stat.value}</p>
-                        <p className="text-sm text-slate-600">{stat.label}</p>
-                        {stat.subLabel && (
-                          <p className="text-xs text-slate-500">
-                            {stat.subLabel}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ))}
+              <QrMark />
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Feature + Coverage */}
-      <section className="py-16 bg-white">
-        <div className="w-full max-w-7xl mx-auto px-8">
-          <div className="grid grid-cols-2 gap-12">
-            <div className="space-y-8">
-              <div className="h-8 bg-blue-900 rounded w-32" />
-              <div className="grid grid-cols-2 gap-4 mb-8">
-                {Array.from({ length: 8 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center gap-3 bg-emerald-50 rounded-lg p-4 border border-emerald-200"
-                  >
-                    <div className="w-5 h-5 rounded-full bg-emerald-600" />
-                    <div className="h-3 bg-slate-400 rounded flex-1"></div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="space-y-4">
-                <div className="bg-gradient-to-br from-blue-100 to-cyan-100 rounded-lg h-48 flex items-center justify-center border border-blue-300">
-                  <div className="text-center text-slate-600 font-semibold">
-                    Mobile App Mockup
-                  </div>
-                </div>
-                <div className="bg-gradient-to-br from-green-100 to-cyan-100 rounded-lg h-32 flex items-center justify-center border border-green-300">
-                  <div className="text-center text-slate-600 font-semibold">
-                    Water Meter Illustration
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-8">
-              <div className="h-8 bg-blue-900 rounded w-48" />
-              <div className="bg-gradient-to-br from-blue-200 via-green-200 to-purple-200 rounded-xl h-64 flex items-center justify-center border-2 border-slate-300 relative overflow-hidden">
-                <div className="text-slate-600 font-semibold z-10">
-                  Service Area Map
-                </div>
-              </div>
-              <div className="grid grid-cols-3 gap-4">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="bg-white rounded-lg p-4 border-2 border-slate-300 shadow-sm"
-                  >
-                    <div className="w-4 h-4 rounded-full bg-slate-400 mb-2"></div>
-                    <div className="h-3 bg-slate-500 rounded mb-1"></div>
-                    <div className="h-2 bg-slate-300 rounded"></div>
-                  </div>
-                ))}
-              </div>
-              <div className="h-10 bg-blue-600 rounded w-32" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Trust Indicators */}
-      <section className="py-12 bg-gradient-to-b from-blue-50 to-white border-t border-slate-200">
-        <div className="w-full max-w-7xl mx-auto px-8">
-          <div className="grid grid-cols-5 gap-6">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={i}
-                className="bg-white rounded-lg p-6 text-center border border-slate-200 shadow-sm"
-              >
-                <div className="w-12 h-12 rounded-full bg-blue-600 mx-auto mb-3"></div>
-                <div className="h-3 bg-slate-400 rounded mb-1 w-3/4 mx-auto"></div>
-                <div className="h-2 bg-slate-300 rounded w-2/3 mx-auto"></div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Payment Partners */}
-      <section className="py-16 bg-slate-50">
-        <div className="w-full max-w-7xl mx-auto px-8">
-          <div className="text-center mb-12">
-            <div className="h-8 bg-blue-900 rounded w-48 mx-auto mb-2"></div>
-            <div className="h-3 bg-slate-400 rounded w-96 mx-auto"></div>
-          </div>
-
-          <div className="grid grid-cols-4 gap-6">
-            {paymentPartners.map((p, i) => (
-              <div
-                key={i}
-                className="bg-white rounded-xl overflow-hidden border-2 border-slate-200 shadow-md"
-              >
-                <div
-                  className={`h-16 bg-slate-100 flex items-center justify-center border-b-4 ${p.accent}`}
-                >
-                  {p.logo ? (
-                    <img
-                      src={p.logo}
-                      alt={p.name}
-                      className="h-10 object-contain"
-                    />
-                  ) : (
-                    <div className="text-slate-600 font-semibold">{p.name}</div>
-                  )}
-                </div>
-                <div className="p-6">
-                  <div className="space-y-3 mb-6">
-                    {p.features.map((f, idx) => (
-                      <div key={idx} className="flex items-start gap-2">
-                        <div
-                          className={`w-3 h-3 rounded-full ${p.accent} mt-1`}
-                        />
-                        <div className="text-sm text-slate-700">{f}</div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className={`h-10 rounded w-full ${p.accent}`} />
-                  <div className="h-2 bg-slate-200 rounded w-4/5 mx-auto mt-3"></div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-[#00235c] text-white">
-        <div className="w-full max-w-7xl mx-auto px-8 py-12">
-          <div className="grid grid-cols-5 gap-8 mb-8">
-            <div className="col-span-2 space-y-4">
-              <div className="flex items-center gap-3 mb-4">
-                <img
-                  src={swmsLogoIcon}
-                  alt="small logo"
-                  className="w-12 h-12 object-contain"
-                />
-                <div className="space-y-1">
-                  <div className="h-3 bg-blue-300 rounded w-32"></div>
-                  <div className="h-2 bg-blue-400 rounded w-24"></div>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="h-2 bg-blue-400/60 rounded w-full"></div>
-                <div className="h-2 bg-blue-400/60 rounded w-full"></div>
-                <div className="h-2 bg-blue-400/60 rounded w-4/5"></div>
-              </div>
-            </div>
-
-            <div>
-              <div className="h-3 bg-blue-300 rounded w-24 mb-4"></div>
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-2 bg-blue-400/60 rounded w-full mb-2"
-                />
-              ))}
-            </div>
-
-            <div>
-              <div className="h-3 bg-blue-300 rounded w-24 mb-4"></div>
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-2 bg-blue-400/60 rounded w-full mb-2"
-                />
-              ))}
-            </div>
-
-            <div className="space-y-3">
-              <div className="h-3 bg-blue-300 rounded w-24"></div>
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-2 bg-blue-400/60 rounded w-full mb-2"
-                />
-              ))}
-
-              <div className="space-y-2 pt-4">
-                <div className="h-8 bg-black/40 rounded flex items-center px-2 gap-2">
-                  <div className="w-4 h-4 bg-blue-300 rounded"></div>
-                  <div className="space-y-0.5 flex-1">
-                    <div className="h-1 bg-blue-200 rounded w-12"></div>
-                    <div className="h-1.5 bg-blue-300 rounded w-16"></div>
-                  </div>
-                </div>
-                <div className="h-8 bg-black/40 rounded flex items-center px-2 gap-2">
-                  <div className="w-4 h-4 bg-blue-300 rounded"></div>
-                  <div className="space-y-0.5 flex-1">
-                    <div className="h-1 bg-blue-200 rounded w-12"></div>
-                    <div className="h-1.5 bg-blue-300 rounded w-16"></div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="w-16 h-16 bg-white/20 rounded mt-2"></div>
-            </div>
-          </div>
-
-          <div className="border-t border-blue-800 pt-6">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-4">
-              <p className="text-xs text-blue-300">
-                © {new Date().getFullYear()} Kathmandu Valley Water Supply
-                Limited. All Rights Reserved.
-              </p>
-              <p className="text-xs text-blue-300">
-                Designed & Developed by{" "}
-                <span className="font-bold text-white">
-                  Sovryx Tech Pvt. Ltd.
-                </span>
-              </p>
-              <div className="flex gap-2">
-                <a
-                  href="#"
-                  className="w-8 h-8 rounded-full bg-blue-800 flex items-center justify-center"
-                >
-                  F
-                </a>
-                <a
-                  href="#"
-                  className="w-8 h-8 rounded-full bg-blue-800 flex items-center justify-center"
-                >
-                  X
-                </a>
-                <a
-                  href="#"
-                  className="w-8 h-8 rounded-full bg-blue-800 flex items-center justify-center"
-                >
-                  ▶
-                </a>
-              </div>
-            </div>
-
-            <div className="text-center">
-              <p className="text-xs text-blue-300">
-                Visitor Counter: 1,234,567 | Last Updated: June 18, 2026
-              </p>
+        <div className="border-t border-white/20">
+          <div className={`${shell} flex h-[64px] items-center justify-between text-[12px]`}>
+            <p>© 2026 Soveryx Tech Pvt. Ltd. All Rights Reserved.</p>
+            <p>Designed & Developed by SWMS Team</p>
+            <div className="hidden gap-2 md:flex">
+              <span className="rounded bg-black px-3 py-1 text-[10px]">
+                GET IT ON
+                <br />
+                Google Play
+              </span>
+              <span className="rounded bg-black px-3 py-1 text-[10px]">
+                Download on the
+                <br />
+                App Store
+              </span>
             </div>
           </div>
         </div>
       </footer>
-    </div>
+    </main>
   );
 }
