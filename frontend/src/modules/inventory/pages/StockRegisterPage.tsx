@@ -31,14 +31,13 @@ interface PageData {
 interface FormState {
   name: string; category: string; unit: string; unit_price: string
   min_quantity: string; supplier: string; stock_location: string; description: string
-  photo: File | string | null
 }
 
 const PER_PAGE = 15
 const CATEGORIES = ['Pipe', 'Valve', 'Meter', 'Fitting', 'Consumable', 'Equipment', 'Tools', 'Office Supplies']
 const UNITS = ['pcs', 'mtr', 'roll', 'kg', 'set', 'box', 'pack']
 const req = <span className="text-rose-500"> *</span>
-const emptyForm = (): FormState => ({ name: '', category: '', unit: '', unit_price: '', min_quantity: '10', supplier: '', stock_location: '', description: '', photo: null })
+const emptyForm = (): FormState => ({ name: '', category: '', unit: '', unit_price: '', min_quantity: '10', supplier: '', stock_location: '', description: '' })
 
 export default function StockRegisterPage() {
   const navigate = useNavigate()
@@ -111,31 +110,16 @@ export default function StockRegisterPage() {
   const resetAddForm = () => setAddForm(emptyForm())
 
   const toPayload = (form: FormState) => {
-    if (form.photo instanceof File) {
-      const fd = new FormData()
-      fd.append('name', form.name)
-      fd.append('category', form.category)
-      fd.append('unit', form.unit)
-      fd.append('quantity', '0')
-      fd.append('unit_price', form.unit_price)
-      fd.append('min_quantity', String(Number(form.min_quantity) || 0))
-      if (form.supplier) fd.append('supplier', form.supplier)
-      if (form.stock_location) fd.append('stock_location', form.stock_location)
-      if (form.description) fd.append('description', form.description)
-      fd.append('photo', form.photo)
-      return fd
-    }
-    return {
-      name: form.name,
-      category: form.category,
-      unit: form.unit,
-      quantity: 0,
-      unit_price: Number(form.unit_price),
-      min_quantity: Number(form.min_quantity) || 0,
-      supplier: form.supplier || undefined,
-      stock_location: form.stock_location || undefined,
-      description: form.description || undefined,
-    }
+    const fd = new FormData()
+    fd.append('name', form.name)
+    fd.append('category', form.category)
+    fd.append('unit', form.unit)
+    fd.append('unit_price', form.unit_price)
+    fd.append('min_quantity', String(Number(form.min_quantity) || 0))
+    if (form.supplier) fd.append('supplier', form.supplier)
+    if (form.stock_location) fd.append('stock_location', form.stock_location)
+    if (form.description) fd.append('description', form.description)
+    return fd
   }
 
   const handleAddItem = async (e: React.FormEvent) => {
@@ -143,7 +127,9 @@ export default function StockRegisterPage() {
     if (!addForm.name || !addForm.category || !addForm.unit || !addForm.unit_price) return
     setAdding(true)
     try {
-      await createItem(toPayload(addForm) as Partial<InventoryItem>)
+      const payload = toPayload(addForm)
+      payload.append('quantity', '0')
+      await createItem(payload)
       clearInventoryCache()
       resetAddForm()
       setShowAddModal(false)
@@ -170,7 +156,7 @@ export default function StockRegisterPage() {
       name: item.name, category: item.category, unit: item.unit,
       unit_price: item.unit_price.toString(), min_quantity: (item.min_quantity ?? 0).toString(),
       supplier: item.supplier ?? '', stock_location: item.stock_location ?? '',
-      description: item.description ?? '', photo: item.photo ?? null,
+      description: item.description ?? '',
     })
     setShowEditModal(true)
   }
@@ -181,12 +167,8 @@ export default function StockRegisterPage() {
     setEditing(true)
     try {
       const payload = toPayload(editForm)
-      if (payload instanceof FormData) {
-        payload.append('quantity', String(editItem.quantity))
-      } else {
-        (payload as Record<string, unknown>).quantity = editItem.quantity
-      }
-      await updateItem(editItem.id, payload as Partial<InventoryItem> | FormData)
+      payload.append('quantity', String(editItem.quantity))
+      await updateItem(editItem.id, payload)
       clearInventoryCache()
       setShowEditModal(false)
       setEditItem(null)
@@ -266,14 +248,13 @@ export default function StockRegisterPage() {
           data={items}
           keyField="id"
           columns={[
-            { key: 'photo', header: 'Photo', render: (row) => row.photo ? <img src={row.photo} alt="" className="h-9 w-9 rounded-lg border border-slate-200 object-cover" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }} /> : <div className="h-9 w-9 rounded-lg bg-slate-100" /> },
             { key: 'item_code', header: 'Item ID', render: (row) => row.item_code ?? `INV-${row.id}` },
             { key: 'name', header: 'Item Name' },
             { key: 'category', header: 'Category' },
             { key: 'unit', header: 'Unit' },
             { key: 'quantity', header: 'Available Qty', render: (row) => <span className="font-semibold text-slate-900">{row.quantity}</span> },
             { key: 'unit_price', header: 'Unit Cost', render: (row) => `Rs. ${(row.unit_price ?? 0).toLocaleString()}` },
-            { key: 'total_cost', header: 'Total Value', render: (row) => `Rs. ${((row.quantity ?? 0) * (row.unit_price ?? 0)).toLocaleString()}` },
+            { key: 'total_cost', header: 'Total Value', render: (row) => `Rs. ${(row.total_cost ?? 0).toLocaleString()}` },
 
             { key: 'stock_status', header: 'Stock Status', render: (row) => <StatusBadge status={row.stock_status ?? (row.quantity <= 0 ? 'out_of_stock' : row.quantity <= (row.min_quantity ?? 0) ? 'low_stock' : 'in_stock')} /> },
             {
@@ -367,8 +348,6 @@ function ModalFooter({ loading, label, onCancel }: { loading: boolean; label: st
 function ModalFields({ form, setForm, categoryOptions }: { form: FormState; setForm: (v: FormState | ((prev: FormState) => FormState)) => void; categoryOptions: string[] }) {
   const upd = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((p) => ({ ...p, [k]: e.target.value }))
-  const handlePhoto = (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm((p) => ({ ...p, photo: e.target.files?.[0] ?? p.photo }))
 
   return (
     <>
@@ -406,14 +385,6 @@ function ModalFields({ form, setForm, categoryOptions }: { form: FormState; setF
         <div>
           <label className={formLbl}>Stock Location (Rack/Bin)</label>
           <input value={form.stock_location} onChange={upd('stock_location')} placeholder="e.g. Rack A-2" className={formInp} />
-        </div>
-        <div>
-          <label className={formLbl}>Photo</label>
-          <input type="file" accept="image/jpeg,image/png,image/jpg,image/gif,image/webp" onChange={handlePhoto}
-            className="block w-full text-sm text-slate-500 file:mr-3 file:h-9 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100" />
-          {form.photo && typeof form.photo === 'string' && (
-            <img src={form.photo} alt="Preview" className="mt-2 h-16 w-16 rounded-lg border border-slate-200 object-cover" />
-          )}
         </div>
       </div>
 

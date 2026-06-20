@@ -76,7 +76,6 @@ class InventoryController extends Controller
             'supplier' => 'nullable|string|max:200',
             'stock_location' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'province_id' => 'nullable|exists:provinces,id',
             'district_id' => 'nullable|exists:districts,id',
             'palika_id' => 'nullable|exists:palikas,id',
@@ -85,10 +84,6 @@ class InventoryController extends Controller
         ]);
 
         $validated['item_code'] = 'INV-' . strtoupper(Str::random(8));
-
-        if ($request->hasFile('photo')) {
-            $validated['photo'] = $request->file('photo')->store('inventory/photos', 'public');
-        }
 
         $item = InventoryItem::create($validated);
 
@@ -118,17 +113,12 @@ class InventoryController extends Controller
             'supplier' => 'nullable|string|max:200',
             'stock_location' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'province_id' => 'nullable|exists:provinces,id',
             'district_id' => 'nullable|exists:districts,id',
             'palika_id' => 'nullable|exists:palikas,id',
             'ward_no' => 'nullable|integer|min:1|max:99',
             'ward_id' => 'nullable|exists:wards,id',
         ]);
-
-        if ($request->hasFile('photo')) {
-            $validated['photo'] = $request->file('photo')->store('inventory/photos', 'public');
-        }
 
         $inventoryItem->update($validated);
 
@@ -216,6 +206,7 @@ class InventoryController extends Controller
             $item->increment('quantity', $quantity);
             $item->update(['unit_price' => $unitCost]);
 
+            $transaction->load(['inventoryItem', 'performedBy']);
             $transactions[] = new InventoryTransactionResource($transaction);
         }
 
@@ -271,6 +262,7 @@ class InventoryController extends Controller
 
             $item->decrement('quantity', $quantity);
 
+            $transaction->load(['inventoryItem', 'performedBy']);
             $transactions[] = new InventoryTransactionResource($transaction);
         }
 
@@ -286,7 +278,9 @@ class InventoryController extends Controller
         $query = InventoryTransaction::with(['inventoryItem', 'performedBy']);
 
         if ($request->filled('type')) {
-            $query->where('type', $request->type);
+            // Accept both "stock_in" and "Stock In" formats
+            $type = strtolower(str_replace(' ', '_', $request->type));
+            $query->where('type', $type);
         }
 
         if ($request->filled('search')) {
@@ -315,6 +309,12 @@ class InventoryController extends Controller
         $transactions = $query->orderBy('created_at', 'desc')
             ->paginate($request->per_page ?? 20);
 
-        return $this->paginatedSuccess($transactions);
+        return $this->paginatedSuccess(
+            $transactions->setCollection(
+                $transactions->getCollection()->transform(
+                    fn($t) => new InventoryTransactionResource($t)
+                )
+            )
+        );
     }
 }

@@ -21,7 +21,6 @@ return new class extends Migration
             $table->string('stock_location', 255)->nullable();
             $table->string('purchase_date', 20)->nullable();
             $table->text('description')->nullable();
-            $table->string('photo', 255)->nullable()->after('description');
 
             // location fields
             $table->foreignId('province_id')->nullable()->constrained()->nullOnDelete();

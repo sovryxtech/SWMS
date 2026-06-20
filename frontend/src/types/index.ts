@@ -197,7 +197,6 @@ export interface InventoryItem {
   supplier: string | null
   stock_location?: string | null
   description: string | null
-  photo: string | null
   stock_status?: string
   province_id: number | null
   district_id: number | null

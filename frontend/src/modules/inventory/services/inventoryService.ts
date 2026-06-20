@@ -129,21 +129,16 @@ function clearAllItemCaches() {
   clearCache("fetchItemStats");
 }
 
-export async function createItem(data: Partial<InventoryItem> | FormData): Promise<InventoryItem> {
+export async function createItem(data: FormData): Promise<InventoryItem> {
   clearAllItemCaches();
-  const isFormData = data instanceof FormData;
-  const res = await api.post(endpoints.inventory.store, data, isFormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined);
+  const res = await api.post(endpoints.inventory.store, data);
   return res.data?.data ?? res.data;
 }
 
-export async function updateItem(id: number, data: Partial<InventoryItem> | FormData): Promise<InventoryItem> {
+export async function updateItem(id: number, data: FormData): Promise<InventoryItem> {
   clearAllItemCaches();
-  if (data instanceof FormData) {
-    data.append('_method', 'PUT');
-    const res = await api.post(endpoints.inventory.update(id), data, { headers: { 'Content-Type': 'multipart/form-data' } });
-    return res.data?.data ?? res.data;
-  }
-  const res = await api.put(endpoints.inventory.update(id), data);
+  data.append('_method', 'PUT');
+  const res = await api.post(endpoints.inventory.update(id), data);
   return res.data?.data ?? res.data;
 }
 
