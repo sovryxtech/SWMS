@@ -195,14 +195,41 @@ export interface InventoryItem {
   unit_price: number
   total_cost?: number
   supplier: string | null
-  description: string | null
   stock_location?: string | null
+  description: string | null
+  stock_status?: string
   province_id: number | null
   district_id: number | null
   palika_id: number | null
   ward_no: number | null
   ward_id: number | null
   ward_name: string | null
+  created_at: string
+}
+
+export interface InventoryTransaction {
+  id: number
+  transaction_number: string
+  type: 'stock_in' | 'stock_out' | 'adjustment'
+  quantity: number
+  unit_cost: number
+  total_cost: number
+  reference_number: string | null
+  supplier: string | null
+  department: string | null
+  requested_by: string | null
+  work_order_number: string | null
+  purpose: string | null
+  location: string | null
+  remarks: string | null
+  item?: {
+    id: number
+    item_code: string
+    name: string
+    category: string
+    unit: string
+  }
+  performed_by_name?: string
   created_at: string
 }
 

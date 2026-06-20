@@ -15,6 +15,8 @@ import {
   ClipboardCheck,
   List,
   CreditCard,
+  Download,
+  Upload,
   Clock,
   type LucideIcon,
 } from 'lucide-react'
@@ -51,7 +53,17 @@ export const mainNav: NavItem[] = [
   },
   { to: '/billing', icon: FileText, label: 'Billing' },
   { to: '/complaints', icon: Bell, label: 'Complaints' },
-  { to: '/inventory', icon: Package, label: 'Inventory' },
+  {
+    to: '/inventory',
+    icon: Package,
+    label: 'Inventory',
+    children: [
+      { to: '/inventory', label: 'Stock Register', icon: Package },
+      { to: '/inventory/stock-in', label: 'Stock In', icon: Download },
+      { to: '/inventory/stock-out', label: 'Stock Out', icon: Upload },
+      { to: '/inventory/transactions', label: 'Transaction History', icon: Clock },
+    ],
+  },
   { to: '/gis-network', icon: MapPin, label: 'GIS Network' },
   { to: '/employees', icon: UserCog, label: 'Employees' },
   { to: '/reports', icon: BarChart3, label: 'Reports' },

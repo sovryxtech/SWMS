@@ -87,6 +87,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('employees/{user}', [EmployeeController::class, 'update']);
 
     // Inventory
+    Route::get('inventory/categories', [InventoryController::class, 'categories']);
+    Route::get('inventory/stats', [InventoryController::class, 'stats']);
+    Route::get('inventory/transactions', [InventoryController::class, 'transactions']);
+    Route::post('inventory/stock-in', [InventoryController::class, 'stockIn']);
+    Route::post('inventory/stock-out', [InventoryController::class, 'stockOut']);
     Route::apiResource('inventory', InventoryController::class);
 
     // Assets

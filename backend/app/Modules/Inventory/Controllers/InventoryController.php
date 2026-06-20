@@ -4,6 +4,9 @@ namespace App\Modules\Inventory\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Inventory\Models\InventoryItem;
+use App\Modules\Inventory\Models\InventoryTransaction;
+use App\Modules\Inventory\Resources\InventoryItemResource;
+use App\Modules\Inventory\Resources\InventoryTransactionResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -13,12 +16,30 @@ class InventoryController extends Controller
     {
         $query = InventoryItem::query();
 
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('item_code', 'like', "%{$s}%")
+                  ->orWhere('supplier', 'like', "%{$s}%")
+                  ->orWhere('stock_location', 'like', "%{$s}%");
+            });
+        }
+
         if ($request->filled('category')) {
             $query->byCategory($request->category);
         }
 
-        if ($request->boolean('low_stock')) {
-            $query->lowStock();
+        if ($request->filled('stock_status')) {
+            if ($request->stock_status === 'low_stock') {
+                $query->lowStock();
+            } elseif ($request->stock_status === 'out_of_stock') {
+                $query->where('quantity', 0);
+            } elseif ($request->stock_status === 'in_stock') {
+                $query->where('quantity', '>', 0)->where(function ($q) {
+                    $q->whereColumn('quantity', '>', 'min_quantity')->orWhereNull('min_quantity');
+                });
+            }
         }
 
         if ($request->filled('province_id')) {
@@ -33,11 +54,12 @@ class InventoryController extends Controller
             $query->where('palika_id', $request->palika_id);
         }
 
-        if ($request->filled('ward_no')) {
-            $query->where('ward_no', $request->ward_no);
+        if ($request->filled('ward_id')) {
+            $query->where('ward_id', $request->ward_id);
         }
 
-        $items = $query->orderBy('created_at', 'desc')->paginate($request->per_page ?? 15);
+        $items = $query->orderBy('updated_at', 'desc')
+            ->paginate($request->per_page ?? 15);
 
         return $this->paginatedSuccess($items);
     }
@@ -52,6 +74,7 @@ class InventoryController extends Controller
             'min_quantity' => 'nullable|integer|min:0',
             'unit_price' => 'nullable|numeric|min:0',
             'supplier' => 'nullable|string|max:200',
+            'stock_location' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'province_id' => 'nullable|exists:provinces,id',
             'district_id' => 'nullable|exists:districts,id',
@@ -64,7 +87,18 @@ class InventoryController extends Controller
 
         $item = InventoryItem::create($validated);
 
-        return $this->success($item, 'Item created successfully', 201);
+        return $this->success(
+            new InventoryItemResource($item),
+            'Item created successfully',
+            201
+        );
+    }
+
+    public function show(InventoryItem $inventoryItem)
+    {
+        $inventoryItem->load('transactions');
+
+        return $this->success(new InventoryItemResource($inventoryItem));
     }
 
     public function update(Request $request, InventoryItem $inventoryItem)
@@ -77,6 +111,8 @@ class InventoryController extends Controller
             'min_quantity' => 'nullable|integer|min:0',
             'unit_price' => 'nullable|numeric|min:0',
             'supplier' => 'nullable|string|max:200',
+            'stock_location' => 'nullable|string|max:255',
+            'description' => 'nullable|string',
             'province_id' => 'nullable|exists:provinces,id',
             'district_id' => 'nullable|exists:districts,id',
             'palika_id' => 'nullable|exists:palikas,id',
@@ -86,6 +122,189 @@ class InventoryController extends Controller
 
         $inventoryItem->update($validated);
 
-        return $this->success($inventoryItem, 'Item updated successfully');
+        return $this->success(
+            new InventoryItemResource($inventoryItem),
+            'Item updated successfully'
+        );
+    }
+
+    public function destroy(InventoryItem $inventoryItem)
+    {
+        $inventoryItem->delete();
+
+        return $this->success(null, 'Item deleted successfully');
+    }
+
+    public function categories()
+    {
+        $categories = InventoryItem::select('category')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category');
+
+        return $this->success($categories);
+    }
+
+    public function stats()
+    {
+        $totalItems = InventoryItem::sum('quantity');
+        $totalValue = InventoryItem::selectRaw('SUM(quantity * unit_price) as total')->value('total') ?? 0;
+        $lowStock = InventoryItem::lowStock()->count();
+        $outOfStock = InventoryItem::where('quantity', 0)->count();
+        $itemCount = InventoryItem::count();
+
+        $issuedAssets = InventoryTransaction::stockOut()->count();
+
+        return $this->success([
+            'total_stock_items' => (int) $totalItems,
+            'item_count' => $itemCount,
+            'low_stock_items' => $lowStock,
+            'out_of_stock_items' => $outOfStock,
+            'stock_value' => (float) $totalValue,
+            'issued_assets' => $issuedAssets,
+            'reorder_requests' => $lowStock + $outOfStock,
+        ]);
+    }
+
+    public function stockIn(Request $request)
+    {
+        $validated = $request->validate([
+            'items' => 'required|array|min:1',
+            'items.*.item_id' => 'required|exists:inventory_items,id',
+            'items.*.quantity' => 'required|integer|min:1',
+            'items.*.unit_cost' => 'nullable|numeric|min:0',
+            'supplier' => 'nullable|string|max:200',
+            'reference_number' => 'nullable|string|max:100',
+            'location' => 'nullable|string|max:255',
+            'remarks' => 'nullable|string',
+        ]);
+
+        $transactions = [];
+        $now = now();
+
+        foreach ($validated['items'] as $itemData) {
+            $item = InventoryItem::findOrFail($itemData['item_id']);
+            $unitCost = $itemData['unit_cost'] ?? $item->unit_price;
+            $quantity = $itemData['quantity'];
+            $totalCost = $unitCost * $quantity;
+
+            $transaction = InventoryTransaction::create([
+                'transaction_number' => 'STK-IN-' . strtoupper(Str::random(10)),
+                'inventory_item_id' => $item->id,
+                'type' => 'stock_in',
+                'quantity' => $quantity,
+                'unit_cost' => $unitCost,
+                'total_cost' => $totalCost,
+                'reference_number' => $validated['reference_number'] ?? null,
+                'supplier' => $validated['supplier'] ?? null,
+                'location' => $validated['location'] ?? null,
+                'remarks' => $validated['remarks'] ?? null,
+                'performed_by' => $request->user()->id,
+                'created_at' => $now,
+            ]);
+
+            $item->increment('quantity', $quantity);
+            $item->update(['unit_price' => $unitCost]);
+
+            $transactions[] = new InventoryTransactionResource($transaction);
+        }
+
+        return $this->success($transactions, 'Stock in recorded successfully', 201);
+    }
+
+    public function stockOut(Request $request)
+    {
+        $validated = $request->validate([
+            'items' => 'required|array|min:1',
+            'items.*.item_id' => 'required|exists:inventory_items,id',
+            'items.*.quantity' => 'required|integer|min:1',
+            'department' => 'nullable|string|max:100',
+            'requested_by' => 'nullable|string|max:100',
+            'work_order_number' => 'nullable|string|max:100',
+            'purpose' => 'nullable|string|max:255',
+            'location' => 'nullable|string|max:255',
+            'remarks' => 'nullable|string',
+        ]);
+
+        $transactions = [];
+        $now = now();
+        $errors = [];
+
+        foreach ($validated['items'] as $itemData) {
+            $item = InventoryItem::findOrFail($itemData['item_id']);
+
+            if ($item->quantity < $itemData['quantity']) {
+                $errors[] = "Insufficient stock for '{$item->name}': available {$item->quantity}, requested {$itemData['quantity']}";
+                continue;
+            }
+
+            $unitCost = $item->unit_price;
+            $quantity = $itemData['quantity'];
+            $totalCost = $unitCost * $quantity;
+
+            $transaction = InventoryTransaction::create([
+                'transaction_number' => 'STK-OUT-' . strtoupper(Str::random(10)),
+                'inventory_item_id' => $item->id,
+                'type' => 'stock_out',
+                'quantity' => -$quantity,
+                'unit_cost' => $unitCost,
+                'total_cost' => $totalCost,
+                'department' => $validated['department'] ?? null,
+                'requested_by' => $validated['requested_by'] ?? null,
+                'work_order_number' => $validated['work_order_number'] ?? null,
+                'purpose' => $validated['purpose'] ?? null,
+                'location' => $validated['location'] ?? null,
+                'remarks' => $validated['remarks'] ?? null,
+                'performed_by' => $request->user()->id,
+                'created_at' => $now,
+            ]);
+
+            $item->decrement('quantity', $quantity);
+
+            $transactions[] = new InventoryTransactionResource($transaction);
+        }
+
+        if (!empty($errors)) {
+            return $this->error('Some items could not be issued', 422, ['stock_errors' => $errors]);
+        }
+
+        return $this->success($transactions, 'Stock out recorded successfully', 201);
+    }
+
+    public function transactions(Request $request)
+    {
+        $query = InventoryTransaction::with(['inventoryItem', 'performedBy']);
+
+        if ($request->filled('type')) {
+            $query->where('type', $request->type);
+        }
+
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('transaction_number', 'like', "%{$s}%")
+                  ->orWhere('reference_number', 'like', "%{$s}%")
+                  ->orWhere('supplier', 'like', "%{$s}%")
+                  ->orWhere('department', 'like', "%{$s}%")
+                  ->orWhere('requested_by', 'like', "%{$s}%")
+                  ->orWhereHas('inventoryItem', function ($iq) use ($s) {
+                      $iq->where('name', 'like', "%{$s}%")
+                         ->orWhere('item_code', 'like', "%{$s}%");
+                  });
+            });
+        }
+
+        if ($request->filled('date_from')) {
+            $query->whereDate('created_at', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->whereDate('created_at', '<=', $request->date_to);
+        }
+
+        $transactions = $query->orderBy('created_at', 'desc')
+            ->paginate($request->per_page ?? 20);
+
+        return $this->paginatedSuccess($transactions);
     }
 }

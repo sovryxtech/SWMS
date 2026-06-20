@@ -73,6 +73,15 @@ export const endpoints = {
   },
   inventory: {
     list: "/inventory",
+    categories: "/inventory/categories",
+    stats: "/inventory/stats",
+    show: (id: number) => `/inventory/${id}`,
+    store: "/inventory",
+    update: (id: number) => `/inventory/${id}`,
+    destroy: (id: number) => `/inventory/${id}`,
+    stockIn: "/inventory/stock-in",
+    stockOut: "/inventory/stock-out",
+    transactions: "/inventory/transactions",
     assets: "/assets",
   },
   gis: {

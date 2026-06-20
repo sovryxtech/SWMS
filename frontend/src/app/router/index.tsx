@@ -26,9 +26,10 @@ import RecordPaymentPage from "@/modules/payments/pages/RecordPaymentPage";
 import MetersPage from "@/modules/meter-reading/pages/MetersPage";
 import ComplaintsPage from "@/modules/complaints/pages/ComplaintsPage";
 import AddComplaintPage from "@/modules/complaints/pages/AddComplaintPage";
-import InventoryPage from "@/modules/inventory/pages/InventoryPage";
-import AddInventoryPage from "@/modules/inventory/pages/AddInventoryPage";
+import StockRegisterPage from "@/modules/inventory/pages/StockRegisterPage";
+import StockInPage from "@/modules/inventory/pages/StockInPage";
 import StockOutPage from "@/modules/inventory/pages/StockOutPage";
+import TransactionHistoryPage from "@/modules/inventory/pages/TransactionHistoryPage";
 import EmployeesPage from "@/modules/employees/pages/EmployeesPage";
 import EmployeeCreatePage from "@/modules/employees/pages/EmployeeCreatePage";
 import RolesPage from "@/modules/roles-permissions/pages/RolesPage";
@@ -288,9 +289,10 @@ export function AppRouter() {
           <Route path="/meter-reading/:id/edit" element={<ItMeterEditPage />} />
           <Route path="/complaints" element={<ComplaintsPage />} />
           <Route path="/add-complaint" element={<AddComplaintPage />} />
-          <Route path="/inventory" element={<InventoryPage />} />
-          <Route path="/add-inventory" element={<AddInventoryPage />} />
-          <Route path="/stock-out" element={<StockOutPage />} />
+          <Route path="/inventory" element={<StockRegisterPage />} />
+          <Route path="/inventory/stock-in" element={<StockInPage />} />
+          <Route path="/inventory/stock-out" element={<StockOutPage />} />
+          <Route path="/inventory/transactions" element={<TransactionHistoryPage />} />
           <Route path="/gis" element={<GisPage />} />
           <Route path="/gis-network" element={<GISNetworkPage />} />
           <Route path="/reports" element={<ReportsPage />} />

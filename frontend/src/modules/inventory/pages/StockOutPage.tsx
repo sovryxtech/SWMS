@@ -1,370 +1,263 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Upload, AlertCircle } from 'lucide-react'
-import api from '@/services/api'
-import { endpoints } from '@/services/endpoints'
+import { Plus, Trash2, Upload, AlertCircle, Printer, Loader2, ClipboardList } from 'lucide-react'
 import {
-  FormPageLayout,
-  formBtnPrimary,
-  formBtnSecondary,
-  formGrid,
-  formInp,
-  formLbl,
+  FormActions, FormPageLayout, formBtnPrimary, formBtnSecondary, formGrid, formInp, formLbl,
 } from '@/components/admin'
+import { fetchItems, stockOut, type StockOutPayload } from '../services/inventoryService'
+import type { InventoryItem } from '@/types'
 
 const req = <span className="text-rose-500"> *</span>
 
-const stockOutReasons = [
-  'Field Installation',
-  'Maintenance & Repair',
-  'Customer Supply',
-  'Waste/Damage',
-  'Internal Use',
-  'Testing',
-  'Other',
-]
-
-interface InventoryItem {
-  id: number
-  item_code?: string
-  sku?: string
-  name: string
+interface LineItem {
+  key: string
+  item_id: number | ''
+  item_name: string
   category: string
-  quantity: number
   unit: string
-  reorder_level?: number
-  min_quantity?: number
-  unit_price?: number
-  unit_cost?: number
-  stock_value?: number
-  total_cost?: number
-  supplier?: string
-  purchase_date?: string
-  stock_location?: string
-  remarks?: string
-  description?: string
-  last_updated?: string
-  status?: string
+  available: number
+  quantity: string
+  unit_cost: number
 }
-
-const fallbackInventory: InventoryItem[] = [
-  { id: 1, item_code: 'PIPE-15-PPR', sku: 'PIPE-15-PPR', name: '15mm PPR Pipe', category: 'Pipe', quantity: 12, unit: 'mtr', min_quantity: 25, unit_price: 800, supplier: 'Nepal Pipes Pvt. Ltd.', purchase_date: '2026-05-24', stock_location: 'Rack A-2', remarks: 'For Ward 1 extension' },
-  { id: 2, item_code: 'VALVE-20-GI', sku: 'VALVE-20-GI', name: '20mm Valve', category: 'Valve', quantity: 5, unit: 'pcs', min_quantity: 18, unit_price: 1500, supplier: 'Swastik Traders', purchase_date: '2026-05-24', stock_location: 'Shelf B-1', remarks: 'Heavy duty brass valves' },
-  { id: 3, item_code: 'MTR-15-DOM', sku: 'MTR-15-DOM', name: 'Water Meter 15mm', category: 'Meter', quantity: 3, unit: 'pcs', min_quantity: 20, unit_price: 4500, supplier: 'National Meters', purchase_date: '2026-05-23', stock_location: 'Central Room', remarks: 'Residential usage meters' },
-  { id: 4, item_code: 'PIPE-25-PPR', sku: 'PIPE-25-PPR', name: 'PPR Pipe 25mm', category: 'Pipe', quantity: 8, unit: 'mtr', min_quantity: 20, unit_price: 1100, supplier: 'Nepal Pipes Pvt. Ltd.', purchase_date: '2026-05-23', stock_location: 'Rack A-3', remarks: 'Main line joints' },
-  { id: 5, item_code: 'MTR-20-COM', sku: 'MTR-20-COM', name: 'Water Meter 20mm', category: 'Meter', quantity: 47, unit: 'pcs', min_quantity: 15, unit_price: 5500, supplier: 'National Meters', purchase_date: '2026-05-22', stock_location: 'Central Room', remarks: 'Commercial usage meters' },
-  { id: 6, item_code: 'CLAMP-15', sku: 'CLAMP-15', name: 'Meter Clamp 15mm', category: 'Fitting', quantity: 84, unit: 'pcs', min_quantity: 30, unit_price: 200, supplier: 'Swastik Traders', purchase_date: '2026-05-22', stock_location: 'Bin 4', remarks: 'Galvanized iron clamps' },
-  { id: 7, item_code: 'TAPE-PTFE', sku: 'TAPE-PTFE', name: 'PTFE Tape', category: 'Consumable', quantity: 126, unit: 'roll', min_quantity: 40, unit_price: 50, supplier: 'Hardware Junction', purchase_date: '2026-05-21', stock_location: 'Bin 12', remarks: 'Standard thread seal tape' },
-  { id: 8, item_code: 'BOX-MTR', sku: 'BOX-MTR', name: 'Meter Chamber Box', category: 'Fitting', quantity: 22, unit: 'pcs', min_quantity: 12, unit_price: 2600, supplier: 'Duraplast Industry', purchase_date: '2026-05-20', stock_location: 'Yard Yard 1', remarks: 'Outdoor protective boxes' },
-]
 
 export default function StockOutPage() {
   const navigate = useNavigate()
   const [showSuccess, setShowSuccess] = useState(false)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>(fallbackInventory)
-  const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [inventory, setInventory] = useState<InventoryItem[]>([])
+  const [department, setDepartment] = useState('')
+  const [requestedBy, setRequestedBy] = useState('')
+  const [workOrder, setWorkOrder] = useState('')
+  const [purpose, setPurpose] = useState('')
+  const [issueDate, setIssueDate] = useState(new Date().toISOString().slice(0, 10))
+  const [location, setLocation] = useState('')
+  const [remarks, setRemarks] = useState('')
+  const [lines, setLines] = useState<LineItem[]>([{ key: crypto.randomUUID(), item_id: '', item_name: '', category: '', unit: '', available: 0, quantity: '', unit_cost: 0 }])
+  const [stockErrors, setStockErrors] = useState<string[]>([])
 
-  const [form, setForm] = useState({
-    item_id: '',
-    quantity: '',
-    reason: '',
-    remarks: '',
-  })
-
-  const [errors, setErrors] = useState<Record<string, string>>({})
-
-  // Load inventory items
   useEffect(() => {
-    const loadInventory = async () => {
-      try {
-        const { data: res } = await api.get<{ data: InventoryItem[] }>(endpoints.inventory.list)
-        if (res.data) {
-          setInventoryItems(res.data)
-        }
-      } catch (err) {
-        console.error('Failed to load inventory:', err)
-        // Use fallback and local items
-        try {
-          const localDataStr = localStorage.getItem('swms_local_inventory')
-          if (localDataStr) {
-            const localItems = JSON.parse(localDataStr)
-            setInventoryItems([...fallbackInventory, ...localItems])
-          }
-        } catch {
-          setInventoryItems(fallbackInventory)
-        }
-      }
-    }
-
-    loadInventory()
+    fetchItems({ per_page: 200 }).then((r) => setInventory(r.data)).catch(() => {})
   }, [])
 
-  const set = (k: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-      const value = e.target.value
-      setForm((prev) => ({ ...prev, [k]: value }))
+  const getItem = (id: number | ''): InventoryItem | undefined => inventory.find((i) => i.id === id)
 
-      // Update selected item when item_id changes
-      if (k === 'item_id') {
-        const item = inventoryItems.find((i) => String(i.id) === value)
-        setSelectedItem(item || null)
+  const updateLine = (key: string, field: keyof LineItem, value: string) => {
+    setLines((prev) => prev.map((l) => {
+      if (l.key !== key) return l
+      const updated = { ...l, [field]: value }
+      if (field === 'item_id') {
+        const item = inventory.find((i) => i.id === Number(value))
+        updated.item_name = item?.name ?? ''
+        updated.category = item?.category ?? ''
+        updated.unit = item?.unit ?? ''
+        updated.available = item?.quantity ?? 0
+        updated.unit_cost = item?.unit_price ?? 0
       }
-    }
-
-  const handleReset = () => {
-    setForm({
-      item_id: '',
-      quantity: '',
-      reason: '',
-      remarks: '',
-    })
-    setSelectedItem(null)
-    setErrors({})
+      return updated
+    }))
   }
 
-  const validate = (): boolean => {
-    const newErrors: Record<string, string> = {}
+  const addLine = () => {
+    setLines((prev) => [...prev, { key: crypto.randomUUID(), item_id: '', item_name: '', category: '', unit: '', available: 0, quantity: '', unit_cost: 0 }])
+  }
 
-    if (!form.item_id) newErrors.item_id = 'Please select an item'
-    if (!form.quantity) newErrors.quantity = 'Quantity is required'
-    if (!form.reason) newErrors.reason = 'Reason is required'
+  const removeLine = (key: string) => {
+    if (lines.length <= 1) return
+    setLines((prev) => prev.filter((l) => l.key !== key))
+  }
 
-    if (form.quantity) {
-      const qty = parseFloat(form.quantity)
-      if (isNaN(qty) || qty <= 0) {
-        newErrors.quantity = 'Quantity must be greater than 0'
-      } else if (selectedItem && qty > selectedItem.quantity) {
-        newErrors.quantity = `Cannot exceed available quantity (${selectedItem.quantity} ${selectedItem.unit})`
-      }
+  const validate = (): StockOutPayload['items'] | null => {
+    const errs: string[] = []
+    const items: StockOutPayload['items'] = []
+    for (const l of lines) {
+      if (!l.item_id) { errs.push('Select an item for all rows'); break }
+      const qty = Number(l.quantity) || 0
+      if (qty < 1) errs.push(`Invalid quantity for "${l.item_name}"`)
+      else if (qty > l.available) errs.push(`Insufficient stock for "${l.item_name}": available ${l.available}, requested ${qty}`)
+      else items.push({ item_id: Number(l.item_id), quantity: qty })
     }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+    setStockErrors(errs)
+    return errs.length ? null : items
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-
-    if (!validate()) return
-
-    setIsSubmitting(true)
-
+    const items = validate()
+    if (!items) return
+    setSubmitting(true)
     try {
-      const stockOutData = {
-        item_id: form.item_id,
-        quantity: parseFloat(form.quantity),
-        reason: form.reason,
-        remarks: form.remarks.trim() || undefined,
-        date: new Date().toISOString().split('T')[0],
-      }
-
-      // Try to post to API
-      await api.post(`${endpoints.inventory.list}/stock-out`, stockOutData)
-
-      // Update localStorage if available
-      try {
-        const localDataStr = localStorage.getItem('swms_local_inventory')
-        if (localDataStr) {
-          const localItems = JSON.parse(localDataStr)
-          const updatedItems = localItems.map((item: InventoryItem) => {
-            if (String(item.id) === form.item_id) {
-              return {
-                ...item,
-                quantity: item.quantity - parseFloat(form.quantity),
-              }
-            }
-            return item
-          })
-          localStorage.setItem('swms_local_inventory', JSON.stringify(updatedItems))
-        }
-      } catch (lsError) {
-        console.warn('LocalStorage update failed:', lsError)
-      }
-
+      await stockOut({
+        items,
+        department: department || undefined,
+        requested_by: requestedBy || undefined,
+        work_order_number: workOrder || undefined,
+        purpose: purpose || undefined,
+        location: location || undefined,
+        remarks: remarks || undefined,
+      })
       setShowSuccess(true)
-      setIsSubmitting(false)
-      setTimeout(() => {
-        navigate('/inventory')
-      }, 1400)
-    } catch (error) {
-      console.error('Stock out submission failed:', error)
-      alert('Failed to process stock out. Please try again.')
-      setIsSubmitting(false)
-    }
+      setTimeout(() => navigate('/inventory'), 1400)
+    } catch { alert('Failed to record stock out') }
+    setSubmitting(false)
   }
+
+  const handlePrintSlip = async () => {
+    const items = validate()
+    if (!items) return
+    const w = window.open('', '_blank', 'width=500,height=700')
+    if (!w) return
+    w.document.write(`
+      <!DOCTYPE html><html><head><meta charset="utf-8"><title>Issue Slip</title>
+      <style>body{font-family:sans-serif;padding:20px;}
+      h2{text-align:center;margin-bottom:4px;}h3{text-align:center;color:#666;margin-top:0;font-weight:400;font-size:14px;}
+      table{width:100%;border-collapse:collapse;margin-top:16px;}
+      th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:13px;}
+      th{background:#f5f5f5;font-size:12px;}
+      .info{display:flex;justify-content:space-between;font-size:13px;margin-top:12px;}
+      .footer{text-align:center;margin-top:24px;font-size:12px;color:#999;border-top:1px dashed #ccc;padding-top:12px;}
+      @media print{body{padding:10px;}}</style></head><body>
+      <h2>WATER SUPPLY OFFICE</h2>
+      <h3>Material Issue Slip</h3>
+      <div class="info"><span><strong>Date:</strong> ${issueDate}</span><span><strong>Dept:</strong> ${department || '-'}</span></div>
+      <div class="info"><span><strong>Requested By:</strong> ${requestedBy || '-'}</span><span><strong>W/O #:</strong> ${workOrder || '-'}</span></div>
+      <table><thead><tr><th>Item</th><th>Category</th><th>Unit</th><th>Qty</th><th>Unit Cost</th><th>Total</th></tr></thead><tbody>
+      ${lines.filter(l => l.item_id).map(l => `<tr><td>${l.item_name}</td><td>${l.category}</td><td>${l.unit}</td><td>${l.quantity}</td><td>Rs. ${l.unit_cost.toLocaleString()}</td><td>Rs. ${((Number(l.quantity)||0)*l.unit_cost).toLocaleString()}</td></tr>`).join('')}
+      </tbody></table>
+      <div class="info"><span><strong>Total Items:</strong> ${items.length}</span><span><strong>Total Qty:</strong> ${items.reduce((s,i) => s+i.quantity, 0)}</span></div>
+      <div class="info"><span><strong>Purpose:</strong> ${purpose || '-'}</span><span><strong>Location:</strong> ${location || '-'}</span></div>
+      ${remarks ? `<div class="info"><span><strong>Remarks:</strong> ${remarks}</span></div>` : ''}
+      <div class="footer">This is a system-generated issue slip | SWMS Inventory Module</div>
+      </body></html>`)
+    w.document.close()
+    setTimeout(() => { w.focus(); w.print() }, 300)
+  }
+
+  const subtotal = lines.reduce((s, l) => s + ((Number(l.quantity) || 0) * l.unit_cost), 0)
 
   return (
     <FormPageLayout
       title="Stock Out"
-      description="Record items removed from inventory."
+      description="Issue inventory to field staff, maintenance teams, and projects."
       backTo="/inventory"
-      maxWidth="4xl"
+      maxWidth="6xl"
       success={{ show: showSuccess, message: 'Stock out recorded successfully', tone: 'emerald' }}
     >
       <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Section 1: Stock Out Details */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div className="flex items-center gap-2.5 mb-4 border-b border-slate-100 pb-2.5">
             <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
               <Upload size={16} className="text-blue-600" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Stock Out Details</h3>
-              <p className="text-[11px] text-slate-400">Select item and quantity to remove</p>
+              <h3 className="text-sm font-bold text-slate-900">Stock Out Information</h3>
+              <p className="text-[11px] text-slate-400">Department, work order, and purpose details</p>
             </div>
           </div>
-
           <div className={formGrid}>
-            <div>
-              <label className={formLbl}>
-                Select Item{req}
-              </label>
-              <select
-                name="item_id"
-                required
-                value={form.item_id}
-                onChange={set('item_id')}
-                className={formInp}
-                style={{ cursor: 'pointer' }}
-              >
-                <option value="">Choose an inventory item</option>
-                {inventoryItems.map((item) => (
-                  <option key={item.id} value={String(item.id)}>
-                    {item.item_code || item.sku || `INV-${item.id}`} - {item.name} (Available: {item.quantity} {item.unit})
-                  </option>
-                ))}
-              </select>
-              {errors.item_id && (
-                <p className="mt-1.5 text-xs text-rose-600 flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" /> {errors.item_id}
-                </p>
-              )}
-            </div>
+            <div><label className={formLbl}>Requested By</label><input value={requestedBy} onChange={(e) => setRequestedBy(e.target.value)} placeholder="e.g. Prakash Bhatta" className={formInp} /></div>
+            <div><label className={formLbl}>Department</label><input value={department} onChange={(e) => setDepartment(e.target.value)} placeholder="e.g. Field Operations" className={formInp} /></div>
+            <div><label className={formLbl}>Work Order Number</label><input value={workOrder} onChange={(e) => setWorkOrder(e.target.value)} placeholder="e.g. WO-2026-0142" className={formInp} /></div>
+            <div><label className={formLbl}>Project / Purpose</label><input value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="e.g. Ward 1 pipeline repair" className={formInp} /></div>
+            <div><label className={formLbl}>Issue Date{req}</label><input type="date" value={issueDate} onChange={(e) => setIssueDate(e.target.value)} className={formInp} /></div>
+            <div><label className={formLbl}>Location</label><input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Field Site - Ward 3" className={formInp} /></div>
           </div>
+          <div className="mt-4">
+            <label className={formLbl}>Remarks</label>
+            <textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Optional notes about this issue" rows={2} className={`${formInp} resize-none`} />
+          </div>
+        </div>
 
-          {/* Current Stock Info */}
-          {selectedItem && (
-            <div className="mt-4 p-3 rounded-lg border border-blue-200 bg-blue-50">
-              <div className="flex items-start gap-2.5">
-                <div className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                  <AlertCircle className="w-3 h-3 text-blue-600" />
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-blue-900">
-                    Available Quantity: <span className="font-bold">{selectedItem.quantity} {selectedItem.unit}</span>
-                  </p>
-                  <p className="text-xs text-blue-700 mt-1">
-                    Unit Cost: Rs. {Number(selectedItem.unit_price ?? selectedItem.unit_cost ?? 0).toLocaleString()}
-                  </p>
-                  <p className="text-xs text-blue-700 mt-1">
-                    Stock Location: {selectedItem.stock_location || '-'}
-                  </p>
-                </div>
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+            <div className="flex items-center gap-2">
+              <ClipboardList className="h-3.5 w-3.5 text-violet-500" />
+              <span className="text-xs font-bold uppercase tracking-widest text-slate-500">Items To Be Issued</span>
+            </div>
+            <button type="button" onClick={addLine} className="inline-flex h-7 items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2.5 text-xs font-semibold text-violet-700 hover:bg-violet-100">
+              <Plus className="h-3 w-3" /> Add Item
+            </button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Item {req}</th>
+                  <th>Category</th>
+                  <th>Unit</th>
+                  <th>Available</th>
+                  <th>Issue Qty {req}</th>
+                  <th>Unit Cost</th>
+                  <th>Total Cost</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {lines.map((l) => {
+                  const qty = Number(l.quantity) || 0
+                  const total = qty * l.unit_cost
+                  const overstock = qty > l.available
+                  return (
+                    <tr key={l.key}>
+                      <td>
+                        <select value={l.item_id} onChange={(e) => updateLine(l.key, 'item_id', e.target.value)} className={`${formInp} min-w-[180px]`} style={{ cursor: 'pointer' }}>
+                          <option value="">Select item</option>
+                          {inventory.map((i) => <option key={i.id} value={i.id}>{i.item_code} — {i.name}</option>)}
+                        </select>
+                      </td>
+                      <td className="text-sm text-slate-600">{l.category || '-'}</td>
+                      <td className="text-sm text-slate-600">{l.unit || '-'}</td>
+                      <td className={`font-semibold ${l.available <= 0 ? 'text-rose-600' : 'text-slate-800'}`}>{l.available}</td>
+                      <td>
+                        <input type="number" min="0" value={l.quantity} onChange={(e) => updateLine(l.key, 'quantity', e.target.value)}
+                          className={`${formInp} w-24 text-center ${overstock ? 'border-rose-300 bg-rose-50' : ''}`} />
+                        {overstock && <p className="text-[11px] text-rose-600 mt-0.5">Exceeds available stock!</p>}
+                      </td>
+                      <td className="text-sm text-slate-600">Rs. {l.unit_cost.toLocaleString()}</td>
+                      <td className="font-semibold text-slate-800">Rs. {total.toLocaleString()}</td>
+                      <td>
+                        <button type="button" onClick={() => removeLine(l.key)} disabled={lines.length <= 1}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {stockErrors.length > 0 && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            {stockErrors.map((e, i) => <p key={i} className="flex items-center gap-1"><AlertCircle className="h-3.5 w-3.5 shrink-0" />{e}</p>)}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div className="lg:col-span-2" />
+          <div className="lg:sticky lg:top-5 self-start">
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Summary</h3>
+              <div className="space-y-2.5 text-sm">
+                <div className="flex justify-between"><span className="text-slate-400">Total Items</span><span className="font-semibold text-slate-800">{lines.filter(l => l.item_id).length}</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">Total Issued Qty</span><span className="font-semibold text-slate-800">{lines.reduce((s, l) => s + (Number(l.quantity) || 0), 0)}</span></div>
+                <hr className="border-slate-100" />
+                <div className="flex justify-between"><span className="font-semibold text-slate-700">Total Cost</span><span className="font-bold text-blue-600">Rs. {subtotal.toLocaleString()}</span></div>
               </div>
             </div>
-          )}
-
-          <div className={`${formGrid} mt-4`}>
-            <div>
-              <label className={formLbl}>
-                Quantity to Remove{req}
-              </label>
-              <input
-                name="quantity"
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                value={form.quantity}
-                onChange={set('quantity')}
-                placeholder={selectedItem ? `Max: ${selectedItem.quantity}` : '0'}
-                className={formInp}
-              />
-              {errors.quantity && (
-                <p className="mt-1.5 text-xs text-rose-600 flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" /> {errors.quantity}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label className={formLbl}>
-                Reason{req}
-              </label>
-              <select
-                name="reason"
-                required
-                value={form.reason}
-                onChange={set('reason')}
-                className={formInp}
-                style={{ cursor: 'pointer' }}
-              >
-                <option value="">Select a reason</option>
-                {stockOutReasons.map((r) => (
-                  <option key={r} value={r}>{r}</option>
-                ))}
-              </select>
-              {errors.reason && (
-                <p className="mt-1.5 text-xs text-rose-600 flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" /> {errors.reason}
-                </p>
-              )}
-            </div>
           </div>
         </div>
 
-        {/* Section 2: Additional Information */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <div className="flex items-center gap-2.5 mb-4 border-b border-slate-100 pb-2.5">
-            <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center">
-              <AlertCircle size={16} className="text-amber-600" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">Additional Information</h3>
-              <p className="text-[11px] text-slate-400">Optional notes and remarks</p>
-            </div>
-          </div>
-
-          <div>
-            <label className={formLbl}>Remarks</label>
-            <textarea
-              name="remarks"
-              value={form.remarks}
-              onChange={set('remarks')}
-              placeholder="Add any additional notes about this stock out (optional)"
-              rows={4}
-              className={formInp}
-              style={{ resize: 'vertical' }}
-            />
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="flex gap-3 justify-end">
-          <button type="reset" onClick={handleReset} className={formBtnSecondary}>
-            Reset
+        <FormActions>
+          <button type="button" onClick={() => navigate('/inventory')} className={formBtnSecondary}>Cancel</button>
+          <button type="button" onClick={handlePrintSlip} className={formBtnSecondary}>
+            <Printer className="h-4 w-4" /> Print Issue Slip
           </button>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className={formBtnPrimary}
-          >
-            {isSubmitting ? (
-              <>
-                <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
-                Processing...
-              </>
-            ) : (
-              <>
-                <Upload size={16} /> Confirm Stock Out
-              </>
-            )}
+          <button type="submit" disabled={submitting} className={formBtnPrimary}>
+            {submitting ? <><Loader2 className="inline h-4 w-4 animate-spin mr-1" />Processing...</> : <><Upload className="h-4 w-4" /> Issue Stock</>}
           </button>
-        </div>
+        </FormActions>
       </form>
     </FormPageLayout>
   )
