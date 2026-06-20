@@ -3,8 +3,8 @@ import { AlertTriangle, Camera, CheckCircle2, KeyRound, Loader2, Lock, Save, Ser
 import { Panel, SectionHeader, formInp, formLbl } from '@/components/admin'
 import { Button } from '@/components/ui'
 import { StatusBadge } from '@/components/shared'
-import { useAppSelector, useAppDispatch } from '@/hooks'
-import { Link } from 'react-router-dom'
+import { useAppSelector, useAppDispatch, useQuery } from '@/hooks'
+import { Link, useLocation } from 'react-router-dom'
 import { listSettings, updateSettingByKey, updateProfile } from '@/services/settings'
 import { setUser } from '@/store/authSlice'
 
@@ -40,6 +40,7 @@ function PreferenceToggle({
 export default function SettingsPage() {
   const user = useAppSelector((s) => s.auth.user)
   const dispatch = useAppDispatch()
+  const { pathname } = useLocation()
   const role = user?.role?.replace(/_/g, ' ') ?? 'System Administrator'
   const photoInputRef = useRef<HTMLInputElement>(null)
 
@@ -47,7 +48,6 @@ export default function SettingsPage() {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [photoFile, setPhotoFile] = useState<File | null>(null)
   const [settings, setSettings] = useState<Setting[]>([])
-  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [profileSaving, setProfileSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -58,12 +58,18 @@ export default function SettingsPage() {
   const [passwordSaved, setPasswordSaved] = useState(false)
   const [passwordError, setPasswordError] = useState('')
 
+  const { data: settingsData, loading } = useQuery({
+    key: 'settings.list',
+    fetcher: async () => {
+      const res = await listSettings()
+      return Array.isArray(res) ? res : res.data ?? []
+    },
+    ttl: 60_000,
+  })
+
   useEffect(() => {
-    listSettings()
-      .then((res) => setSettings(Array.isArray(res) ? res : res.data ?? []))
-      .catch(() => {})
-      .finally(() => setLoading(false))
-  }, [])
+    if (settingsData) setSettings(settingsData as Setting[])
+  }, [settingsData])
 
   const getSetting = (key: string): boolean => {
     const s = settings.find((s) => s.key === key)
@@ -129,8 +135,10 @@ export default function SettingsPage() {
       setPasswords({ current: '', newPass: '', confirm: '' })
       setPasswordSaved(true)
       setTimeout(() => setPasswordSaved(false), 3000)
-    } catch {
-      setPasswordError('Failed to change password')
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> } }; message?: string }
+      const d = axiosErr.response?.data
+      setPasswordError(d?.errors ? Object.values(d.errors).flat().join('\n') : (d?.message ?? axiosErr.message ?? 'Failed to change password'))
     }
     setPasswordSaving(false)
   }
@@ -149,17 +157,32 @@ export default function SettingsPage() {
         title="System Settings"
         description="Manage profile details, access controls, notifications, and API configuration."
         actions={
-          <div className="flex items-center gap-2">
-            <Link to="/settings/billing">
-              <Button variant="secondary" size="sm">Billing configuration</Button>
-            </Link>
-            <Button variant="primary" size="sm" onClick={handleSave} disabled={saving}>
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-              {saved ? ' Saved' : ' Save Changes'}
-            </Button>
-          </div>
+          <Button variant="primary" size="sm" onClick={handleSave} disabled={saving}>
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            {saved ? ' Saved' : ' Save Changes'}
+          </Button>
         }
       />
+
+      {/* Sub-navigation */}
+      <div className="flex gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+        {[
+          { to: '/settings', label: 'Profile' },
+          { to: '/settings/billing', label: 'Billing Configuration' },
+        ].map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            className={`flex-1 rounded-lg px-4 py-2 text-center text-sm font-semibold transition ${
+              pathname === item.to
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.4fr_0.9fr]">
         <Panel title="Profile Details" description="Account information used across the admin portal.">

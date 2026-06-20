@@ -35,7 +35,10 @@ import EmployeeCreatePage from "@/modules/employees/pages/EmployeeCreatePage";
 import EmployeeViewPage from "@/modules/employees/pages/EmployeeViewPage";
 import EmployeeEditPage from "@/modules/employees/pages/EmployeeEditPage";
 import RolesPage from "@/modules/roles-permissions/pages/RolesPage";
-import ReportsPage from "@/modules/reports/pages/ReportsPage";
+import { ReportsLayout } from "@/modules/reports/components/ReportsLayout";
+import ReportsDashboardPage from "@/modules/reports/pages/ReportsDashboardPage";
+import ReportGeneratorPage from "@/modules/reports/pages/ReportGeneratorPage";
+import ReportHistoryPage from "@/modules/reports/pages/ReportHistoryPage";
 import SettingsPage from "@/modules/settings/pages/SettingsPage";
 import GisPage from "@/modules/gis/pages/GisPage";
 import GISNetworkPage from "@/modules/gis/pages/GISNetworkPage";
@@ -297,7 +300,11 @@ export function AppRouter() {
           <Route path="/inventory/transactions" element={<TransactionHistoryPage />} />
           <Route path="/gis" element={<GisPage />} />
           <Route path="/gis-network" element={<GISNetworkPage />} />
-          <Route path="/reports" element={<ReportsPage />} />
+          <Route path="/reports" element={<ReportsLayout />}>
+            <Route index element={<ReportsDashboardPage />} />
+            <Route path="generate/:category" element={<ReportGeneratorPage />} />
+            <Route path="history" element={<ReportHistoryPage />} />
+          </Route>
           <Route path="/employees" element={<EmployeesPage />} />
           <Route path="/employees/:id" element={<EmployeeViewPage />} />
           <Route path="/employees/:id/edit" element={<EmployeeEditPage />} />

@@ -1,11 +1,12 @@
-import { NavLink, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAppDispatch } from '@/hooks'
 import { logout } from '@/store/authSlice'
 import {
   LayoutDashboard, Users, FileText, Receipt, Gauge,
   Bell, Package, MapPin, BarChart3, UserCog,
   Droplets, LogOut, ExternalLink, HelpCircle, Settings,
-  UserCheck,
+  UserCheck, ChevronDown,
 } from 'lucide-react'
 
 const mainNav = [
@@ -16,18 +17,31 @@ const mainNav = [
   { to: '/complaints',    icon: Bell,     label: 'Complaints' },
   { to: '/inventory',     icon: Package,  label: 'Assets & Inventory' },
   { to: '/gis-network',   icon: MapPin,   label: 'GIS Mapping' },
-  { to: '/reports',       icon: BarChart3,label: 'Reports & Analytics' },
+]
+
+const reportSubItems = [
+  { to: '/reports', label: 'Dashboard' },
+  { to: '/reports/history', label: 'Report History' },
+]
+
+const settingsSubItems = [
+  { to: '/settings', label: 'System Settings' },
+  { to: '/settings/billing', label: 'Billing Config' },
+  { to: '/reports', label: 'Report Dashboard' },
+  { to: '/reports/history', label: 'Report History' },
 ]
 
 const managementNav = [
   { to: '/employees',       icon: UserCog,   label: 'Employees' },
   { to: '/user-management', icon: UserCheck, label: 'User Management' },
-  { to: '/settings', icon: Settings, label: 'System Settings' },
 ]
 
 export function Sidebar() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const [reportsOpen, setReportsOpen] = useState(() => pathname.startsWith('/reports'))
+  const [settingsOpen, setSettingsOpen] = useState(() => pathname.startsWith('/settings'))
 
   const handleLogout = async () => {
     await dispatch(logout())
@@ -84,10 +98,80 @@ export function Sidebar() {
           <SideNavLink key={item.to} to={item.to} icon={item.icon} label={item.label} />
         ))}
 
+        {/* Reports submenu */}
+        <div>
+          <button
+            type="button"
+            onClick={() => setReportsOpen((v) => !v)}
+            className={`side-nav-link${reportsOpen ? ' side-nav-link--active' : ''}`}
+            style={{ width: '100%', border: 'none', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}
+          >
+            <BarChart3 size={15} />
+            <span style={{ flex: 1 }}>Reports &amp; Analytics</span>
+            <ChevronDown size={13} style={{
+              transform: `rotate(${reportsOpen ? 180 : 0}deg)`,
+              transition: 'transform 0.2s',
+            }} />
+          </button>
+          {reportsOpen && (
+            <div style={{ paddingLeft: '8px' }}>
+              {reportSubItems.map((item) => {
+                const active = item.to === '/reports' ? pathname === '/reports' : pathname.startsWith(item.to)
+                return (
+                  <NavLink key={item.to} to={item.to}
+                    className={`side-nav-link${active ? ' side-nav-link--active' : ''}`}
+                    style={{ paddingLeft: '20px' }}
+                  >
+                    <span>{item.label}</span>
+                  </NavLink>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
         <SectionLabel>MANAGEMENT</SectionLabel>
         {managementNav.map((item) => (
           <SideNavLink key={item.to} to={item.to} icon={item.icon} label={item.label} />
         ))}
+
+        {/* Settings submenu */}
+        <div>
+          <button
+            type="button"
+            onClick={() => setSettingsOpen((v) => !v)}
+            className={`side-nav-link${settingsOpen ? ' side-nav-link--active' : ''}`}
+            style={{
+              width: '100%', border: 'none', cursor: 'pointer',
+              fontFamily: 'inherit', textAlign: 'left',
+            }}
+          >
+            <Settings size={15} />
+            <span style={{ flex: 1 }}>Settings &amp; Reports</span>
+            <ChevronDown
+              size={13}
+              style={{
+                transform: `rotate(${settingsOpen ? 180 : 0}deg)`,
+                transition: 'transform 0.2s',
+              }}
+            />
+          </button>
+          {settingsOpen && (
+            <div style={{ paddingLeft: '8px' }}>
+              {settingsSubItems.map((item) => {
+                const active = pathname === item.to || (item.to !== '/settings' && item.to !== '/reports' && pathname.startsWith(item.to))
+                return (
+                  <NavLink key={item.to} to={item.to}
+                    className={`side-nav-link${active ? ' side-nav-link--active' : ''}`}
+                    style={{ paddingLeft: '20px' }}
+                  >
+                    <span>{item.label}</span>
+                  </NavLink>
+                )
+              })}
+            </div>
+          )}
+        </div>
 
         <SectionLabel>QUICK LINKS</SectionLabel>
         <a

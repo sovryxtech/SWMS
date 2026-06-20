@@ -15,6 +15,7 @@ use App\Modules\GIS\Controllers\GISController;
 use App\Modules\Dashboard\Controllers\DashboardController;
 use App\Modules\CitizenPortal\Controllers\CitizenPortalController;
 use App\Modules\Report\Controllers\ReportController;
+use App\Modules\Report\Controllers\ReportManageController;
 use App\Modules\Settings\Controllers\SettingsController;
 
 // Public routes
@@ -112,6 +113,32 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('reports/outstanding', [ReportController::class, 'outstandingReport']);
     Route::get('reports/consumers', [ReportController::class, 'consumerReport']);
     Route::get('reports/complaints', [ReportController::class, 'complaintReport']);
+    Route::get('reports/readings', [ReportController::class, 'readingReport']);
+    Route::get('reports/billings', [ReportController::class, 'billingReport']);
+    Route::get('reports/collections', [ReportController::class, 'collectionReport']);
+    Route::get('reports/payments', [ReportController::class, 'paymentReport']);
+    Route::get('reports/meters', [ReportController::class, 'meterReport']);
+    Route::get('reports/wards', [ReportController::class, 'wardReport']);
+    Route::get('reports/staff', [ReportController::class, 'staffReport']);
+    Route::get('reports/audit', [ReportController::class, 'auditReport']);
+
+    // Report History
+    Route::get('reports/history', [ReportManageController::class, 'indexHistory']);
+    Route::post('reports/history', [ReportManageController::class, 'storeHistory']);
+    Route::put('reports/history/{id}/export', [ReportManageController::class, 'markExported']);
+    Route::delete('reports/history/{id}', [ReportManageController::class, 'destroyHistory']);
+
+    // Saved Reports
+    Route::get('reports/saved', [ReportManageController::class, 'indexSaved']);
+    Route::post('reports/saved', [ReportManageController::class, 'storeSaved']);
+    Route::put('reports/saved/{id}/pin', [ReportManageController::class, 'togglePin']);
+    Route::delete('reports/saved/{id}', [ReportManageController::class, 'destroySaved']);
+
+    // Scheduled Reports
+    Route::get('reports/scheduled', [ReportManageController::class, 'indexScheduled']);
+    Route::post('reports/scheduled', [ReportManageController::class, 'storeScheduled']);
+    Route::put('reports/scheduled/{id}/toggle', [ReportManageController::class, 'toggleScheduled']);
+    Route::delete('reports/scheduled/{id}', [ReportManageController::class, 'destroyScheduled']);
 
         // Settings
     Route::apiResource('settings', SettingsController::class);

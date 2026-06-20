@@ -247,20 +247,43 @@ export default function GISNetworkPage() {
         </div>
       )}
 
-      {pendingWaypoints.length > 0 && pipelineMode && (
+      {pendingWaypoints.length > 0 && (
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center gap-4 flex-wrap">
-            <span className="text-sm text-slate-600"><strong>{pendingWaypoints.length}</strong> point{pendingWaypoints.length > 1 ? 's' : ''} placed</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-sm text-slate-600">
+              <strong>{pendingWaypoints.length}</strong> point{pendingWaypoints.length > 1 ? 's' : ''} placed
+              {!pipelineMode && ` (${pendingWaypoints[0][0].toFixed(4)}, ${pendingWaypoints[0][1].toFixed(4)})`}
+            </span>
             <input value={pendingName} onChange={(e) => setPendingName(e.target.value)}
-              placeholder="Pipeline name" className="h-9 rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 w-48" />
-            <button type="button" onClick={handlePlaceAsset} disabled={adding || !pendingName || pendingWaypoints.length < 2}
+              placeholder={pipelineMode ? 'Pipeline name' : 'Asset name'} className="h-9 rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 w-48" />
+            {!pipelineMode && (
+              <>
+                <select value={pendingType} onChange={(e) => setPendingType(e.target.value)}
+                  className="h-9 rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
+                  <option value="Tank">Tank</option>
+                  <option value="Pump Station">Pump Station</option>
+                  <option value="Valve">Valve</option>
+                  <option value="Pipeline">Pipeline</option>
+                  <option value="Treatment Plant">Treatment Plant</option>
+                  <option value="Reservoir">Reservoir</option>
+                </select>
+                <select value={pendingStatus} onChange={(e) => setPendingStatus(e.target.value)}
+                  className="h-9 rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                  <option value="maintenance">Maintenance</option>
+                  <option value="faulty">Faulty</option>
+                </select>
+              </>
+            )}
+            <button type="button" onClick={handlePlaceAsset} disabled={adding || !pendingName || (pipelineMode && pendingWaypoints.length < 2)}
               className="inline-flex h-9 items-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50">
               {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              Finish Pipeline
+              {pipelineMode ? 'Finish Pipeline' : 'Place Asset'}
             </button>
             <button type="button" onClick={() => setPendingWaypoints([])}
               className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50">
-              Clear Points
+              Clear
             </button>
           </div>
         </div>

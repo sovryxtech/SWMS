@@ -5,10 +5,11 @@ import { Button } from "@/components/ui";
 import { useQuery, invalidateCache } from "@/hooks";
 import { getSettingByKey, updateSettingByKey } from "@/services/settings";
 import { Save } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 
 export default function BillingConfigPage() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const { data: qrData, refetch: refetchQr } = useQuery({
     key: "settings.payment.qr",
@@ -197,25 +198,36 @@ export default function BillingConfigPage() {
         title="Billing & Payment Configuration"
         subtitle="Configure QR payment, tariff rules, taxes, and billing options"
         actions={
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => navigate("/settings")}
-            >
-              Back
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleSave}
-              loading={saving}
-            >
-              <Save className="h-4 w-4" /> Save
-            </Button>
-          </div>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={handleSave}
+            loading={saving}
+          >
+            <Save className="h-4 w-4" /> Save
+          </Button>
         }
       />
+
+      {/* Sub-navigation */}
+      <div className="flex gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+        {[
+          { to: '/settings', label: 'Profile' },
+          { to: '/settings/billing', label: 'Billing Configuration' },
+        ].map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            className={`flex-1 rounded-lg px-4 py-2 text-center text-sm font-semibold transition ${
+              pathname === item.to
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="QR Payment" description="Settings for QR-based payments">

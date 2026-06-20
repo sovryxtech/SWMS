@@ -119,6 +119,179 @@ export async function fetchEmployeeReport(params?: EmployeeReportParams): Promis
   })
 }
 
+// ─── Report History ────────────────────────────────────────────────
+
+export interface ReportHistoryItem {
+  id: number;
+  report_type: string;
+  report_label: string;
+  params: Record<string, unknown> | null;
+  generated_by: number;
+  generator?: { id: number; name: string };
+  generated_at: string;
+  exported_at: string | null;
+  format: string | null;
+}
+
+export interface SavedReportItem {
+  id: number;
+  name: string;
+  report_type: string;
+  category: string;
+  params: Record<string, unknown> | null;
+  pinned: boolean;
+  user_id: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ScheduledReportItem {
+  id: number;
+  name: string;
+  report_type: string;
+  frequency: string;
+  params: Record<string, unknown> | null;
+  recipients: string[];
+  enabled: boolean;
+  last_sent_at: string | null;
+  next_run_at: string | null;
+  user_id: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function fetchReportHistory(params?: { search?: string; page?: number; per_page?: number }): Promise<{ data: ReportHistoryItem[]; current_page: number; last_page: number; total: number }> {
+  return fetchCached(cacheKey('fetchReportHistory', params), async () => {
+    const res = await api.get(endpoints.reports.history, { params })
+    return res.data?.data ?? res.data
+  })
+}
+
+export async function storeReportHistory(data: { report_type: string; report_label: string; params?: Record<string, unknown>; format?: string }): Promise<ReportHistoryItem> {
+  const res = await api.post(endpoints.reports.history, data)
+  return res.data?.data ?? res.data
+}
+
+export async function markReportExported(id: number, format?: string): Promise<void> {
+  await api.put(`${endpoints.reports.history}/${id}/export`, { format })
+}
+
+export async function deleteReportHistory(id: number): Promise<void> {
+  await api.delete(`${endpoints.reports.history}/${id}`)
+}
+
+// ─── Saved Reports ─────────────────────────────────────────────────
+
+export async function fetchSavedReports(params?: { search?: string }): Promise<SavedReportItem[]> {
+  const res = await api.get(endpoints.reports.saved, { params })
+  return res.data?.data ?? res.data
+}
+
+export async function saveReport(data: { name: string; report_type: string; category: string; params?: Record<string, unknown> }): Promise<SavedReportItem> {
+  const res = await api.post(endpoints.reports.saved, data)
+  return res.data?.data ?? res.data
+}
+
+export async function togglePinReport(id: number): Promise<SavedReportItem> {
+  const res = await api.put(`${endpoints.reports.saved}/${id}/pin`)
+  return res.data?.data ?? res.data
+}
+
+export async function deleteSavedReport(id: number): Promise<void> {
+  await api.delete(`${endpoints.reports.saved}/${id}`)
+}
+
+// ─── Scheduled Reports ─────────────────────────────────────────────
+
+export async function fetchScheduledReports(): Promise<ScheduledReportItem[]> {
+  const res = await api.get(endpoints.reports.scheduled)
+  return res.data?.data ?? res.data
+}
+
+export async function scheduleReport(data: { name: string; report_type: string; frequency: string; params?: Record<string, unknown>; recipients?: string[] }): Promise<ScheduledReportItem> {
+  const res = await api.post(endpoints.reports.scheduled, data)
+  return res.data?.data ?? res.data
+}
+
+export async function toggleScheduledReport(id: number): Promise<ScheduledReportItem> {
+  const res = await api.put(`${endpoints.reports.scheduled}/${id}/toggle`)
+  return res.data?.data ?? res.data
+}
+
+export async function deleteScheduledReport(id: number): Promise<void> {
+  await api.delete(`${endpoints.reports.scheduled}/${id}`)
+}
+
+// ─── Unified Report Types ──────────────────────────────────────────
+
+export interface ReportSummaryItem {
+  label: string;
+  value: string | number;
+  variant: string;
+}
+
+export interface ReportColumn {
+  key: string;
+  label: string;
+}
+
+export interface ReportResult {
+  summary: ReportSummaryItem[];
+  columns: ReportColumn[];
+  rows: Record<string, unknown>[];
+}
+
+async function fetchReportResult(endpoint: string, params?: Record<string, unknown>): Promise<ReportResult> {
+  return fetchCached(cacheKey(endpoint, params), async () => {
+    const res = await api.get(endpoint, { params })
+    return res.data?.data ?? res.data
+  })
+}
+
+// ─── New Report Category Fetchers ─────────────────────────────────
+
+export function fetchReadingReport(params?: Record<string, unknown>): Promise<ReportResult> {
+  return fetchReportResult(endpoints.reports.readings, params)
+}
+
+export function fetchBillingReport(params?: Record<string, unknown>): Promise<ReportResult> {
+  return fetchReportResult(endpoints.reports.billings, params)
+}
+
+export function fetchCollectionReport(params?: Record<string, unknown>): Promise<ReportResult> {
+  return fetchReportResult(endpoints.reports.collections, params)
+}
+
+export function fetchPaymentReportFull(params?: Record<string, unknown>): Promise<ReportResult> {
+  return fetchReportResult(endpoints.reports.payments, params)
+}
+
+export function fetchMeterReport(params?: Record<string, unknown>): Promise<ReportResult> {
+  return fetchReportResult(endpoints.reports.meters, params)
+}
+
+export function fetchWardReport(params?: Record<string, unknown>): Promise<ReportResult> {
+  return fetchReportResult(endpoints.reports.wards, params)
+}
+
+export function fetchStaffReport(params?: Record<string, unknown>): Promise<ReportResult> {
+  return fetchReportResult(endpoints.reports.staff, params)
+}
+
+export function fetchAuditReport(params?: Record<string, unknown>): Promise<ReportResult> {
+  return fetchReportResult(endpoints.reports.audit, params)
+}
+
+// ─── Enhanced Consumer/Complaint fetchers (return summary+columns+rows) ──
+
+export function fetchConsumerReportFull(params?: Record<string, unknown>): Promise<ReportResult> {
+  return fetchReportResult(endpoints.reports.consumers, params)
+}
+
+export function fetchComplaintReportFull(params?: Record<string, unknown>): Promise<ReportResult> {
+  return fetchReportResult(endpoints.reports.complaints, params)
+}
+
 export function clearReportCache(): void {
   cache.clear()
 }

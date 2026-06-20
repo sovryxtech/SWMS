@@ -66,7 +66,15 @@ export const mainNav: NavItem[] = [
   },
   { to: '/gis-network', icon: MapPin, label: 'GIS Network' },
   { to: '/employees', icon: UserCog, label: 'Employees' },
-  { to: '/reports', icon: BarChart3, label: 'Reports' },
+  {
+    to: '/reports',
+    icon: BarChart3,
+    label: 'Reports',
+    children: [
+      { to: '/reports', label: 'Dashboard', icon: LayoutDashboard },
+      { to: '/reports/history', label: 'Report History', icon: ClipboardCheck },
+    ],
+  },
   { to: '/settings', icon: Settings, label: 'Settings' },
 ]
 
