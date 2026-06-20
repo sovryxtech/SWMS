@@ -84,9 +84,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('complaints/{complaint}/close', [ComplaintController::class, 'close']);
 
     // Employees
+    Route::get('employees/stats', [EmployeeController::class, 'stats']);
     Route::get('employees', [EmployeeController::class, 'index']);
     Route::post('employees', [EmployeeController::class, 'store']);
+    Route::get('employees/{user}', [EmployeeController::class, 'show']);
     Route::put('employees/{user}', [EmployeeController::class, 'update']);
+    Route::delete('employees/{user}', [EmployeeController::class, 'destroy']);
 
     // Inventory
     Route::get('inventory/categories', [InventoryController::class, 'categories']);

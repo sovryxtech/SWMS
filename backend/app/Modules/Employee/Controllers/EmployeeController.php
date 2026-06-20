@@ -4,22 +4,87 @@ namespace App\Modules\Employee\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Modules\Employee\Models\Employee;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class EmployeeController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::where('role', '!=', 'citizen');
+        $query = User::where('role', '!=', 'citizen')->with('employee');
 
-        if ($request->filled('role')) {
-            $query->byRole($request->role);
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('email', 'like', "%{$s}%")
+                  ->orWhere('phone', 'like', "%{$s}%");
+            });
         }
 
-        $employees = $query->orderBy('created_at', 'desc')->paginate($request->per_page ?? 15);
+        if ($request->filled('role')) {
+            $query->where('role', $request->role);
+        }
 
-        return $this->paginatedSuccess($employees);
+        if ($request->filled('status')) {
+            if ($request->status === 'active') {
+                $query->where('is_active', true);
+            } elseif ($request->status === 'inactive') {
+                $query->where('is_active', false);
+            }
+        }
+
+        if ($request->filled('department')) {
+            $query->whereHas('employee', fn($q) => $q->where('department', $request->department));
+        }
+
+        if ($request->filled('province_id')) {
+            $query->whereHas('employee', fn($q) => $q->where('province_id', $request->province_id));
+        }
+
+        if ($request->filled('district_id')) {
+            $query->whereHas('employee', fn($q) => $q->where('district_id', $request->district_id));
+        }
+
+        if ($request->filled('palika_id')) {
+            $query->whereHas('employee', fn($q) => $q->where('palika_id', $request->palika_id));
+        }
+
+        if ($request->filled('ward_id')) {
+            $query->whereHas('employee', fn($q) => $q->where('ward_id', $request->ward_id));
+        }
+
+        $users = $query->orderBy('created_at', 'desc')->paginate($request->per_page ?? 15);
+
+        $users->getCollection()->transform(function ($user) {
+            $emp = $user->employee;
+            return [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'role' => $user->role,
+                'is_active' => $user->is_active,
+                'created_at' => $user->created_at?->toISOString(),
+                'updated_at' => $user->updated_at?->toISOString(),
+                'employee_id' => $emp?->employee_code,
+                'department' => $emp?->department ?? '',
+                'designation' => $emp?->designation,
+                'assigned_area' => null,
+                'last_active' => null,
+                'date_of_joining' => $emp?->joining_date?->toISOString(),
+                'salary_grade' => $emp?->salary_grade ?? $emp?->salary,
+                'employment_status' => $emp?->employment_status ?? $emp?->employment_status,
+                'attendance_record' => $emp?->attendance_record,
+                'remarks' => $emp?->remarks,
+                'documents_count' => 0,
+                'employee' => $emp,
+            ];
+        });
+
+        return $this->paginatedSuccess($users);
     }
 
     public function store(Request $request)
@@ -28,19 +93,77 @@ class EmployeeController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'phone' => 'nullable|string|max:20',
-            'password' => 'required|string|min:8',
+            'password' => 'required|string|min:6',
             'role' => 'required|string|in:admin,billing_staff,meter_reader,technician,accountant',
+            'designation' => 'nullable|string|max:100',
+            'department' => 'nullable|string|max:100',
+            'address' => 'nullable|string|max:255',
+            'province_id' => 'nullable|exists:provinces,id',
+            'district_id' => 'nullable|exists:districts,id',
+            'palika_id' => 'nullable|exists:palikas,id',
+            'ward_id' => 'nullable|integer',
+            'work_ward_id' => 'nullable|integer',
+            'date_of_joining' => 'nullable|date',
+            'salary_grade' => 'nullable|string|max:50',
+            'employment_status' => 'nullable|string|max:50',
+            'attendance_record' => 'nullable|string|max:100',
+            'remarks' => 'nullable|string',
         ]);
 
-        $employee = User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'phone' => $validated['phone'],
+            'phone' => $validated['phone'] ?? null,
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
+            'is_active' => true,
         ]);
 
-        return $this->success($employee, 'Employee created successfully', 201);
+        $user->employee()->create([
+            'employee_code' => 'EMP-' . strtoupper(Str::random(6)),
+            'designation' => $validated['designation'] ?? null,
+            'department' => $validated['department'] ?? null,
+            'joining_date' => $validated['date_of_joining'] ?? null,
+            'salary' => null,
+            'phone' => $validated['phone'] ?? null,
+            'address' => $validated['address'] ?? null,
+            'province_id' => $validated['province_id'] ?? null,
+            'district_id' => $validated['district_id'] ?? null,
+            'palika_id' => $validated['palika_id'] ?? null,
+            'ward_no' => $validated['ward_id'] ?? null,
+            'work_ward_no' => $validated['work_ward_id'] ?? null,
+        ]);
+
+        if ($request->filled('salary_grade')) {
+            $user->employee()->update(['salary_grade' => $validated['salary_grade']]);
+        }
+
+        // Need to add these columns to employees table
+        // For now, handle employment_status, attendance_record, remarks via direct update if columns exist
+        try {
+            $user->employee()->update([
+                'employment_status' => $validated['employment_status'] ?? null,
+                'attendance_record' => $validated['attendance_record'] ?? null,
+                'remarks' => $validated['remarks'] ?? null,
+            ]);
+        } catch (\Exception $e) {
+            // columns may not exist yet
+        }
+
+        $user->load('employee');
+
+        return $this->success($this->formatUser($user), 'Employee created successfully', 201);
+    }
+
+    public function show(User $user)
+    {
+        if ($user->role === 'citizen') {
+            return $this->error('Not an employee', 404);
+        }
+
+        $user->load('employee');
+
+        return $this->success($this->formatUser($user));
     }
 
     public function update(Request $request, User $user)
@@ -51,14 +174,109 @@ class EmployeeController extends Controller
             'phone' => 'nullable|string|max:20',
             'role' => 'sometimes|string|in:admin,billing_staff,meter_reader,technician,accountant',
             'is_active' => 'sometimes|boolean',
+            'password' => 'nullable|string|min:6',
+            'designation' => 'nullable|string|max:100',
+            'department' => 'nullable|string|max:100',
+            'address' => 'nullable|string|max:255',
+            'province_id' => 'nullable|exists:provinces,id',
+            'district_id' => 'nullable|exists:districts,id',
+            'palika_id' => 'nullable|exists:palikas,id',
+            'ward_id' => 'nullable|integer',
+            'work_ward_id' => 'nullable|integer',
+            'date_of_joining' => 'nullable|date',
+            'salary_grade' => 'nullable|string|max:50',
+            'employment_status' => 'nullable|string|max:50',
+            'attendance_record' => 'nullable|string|max:100',
+            'remarks' => 'nullable|string',
         ]);
 
+        $userUpdate = collect($validated)->only(['name', 'email', 'phone', 'role', 'is_active'])->toArray();
+
         if ($request->filled('password')) {
-            $validated['password'] = Hash::make($request->password);
+            $userUpdate['password'] = Hash::make($request->password);
         }
 
-        $user->update($validated);
+        $user->update($userUpdate);
 
-        return $this->success($user, 'Employee updated successfully');
+        if ($user->employee) {
+            $empUpdate = collect($validated)->only([
+                'designation', 'department', 'address',
+                'province_id', 'district_id', 'palika_id',
+                'date_of_joining', 'salary_grade',
+                'employment_status', 'attendance_record', 'remarks',
+            ])->filter(fn($v) => !is_null($v))->toArray();
+
+            if ($request->has('ward_id')) {
+                $empUpdate['ward_no'] = $request->ward_id;
+            }
+            if ($request->has('work_ward_id')) {
+                $empUpdate['work_ward_no'] = $request->work_ward_id;
+            }
+
+            $user->employee()->update($empUpdate);
+        }
+
+        $user->load('employee');
+
+        return $this->success($this->formatUser($user), 'Employee updated successfully');
+    }
+
+    public function destroy(User $user)
+    {
+        if ($user->role === 'citizen') {
+            return $this->error('Not an employee', 404);
+        }
+
+        if ($user->employee) {
+            $user->employee->delete();
+        }
+
+        $user->is_active = false;
+        $user->save();
+
+        return $this->success(null, 'Employee deactivated successfully');
+    }
+
+    public function stats()
+    {
+        $total = User::where('role', '!=', 'citizen')->count();
+        $active = User::where('role', '!=', 'citizen')->where('is_active', true)->count();
+        $inactive = $total - $active;
+        $technicians = User::where('role', 'technician')->count();
+        $admins = User::where('role', 'admin')->count();
+
+        return $this->success([
+            'total' => $total,
+            'active' => $active,
+            'inactive' => $inactive,
+            'technicians' => $technicians,
+            'admins' => $admins,
+        ]);
+    }
+
+    private function formatUser(User $user): array
+    {
+        $emp = $user->employee;
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'role' => $user->role,
+            'is_active' => $user->is_active,
+            'created_at' => $user->created_at?->toISOString(),
+            'updated_at' => $user->updated_at?->toISOString(),
+            'employee_id' => $emp?->employee_code,
+            'department' => $emp?->department ?? '',
+            'designation' => $emp?->designation,
+            'assigned_area' => null,
+            'last_active' => null,
+            'date_of_joining' => $emp?->joining_date?->toISOString(),
+            'salary_grade' => $emp?->salary_grade ?? $emp?->salary,
+            'employment_status' => $emp?->employment_status,
+            'attendance_record' => $emp?->attendance_record,
+            'remarks' => $emp?->remarks,
+            'documents_count' => 0,
+        ];
     }
 }

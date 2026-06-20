@@ -61,7 +61,12 @@ export async function fetchEmployees(params?: EmployeeListParams): Promise<Pagin
   } as PaginatedResponse<Employee>;
 }
 
-export async function createEmployee(data: Partial<Employee>): Promise<Employee> {
+export async function fetchEmployee(id: number): Promise<Employee> {
+  const res = await api.get(endpoints.employees.show(id));
+  return res.data?.data ?? res.data;
+}
+
+export async function createEmployee(data: Partial<Employee> & { password: string }): Promise<Employee> {
   const res = await api.post(endpoints.employees.create, data);
   return res.data?.data ?? res.data;
 }
@@ -69,6 +74,10 @@ export async function createEmployee(data: Partial<Employee>): Promise<Employee>
 export async function updateEmployee(id: number, data: Partial<Employee>): Promise<Employee> {
   const res = await api.put(endpoints.employees.update(id), data);
   return res.data?.data ?? res.data;
+}
+
+export async function deleteEmployee(id: number): Promise<void> {
+  await api.delete(endpoints.employees.destroy(id));
 }
 
 export async function fetchEmployeeStats(): Promise<EmployeeStats> {

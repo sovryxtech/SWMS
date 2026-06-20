@@ -70,7 +70,9 @@ export const endpoints = {
   employees: {
     list: "/employees",
     create: "/employees",
+    show: (id: number) => `/employees/${id}`,
     update: (id: number) => `/employees/${id}`,
+    destroy: (id: number) => `/employees/${id}`,
   },
   inventory: {
     list: "/inventory",

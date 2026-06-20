@@ -15,8 +15,9 @@ class Employee extends Model
 
     protected $fillable = [
         'employee_code', 'user_id', 'designation', 'department',
-        'joining_date', 'salary', 'phone', 'address', 'is_active',
+        'joining_date', 'salary', 'salary_grade', 'phone', 'address', 'is_active',
         'province_id', 'district_id', 'palika_id', 'ward_no', 'ward_id', 'ward_name', 'work_ward_no',
+        'employment_status', 'attendance_record', 'remarks',
     ];
 
     protected function casts(): array

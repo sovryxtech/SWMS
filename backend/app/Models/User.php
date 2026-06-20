@@ -75,4 +75,9 @@ class User extends Authenticatable
     {
         return $this->role === 'accountant';
     }
+
+    public function employee()
+    {
+        return $this->hasOne(\App\Modules\Employee\Models\Employee::class);
+    }
 }

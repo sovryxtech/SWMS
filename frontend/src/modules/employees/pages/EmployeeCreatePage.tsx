@@ -2,8 +2,7 @@ import React, { useState, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Shield, Upload, X, FileText, UserPlus, Info, ClipboardList, ChevronRight, Check, Lock } from 'lucide-react'
 
-import api from '@/services/api'
-import { endpoints } from '@/services/endpoints'
+import { createEmployee } from '../services/employeeService'
 import {
   FormPageLayout,
   formBtnPrimary,
@@ -18,7 +17,7 @@ import type { Ward } from '@/types/location'
 const req = <span className="text-rose-500"> *</span>
 
 const roleOptions = [
-  { value: 'system_administrator', label: 'System Administrator' },
+  { value: 'admin', label: 'System Administrator' },
   { value: 'billing_staff', label: 'Billing Staff' },
   { value: 'meter_reader', label: 'Meter Reader' },
   { value: 'technician', label: 'Technician' },
@@ -88,7 +87,7 @@ const PERMISSION_MODULES: PermModule[] = [
 ]
 
 const ROLE_PRESETS: Record<string, Record<string, PermAction[]>> = {
-  system_administrator: Object.fromEntries(PERMISSION_MODULES.map(m => [`${m.category}::${m.module}`, m.actions])),
+  admin: Object.fromEntries(PERMISSION_MODULES.map(m => [`${m.category}::${m.module}`, m.actions])),
   billing_staff: Object.fromEntries(PERMISSION_MODULES.map(m => {
     if (['Payments','Billing','Consumers','Dashboard','Reports'].includes(m.module) && m.category === 'Admin Panel')
       return [`${m.category}::${m.module}`, m.actions]
@@ -298,31 +297,31 @@ export default function EmployeeCreatePage() {
     }
 
     try {
-      // 1. Post to API to save standard fields (role, password, name, email, phone)
-      await api.post(endpoints.employees.create, {
+      await createEmployee({
         name: newEmployee.name,
         email: newEmployee.email,
         phone: newEmployee.phone,
         role: newEmployee.role,
         password: form.password,
+        designation: newEmployee.designation,
+        department: newEmployee.department,
+        address: newEmployee.address,
         province_id: newEmployee.province_id,
         district_id: newEmployee.district_id,
         palika_id: newEmployee.palika_id,
         ward_id: newEmployee.ward_id,
         work_ward_id: newEmployee.work_ward_id,
+        date_of_joining: newEmployee.date_of_joining,
+        salary_grade: newEmployee.salary_grade,
+        employment_status: newEmployee.employment_status,
+        attendance_record: newEmployee.attendance_record,
+        remarks: newEmployee.remarks,
       })
     } catch (apiError) {
-      console.warn('API employee creation failed or offline, falling back to local sync:', apiError)
-    }
-
-    // 2. Persist in localStorage so it dynamically updates the employee directory list
-    try {
-      const localListStr = localStorage.getItem('swms_local_employees')
-      const localList = localListStr ? JSON.parse(localListStr) : []
-      localList.push(newEmployee)
-      localStorage.setItem('swms_local_employees', JSON.stringify(localList))
-    } catch (lsError) {
-      console.error('LocalStorage write failed:', lsError)
+      console.error('Employee creation failed:', apiError)
+      alert('Failed to create employee via API. Please try again.')
+      setIsSubmitting(false)
+      return
     }
 
     setShowSuccess(true)
