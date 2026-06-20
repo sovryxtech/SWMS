@@ -98,9 +98,9 @@ class EmployeeController extends Controller
             'designation' => 'nullable|string|max:100',
             'department' => 'nullable|string|max:100',
             'address' => 'nullable|string|max:255',
-            'province_id' => 'nullable|exists:provinces,id',
-            'district_id' => 'nullable|exists:districts,id',
-            'palika_id' => 'nullable|exists:palikas,id',
+            'province_id' => 'nullable|integer',
+            'district_id' => 'nullable|integer',
+            'palika_id' => 'nullable|integer',
             'ward_id' => 'nullable|integer',
             'work_ward_id' => 'nullable|integer',
             'date_of_joining' => 'nullable|date',
@@ -125,6 +125,7 @@ class EmployeeController extends Controller
             'department' => $validated['department'] ?? null,
             'joining_date' => $validated['date_of_joining'] ?? null,
             'salary' => null,
+            'salary_grade' => $validated['salary_grade'] ?? null,
             'phone' => $validated['phone'] ?? null,
             'address' => $validated['address'] ?? null,
             'province_id' => $validated['province_id'] ?? null,
@@ -132,23 +133,10 @@ class EmployeeController extends Controller
             'palika_id' => $validated['palika_id'] ?? null,
             'ward_no' => $validated['ward_id'] ?? null,
             'work_ward_no' => $validated['work_ward_id'] ?? null,
+            'employment_status' => $validated['employment_status'] ?? null,
+            'attendance_record' => $validated['attendance_record'] ?? null,
+            'remarks' => $validated['remarks'] ?? null,
         ]);
-
-        if ($request->filled('salary_grade')) {
-            $user->employee()->update(['salary_grade' => $validated['salary_grade']]);
-        }
-
-        // Need to add these columns to employees table
-        // For now, handle employment_status, attendance_record, remarks via direct update if columns exist
-        try {
-            $user->employee()->update([
-                'employment_status' => $validated['employment_status'] ?? null,
-                'attendance_record' => $validated['attendance_record'] ?? null,
-                'remarks' => $validated['remarks'] ?? null,
-            ]);
-        } catch (\Exception $e) {
-            // columns may not exist yet
-        }
 
         $user->load('employee');
 
@@ -178,9 +166,9 @@ class EmployeeController extends Controller
             'designation' => 'nullable|string|max:100',
             'department' => 'nullable|string|max:100',
             'address' => 'nullable|string|max:255',
-            'province_id' => 'nullable|exists:provinces,id',
-            'district_id' => 'nullable|exists:districts,id',
-            'palika_id' => 'nullable|exists:palikas,id',
+            'province_id' => 'nullable|integer',
+            'district_id' => 'nullable|integer',
+            'palika_id' => 'nullable|integer',
             'ward_id' => 'nullable|integer',
             'work_ward_id' => 'nullable|integer',
             'date_of_joining' => 'nullable|date',
