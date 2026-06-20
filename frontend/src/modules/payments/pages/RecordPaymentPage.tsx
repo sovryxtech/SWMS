@@ -310,113 +310,114 @@ export default function RecordPaymentPage() {
             </div>
           </div>
 
+          {/* Consumer Card */}
           {selectedConsumer && (
-            <>
-              {/* Consumer Card */}
-              <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-                <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
-                  <User className="h-3.5 w-3.5 text-blue-500" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Consumer Information</span>
-                </div>
-                <div className="grid grid-cols-2 gap-x-6 gap-y-3 px-5 py-4 text-sm">
-                  <div className="flex items-center gap-3 col-span-2 mb-1">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-base font-bold text-blue-700">{selectedConsumer.name.charAt(0)}</div>
-                    <div>
-                      <p className="font-bold text-slate-900">{selectedConsumer.name}</p>
-                      <p className="text-xs text-slate-400">{selectedConsumer.consumerId}</p>
-                    </div>
-                    <div className="ml-auto"><StatusBadge status={selectedConsumer.status} /></div>
+            <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+                <User className="h-3.5 w-3.5 text-blue-500" />
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Consumer Information</span>
+              </div>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-3 px-5 py-4 text-sm">
+                <div className="flex items-center gap-3 col-span-2 mb-1">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-base font-bold text-blue-700">{selectedConsumer.name.charAt(0)}</div>
+                  <div>
+                    <p className="font-bold text-slate-900">{selectedConsumer.name}</p>
+                    <p className="text-xs text-slate-400">{selectedConsumer.consumerId}</p>
                   </div>
-                  <div><span className="text-slate-400">Phone</span><p className="font-medium text-slate-800">{selectedConsumer.phone}</p></div>
-                  <div className="col-span-2"><span className="text-slate-400">Address</span><p className="font-medium text-slate-800">{selectedConsumer.address}</p></div>
+                  <div className="ml-auto"><StatusBadge status={selectedConsumer.status} /></div>
                 </div>
+                <div><span className="text-slate-400">Phone</span><p className="font-medium text-slate-800">{selectedConsumer.phone}</p></div>
+                <div className="col-span-2"><span className="text-slate-400">Address</span><p className="font-medium text-slate-800">{selectedConsumer.address}</p></div>
               </div>
-
-              {/* Bill Information */}
-              <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-                <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
-                  <Receipt className="h-3.5 w-3.5 text-emerald-500" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Bill Information</span>
-                </div>
-                <div className="divide-y divide-slate-50 px-5 text-sm">
-                  {[
-                    ['Bill Number', selectedConsumer.billNumber],
-                    ['Billing Month', selectedConsumer.billingMonth],
-                    ['Due Amount', `Rs. ${selectedConsumer.dueAmount.toLocaleString()}`],
-                    ['Due Date', selectedConsumer.dueDate],
-                    ['Consumption', selectedConsumer.consumption],
-                    ['Previous Balance', `Rs. ${selectedConsumer.previousBalance.toLocaleString()}`],
-                  ].map(([l, v]) => (
-                    <div key={String(l)} className="flex items-center justify-between py-2.5">
-                      <span className="text-slate-500">{l}</span>
-                      <span className="font-semibold text-slate-800">{v}</span>
-                    </div>
-                  ))}
-                  <div className="flex items-center justify-between py-3">
-                    <span className="font-semibold text-slate-700">Bill Status</span>
-                    <StatusBadge status={selectedConsumer.billStatus} />
-                  </div>
-                </div>
-              </div>
-
-              {/* Payment Form */}
-              <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-                <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
-                  <Wallet className="h-3.5 w-3.5 text-violet-500" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Payment Form</span>
-                </div>
-                <div className="px-5 py-4 space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-600">Payment Method</label>
-                      <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}
-                        className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
-                        {PAYMENT_METHODS.map((m) => <option key={m}>{m}</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-600">Payment Date</label>
-                      <input type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)}
-                        className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
-                    </div>
-                    <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-600">Paid Amount (Rs.)</label>
-                      <input type="number" min={0} value={paidAmount} onChange={(e) => setPaidAmount(e.target.value)}
-                        className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-lg font-bold text-slate-900 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
-                    </div>
-                    <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-600">Reference Number</label>
-                      <input type="text" value={referenceNumber} onChange={(e) => setReferenceNumber(e.target.value)} placeholder="Optional"
-                        className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 placeholder:text-slate-400" />
-                    </div>
-                    <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-600">Received By</label>
-                      <input type="text" value={receivedBy} onChange={(e) => setReceivedBy(e.target.value)}
-                        className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
-                    </div>
-                    <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-600">Notes</label>
-                      <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional notes..."
-                        className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 placeholder:text-slate-400" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="flex items-center gap-3">
-                <button type="button" onClick={handleReset} className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
-                  Reset
-                </button>
-                <button type="button" onClick={() => navigate('/payments')} className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
-                  Cancel
-                </button>
-                <button type="button" onClick={handleRecord} className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700">
-                  <CheckCircle2 className="h-4 w-4" /> Record Payment
-                </button>
-              </div>
-            </>
+            </div>
           )}
+
+          {/* Bill Information */}
+          {selectedConsumer && (
+            <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+                <Receipt className="h-3.5 w-3.5 text-emerald-500" />
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Bill Information</span>
+              </div>
+              <div className="divide-y divide-slate-50 px-5 text-sm">
+                {[
+                  ['Bill Number', selectedConsumer.billNumber],
+                  ['Billing Month', selectedConsumer.billingMonth],
+                  ['Due Amount', `Rs. ${selectedConsumer.dueAmount.toLocaleString()}`],
+                  ['Due Date', selectedConsumer.dueDate],
+                  ['Consumption', selectedConsumer.consumption],
+                  ['Previous Balance', `Rs. ${selectedConsumer.previousBalance.toLocaleString()}`],
+                ].map(([l, v]) => (
+                  <div key={String(l)} className="flex items-center justify-between py-2.5">
+                    <span className="text-slate-500">{l}</span>
+                    <span className="font-semibold text-slate-800">{v}</span>
+                  </div>
+                ))}
+                <div className="flex items-center justify-between py-3">
+                  <span className="font-semibold text-slate-700">Bill Status</span>
+                  <StatusBadge status={selectedConsumer.billStatus} />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Payment Form - always visible */}
+          <div className={`rounded-xl border shadow-sm overflow-hidden transition ${selectedConsumer ? 'border-slate-200 bg-white' : 'border-slate-100 bg-slate-50'}`}>
+            <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+              <Wallet className="h-3.5 w-3.5 text-violet-500" />
+              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Payment Form</span>
+            </div>
+            <div className="px-5 py-4 space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">Payment Method</label>
+                  <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} disabled={!selectedConsumer}
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50">
+                    {PAYMENT_METHODS.map((m) => <option key={m}>{m}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">Payment Date</label>
+                  <input type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} disabled={!selectedConsumer}
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50" />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">Paid Amount (Rs.)</label>
+                  <input type="number" min={0} value={paidAmount} onChange={(e) => setPaidAmount(e.target.value)} disabled={!selectedConsumer}
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-lg font-bold text-slate-900 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50" />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">Reference Number</label>
+                  <input type="text" value={referenceNumber} onChange={(e) => setReferenceNumber(e.target.value)} placeholder="Optional" disabled={!selectedConsumer}
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50" />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">Received By</label>
+                  <input type="text" value={receivedBy} onChange={(e) => setReceivedBy(e.target.value)} disabled={!selectedConsumer}
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50" />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">Notes</label>
+                  <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional notes..." disabled={!selectedConsumer}
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Actions - always visible */}
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={handleReset} className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+              Reset
+            </button>
+            <button type="button" onClick={() => navigate('/payments')} className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+              Cancel
+            </button>
+            <button type="button" onClick={handleRecord} disabled={!selectedConsumer}
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+              <CheckCircle2 className="h-4 w-4" /> Record Payment
+            </button>
+          </div>
         </div>
 
         {/* Right Sidebar */}
@@ -486,15 +487,13 @@ export default function RecordPaymentPage() {
       </div>
 
       {/* Mobile Bottom Bar */}
-      {selectedConsumer && (
-        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white px-4 py-3 shadow-lg lg:hidden" style={{ marginLeft: 220 }}>
-          <div className="flex items-center gap-3">
-            <button type="button" onClick={handleReset} className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Reset</button>
-            <button type="button" onClick={() => navigate('/payments')} className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Cancel</button>
-            <button type="button" onClick={handleRecord} className="flex-1 rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700"><CheckCircle2 className="inline h-4 w-4 mr-1" /> Record</button>
-          </div>
+      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white px-4 py-3 shadow-lg lg:hidden" style={{ marginLeft: 220 }}>
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={handleReset} className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Reset</button>
+          <button type="button" onClick={() => navigate('/payments')} className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Cancel</button>
+          <button type="button" onClick={handleRecord} disabled={!selectedConsumer} className="flex-1 rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"><CheckCircle2 className="inline h-4 w-4 mr-1" /> Record</button>
         </div>
-      )}
+      </div>
     </div>
   )
 }
