@@ -6,8 +6,6 @@ import { StatusBadge } from '@/components/shared'
 import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared/UnifiedBillDocument'
 import { addHistoryRecord, notifyHistoryChanged, type PaymentHistoryRecord } from '../shared/historyStore'
 
-type SearchMode = 'name' | 'consumer_id' | 'phone'
-
 interface ConsumerResult {
   id: string
   name: string
@@ -85,7 +83,6 @@ function fmtDate(d: Date): string {
 
 export default function RecordPaymentPage() {
   const navigate = useNavigate()
-  const [searchMode, setSearchMode] = useState<SearchMode>('name')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedConsumer, setSelectedConsumer] = useState<ConsumerResult | null>(null)
   const [showResults, setShowResults] = useState(false)
@@ -101,10 +98,11 @@ export default function RecordPaymentPage() {
   const handleSearch = () => {
     const q = searchQuery.trim().toLowerCase()
     if (!q) return
-    let filtered = MOCK_CONSUMERS
-    if (searchMode === 'name') filtered = MOCK_CONSUMERS.filter((c) => c.name.toLowerCase().includes(q))
-    else if (searchMode === 'consumer_id') filtered = MOCK_CONSUMERS.filter((c) => c.consumerId.toLowerCase().includes(q))
-    else if (searchMode === 'phone') filtered = MOCK_CONSUMERS.filter((c) => c.phone.includes(q))
+    const filtered = MOCK_CONSUMERS.filter((c) =>
+      c.name.toLowerCase().includes(q) ||
+      c.consumerId.toLowerCase().includes(q) ||
+      c.phone.includes(q),
+    )
     setResults(filtered)
     setShowResults(true)
   }
@@ -272,16 +270,10 @@ export default function RecordPaymentPage() {
               <p className="text-sm font-bold text-slate-800">Search Consumer</p>
             </div>
             <div className="px-5 py-4 space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                {([['name', 'Consumer Name'], ['consumer_id', 'Consumer ID'], ['phone', 'Phone Number']] as [SearchMode, string][]).map(([key, label]) => (
-                  <button key={key} type="button" onClick={() => { setSearchMode(key); setSearchQuery('') }}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold transition ${searchMode === key ? 'border-blue-600 bg-white text-blue-700' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}>
-                    {label}
-                  </button>
-                ))}
+              <div className="flex items-center gap-2">
                 <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                  placeholder={searchMode === 'name' ? 'Enter consumer name...' : searchMode === 'consumer_id' ? 'Enter consumer ID...' : 'Enter phone number...'}
-                  className="h-10 flex-1 min-w-[180px] rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+                  placeholder="Search by Consumer Name, ID, or Phone Number..."
+                  className="h-10 flex-1 min-w-[200px] rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
                 <button type="button" onClick={handleSearch} className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-700">
                   <Search className="h-4 w-4" /> Search
                 </button>
@@ -317,17 +309,18 @@ export default function RecordPaymentPage() {
                 <User className="h-3.5 w-3.5 text-blue-500" />
                 <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Consumer Information</span>
               </div>
-              <div className="grid grid-cols-2 gap-x-6 gap-y-3 px-5 py-4 text-sm">
-                <div className="flex items-center gap-3 col-span-2 mb-1">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-base font-bold text-blue-700">{selectedConsumer.name.charAt(0)}</div>
+              <div className="px-5 py-4 space-y-2.5 text-sm">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-base font-bold text-blue-700">{selectedConsumer.name.charAt(0)}</div>
                   <div>
                     <p className="font-bold text-slate-900">{selectedConsumer.name}</p>
                     <p className="text-xs text-slate-400">{selectedConsumer.consumerId}</p>
                   </div>
-                  <div className="ml-auto"><StatusBadge status={selectedConsumer.status} /></div>
                 </div>
-                <div><span className="text-slate-400">Phone</span><p className="font-medium text-slate-800">{selectedConsumer.phone}</p></div>
-                <div className="col-span-2"><span className="text-slate-400">Address</span><p className="font-medium text-slate-800">{selectedConsumer.address}</p></div>
+                <div className="flex justify-between pt-1">
+                  <span className="text-slate-400">Phone</span>
+                  <span className="font-medium text-slate-800">{selectedConsumer.phone}</span>
+                </div>
               </div>
             </div>
           )}
@@ -343,20 +336,13 @@ export default function RecordPaymentPage() {
                 {[
                   ['Bill Number', selectedConsumer.billNumber],
                   ['Billing Month', selectedConsumer.billingMonth],
-                  ['Due Amount', `Rs. ${selectedConsumer.dueAmount.toLocaleString()}`],
-                  ['Due Date', selectedConsumer.dueDate],
                   ['Consumption', selectedConsumer.consumption],
-                  ['Previous Balance', `Rs. ${selectedConsumer.previousBalance.toLocaleString()}`],
                 ].map(([l, v]) => (
                   <div key={String(l)} className="flex items-center justify-between py-2.5">
                     <span className="text-slate-500">{l}</span>
                     <span className="font-semibold text-slate-800">{v}</span>
                   </div>
                 ))}
-                <div className="flex items-center justify-between py-3">
-                  <span className="font-semibold text-slate-700">Bill Status</span>
-                  <StatusBadge status={selectedConsumer.billStatus} />
-                </div>
               </div>
             </div>
           )}
