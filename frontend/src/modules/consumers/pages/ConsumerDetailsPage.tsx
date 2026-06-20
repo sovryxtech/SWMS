@@ -93,7 +93,7 @@ export default function ConsumerDetailsPage() {
   const resolvedProvince = consumer?.province_name ?? consumer?.province ?? provinceName ?? (consumer?.province_id ? `Province ${consumer.province_id}` : null)
   const resolvedDistrict = consumer?.district_name ?? consumer?.district ?? districtName ?? (consumer?.district_id ? `District ${consumer.district_id}` : null)
   const resolvedPalika   = consumer?.palika_name   ?? consumer?.municipality ?? palikaName ?? (consumer?.palika_id ? `Palika ${consumer.palika_id}` : null)
-  const resolvedWard     = consumer?.ward_no ?? consumer?.ward_number ?? null
+  const resolvedWard     = consumer?.ward_name ?? consumer?.ward_no ?? consumer?.ward_number ?? null
 
   if (loading) {
     return (
