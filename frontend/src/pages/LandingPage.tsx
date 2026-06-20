@@ -34,7 +34,7 @@ import swmsLogoIcon from "@/assets/swms-logo-icon.png";
 import heroImage from "@/assets/hero.png";
 import { getPublicPortalBundle, type PortalBundle, type PortalRecord, defaultPortalBundle } from "@/services/portalManagement";
 
-const shell = "mx-auto max-w-[1224px] px-4";
+const shell = "w-full px-6 md:px-10";
 const iconMap = { FileText, CreditCard, MessageCircle, Download, CalendarDays, Info, Phone, Mail, MapPin, FileCheck2, Search, ReceiptText, UserPlus };
 const providerLogos: Record<string, string> = { eSewa: esewaLogo, Khalti: khaltiLogo, FonePay: fonepayLogo };
 
@@ -246,23 +246,26 @@ export default function LandingPage() {
         </div>
       </div>
 
-      <header className="bg-white">
-        <div className={`${shell} flex min-h-[90px] items-center justify-between gap-4 py-2`}>
-          <div className="flex items-center gap-4">
-            <img src={text(org.logo_path) || swmsLogoIcon} alt={text(org.short_name, "SWMS")} className="h-[52px] w-[50px] object-contain" />
+      <header className="bg-white shadow-sm">
+        <div className={`${shell} flex min-h-[110px] items-center justify-between gap-6 py-4`}>
+          <div className="flex items-center gap-5">
+            <img src={text(org.logo_path) || swmsLogoIcon} alt={text(org.short_name, "SWMS")} className="h-[64px] w-[62px] object-contain" />
             <div>
-              <h1 className="max-w-[520px] text-[30px] font-extrabold leading-tight text-[var(--portal-primary)]">{text(org.name, "Smart Water Management System")}</h1>
-              <p className="mt-0 text-[15px] font-semibold text-[var(--portal-primary)]">{text(org.short_name, "SWMS")}</p>
-              <p className="mt-0 text-[16px] font-bold italic text-[var(--portal-secondary)]">{text(org.tagline, "Clean Water, Healthy Life")}</p>
+              <h1 className="max-w-[520px] text-[30px] font-extrabold leading-[1.1] text-[var(--portal-primary)]">{text(org.name, "Smart Water Management System")}</h1>
+              <div className="mt-1 flex items-center gap-3">
+                <p className="text-[14px] font-semibold text-[var(--portal-primary)]">{text(org.short_name, "SWMS")}</p>
+                <span className="text-slate-300">|</span>
+                <p className="text-[15px] font-bold italic text-[var(--portal-secondary)]">{text(org.tagline, "Clean Water, Healthy Life")}</p>
+              </div>
             </div>
           </div>
           <div className="hidden flex-1 items-center justify-end divide-x divide-slate-300 lg:flex">
             {contactItems.map(({ label, value, icon: Icon }) => (
-              <div key={label} className="flex min-w-[160px] items-center gap-3 px-4 first:pl-0 last:pr-0">
-                <Icon className="h-6 w-6 text-[var(--portal-primary)]" />
-                <div className="text-[13px] leading-tight">
+              <div key={label} className="flex min-w-[180px] items-center gap-3 px-5 first:pl-0 last:pr-0">
+                <Icon className="h-7 w-7 text-[var(--portal-primary)]" />
+                <div className="text-[14px] leading-snug">
                   <p className="font-extrabold text-[var(--portal-primary)]">{label}</p>
-                  <p className="mt-0 font-semibold text-black">{value}</p>
+                  <p className="mt-0.5 font-semibold text-black">{value}</p>
                 </div>
               </div>
             ))}
@@ -327,7 +330,7 @@ export default function LandingPage() {
       <section id="home" className="scroll-mt-[100px]">
         {bool(home.enable_hero_section) ? (
           <section className="relative min-h-[320px] overflow-hidden bg-white">
-            <img src={text(home.hero_banner_image) || heroImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+            <img src={text(home.hero_banner_image) || heroImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />
             <div className="absolute inset-0 bg-[linear-gradient(102deg,#ffffff_0%,#ffffff_43%,rgba(255,255,255,0.88)_61%,rgba(255,255,255,0.35)_100%)]" />
             <div className={`${shell} relative flex min-h-[320px] items-center`}>
               <div className="max-w-[640px] py-10">
@@ -345,15 +348,15 @@ export default function LandingPage() {
         ) : null}
       </section>
 
-      <div className={`${shell} py-3`}>
+      <div className={`${shell} py-8`}>
         <section id="services" className="scroll-mt-[100px]">
-          <div className="rounded-md border border-slate-300 bg-white p-5 shadow-[0_2px_10px_rgba(0,54,129,0.15)]">
+          <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-[0_2px_10px_rgba(0,54,129,0.15)]">
             <SectionHeader title="Quick Access Services" />
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
               {services.map((service) => {
                 const Icon = iconMap[text(service.icon, "Info") as keyof typeof iconMap] ?? Info;
                 return (
-                  <a key={String(service.id ?? service.service_name)} href={linkTo(service.url)} className="flex h-[132px] flex-col items-center justify-center rounded-md border border-slate-200 bg-white p-3 text-center shadow-sm transition hover:border-[var(--portal-primary)] hover:bg-blue-50">
+                  <a key={String(service.id ?? service.service_name)} href={linkTo(service.url)} className="flex h-[132px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm transition hover:border-[var(--portal-primary)] hover:bg-blue-50">
                     <Icon className="mb-3 h-[42px] w-[42px] text-[var(--portal-primary)]" />
                     <span className="text-[15px] font-bold leading-tight text-[#061a38]">{text(service.service_name)}</span>
                   </a>
@@ -363,48 +366,48 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="notices" className="mt-3 scroll-mt-[100px]">
-          <div className="grid gap-3 lg:grid-cols-[1fr_0.9fr]">
-            <div className="rounded-md border border-slate-300 bg-white p-4 shadow-sm">
-              <SectionHeader title="Latest Notices" action="View All Notices" sectionId="notices" />
-              {notices.length === 0 ? (
-                <p className="py-6 text-center text-[13px] text-slate-500">No notices available at this time.</p>
-              ) : (
-                <div className="space-y-3">
-                  {notices.map((notice) => (
-                    <div key={String(notice.id ?? notice.title)} className="grid grid-cols-[88px_1fr_88px] items-start gap-3 text-[12px]">
-                      <NoticeBadge notice={notice} />
-                      <span className="leading-snug">{text(notice.title)}</span>
-                      <span className="text-right text-slate-600">{text(notice.publish_date)}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div id="schedule" className="scroll-mt-[100px] rounded-md border border-slate-300 bg-white p-4 shadow-sm">
-              <SectionHeader title="Water Supply Schedule" action="View Full Schedule" sectionId="schedule" />
-              {schedules.length === 0 ? (
-                <p className="py-6 text-center text-[13px] text-slate-500">No schedules available at this time.</p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-[12px]">
-                    <thead className="text-[11px] uppercase text-slate-500"><tr><th className="py-2">Ward</th><th>Area</th><th>Day</th><th>Time</th></tr></thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {schedules.map((schedule) => <tr key={String(schedule.id ?? schedule.area)}><td className="py-2 font-bold">{text(schedule.ward)}</td><td>{text(schedule.area)}</td><td>{text(schedule.day)}</td><td>{text(schedule.start_time)} - {text(schedule.end_time)}</td></tr>)}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
+        <section id="notices" className="mt-6 scroll-mt-[100px]">
+          <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-sm">
+            <SectionHeader title="Latest Notices" action="View All Notices" sectionId="notices" />
+            {notices.length === 0 ? (
+              <p className="py-8 text-center text-[13px] text-slate-500">No notices available at this time.</p>
+            ) : (
+              <div className="space-y-3">
+                {notices.map((notice) => (
+                  <div key={String(notice.id ?? notice.title)} className="grid grid-cols-[88px_1fr_88px] items-start gap-3 text-[12px]">
+                    <NoticeBadge notice={notice} />
+                    <span className="leading-snug">{text(notice.title)}</span>
+                    <span className="text-right text-slate-600">{text(notice.publish_date)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
-        <section id="downloads" className="mt-3 scroll-mt-[100px] grid gap-3 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="rounded-md border border-slate-300 bg-white p-4 shadow-sm">
+        <section id="schedule" className="mt-6 scroll-mt-[100px]">
+          <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-sm">
+            <SectionHeader title="Water Supply Schedule" />
+            {schedules.length === 0 ? (
+              <p className="py-8 text-center text-[13px] text-slate-500">No schedules available at this time.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-[12px]">
+                  <thead className="text-[11px] uppercase text-slate-500"><tr><th className="py-2">Ward</th><th>Area</th><th>Day</th><th>Time</th></tr></thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {schedules.map((schedule) => <tr key={String(schedule.id ?? schedule.area)}><td className="py-2 font-bold">{text(schedule.ward)}</td><td>{text(schedule.area)}</td><td>{text(schedule.day)}</td><td>{text(schedule.start_time)} - {text(schedule.end_time)}</td></tr>)}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section id="downloads" className="mt-6 scroll-mt-[100px]">
+          <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-sm">
             <SectionHeader title="Downloads" action="View All Downloads" sectionId="downloads" />
             {downloads.length === 0 ? (
-              <p className="py-6 text-center text-[13px] text-slate-500">No downloads available at this time.</p>
+              <p className="py-8 text-center text-[13px] text-slate-500">No downloads available at this time.</p>
             ) : (
               <div className="divide-y divide-slate-100">
                 {downloads.map((download) => (
@@ -416,35 +419,41 @@ export default function LandingPage() {
               </div>
             )}
           </div>
+        </section>
 
-          <div className="rounded-md border border-slate-300 bg-white p-4 shadow-sm">
+        <section id="benefits" className="mt-6 scroll-mt-[100px]">
+          <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-sm">
             <SectionHeader title="Why Use This Portal?" />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
               {["Online Payment", "24/7 Service Access", "Accurate Billing", "Transparent Information", "Digital Meter Reading", "Efficient Management"].map((benefit) => (
-                <div key={benefit} className="flex items-center gap-2 rounded-md bg-slate-50 px-3 py-3">
-                  <CheckCircle2 className="h-5 w-5 fill-[var(--portal-secondary)] text-white" />
-                  <span className="text-[13px] font-bold">{benefit}</span>
+                <div key={benefit} className="flex items-center gap-3 rounded-lg bg-slate-50 px-4 py-4">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 fill-[var(--portal-secondary)] text-white" />
+                  <span className="text-[14px] font-bold">{benefit}</span>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="payments" className="mt-3 scroll-mt-[100px] rounded-md border border-slate-300 bg-white p-4 shadow-sm">
-          <h2 className="text-[22px] font-extrabold text-[var(--portal-primary)]">Online Payment Options</h2>
-          <p className="mb-3 text-[13px]">Pay your water bills securely through enabled payment providers.</p>
-          {providers.length === 0 ? (
-            <p className="py-6 text-center text-[13px] text-slate-500">No payment providers available at this time.</p>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {providers.map((provider) => <PaymentProvider key={String(provider.id ?? provider.provider)} provider={provider} />)}
-            </div>
-          )}
+        <section id="payments" className="mt-6 scroll-mt-[100px]">
+          <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-sm">
+            <SectionHeader title="Online Payment Options" />
+            <p className="mb-4 text-[13px]">Pay your water bills securely through enabled payment providers.</p>
+            {providers.length === 0 ? (
+              <p className="py-8 text-center text-[13px] text-slate-500">No payment providers available at this time.</p>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                {providers.map((provider) => <PaymentProvider key={String(provider.id ?? provider.provider)} provider={provider} />)}
+              </div>
+            )}
+          </div>
         </section>
 
-        <section id="contact" className="scroll-mt-[100px]">
-          <div className="mt-2 flex min-h-[40px] items-center justify-center gap-3 bg-white px-3 text-center text-[13px] font-extrabold text-[var(--portal-primary)]">
-            <Info className="h-5 w-5" /> For any queries, contact us at {text(org.phone, contactNumbers[0])} or email {text(org.email, emails[0])}. We are here to help you.
+        <section id="contact" className="mt-6 scroll-mt-[100px]">
+          <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-sm">
+            <div className="flex items-center justify-center gap-3 text-center text-[14px] font-extrabold text-[var(--portal-primary)]">
+              <Info className="h-5 w-5 shrink-0" /> For any queries, contact us at {text(org.phone, contactNumbers[0])} or email {text(org.email, emails[0])}. We are here to help you.
+            </div>
           </div>
         </section>
       </div>
