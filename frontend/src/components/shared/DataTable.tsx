@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { SkeletonTableRows } from './Skeleton'
 
 export interface Column<T> {
   key: string
@@ -12,6 +13,8 @@ interface DataTableProps<T> {
   data: T[]
   keyField: keyof T | ((row: T) => string | number)
   emptyMessage?: string
+  /** Number of skeleton rows to show while loading. Defaults to 5. */
+  skeletonRows?: number
   loading?: boolean
 }
 
@@ -20,26 +23,12 @@ export function DataTable<T extends object>({
   data,
   keyField,
   emptyMessage = 'No records found.',
+  skeletonRows = 5,
   loading,
 }: DataTableProps<T>) {
   const getKey = (row: T, index: number) => {
     if (typeof keyField === 'function') return keyField(row)
     return String(row[keyField] ?? index)
-  }
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-16 text-sm text-slate-500">
-        <span className="mr-2 inline-block h-5 w-5 animate-spin rounded-full border-2 border-sky-600 border-t-transparent" />
-        Loading…
-      </div>
-    )
-  }
-
-  if (!data || !data.length) {
-    return (
-      <div className="py-16 text-center text-sm text-slate-500">{emptyMessage}</div>
-    )
   }
 
   return (
@@ -48,20 +37,35 @@ export function DataTable<T extends object>({
         <thead>
           <tr>
             {columns.map((col) => (
-              <th key={col.key} className={col.className}>{col.header}</th>
+              <th key={col.key} className={col.className}>
+                {col.header}
+              </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {data.map((row, i) => (
-            <tr key={getKey(row, i)}>
-              {columns.map((col) => (
-                <td key={col.key} className={col.className}>
-                  {col.render ? col.render(row) : String((row as Record<string, unknown>)[col.key] ?? '—')}
-                </td>
-              ))}
+          {loading ? (
+            // Skeleton rows — preserves layout, no disorienting spinner
+            <SkeletonTableRows rows={skeletonRows} cols={columns.length} />
+          ) : !data || !data.length ? (
+            <tr>
+              <td colSpan={columns.length} className="py-16 text-center text-sm text-slate-500">
+                {emptyMessage}
+              </td>
             </tr>
-          ))}
+          ) : (
+            data.map((row, i) => (
+              <tr key={getKey(row, i)}>
+                {columns.map((col) => (
+                  <td key={col.key} className={col.className}>
+                    {col.render
+                      ? col.render(row)
+                      : String((row as Record<string, unknown>)[col.key] ?? '—')}
+                  </td>
+                ))}
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
     </div>

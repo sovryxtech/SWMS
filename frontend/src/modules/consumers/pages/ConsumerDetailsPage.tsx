@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  AlertTriangle, Download, Edit3, FileText, Loader2,
+  AlertTriangle, Download, Edit3, FileText,
   MapPin, MessageSquare, Plus, Receipt,
 } from 'lucide-react'
 import LocationView from '@/components/map/LocationView'
-import { Avatar, NewBadge, StatusBadge } from '@/components/shared'
+import { Avatar, NewBadge, Skeleton, StatusBadge } from '@/components/shared'
 import { fetchConsumer } from '../services/consumerService'
+import { fetchProvinces, fetchDistricts, fetchPalikas } from '@/modules/locations/services/locationService'
 import type { ConsumerDetail } from '@/types'
 
 type Tab = 'personal' | 'connection' | 'meter' | 'billing' | 'payments' | 'complaints' | 'documents'
@@ -48,6 +49,11 @@ export default function ConsumerDetailsPage() {
   const [activeTab, setActiveTab] = useState<Tab>('personal')
   const [failedPreviews, setFailedPreviews] = useState<Set<number>>(new Set())
 
+  // Resolved location names (fallback when API doesn't include them)
+  const [provinceName, setProvinceName] = useState<string | null>(null)
+  const [districtName, setDistrictName] = useState<string | null>(null)
+  const [palikaName, setPalikaName] = useState<string | null>(null)
+
   useEffect(() => {
     if (!id) return
     fetchConsumer(Number(id))
@@ -56,10 +62,77 @@ export default function ConsumerDetailsPage() {
       .finally(() => setLoading(false))
   }, [id])
 
+  // Resolve location names from IDs if the API didn't include them
+  useEffect(() => {
+    if (!consumer) return
+    const needsProvince = !consumer.province_name && !consumer.province && consumer.province_id
+    const needsDistrict = !consumer.district_name && !consumer.district && consumer.district_id
+    const needsPalika   = !consumer.palika_name   && !consumer.municipality && consumer.palika_id
+
+    if (needsProvince) {
+      fetchProvinces().then((list) => {
+        const found = list.find((p) => p.id === consumer.province_id)
+        if (found) setProvinceName(found.name)
+      }).catch(() => {})
+    }
+    if (needsDistrict) {
+      fetchDistricts(consumer.province_id ?? null).then((list) => {
+        const found = list.find((d) => d.id === consumer.district_id)
+        if (found) setDistrictName(found.name)
+      }).catch(() => {})
+    }
+    if (needsPalika) {
+      fetchPalikas(consumer.district_id ?? null).then((list) => {
+        const found = list.find((p) => p.id === consumer.palika_id)
+        if (found) setPalikaName(found.name)
+      }).catch(() => {})
+    }
+  }, [consumer])
+
+  // Helper: best available location label
+  const resolvedProvince = consumer?.province_name ?? consumer?.province ?? provinceName ?? (consumer?.province_id ? `Province ${consumer.province_id}` : null)
+  const resolvedDistrict = consumer?.district_name ?? consumer?.district ?? districtName ?? (consumer?.district_id ? `District ${consumer.district_id}` : null)
+  const resolvedPalika   = consumer?.palika_name   ?? consumer?.municipality ?? palikaName ?? (consumer?.palika_id ? `Palika ${consumer.palika_id}` : null)
+  const resolvedWard     = consumer?.ward_no ?? consumer?.ward_number ?? null
+
   if (loading) {
     return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-sky-500" />
+      <div className="space-y-5">
+        {/* Header skeleton */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex items-start gap-4">
+            <Skeleton className="h-16 w-16 rounded-full shrink-0" />
+            <div className="flex-1 space-y-2 pt-1">
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-5 w-20 rounded-full" />
+            </div>
+          </div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[1,2,3,4].map(i => (
+              <div key={i} className="rounded-xl border border-slate-200 bg-white p-4">
+                <Skeleton className="h-3 w-24 mb-2" />
+                <Skeleton className="h-6 w-20" />
+              </div>
+            ))}
+          </div>
+        </div>
+        {/* Tab skeleton */}
+        <div className="flex gap-1 rounded-xl border border-slate-200 bg-white p-1">
+          {[1,2,3,4,5,6,7].map(i => <Skeleton key={i} className="h-8 w-24 rounded-lg" />)}
+        </div>
+        {/* Content skeleton */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <Skeleton className="mb-5 h-4 w-40" />
+          <div className="space-y-3">
+            {[1,2,3,4,5,6].map(i => (
+              <div key={i} className="flex justify-between border-b border-slate-100 pb-2.5">
+                <Skeleton className="h-3 w-28" />
+                <Skeleton className="h-3 w-36" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     )
   }
@@ -172,19 +245,19 @@ export default function ConsumerDetailsPage() {
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 className="mb-4 text-sm font-bold text-slate-900">Personal Information</h2>
               <div className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
-                <DetailRow label="Consumer ID" value={consumer.consumer_code} />
-                <DetailRow label="Full Name" value={consumer.name} />
-                <DetailRow label="Phone" value={consumer.phone} />
-                <DetailRow label="Email" value={consumer.email} />
+                <DetailRow label="Consumer ID"       value={consumer.consumer_code} />
+                <DetailRow label="Full Name"         value={consumer.name} />
+                <DetailRow label="Phone"             value={consumer.phone} />
+                <DetailRow label="Email"             value={consumer.email} />
                 <DetailRow label="Identification No." value={consumer.citizenship_number} />
                 <DetailRow label="Registration Date" value={consumer.created_at?.slice(0, 10)} />
-                <DetailRow label="Province" value={consumer.province_name ?? consumer.province} />
-                <DetailRow label="District" value={consumer.district_name ?? consumer.district} />
-                <DetailRow label="Palika" value={consumer.palika_name ?? consumer.municipality} />
-                <DetailRow label="Ward No." value={consumer.ward_no ?? consumer.ward_number} />
-                <DetailRow label="Area / Tole" value={consumer.area_name} />
-                <DetailRow label="Consumer Type" value={consumer.connection_type} />
-                <DetailRow label="Status" value={consumer.connection_status} />
+                <DetailRow label="Province"          value={resolvedProvince} />
+                <DetailRow label="District"          value={resolvedDistrict} />
+                <DetailRow label="Palika"            value={resolvedPalika} />
+                <DetailRow label="Ward No."          value={resolvedWard} />
+                <DetailRow label="Area / Tole"       value={consumer.area_name} />
+                <DetailRow label="Consumer Type"     value={consumer.connection_type} />
+                <DetailRow label="Status"            value={consumer.connection_status} />
               </div>
             </div>
           )}
@@ -195,18 +268,18 @@ export default function ConsumerDetailsPage() {
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <h2 className="mb-4 text-sm font-bold text-slate-900">Connection Details</h2>
                 <div className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
-                  <DetailRow label="Connection ID" value={consumer.consumer_code} />
-                  <DetailRow label="Connection Type" value={consumer.connection_type} />
-                  <DetailRow label="Address" value={consumer.address} />
-                  <DetailRow label="Province" value={consumer.province_name ?? consumer.province} />
-                  <DetailRow label="District" value={consumer.district_name ?? consumer.district} />
-                  <DetailRow label="Palika" value={consumer.palika_name ?? consumer.municipality} />
-                  <DetailRow label="Ward No." value={consumer.ward_no ?? consumer.ward_number} />
-                  <DetailRow label="Area / Tole" value={consumer.area_name} />
+                  <DetailRow label="Connection ID"     value={consumer.consumer_code} />
+                  <DetailRow label="Connection Type"   value={consumer.connection_type} />
+                  <DetailRow label="Address"           value={consumer.address} />
+                  <DetailRow label="Province"          value={resolvedProvince} />
+                  <DetailRow label="District"          value={resolvedDistrict} />
+                  <DetailRow label="Palika"            value={resolvedPalika} />
+                  <DetailRow label="Ward No."          value={resolvedWard} />
+                  <DetailRow label="Area / Tole"       value={consumer.area_name} />
                   <DetailRow label="Installation Date" value={consumer.connection_date} />
                   <DetailRow label="Connection Status" value={consumer.connection_status} />
-                  <DetailRow label="GPS Latitude" value={consumer.latitude} />
-                  <DetailRow label="GPS Longitude" value={consumer.longitude} />
+                  <DetailRow label="GPS Latitude"      value={consumer.latitude} />
+                  <DetailRow label="GPS Longitude"     value={consumer.longitude} />
                 </div>
               </div>
               {consumer.latitude != null && consumer.longitude != null && (
@@ -394,68 +467,93 @@ export default function ConsumerDetailsPage() {
             </div>
           )}
 
-          {/* ── Documents ── */}
           {activeTab === 'documents' && (
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 className="mb-4 text-sm font-bold text-slate-900">Documents</h2>
               {consumer.documents && consumer.documents.length > 0 ? (
                 <div className="space-y-4">
                   {consumer.documents.map((doc) => {
-                    const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(doc.original_name)
-                    const isPdf = /\.pdf$/i.test(doc.original_name)
+                    // Check both the stored URL and the original filename for extension
+                    const nameToCheck = doc.url || doc.original_name || ''
+                    const isImage = /\.(jpg|jpeg|png|gif|webp)(\?.*)?$/i.test(nameToCheck) ||
+                                    /\.(jpg|jpeg|png|gif|webp)$/i.test(doc.original_name || '')
+                    const isPdf   = /\.pdf(\?.*)?$/i.test(nameToCheck) ||
+                                    /\.pdf$/i.test(doc.original_name || '')
                     const previewFailed = failedPreviews.has(doc.id)
+
+                    // Ensure the URL has the correct base — in dev the Vite proxy handles /storage
+                    const fileUrl = doc.url?.startsWith('http') ? doc.url : doc.url
+
                     const handleDownload = () => {
                       const a = document.createElement('a')
-                      a.href = doc.url
+                      a.href = fileUrl
                       a.download = doc.original_name
+                      a.target = '_blank'
+                      a.rel = 'noreferrer'
                       document.body.appendChild(a)
                       a.click()
                       document.body.removeChild(a)
                     }
                     return (
-                      <div key={doc.id} className="rounded-xl border border-slate-200 bg-slate-50/50">
+                      <div key={doc.id} className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/50">
                         <div className="flex items-center justify-between gap-3 px-4 py-3">
                           <div className="flex items-center gap-3 min-w-0">
                             <FileText className="h-5 w-5 shrink-0 text-sky-500" />
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold text-slate-800 capitalize">{doc.document_type}</p>
+                              <p className="text-sm font-semibold text-slate-800 capitalize">
+                                {doc.document_type?.replace(/_/g, ' ') || 'Document'}
+                              </p>
                               <p className="truncate text-xs text-slate-400">{doc.original_name}</p>
                             </div>
                           </div>
-                          <button
-                            type="button"
-                            onClick={handleDownload}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
-                          >
-                            <Download className="h-3.5 w-3.5" />
-                            Download
-                          </button>
-                        </div>
-                        {(isImage || isPdf) && !previewFailed ? (
-                          <div className="border-t border-slate-100 p-4">
-                            {isImage ? (
-                              <img
-                                src={doc.url}
-                                alt={doc.original_name}
-                                onError={() => setFailedPreviews((prev) => new Set(prev).add(doc.id))}
-                                className="max-h-72 w-full rounded-lg object-contain border border-slate-200 bg-white"
-                              />
-                            ) : (
-                              <iframe
-                                src={doc.url}
-                                title={doc.original_name}
-                                className="h-72 w-full rounded-lg border border-slate-200 bg-white"
-                              />
-                            )}
-                          </div>
-                        ) : previewFailed ? (
-                          <div className="border-t border-slate-100 px-4 py-3 text-center text-xs text-slate-400">
-                            Preview not available.{' '}
-                            <button type="button" onClick={() => window.open(doc.url)} className="font-semibold text-sky-600 underline">
-                              Open file
+                          <div className="flex items-center gap-2 shrink-0">
+                            <a
+                              href={fileUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+                            >
+                              <MapPin className="h-3.5 w-3.5" />
+                              Open
+                            </a>
+                            <button
+                              type="button"
+                              onClick={handleDownload}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+                            >
+                              <Download className="h-3.5 w-3.5" />
+                              Download
                             </button>
                           </div>
-                        ) : null}
+                        </div>
+                        {/* Preview area */}
+                        {!previewFailed && isImage && (
+                          <div className="border-t border-slate-100 bg-slate-100 p-3">
+                            <img
+                              src={fileUrl}
+                              alt={doc.original_name}
+                              onError={() => setFailedPreviews((prev) => new Set(prev).add(doc.id))}
+                              className="max-h-72 w-full rounded-lg border border-slate-200 bg-white object-contain"
+                            />
+                          </div>
+                        )}
+                        {!previewFailed && isPdf && (
+                          <div className="border-t border-slate-100 p-3">
+                            <iframe
+                              src={fileUrl}
+                              title={doc.original_name}
+                              className="h-72 w-full rounded-lg border border-slate-200 bg-white"
+                            />
+                          </div>
+                        )}
+                        {previewFailed && (
+                          <div className="border-t border-slate-100 px-4 py-3 text-center text-xs text-slate-400">
+                            Preview not available.{' '}
+                            <a href={fileUrl} target="_blank" rel="noreferrer" className="font-semibold text-sky-600 underline">
+                              Open in new tab
+                            </a>
+                          </div>
+                        )}
                       </div>
                     )
                   })}
@@ -463,10 +561,10 @@ export default function ConsumerDetailsPage() {
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2">
                   {[
-                    { label: 'Citizenship / ID', desc: 'Identification document' },
-                    { label: 'Connection Document', desc: 'Water connection agreement' },
-                    { label: 'Agreement', desc: 'Service contract' },
-                    { label: 'Other Files', desc: 'Additional documents' },
+                    { label: 'Citizenship / ID',       desc: 'Identification document' },
+                    { label: 'Connection Document',    desc: 'Water connection agreement' },
+                    { label: 'Agreement',              desc: 'Service contract' },
+                    { label: 'Other Files',            desc: 'Additional documents' },
                   ].map((doc) => (
                     <div key={doc.label} className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 p-4">
                       <div className="flex items-center gap-3 min-w-0">

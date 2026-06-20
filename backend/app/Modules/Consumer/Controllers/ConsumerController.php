@@ -102,7 +102,7 @@ class ConsumerController extends Controller
     public function show(Consumer $consumer)
     {
         $consumer->load([
-            'province', 'district', 'palika',
+            'province', 'district', 'palika', 'ward',
             'meters',
             'documents',
             'bills' => function ($q) {
@@ -127,10 +127,26 @@ class ConsumerController extends Controller
             ]);
 
         $data = (new \App\Modules\Consumer\Resources\ConsumerResource($consumer))->toArray(request());
-        $data['payments']    = $consumer->payments;
-        $data['complaints']  = $consumer->complaints;
-        $data['bills']       = $consumer->bills;
-        $data['documents']   = $consumer->documents;
+
+        // Resolve location names from loaded relationships when not already on resource
+        if (empty($data['province_name']) && $consumer->relationLoaded('province') && $consumer->province) {
+            $data['province_name'] = $consumer->province->name;
+        }
+        if (empty($data['district_name']) && $consumer->relationLoaded('district') && $consumer->district) {
+            $data['district_name'] = $consumer->district->name;
+        }
+        if (empty($data['palika_name']) && $consumer->relationLoaded('palika') && $consumer->palika) {
+            $data['palika_name'] = $consumer->palika->name;
+        }
+        if (empty($data['ward_name']) && $consumer->relationLoaded('ward') && $consumer->ward) {
+            $data['ward_name'] = $consumer->ward->name ?? ('Ward ' . $consumer->ward->ward_number);
+        }
+
+        // Serialize to arrays so accessors (e.g. url) are included
+        $data['payments']            = $consumer->payments->toArray();
+        $data['complaints']          = $consumer->complaints->toArray();
+        $data['bills']               = $consumer->bills->toArray();
+        $data['documents']           = $consumer->documents->map(fn($d) => $d->toArray())->values()->toArray();
         $data['consumption_summary'] = $consumption;
 
         return $this->success($data);

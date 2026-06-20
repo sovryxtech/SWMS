@@ -11,6 +11,8 @@ class ConsumerDocument extends Model
         'consumer_id', 'document_type', 'file_path', 'original_name',
     ];
 
+    protected $appends = ['url'];
+
     public function consumer(): BelongsTo
     {
         return $this->belongsTo(Consumer::class);

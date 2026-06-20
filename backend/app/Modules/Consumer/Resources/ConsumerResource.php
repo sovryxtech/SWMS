@@ -31,6 +31,8 @@ class ConsumerResource extends JsonResource
             'district_id' => $this->district_id,
             'palika_id' => $this->palika_id,
             'ward_no' => $this->ward_no,
+            'ward_id' => $this->ward_id,
+            'ward_name' => $this->whenLoaded('ward', fn() => $this->ward?->name ?? ($this->ward ? 'Ward ' . $this->ward->ward_number : null)),
             'area_name' => $this->area_name,
             'province_name' => $this->whenLoaded('province', fn() => $this->province?->name),
             'district_name' => $this->whenLoaded('district', fn() => $this->district?->name),
