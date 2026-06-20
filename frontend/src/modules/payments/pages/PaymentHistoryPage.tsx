@@ -239,21 +239,18 @@ export default function PaymentHistoryPage() {
                   <td className="text-sm text-slate-600">{row.receivedBy}</td>
                   <td><StatusBadge status={row.status} /></td>
                   <td>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1">
                       <button type="button" onClick={() => setDrawerRecord(row)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-blue-300 hover:text-blue-600"
-                        title="View details">
-                        <Eye className="h-4 w-4" />
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:border-blue-300 hover:text-blue-600">
+                        <Eye className="h-3.5 w-3.5" /> View
                       </button>
                       <button type="button" onClick={() => setPrintRecord(row)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:text-slate-700"
-                        title="Print receipt">
-                        <Printer className="h-4 w-4" />
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-800">
+                        <Printer className="h-3.5 w-3.5" /> Print
                       </button>
                       <button type="button" onClick={() => setPrintRecord(row)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:text-slate-700"
-                        title="Download receipt PDF">
-                        <Download className="h-4 w-4" />
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-800">
+                        <Download className="h-3.5 w-3.5" /> Download
                       </button>
                     </div>
                   </td>
