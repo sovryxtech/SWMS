@@ -136,7 +136,10 @@ export default function GISNetworkPage() {
       await deleteAsset(selectedAsset.id)
       setSelectedAsset(null)
       loadData()
-    } catch { alert('Failed to delete asset') }
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string }
+      alert(axiosErr.response?.data?.message ?? axiosErr.message ?? 'Failed to delete asset')
+    }
     setDeleting(false)
   }
 
@@ -177,7 +180,11 @@ export default function GISNetworkPage() {
       setAddMode(false)
       setPipelineMode(false)
       loadData()
-    } catch { alert('Failed to create asset') }
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> } }; message?: string }
+      const msg = axiosErr.response?.data?.message ?? axiosErr.message ?? 'Failed to create asset'
+      alert(msg)
+    }
     setAdding(false)
   }
 

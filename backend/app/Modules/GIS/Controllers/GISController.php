@@ -24,9 +24,7 @@ class GISController extends Controller
         }
 
         if ($type === 'all' || $type === 'assets') {
-            $data['assets'] = Asset::select('id', 'asset_code', 'name', 'type', 'latitude', 'longitude', 'status')
-                ->whereNotNull('latitude')
-                ->whereNotNull('longitude')
+            $data['assets'] = Asset::select('id', 'asset_code', 'name', 'type', 'latitude', 'longitude', 'coordinates', 'status')
                 ->get();
         }
 
