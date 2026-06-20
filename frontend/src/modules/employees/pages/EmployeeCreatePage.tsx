@@ -11,7 +11,7 @@ import {
   formLbl,
 } from '@/components/admin'
 import { LocationFields } from '@/components/shared'
-import { fetchWards } from '@/modules/locations/services/locationService'
+import { getWards } from '@/helpers/locationData'
 import type { Ward } from '@/types/location'
 
 const req = <span className="text-rose-500"> *</span>
@@ -148,10 +148,10 @@ export default function EmployeeCreatePage() {
 
   useEffect(() => {
     if (form.palika_id) {
-      fetchWards(form.palika_id).then(setWorkWards)
+      setWorkWards(getWards(form.palika_id))
       setForm((prev) => ({ ...prev, work_ward_id: null }))
     } else {
-      setTimeout(() => setWorkWards([]))
+      setWorkWards([])
     }
   }, [form.palika_id])
 
