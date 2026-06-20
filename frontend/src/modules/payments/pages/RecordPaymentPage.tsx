@@ -1,56 +1,13 @@
-import { useState, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Search, User, CheckCircle2, Receipt, Calendar, Clock, Wallet, Printer, FileText, ArrowRight } from 'lucide-react'
+import { ArrowLeft, Search, User, CheckCircle2, Receipt, Calendar, Clock, Wallet, Printer, FileText, ArrowRight, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui'
 import { StatusBadge } from '@/components/shared'
 import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared/UnifiedBillDocument'
-import { addHistoryRecord, notifyHistoryChanged, type PaymentHistoryRecord } from '../shared/historyStore'
-
-interface ConsumerResult {
-  id: string
-  name: string
-  consumerId: string
-  phone: string
-  address: string
-  status: string
-  billNumber: string
-  billingMonth: string
-  dueAmount: number
-  dueDate: string
-  consumption: string
-  previousBalance: number
-  billStatus: string
-}
-
-const MOCK_CONSUMERS: ConsumerResult[] = [
-  { id: '1', name: 'Ram Bahadur Thapa', consumerId: 'CNS-001', phone: '9841234567', address: 'Ward 3, Main Road', status: 'active', billNumber: 'BILL-2025-00124', billingMonth: 'Jestha 2082', dueAmount: 1250, dueDate: '2026-07-15', consumption: '32 KL', previousBalance: 0, billStatus: 'pending' },
-  { id: '2', name: 'Sita Tamang', consumerId: 'CNS-002', phone: '9812345678', address: 'Ward 2, Lakeside', status: 'active', billNumber: 'BILL-2025-00125', billingMonth: 'Jestha 2082', dueAmount: 850, dueDate: '2026-07-15', consumption: '18 KL', previousBalance: 120, billStatus: 'pending' },
-  { id: '3', name: 'Kumar Rai', consumerId: 'CNS-003', phone: '9851023456', address: 'Ward 4, Market Chowk', status: 'active', billNumber: 'BILL-2025-00126', billingMonth: 'Jestha 2082', dueAmount: 3350, dueDate: '2026-07-15', consumption: '67 KL', previousBalance: 0, billStatus: 'overdue' },
-  { id: '4', name: 'Maya Magar', consumerId: 'CNS-004', phone: '9800112233', address: 'Ward 1, Hillside', status: 'active', billNumber: 'BILL-2025-00127', billingMonth: 'Baishakh 2082', dueAmount: 2100, dueDate: '2026-06-15', consumption: '45 KL', previousBalance: 350, billStatus: 'overdue' },
-  { id: '5', name: 'Bikram Gurung', consumerId: 'CNS-005', phone: '9851098765', address: 'Ward 3, Shanti Nagar', status: 'inactive', billNumber: 'BILL-2025-00128', billingMonth: 'Baishakh 2082', dueAmount: 500, dueDate: '2026-06-15', consumption: '10 KL', previousBalance: 0, billStatus: 'paid' },
-]
-
-const RECENT_PAYMENTS = [
-  { id: 1, name: 'Sita Tamang', amount: 850, method: 'Cash', date: '2026-06-19' },
-  { id: 2, name: 'Kumar Rai', amount: 3350, method: 'eSewa', date: '2026-06-18' },
-  { id: 3, name: 'Maya Magar', amount: 2100, method: 'Fonepay', date: '2026-06-18' },
-  { id: 4, name: 'Ram Bahadur Thapa', amount: 1250, method: 'Bank Transfer', date: '2026-06-16' },
-]
+import { processPayment, searchConsumers, fetchConsumerBills } from '../services/paymentService'
+import type { Consumer, Bill } from '@/types'
 
 const PAYMENT_METHODS = ['Cash', 'eSewa', 'Khalti', 'Fonepay', 'Bank Transfer', 'Cheque']
-
-let _receiptCounter = 100
-function nextReceiptNumber(): string {
-  _receiptCounter++
-  const y = new Date().getFullYear()
-  return `RCPT-${y}-${String(_receiptCounter).padStart(4, '0')}`
-}
-
-let _paymentCounter = 50
-function nextPaymentId(): string {
-  _paymentCounter++
-  return `PAY-${String(_paymentCounter).padStart(3, '0')}`
-}
 
 function popupPrint(elementId: string) {
   const el = document.getElementById(elementId)
@@ -84,38 +41,62 @@ function fmtDate(d: Date): string {
 export default function RecordPaymentPage() {
   const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedConsumer, setSelectedConsumer] = useState<ConsumerResult | null>(null)
+  const [selectedConsumer, setSelectedConsumer] = useState<Consumer | null>(null)
   const [showResults, setShowResults] = useState(false)
-  const [results, setResults] = useState<ConsumerResult[]>([])
+  const [results, setResults] = useState<Consumer[]>([])
+  const [consumerBills, setConsumerBills] = useState<Bill[]>([])
+  const [selectedBill, setSelectedBill] = useState<Bill | null>(null)
+  const [searching, setSearching] = useState(false)
+  const [loadingBills, setLoadingBills] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState('Cash')
   const [paymentDate, setPaymentDate] = useState(new Date().toISOString().slice(0, 10))
   const [paidAmount, setPaidAmount] = useState('')
   const [referenceNumber, setReferenceNumber] = useState('')
   const [receivedBy, setReceivedBy] = useState('Admin')
   const [notes, setNotes] = useState('')
-  const [receiptData, setReceiptData] = useState<{ bill: BillDocumentData; record: PaymentHistoryRecord } | null>(null)
+  const [receiptData, setReceiptData] = useState<{ bill: BillDocumentData; receiptNumber: string } | null>(null)
 
-  const handleSearch = () => {
-    const q = searchQuery.trim().toLowerCase()
+  const handleSearch = async () => {
+    const q = searchQuery.trim()
     if (!q) return
-    const filtered = MOCK_CONSUMERS.filter((c) =>
-      c.name.toLowerCase().includes(q) ||
-      c.consumerId.toLowerCase().includes(q) ||
-      c.phone.includes(q),
-    )
-    setResults(filtered)
+    setSearching(true)
     setShowResults(true)
+    try {
+      const data = await searchConsumers(q)
+      setResults(data)
+    } catch {
+      setResults([])
+    }
+    setSearching(false)
   }
 
-  const selectConsumer = (c: ConsumerResult) => {
+  useEffect(() => {
+    if (selectedConsumer) {
+      setLoadingBills(true)
+      fetchConsumerBills(selectedConsumer.id)
+        .then((bills) => {
+          setConsumerBills(bills)
+          if (bills.length > 0) {
+            setSelectedBill(bills[0])
+            setPaidAmount(String(bills[0].due_amount || bills[0].total_amount))
+          }
+        })
+        .catch(() => { setConsumerBills([]) })
+        .finally(() => setLoadingBills(false))
+    }
+  }, [selectedConsumer])
+
+  const selectConsumer = (c: Consumer) => {
     setSelectedConsumer(c)
-    setPaidAmount(String(c.dueAmount))
     setShowResults(false)
     setSearchQuery('')
   }
 
   const handleReset = () => {
     setSelectedConsumer(null)
+    setSelectedBill(null)
+    setConsumerBills([])
     setSearchQuery('')
     setShowResults(false)
     setResults([])
@@ -127,82 +108,65 @@ export default function RecordPaymentPage() {
     setNotes('')
   }
 
-  const buildReceipt = useCallback(() => {
-    if (!selectedConsumer) return null
-    const now = new Date()
-    const paid = Number(paidAmount) || 0
-    const totalPayable = selectedConsumer.dueAmount + selectedConsumer.previousBalance
-    const receiptNo = nextReceiptNumber()
-    const payId = nextPaymentId()
-
-    const bill: BillDocumentData = {
-      docType: 'payment_receipt',
-      officeName: 'Water Supply Office',
-      municipalityName: 'Sample Municipality',
-      receiptNumber: receiptNo,
-      billNumber: selectedConsumer.billNumber,
-      receiptDate: fmtDate(new Date(paymentDate)),
-      receiptTime: fmtTime(now),
-      consumerId: selectedConsumer.consumerId,
-      consumerName: selectedConsumer.name,
-      address: selectedConsumer.address,
-      mobile: selectedConsumer.phone,
-      currentBill: selectedConsumer.dueAmount,
-      previousDue: selectedConsumer.previousBalance,
-      totalPayable,
-      paymentStatus: paid >= totalPayable ? 'PAID' : 'PARTIAL',
-      paymentMethod,
-      amountPaid: paid,
-      dueAmount: Math.max(totalPayable - paid, 0),
-      collectedBy: receivedBy,
-      transactionId: referenceNumber || '—',
-      collectionDate: fmtDate(new Date(paymentDate)),
-      collectionTime: fmtTime(now),
+  const handleRecord = async () => {
+    if (!selectedBill) {
+      alert('Please select a consumer with an active bill.')
+      return
     }
+    setSubmitting(true)
+    try {
+      const payment = await processPayment({
+        bill_id: selectedBill.id,
+        amount: Number(paidAmount) || 0,
+        payment_method: paymentMethod.toLowerCase().replace(/\s+/g, '_'),
+        payment_date: paymentDate,
+        transaction_id: referenceNumber || undefined,
+        received_by: receivedBy,
+        notes: notes || undefined,
+      })
 
-    const record: PaymentHistoryRecord = {
-      id: Date.now(),
-      receiptNumber: receiptNo,
-      paymentId: payId,
-      consumerName: selectedConsumer.name,
-      consumerId: selectedConsumer.consumerId,
-      consumerPhone: selectedConsumer.phone,
-      address: selectedConsumer.address,
-      billNumber: selectedConsumer.billNumber,
-      billingMonth: selectedConsumer.billingMonth,
-      amount: paid,
-      paymentMethod,
-      transactionId: referenceNumber || '—',
-      paymentDate,
-      receivedBy,
-      verifiedBy: receivedBy,
-      recordedDate: `${fmtDate(now)} ${fmtTime(now)}`,
-      verifiedDate: `${fmtDate(now)} ${fmtTime(now)}`,
-      consumption: selectedConsumer.consumption,
-      dueDate: selectedConsumer.dueDate,
-      status: 'verified',
+      const now = new Date()
+      const totalPayable = selectedBill.total_amount
+      const paid = Number(paidAmount) || 0
+      const billDoc: BillDocumentData = {
+        docType: 'payment_receipt',
+        officeName: 'Water Supply Office',
+        municipalityName: 'Sample Municipality',
+        receiptNumber: payment.receipt_number,
+        billNumber: selectedBill.bill_number,
+        receiptDate: fmtDate(new Date(paymentDate)),
+        receiptTime: fmtTime(now),
+        consumerId: selectedConsumer?.consumer_code ?? `CNS-${selectedConsumer?.id}`,
+        consumerName: selectedConsumer?.name ?? '',
+        address: selectedConsumer?.address ?? '',
+        mobile: selectedConsumer?.phone ?? '',
+        currentBill: selectedBill.total_amount,
+        previousDue: 0,
+        totalPayable,
+        paymentStatus: paid >= totalPayable ? 'PAID' : 'PARTIAL',
+        paymentMethod,
+        amountPaid: paid,
+        dueAmount: Math.max(totalPayable - paid, 0),
+        collectedBy: receivedBy,
+        transactionId: referenceNumber || '—',
+        collectionDate: fmtDate(new Date(paymentDate)),
+        collectionTime: fmtTime(now),
+      }
+
+      setReceiptData({ bill: billDoc, receiptNumber: payment.receipt_number })
+    } catch (err: any) {
+      alert(err?.response?.data?.message || 'Failed to process payment.')
     }
-
-    return { bill, record }
-  }, [selectedConsumer, paidAmount, paymentMethod, paymentDate, referenceNumber, receivedBy])
-
-  const handleRecord = () => {
-    const data = buildReceipt()
-    if (!data) return
-    setReceiptData(data)
-  }
-
-  const handleConfirmAndSave = () => {
-    if (receiptData) {
-      addHistoryRecord(receiptData.record)
-      notifyHistoryChanged()
-    }
-    navigate('/payments/history')
+    setSubmitting(false)
   }
 
   const handlePrint = () => {
     if (!receiptData) return
     popupPrint('record-payment-receipt')
+  }
+
+  const handleConfirmAndSave = () => {
+    navigate('/payments/history')
   }
 
   if (receiptData) {
@@ -215,7 +179,7 @@ export default function RecordPaymentPage() {
             </button>
             <div>
               <h1 className="text-xl font-bold text-slate-900">Payment Receipt</h1>
-              <p className="text-xs text-slate-400">{receiptData.record.consumerName} · {receiptData.record.receiptNumber}</p>
+              <p className="text-xs text-slate-400">{selectedConsumer?.name} · {receiptData.receiptNumber}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -274,30 +238,30 @@ export default function RecordPaymentPage() {
                 <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                   placeholder="Search by Consumer Name, ID, or Phone Number..."
                   className="h-10 flex-1 min-w-[200px] rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
-                <button type="button" onClick={handleSearch} className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-700">
-                  <Search className="h-4 w-4" /> Search
+                <button type="button" onClick={handleSearch} disabled={searching}
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50">
+                  {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Search
                 </button>
               </div>
 
-              {showResults && results.length > 0 && (
-                <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
-                  {results.map((c) => (
+              {showResults && (
+                <div className="divide-y divide-slate-100 rounded-lg border border-slate-200 max-h-60 overflow-y-auto">
+                  {results.length > 0 ? results.map((c) => (
                     <button key={c.id} type="button" onClick={() => selectConsumer(c)}
                       className="flex w-full items-center gap-4 px-4 py-3 text-left transition hover:bg-slate-50">
                       <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
-                        {c.name.charAt(0)}
+                        {c.name?.charAt(0) ?? '?'}
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold text-slate-900">{c.name}</p>
-                        <p className="text-xs text-slate-400">{c.consumerId} · {c.phone}</p>
+                        <p className="text-xs text-slate-400">{c.consumer_code} · {c.phone}</p>
                       </div>
-                      <StatusBadge status={c.status} />
+                      <StatusBadge status={(c.connection_status ?? 'active')} />
                     </button>
-                  ))}
+                  )) : (
+                    <p className="px-4 py-3 text-sm text-slate-400">No consumers found.</p>
+                  )}
                 </div>
-              )}
-              {showResults && results.length === 0 && (
-                <p className="text-sm text-slate-400 py-2">No consumers found.</p>
               )}
             </div>
           </div>
@@ -311,15 +275,15 @@ export default function RecordPaymentPage() {
               </div>
               <div className="px-5 py-4 space-y-2.5 text-sm">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-base font-bold text-blue-700">{selectedConsumer.name.charAt(0)}</div>
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-base font-bold text-blue-700">{selectedConsumer.name?.charAt(0) ?? '?'}</div>
                   <div>
                     <p className="font-bold text-slate-900">{selectedConsumer.name}</p>
-                    <p className="text-xs text-slate-400">{selectedConsumer.consumerId}</p>
+                    <p className="text-xs text-slate-400">{selectedConsumer.consumer_code}</p>
                   </div>
                 </div>
                 <div className="flex justify-between pt-1">
                   <span className="text-slate-400">Phone</span>
-                  <span className="font-medium text-slate-800">{selectedConsumer.phone}</span>
+                  <span className="font-medium text-slate-800">{selectedConsumer.phone ?? '—'}</span>
                 </div>
               </div>
             </div>
@@ -332,22 +296,43 @@ export default function RecordPaymentPage() {
                 <Receipt className="h-3.5 w-3.5 text-emerald-500" />
                 <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Bill Information</span>
               </div>
-              <div className="divide-y divide-slate-50 px-5 text-sm">
-                {[
-                  ['Bill Number', selectedConsumer.billNumber],
-                  ['Billing Month', selectedConsumer.billingMonth],
-                  ['Consumption', selectedConsumer.consumption],
-                ].map(([l, v]) => (
-                  <div key={String(l)} className="flex items-center justify-between py-2.5">
-                    <span className="text-slate-500">{l}</span>
-                    <span className="font-semibold text-slate-800">{v}</span>
-                  </div>
-                ))}
-              </div>
+              {loadingBills ? (
+                <div className="flex items-center justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>
+              ) : selectedBill ? (
+                <div className="divide-y divide-slate-50 px-5 text-sm">
+                  {[
+                    ['Bill Number', selectedBill.bill_number],
+                    ['Billing Month', new Date(selectedBill.billing_period_end).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })],
+                    ['Consumption', `${selectedBill.consumption} KL`],
+                  ].map(([l, v]) => (
+                    <div key={String(l)} className="flex items-center justify-between py-2.5">
+                      <span className="text-slate-500">{l}</span>
+                      <span className="font-semibold text-slate-800">{v}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="px-5 py-4 text-sm text-slate-400">No bills found for this consumer.</p>
+              )}
+              {consumerBills.length > 1 && (
+                <div className="border-t border-slate-100 px-5 py-3">
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">Select Bill</label>
+                  <select value={selectedBill?.id ?? ''} onChange={(e) => {
+                    const bill = consumerBills.find(b => b.id === Number(e.target.value))
+                    setSelectedBill(bill ?? null)
+                    if (bill) setPaidAmount(String(bill.due_amount || bill.total_amount))
+                  }}
+                    className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
+                    {consumerBills.map((b) => (
+                      <option key={b.id} value={b.id}>{b.bill_number} — Rs. {b.due_amount.toLocaleString()}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
           )}
 
-          {/* Payment Form - always visible */}
+          {/* Payment Form */}
           <div className={`rounded-xl border shadow-sm overflow-hidden transition ${selectedConsumer ? 'border-slate-200 bg-white' : 'border-slate-100 bg-slate-50'}`}>
             <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
               <Wallet className="h-3.5 w-3.5 text-violet-500" />
@@ -391,7 +376,7 @@ export default function RecordPaymentPage() {
             </div>
           </div>
 
-          {/* Actions - always visible */}
+          {/* Actions */}
           <div className="flex items-center gap-3">
             <button type="button" onClick={handleReset} className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
               Reset
@@ -399,15 +384,15 @@ export default function RecordPaymentPage() {
             <button type="button" onClick={() => navigate('/payments')} className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
               Cancel
             </button>
-            <button type="button" onClick={handleRecord} disabled={!selectedConsumer}
+            <button type="button" onClick={handleRecord} disabled={!selectedConsumer || submitting}
               className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
-              <CheckCircle2 className="h-4 w-4" /> Record Payment
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} Record Payment
             </button>
           </div>
         </div>
 
         {/* Right Sidebar */}
-        {selectedConsumer && (
+        {selectedConsumer && selectedBill && (
           <div className="hidden w-72 shrink-0 lg:block">
             <div className="sticky top-5 space-y-4">
               <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -415,15 +400,11 @@ export default function RecordPaymentPage() {
                 <div className="space-y-2.5 text-sm">
                   <div className="flex justify-between">
                     <span className="text-slate-400">Due Amount</span>
-                    <span className="font-semibold text-slate-800">Rs. {selectedConsumer.dueAmount.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Previous Balance</span>
-                    <span className="font-semibold text-slate-800">Rs. {selectedConsumer.previousBalance.toLocaleString()}</span>
+                    <span className="font-semibold text-slate-800">Rs. {(selectedBill.due_amount || selectedBill.total_amount).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between border-t border-slate-100 pt-2.5">
                     <span className="font-semibold text-slate-700">Total Payable</span>
-                    <span className="font-bold text-blue-600">Rs. {(selectedConsumer.dueAmount + selectedConsumer.previousBalance).toLocaleString()}</span>
+                    <span className="font-bold text-blue-600">Rs. {(selectedBill.due_amount || selectedBill.total_amount).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">Paying</span>
@@ -437,34 +418,14 @@ export default function RecordPaymentPage() {
                 <div className="space-y-2.5 text-sm">
                   <div className="flex items-center gap-2">
                     <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                    <span className="text-slate-500">Billing:</span>
-                    <span className="font-medium text-slate-800">{selectedConsumer.billingMonth}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Clock className="h-3.5 w-3.5 text-slate-400" />
-                    <span className="text-slate-500">Due:</span>
-                    <span className="font-medium text-slate-800">{selectedConsumer.dueDate}</span>
+                    <span className="text-slate-500">Bill:</span>
+                    <span className="font-mono text-xs font-medium text-slate-800">{selectedBill.bill_number}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Receipt className="h-3.5 w-3.5 text-slate-400" />
-                    <span className="text-slate-500">Bill:</span>
-                    <span className="font-mono text-xs font-medium text-slate-800">{selectedConsumer.billNumber}</span>
+                    <span className="text-slate-500">Due:</span>
+                    <span className="font-medium text-slate-800">{selectedBill.due_date}</span>
                   </div>
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Recent Payments</h3>
-                <div className="divide-y divide-slate-100">
-                  {RECENT_PAYMENTS.map((p) => (
-                    <div key={p.id} className="flex items-center justify-between py-2">
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-slate-800 truncate">{p.name}</p>
-                        <p className="text-[10px] text-slate-400">{p.method} · {p.date}</p>
-                      </div>
-                      <span className="text-xs font-bold text-slate-900">Rs. {p.amount.toLocaleString()}</span>
-                    </div>
-                  ))}
                 </div>
               </div>
             </div>
@@ -477,7 +438,10 @@ export default function RecordPaymentPage() {
         <div className="flex items-center gap-3">
           <button type="button" onClick={handleReset} className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Reset</button>
           <button type="button" onClick={() => navigate('/payments')} className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Cancel</button>
-          <button type="button" onClick={handleRecord} disabled={!selectedConsumer} className="flex-1 rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"><CheckCircle2 className="inline h-4 w-4 mr-1" /> Record</button>
+          <button type="button" onClick={handleRecord} disabled={!selectedConsumer || submitting}
+            className="flex-1 rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+            {submitting ? <Loader2 className="inline h-4 w-4 animate-spin mr-1" /> : <CheckCircle2 className="inline h-4 w-4 mr-1" />} Record
+          </button>
         </div>
       </div>
     </div>

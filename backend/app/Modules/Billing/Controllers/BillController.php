@@ -35,6 +35,10 @@ class BillController extends Controller
             $query->where('billing_period_end', '<=', $request->date_to);
         }
 
+        if ($request->boolean('has_meter_reading')) {
+            $query->whereNotNull('meter_reading_id');
+        }
+
         $bills = $query->orderBy('created_at', 'desc')
             ->paginate($request->per_page ?? 15);
 
@@ -110,6 +114,41 @@ class BillController extends Controller
         $bill->load(['consumer', 'payments', 'meter']);
 
         return $this->success(new BillResource($bill));
+    }
+
+    public function stats(Request $request)
+    {
+        $query = Bill::query();
+
+        if ($request->boolean('has_meter_reading')) {
+            $query->whereNotNull('meter_reading_id');
+        }
+
+        $totalAmount = (clone $query)->sum('total_amount');
+        $totalPaid = (clone $query)->sum('paid_amount');
+        $totalDue = (clone $query)->sum('due_amount');
+
+        $overdueQuery = clone $query;
+        $overdueQuery->where(function ($q) {
+            $q->where('status', 'overdue')
+              ->orWhere(function ($q2) {
+                  $q2->whereIn('status', ['unpaid', 'partial'])
+                     ->where('due_date', '<', now());
+              });
+        });
+        $overdueAmount = $overdueQuery->sum('due_amount');
+
+        $generatedCount = (clone $query)->count();
+
+        return $this->success([
+            'total_bills' => $generatedCount,
+            'total_amount' => (float) $totalAmount,
+            'total_collected' => (float) $totalPaid,
+            'total_outstanding' => (float) $totalDue,
+            'overdue_count' => $overdueQuery->count(),
+            'overdue_amount' => (float) $overdueAmount,
+            'collection_rate' => $totalAmount > 0 ? round(($totalPaid / $totalAmount) * 100, 2) : 0,
+        ]);
     }
 
     public function destroy(Bill $bill)

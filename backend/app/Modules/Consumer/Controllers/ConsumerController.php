@@ -168,6 +168,37 @@ class ConsumerController extends Controller
         );
     }
 
+    public function verify(Consumer $consumer)
+    {
+        $consumer->update([
+            'connection_status' => 'active',
+            'connection_date'   => $consumer->connection_date ?? now()->toDateString(),
+        ]);
+
+        return $this->success(new ConsumerResource($consumer), 'Consumer verified successfully');
+    }
+
+    public function reject(Consumer $consumer)
+    {
+        $consumer->update(['connection_status' => 'rejected']);
+
+        return $this->success(new ConsumerResource($consumer), 'Consumer registration rejected');
+    }
+
+    public function verificationStats()
+    {
+        $pending  = Consumer::where('connection_status', 'pending')->count();
+        $approved = Consumer::where('connection_status', 'active')->count();
+        $rejected = Consumer::where('connection_status', 'rejected')->count();
+        $today    = Consumer::where('connection_status', 'pending')
+                        ->whereDate('created_at', today())->count();
+        $missingDocs = Consumer::where('connection_status', 'pending')
+                        ->whereDoesntHave('documents')->count();
+        $total = Consumer::count();
+
+        return $this->success(compact('pending', 'approved', 'rejected', 'today', 'missingDocs', 'total'));
+    }
+
     public function destroy(Consumer $consumer)
     {
         $consumer->delete();

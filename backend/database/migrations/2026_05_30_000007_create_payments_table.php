@@ -16,8 +16,9 @@ return new class extends Migration
             $table->decimal('amount', 12, 2);
             $table->string('payment_method', 50);
             $table->string('transaction_id', 255)->nullable();
-            $table->string('payment_status', 50)->default('completed');
+            $table->string('payment_status', 50)->default('pending');
             $table->foreignId('collected_by')->constrained('users');
+            $table->string('received_by', 100)->nullable()->after('collected_by');
             $table->date('payment_date');
             $table->text('notes')->nullable();
             $table->timestamps();

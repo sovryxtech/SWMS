@@ -1,4 +1,4 @@
-import { useCallback, useReducer } from 'react'
+import { useCallback, useEffect, useReducer, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CalendarClock, Gauge, Plus, Repeat2, Wrench, XCircle, CheckCircle2 } from 'lucide-react'
 import {
@@ -13,18 +13,9 @@ import { Button } from '@/components/ui'
 import { DataTable, LocationFilter, NewBadge, StatCard } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
 import { usePageData } from '@/hooks/usePageData'
-import { fetchMeters, deleteMeter } from '../services/meterService'
+import { fetchMeters, fetchMeterStats, deleteMeter } from '../services/meterService'
 import type { Meter } from '@/types'
-import type { MeterListParams } from '../services/meterService'
-
-const stats = [
-  { label: 'Total Meters', value: '13,982', icon: Gauge, variant: 'blue' as const, status: 'Registered' },
-  { label: 'Active Meters', value: '12,895', icon: CheckCircle2, variant: 'emerald' as const, status: 'Operating' },
-  { label: 'Inactive Meters', value: '1,087', icon: XCircle, variant: 'rose' as const, status: 'Offline' },
-  { label: 'Under Maintenance', value: '152', icon: Wrench, variant: 'purple' as const, status: 'Servicing' },
-  { label: 'Calibrations Due', value: '236', icon: CalendarClock, variant: 'amber' as const, status: 'Pending' },
-  { label: 'Replacements Due', value: '98', icon: Repeat2, variant: 'cyan' as const, status: 'Required' },
-]
+import type { MeterListParams, MeterStats } from '../services/meterService'
 
 interface MeterRow {
   id: string
@@ -103,6 +94,22 @@ function filterReducer(state: FilterState, action: FilterAction): FilterState {
 export default function MetersPage() {
   const navigate = useNavigate()
   const [filter, dispatch] = useReducer(filterReducer, initialFilter)
+  const [meterStats, setMeterStats] = useState<MeterStats | null>(null)
+
+  useEffect(() => {
+    fetchMeterStats()
+      .then(setMeterStats)
+      .catch(() => setMeterStats(null))
+  }, [])
+
+  const stats = [
+    { label: 'Total Meters',      value: meterStats ? meterStats.total.toLocaleString()             : '—', icon: Gauge,        variant: 'blue'    as const, status: 'Registered' },
+    { label: 'Active Meters',     value: meterStats ? meterStats.active.toLocaleString()            : '—', icon: CheckCircle2, variant: 'emerald' as const, status: 'Operating'  },
+    { label: 'Inactive Meters',   value: meterStats ? meterStats.inactive.toLocaleString()          : '—', icon: XCircle,      variant: 'rose'    as const, status: 'Offline'    },
+    { label: 'Under Maintenance', value: meterStats ? meterStats.under_maintenance.toLocaleString() : '—', icon: Wrench,       variant: 'purple'  as const, status: 'Servicing'  },
+    { label: 'Calibrations Due',  value: '—',                                                               icon: CalendarClock, variant: 'amber'  as const, status: 'Pending'    },
+    { label: 'Replacements Due',  value: '—',                                                               icon: Repeat2,      variant: 'cyan'    as const, status: 'Required'   },
+  ]
   const { search, status, type, location, year, page } = filter
   const { province_id, district_id, palika_id, ward_id } = location
 
@@ -170,8 +177,8 @@ export default function MetersPage() {
         filters={
           <>
             <FilterPanelSelect value={status} onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v })} options={['All Status', 'Active', 'Inactive', 'Under Maintenance']}              label="Status" />
-            <FilterPanelSelect value={type}   onChange={(v) => dispatch({ type: 'SET_TYPE',   payload: v })} options={['All Type', 'Water Meter 15mm', 'Water Meter 20mm', 'Water Meter 25mm']} label="Type"   />
-            <FilterPanelSelect value={year}   onChange={(v) => dispatch({ type: 'SET_YEAR',   payload: v })} options={['All Installation Year', '2021', '2022', '2023', '2024']}              label="Install Year" />
+            <FilterPanelSelect value={type}   onChange={(v) => dispatch({ type: 'SET_TYPE',   payload: v })} options={['All Type', 'analog', 'digital']} label="Type"   />
+            <FilterPanelSelect value={year}   onChange={(v) => dispatch({ type: 'SET_YEAR',   payload: v })} options={['All Installation Year', '2020', '2021', '2022', '2023', '2024', '2025', '2026']} label="Install Year" />
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Location</span>
               <LocationFilter value={location} onChange={(v) => dispatch({ type: 'SET_LOCATION', payload: v })} />

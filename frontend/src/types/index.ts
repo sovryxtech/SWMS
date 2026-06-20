@@ -96,6 +96,7 @@ export interface Bill {
   id: number
   bill_number: string
   consumer_id: number
+  meter_reading_id: number | null
   consumer?: Consumer
   billing_period_start: string
   billing_period_end: string
@@ -119,6 +120,7 @@ export interface Bill {
 export interface Payment {
   id: number
   receipt_number: string
+  payment_id?: string
   bill_id: number
   consumer_id: number
   amount: number
@@ -126,7 +128,14 @@ export interface Payment {
   transaction_id: string | null
   payment_status: string
   payment_date: string
+  received_by?: string
+  collected_by?: number
+  notes?: string
+  created_at?: string
+  updated_at?: string
   collector?: User
+  consumer?: Consumer
+  bill?: Bill
 }
 
 export interface Complaint {

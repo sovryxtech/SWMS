@@ -47,17 +47,24 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Consumers
     Route::get('consumers/stats', [ConsumerController::class, 'stats']);
+    Route::get('consumers/verification-stats', [ConsumerController::class, 'verificationStats']);
+    Route::patch('consumers/{consumer}/verify', [ConsumerController::class, 'verify']);
+    Route::patch('consumers/{consumer}/reject', [ConsumerController::class, 'reject']);
     Route::get('consumers-search', [ConsumerController::class, 'search']);
     Route::apiResource('consumers', ConsumerController::class);
 
     // Billing
+    Route::get('bills/stats', [BillController::class, 'stats']);
+    Route::get('bills-overdue', [BillController::class, 'overdue']);
     Route::apiResource('bills', BillController::class)->except(['store', 'update']);
     Route::post('bills/generate', [BillController::class, 'generate']);
-    Route::get('bills-overdue', [BillController::class, 'overdue']);
 
     // Payments
     Route::get('payments', [PaymentController::class, 'index']);
+    Route::get('payments/stats', [PaymentController::class, 'stats']);
     Route::post('payments/process', [PaymentController::class, 'process']);
+    Route::patch('payments/{payment}/verify', [PaymentController::class, 'verify']);
+    Route::patch('payments/{payment}/reject', [PaymentController::class, 'reject']);
 
     // Meters
     Route::get('meters/stats', [MetersController::class, 'stats']);

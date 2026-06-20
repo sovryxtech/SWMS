@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   AlertCircle, CheckCircle2, Clock3, FileText, FilePlus,
@@ -14,7 +14,7 @@ import {
 import { Button } from '@/components/ui'
 import { DataTable, LocationFilter, StatCard, StatusBadge } from '@/components/shared'
 import { usePageData } from '@/hooks/usePageData'
-import { fetchBills } from '../services/billingService'
+import { fetchBills, fetchBillStats, type BillStats } from '../services/billingService'
 import type { Bill } from '@/types'
 import type { BillListParams } from '../services/billingService'
 
@@ -36,44 +36,6 @@ interface BillingPageData {
 }
 
 const PER_PAGE = 10
-
-const stats = [
-  {
-    label: 'Total Billed',
-    value: 'Rs. 28,45,380',
-    icon: FileText,
-    variant: 'blue' as const,
-    status: 'This Month',
-  },
-  {
-    label: 'Total Paid',
-    value: 'Rs. 24,18,760',
-    icon: CheckCircle2,
-    variant: 'emerald' as const,
-    status: 'Collected',
-  },
-  {
-    label: 'Pending Amount',
-    value: 'Rs. 4,26,620',
-    icon: Clock3,
-    variant: 'amber' as const,
-    status: 'Awaiting',
-  },
-  {
-    label: 'Overdue Amount',
-    value: 'Rs. 1,25,860',
-    icon: AlertCircle,
-    variant: 'rose' as const,
-    status: 'Critical',
-  },
-  {
-    label: 'Bills Generated',
-    value: '2,156',
-    icon: FilePlus,
-    variant: 'purple' as const,
-    status: 'Active',
-  },
-]
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 
@@ -98,7 +60,6 @@ function billToRow(bill: Bill): BillRow {
 export default function BillingPage() {
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
-  const [cycle, setCycle] = useState('All Cycles')
   const [status, setStatus] = useState('All Status')
   const [payment, setPayment] = useState('All')
   const [location, setLocation] = useState<{ province_id: number|null; district_id: number|null; palika_id: number|null; ward_id: number|null }>({
@@ -108,11 +69,13 @@ export default function BillingPage() {
     ward_id: null,
   })
   const [page, setPage] = useState(1)
+  const [stats, setStats] = useState<BillStats | null>(null)
+  const statsLoaded = useRef(false)
 
-  const cacheKey = `bills:${search}:${cycle}:${status}:${payment}:${JSON.stringify(location)}:${page}`
+  const cacheKey = `bills:${search}:${status}:${payment}:${JSON.stringify(location)}:${page}`
 
   const { data, loading, refresh } = usePageData<BillingPageData>(cacheKey, async () => {
-    const params: Record<string, unknown> = { page, per_page: PER_PAGE }
+    const params: Record<string, unknown> = { page, per_page: PER_PAGE, has_meter_reading: true }
     if (search) params.search = search
     if (status !== 'All Status') params.status = status.toLowerCase()
     if (payment !== 'All') params.payment_status = payment.toLowerCase()
@@ -120,7 +83,6 @@ export default function BillingPage() {
     if (location.district_id) params.district_id = location.district_id
     if (location.palika_id) params.palika_id = location.palika_id
     if (location.ward_id) params.ward_id = location.ward_id
-    if (cycle !== 'All Cycles') params.billing_cycle = cycle
 
     const res = await fetchBills(params as BillListParams)
     return {
@@ -134,15 +96,25 @@ export default function BillingPage() {
     }
   })
 
+  const loadStats = useCallback(async () => {
+    try {
+      const s = await fetchBillStats({ has_meter_reading: true })
+      setStats(s)
+      statsLoaded.current = true
+    } catch {}
+  }, [])
+
+  useEffect(() => {
+    if (!statsLoaded.current) loadStats()
+  }, [loadStats])
+
   const setSearchAndReset = (val: string) => { setSearch(val); setPage(1) }
-  const setCycleAndReset = (val: string) => { setCycle(val); setPage(1) }
   const setStatusAndReset = (val: string) => { setStatus(val); setPage(1) }
   const setPaymentAndReset = (val: string) => { setPayment(val); setPage(1) }
   const setLocationAndReset = (val: typeof location) => { setLocation(val); setPage(1) }
 
   const resetFilters = () => {
     setSearch('')
-    setCycle('All Cycles')
     setStatus('All Status')
     setPayment('All')
     setLocation({ province_id: null, district_id: null, palika_id: null, ward_id: null })
@@ -151,25 +123,25 @@ export default function BillingPage() {
 
   const bills = data?.bills ?? []
   const totalPages = data?.last_page ?? 0
+  const totalAmount = stats?.total_amount ?? 0
+  const totalCollected = stats?.total_collected ?? 0
+  const totalOutstanding = stats?.total_outstanding ?? 0
+  const overdueAmount = stats?.overdue_amount ?? 0
+  const totalBills = stats?.total_bills ?? 0
 
   return (
     <div className="space-y-5">
       <SectionHeader
         title="Billing Operations"
-        description="Generate bills, track payment status, and monitor overdue balances."
+        description="Meter-reader generated bills. Track payment status and monitor overdue balances."
       />
 
       <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
-        {stats.map((stat) => (
-          <StatCard
-            key={stat.label}
-            label={stat.label}
-            value={stat.value}
-            icon={stat.icon}
-            variant={stat.variant}
-            status={stat.status}
-          />
-        ))}
+        <StatCard label="Total Billed" value={`Rs. ${totalAmount.toLocaleString()}`} icon={FileText} variant="blue" status="This Month" />
+        <StatCard label="Total Paid" value={`Rs. ${totalCollected.toLocaleString()}`} icon={CheckCircle2} variant="emerald" status="Collected" />
+        <StatCard label="Pending Amount" value={`Rs. ${totalOutstanding.toLocaleString()}`} icon={Clock3} variant="amber" status="Awaiting" />
+        <StatCard label="Overdue Amount" value={`Rs. ${overdueAmount.toLocaleString()}`} icon={AlertCircle} variant="rose" status="Critical" />
+        <StatCard label="Bills Generated" value={totalBills.toLocaleString()} icon={FilePlus} variant="purple" status="Active" />
       </div>
 
       <FilterPanel
@@ -180,7 +152,6 @@ export default function BillingPage() {
         onReset={resetFilters}
         filters={
           <>
-            <FilterPanelSelect label="Billing Cycle"  value={cycle}   onChange={setCycleAndReset}   options={['All Cycles', 'May 2024', 'Apr 2024', 'Mar 2024']} />
             <FilterPanelSelect label="Bill Status"    value={status}  onChange={setStatusAndReset}  options={['All Status', 'Generated', 'Pending']} />
             <FilterPanelSelect label="Payment Status" value={payment} onChange={setPaymentAndReset} options={['All', 'Paid', 'Partial', 'Pending', 'Overdue']} />
             <div className="flex flex-col gap-1">
@@ -192,8 +163,8 @@ export default function BillingPage() {
       />
 
       <Panel
-        title="Bill Register"
-        description="Review generated bills by cycle, status, payment state, and service area."
+        title="Meter-Reader Bill Register"
+        description="Bills generated from meter readings. Review by status, payment state, and service area."
         footer={
           data && data.total > 0 && (
             <TableFooter

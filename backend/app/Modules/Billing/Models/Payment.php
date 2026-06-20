@@ -11,7 +11,7 @@ class Payment extends Model
     protected $fillable = [
         'receipt_number', 'bill_id', 'consumer_id', 'amount',
         'payment_method', 'transaction_id', 'payment_status',
-        'collected_by', 'payment_date', 'notes',
+        'collected_by', 'received_by', 'payment_date', 'notes',
     ];
 
     protected function casts(): array
@@ -44,5 +44,10 @@ class Payment extends Model
     public function scopeByMethod($query, $method)
     {
         return $query->where('payment_method', $method);
+    }
+
+    public function scopeByStatus($query, $status)
+    {
+        return $query->where('payment_status', $status);
     }
 }

@@ -19,11 +19,14 @@ export const endpoints = {
   consumers: {
     list: "/consumers",
     stats: "/consumers/stats",
+    verificationStats: "/consumers/verification-stats",
     search: "/consumers-search",
     show: (id: number) => `/consumers/${id}`,
     store: "/consumers",
     update: (id: number) => `/consumers/${id}`,
     destroy: (id: number) => `/consumers/${id}`,
+    verify: (id: number) => `/consumers/${id}/verify`,
+    reject: (id: number) => `/consumers/${id}/reject`,
   },
   bills: {
     list: "/bills",
@@ -35,7 +38,10 @@ export const endpoints = {
   },
   payments: {
     list: "/payments",
+    stats: "/payments/stats",
     process: "/payments/process",
+    verify: (id: number) => `/payments/${id}/verify`,
+    reject: (id: number) => `/payments/${id}/reject`,
   },
   meters: {
     list: "/meters",

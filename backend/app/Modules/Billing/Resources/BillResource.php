@@ -12,6 +12,7 @@ class BillResource extends JsonResource
         return [
             'id' => $this->id,
             'bill_number' => $this->bill_number,
+            'meter_reading_id' => $this->meter_reading_id,
             'consumer' => $this->whenLoaded('consumer', fn() => [
                 'id' => $this->consumer->id,
                 'name' => $this->consumer->name,

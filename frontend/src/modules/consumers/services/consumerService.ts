@@ -85,3 +85,27 @@ export async function searchConsumers(q: string): Promise<Consumer[]> {
   const res = await api.get(endpoints.consumers.search, { params: { q } });
   return res.data?.data ?? res.data;
 }
+
+export interface VerificationStats {
+  pending: number;
+  approved: number;
+  rejected: number;
+  today: number;
+  missingDocs: number;
+  total: number;
+}
+
+export async function fetchVerificationStats(): Promise<VerificationStats> {
+  const res = await api.get(endpoints.consumers.verificationStats);
+  return res.data?.data ?? res.data;
+}
+
+export async function verifyConsumer(id: number): Promise<Consumer> {
+  const res = await api.patch(endpoints.consumers.verify(id));
+  return res.data?.data ?? res.data;
+}
+
+export async function rejectConsumer(id: number): Promise<Consumer> {
+  const res = await api.patch(endpoints.consumers.reject(id));
+  return res.data?.data ?? res.data;
+}
