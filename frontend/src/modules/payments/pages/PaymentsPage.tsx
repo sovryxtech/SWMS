@@ -49,10 +49,19 @@ export default function PaymentsPage() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
   const [methodFilter, setMethodFilter] = useState('All')
+  const [categoryFilter, setCategoryFilter] = useState('All')
+  const [provinceFilter, setProvinceFilter] = useState('All')
+  const [districtFilter, setDistrictFilter] = useState('All')
+  const [municipalityFilter, setMunicipalityFilter] = useState('All')
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [drawerRecord, setDrawerRecord] = useState<PaymentRecord | null>(null)
   const [processingId, setProcessingId] = useState<number | null>(null)
+
+  const walletMethods = ['eSewa', 'Khalti', 'Fonepay']
+  const bankMethods = ['Bank Transfer', 'Cheque']
 
   const filtered = useMemo(() => {
     let list = [...mockPayments]
@@ -72,8 +81,15 @@ export default function PaymentsPage() {
     if (methodFilter !== 'All') {
       list = list.filter((r) => r.paymentMethod === methodFilter)
     }
+    if (categoryFilter === 'Wallet') {
+      list = list.filter((r) => walletMethods.includes(r.paymentMethod))
+    } else if (categoryFilter === 'Bank') {
+      list = list.filter((r) => bankMethods.includes(r.paymentMethod))
+    } else if (categoryFilter === 'Cash') {
+      list = list.filter((r) => r.paymentMethod === 'Cash')
+    }
     return list
-  }, [search, statusFilter, methodFilter])
+  }, [search, statusFilter, methodFilter, categoryFilter])
 
   const totalPages = Math.ceil(filtered.length / 10)
   const paginated = filtered.slice((page - 1) * 10, page * 10)
@@ -171,11 +187,23 @@ export default function PaymentsPage() {
         searchValue={search}
         onSearchChange={setSearch}
         searchPlaceholder="Search consumer, payment ID, transaction ID..."
-        onReset={() => { setSearch(''); setStatusFilter('All'); setMethodFilter('All'); setPage(1) }}
+        onReset={() => { setSearch(''); setStatusFilter('All'); setMethodFilter('All'); setCategoryFilter('All'); setDateFrom(''); setDateTo(''); setPage(1) }}
         filters={
           <>
             <FilterPanelSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setPage(1) }} options={['All', 'Pending', 'Verified', 'Rejected']} />
             <FilterPanelSelect label="Payment Method" value={methodFilter} onChange={(v) => { setMethodFilter(v); setPage(1) }} options={['All', 'Cash', 'eSewa', 'Khalti', 'Fonepay', 'Bank Transfer', 'Cheque']} />
+            <FilterPanelSelect label="Wallet / Bank" value={categoryFilter} onChange={(v) => { setCategoryFilter(v); setPage(1) }} options={['All', 'Wallet', 'Bank', 'Cash']} />
+            <FilterPanelSelect label="Province" value={provinceFilter} onChange={(v) => { setProvinceFilter(v); setPage(1) }} options={['All', 'Bagmati', 'Gandaki', 'Koshi']} />
+            <FilterPanelSelect label="District" value={districtFilter} onChange={(v) => { setDistrictFilter(v); setPage(1) }} options={['All', 'Kathmandu', 'Lalitpur', 'Bhaktapur', 'Kaski']} />
+            <FilterPanelSelect label="Municipality" value={municipalityFilter} onChange={(v) => { setMunicipalityFilter(v); setPage(1) }} options={['All', 'Kathmandu MC', 'Lalitpur MC', 'Bhaktapur MC', 'Pokhara MC']} />
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Date Range</span>
+              <div className="flex items-center gap-1">
+                <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="h-9 w-[130px] rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+                <span className="text-xs text-slate-400">to</span>
+                <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="h-9 w-[130px] rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+              </div>
+            </div>
           </>
         }
       />
@@ -447,15 +475,23 @@ function PaymentVerificationDrawer({
         {/* Footer Actions */}
         <div className="border-t border-slate-200 px-5 py-4">
           {record.status === 'pending' ? (
-            <div className="flex gap-3">
+            <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => onReject(record.id)}
                 disabled={processing}
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-rose-200 bg-white px-4 py-2.5 text-sm font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
               >
-                {processing ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-rose-700 border-t-transparent" /> : <Ban className="h-4 w-4" />}
+                <Ban className="h-4 w-4" />
                 Reject Payment
+              </button>
+              <button
+                type="button"
+                disabled={processing}
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-amber-200 bg-white px-4 py-2.5 text-sm font-bold text-amber-700 transition hover:bg-amber-50 disabled:opacity-50"
+              >
+                <FileText className="h-4 w-4" />
+                Request More Info
               </button>
               <button
                 type="button"
