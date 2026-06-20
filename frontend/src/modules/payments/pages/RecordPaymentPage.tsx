@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Search, User, CheckCircle2, Receipt, Calendar, Clock, Wallet } from 'lucide-react'
+import { ArrowLeft, Search, User, CheckCircle2, Receipt, Calendar, Clock, Wallet, Printer, FileText, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui'
 import { StatusBadge } from '@/components/shared'
+import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared/UnifiedBillDocument'
+import { addHistoryRecord, notifyHistoryChanged, type PaymentHistoryRecord } from '../shared/historyStore'
 
 type SearchMode = 'name' | 'consumer_id' | 'phone'
 
@@ -39,6 +41,48 @@ const RECENT_PAYMENTS = [
 
 const PAYMENT_METHODS = ['Cash', 'eSewa', 'Khalti', 'Fonepay', 'Bank Transfer', 'Cheque']
 
+let _receiptCounter = 100
+function nextReceiptNumber(): string {
+  _receiptCounter++
+  const y = new Date().getFullYear()
+  return `RCPT-${y}-${String(_receiptCounter).padStart(4, '0')}`
+}
+
+let _paymentCounter = 50
+function nextPaymentId(): string {
+  _paymentCounter++
+  return `PAY-${String(_paymentCounter).padStart(3, '0')}`
+}
+
+function popupPrint(elementId: string) {
+  const el = document.getElementById(elementId)
+  if (!el) return
+  const w = window.open('', '_blank', 'width=440,height=820')
+  if (!w) return
+  w.document.write(
+    '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Payment Receipt</title>' +
+    '<style>' +
+    '@page { size: 80mm auto; margin: 0; }' +
+    '* { margin:0; padding:0; box-sizing:border-box; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }' +
+    'html,body { background:#f5f5f5; display:flex; justify-content:center; padding:20px; }' +
+    'body > * { background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.12); }' +
+    '@media print { html,body { background:#fff; padding:0; } body > * { box-shadow:none; } }' +
+    '</style></head>' +
+    `<body>${el.outerHTML}</body></html>`,
+  )
+  w.document.close()
+  setTimeout(() => { w.focus(); w.print(); w.close() }, 400)
+}
+
+function fmtTime(d: Date): string {
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
+}
+
+function fmtDate(d: Date): string {
+  const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  return `${String(d.getDate()).padStart(2, '0')}-${m[d.getMonth()]}-${d.getFullYear()}`
+}
+
 export default function RecordPaymentPage() {
   const navigate = useNavigate()
   const [searchMode, setSearchMode] = useState<SearchMode>('name')
@@ -52,6 +96,7 @@ export default function RecordPaymentPage() {
   const [referenceNumber, setReferenceNumber] = useState('')
   const [receivedBy, setReceivedBy] = useState('Admin')
   const [notes, setNotes] = useState('')
+  const [receiptData, setReceiptData] = useState<{ bill: BillDocumentData; record: PaymentHistoryRecord } | null>(null)
 
   const handleSearch = () => {
     const q = searchQuery.trim().toLowerCase()
@@ -84,14 +129,131 @@ export default function RecordPaymentPage() {
     setNotes('')
   }
 
+  const buildReceipt = useCallback(() => {
+    if (!selectedConsumer) return null
+    const now = new Date()
+    const paid = Number(paidAmount) || 0
+    const totalPayable = selectedConsumer.dueAmount + selectedConsumer.previousBalance
+    const receiptNo = nextReceiptNumber()
+    const payId = nextPaymentId()
+
+    const bill: BillDocumentData = {
+      docType: 'payment_receipt',
+      officeName: 'Water Supply Office',
+      municipalityName: 'Sample Municipality',
+      receiptNumber: receiptNo,
+      billNumber: selectedConsumer.billNumber,
+      receiptDate: fmtDate(new Date(paymentDate)),
+      receiptTime: fmtTime(now),
+      consumerId: selectedConsumer.consumerId,
+      consumerName: selectedConsumer.name,
+      address: selectedConsumer.address,
+      mobile: selectedConsumer.phone,
+      currentBill: selectedConsumer.dueAmount,
+      previousDue: selectedConsumer.previousBalance,
+      totalPayable,
+      paymentStatus: paid >= totalPayable ? 'PAID' : 'PARTIAL',
+      paymentMethod,
+      amountPaid: paid,
+      dueAmount: Math.max(totalPayable - paid, 0),
+      collectedBy: receivedBy,
+      transactionId: referenceNumber || '—',
+      collectionDate: fmtDate(new Date(paymentDate)),
+      collectionTime: fmtTime(now),
+    }
+
+    const record: PaymentHistoryRecord = {
+      id: Date.now(),
+      receiptNumber: receiptNo,
+      paymentId: payId,
+      consumerName: selectedConsumer.name,
+      consumerId: selectedConsumer.consumerId,
+      consumerPhone: selectedConsumer.phone,
+      address: selectedConsumer.address,
+      billNumber: selectedConsumer.billNumber,
+      billingMonth: selectedConsumer.billingMonth,
+      amount: paid,
+      paymentMethod,
+      transactionId: referenceNumber || '—',
+      paymentDate,
+      receivedBy,
+      verifiedBy: receivedBy,
+      recordedDate: `${fmtDate(now)} ${fmtTime(now)}`,
+      verifiedDate: `${fmtDate(now)} ${fmtTime(now)}`,
+      consumption: selectedConsumer.consumption,
+      dueDate: selectedConsumer.dueDate,
+      status: 'verified',
+    }
+
+    return { bill, record }
+  }, [selectedConsumer, paidAmount, paymentMethod, paymentDate, referenceNumber, receivedBy])
+
   const handleRecord = () => {
-    alert(`Payment of Rs. ${paidAmount} recorded successfully for ${selectedConsumer?.name}`)
-    handleReset()
+    const data = buildReceipt()
+    if (!data) return
+    setReceiptData(data)
+  }
+
+  const handleConfirmAndSave = () => {
+    if (receiptData) {
+      addHistoryRecord(receiptData.record)
+      notifyHistoryChanged()
+    }
+    navigate('/payments/history')
+  }
+
+  const handlePrint = () => {
+    if (!receiptData) return
+    popupPrint('record-payment-receipt')
+  }
+
+  if (receiptData) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-5 pb-10">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={() => setReceiptData(null)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-slate-700">
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <div>
+              <h1 className="text-xl font-bold text-slate-900">Payment Receipt</h1>
+              <p className="text-xs text-slate-400">{receiptData.record.consumerName} · {receiptData.record.receiptNumber}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={handlePrint} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+              <Printer className="h-4 w-4" /> Print
+            </button>
+            <button type="button" onClick={handleConfirmAndSave} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
+              <FileText className="h-4 w-4" /> Save & View History
+            </button>
+          </div>
+        </div>
+
+        <div className="text-center">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">80mm Thermal Receipt Preview</span>
+        </div>
+
+        <div className="flex justify-center">
+          <div style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06)', background: '#fff' }}>
+            <UnifiedBillDocument data={receiptData.bill} id="record-payment-receipt" paperWidth="80mm" />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-center gap-3">
+          <button type="button" onClick={handlePrint} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+            <Printer className="h-4 w-4" /> Print Receipt
+          </button>
+          <button type="button" onClick={handleConfirmAndSave} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700">
+            <ArrowRight className="h-4 w-4" /> View Payment History
+          </button>
+        </div>
+      </div>
+    )
   }
 
   return (
     <div className="space-y-5">
-      {/* Page Header */}
       <div className="flex items-center gap-3">
         <button type="button" onClick={() => navigate('/payments')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-slate-700">
           <ArrowLeft className="h-4 w-4" />
@@ -103,7 +265,6 @@ export default function RecordPaymentPage() {
       </div>
 
       <div className="flex gap-5">
-        {/* Main Content */}
         <div className="min-w-0 flex-1 space-y-5">
           {/* Consumer Search */}
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
@@ -126,7 +287,6 @@ export default function RecordPaymentPage() {
                 </button>
               </div>
 
-              {/* Search Results */}
               {showResults && results.length > 0 && (
                 <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
                   {results.map((c) => (
@@ -263,7 +423,6 @@ export default function RecordPaymentPage() {
         {selectedConsumer && (
           <div className="hidden w-72 shrink-0 lg:block">
             <div className="sticky top-5 space-y-4">
-              {/* Payment Summary */}
               <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                 <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Payment Summary</h3>
                 <div className="space-y-2.5 text-sm">
@@ -286,7 +445,6 @@ export default function RecordPaymentPage() {
                 </div>
               </div>
 
-              {/* Quick Information */}
               <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                 <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Quick Information</h3>
                 <div className="space-y-2.5 text-sm">
@@ -308,7 +466,6 @@ export default function RecordPaymentPage() {
                 </div>
               </div>
 
-              {/* Recent Payments */}
               <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                 <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Recent Payments</h3>
                 <div className="divide-y divide-slate-100">
