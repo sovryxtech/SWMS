@@ -44,7 +44,6 @@ import GisPage from "@/modules/gis/pages/GisPage";
 import GISNetworkPage from "@/modules/gis/pages/GISNetworkPage";
 import BillingConfigPage from "@/modules/settings/pages/BillingConfigPage";
 import OrganizationWebsiteManagementPage from "@/modules/settings/pages/OrganizationWebsiteManagementPage";
-
 import ConsumerLoginPage from "@/portals/consumer/pages/ConsumerLoginPage";
 import ConsumerRegisterPage from "@/portals/consumer/pages/ConsumerRegisterPage";
 import ConsumerRegisterFormPage from "@/portals/consumer/pages/ConsumerRegisterFormPage";

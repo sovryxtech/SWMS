@@ -4,7 +4,6 @@ import { Panel, SectionHeader, formInp, formLbl } from '@/components/admin'
 import { Button } from '@/components/ui'
 import { StatusBadge } from '@/components/shared'
 import { useAppSelector, useAppDispatch, useQuery } from '@/hooks'
-import { Link, useLocation } from 'react-router-dom'
 import { listSettings, updateSettingByKey, updateProfile } from '@/services/settings'
 import { setUser } from '@/store/authSlice'
 
@@ -40,7 +39,6 @@ function PreferenceToggle({
 export default function SettingsPage() {
   const user = useAppSelector((s) => s.auth.user)
   const dispatch = useAppDispatch()
-  const { pathname } = useLocation()
   const role = user?.role?.replace(/_/g, ' ') ?? 'System Administrator'
   const photoInputRef = useRef<HTMLInputElement>(null)
 
@@ -164,27 +162,8 @@ export default function SettingsPage() {
         }
       />
 
-      {/* Sub-navigation */}
-      <div className="flex gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
-        {[
-          { to: '/settings', label: 'Profile' },
-          { to: '/settings/billing', label: 'Billing Configuration' },
-          { to: '/settings/organization-website', label: 'Organization & Website Management' },
-        ].map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            className={`flex-1 rounded-lg px-4 py-2 text-center text-sm font-semibold transition ${
-              pathname === item.to
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </div>
 
+      
       <div className="grid gap-4 xl:grid-cols-[1.4fr_0.9fr]">
         <Panel title="Profile Details" description="Account information used across the admin portal.">
           {profileSaved && (

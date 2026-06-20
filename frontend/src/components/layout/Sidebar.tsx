@@ -25,10 +25,9 @@ const reportSubItems = [
 ]
 
 const settingsSubItems = [
-  { to: '/settings', label: 'System Settings' },
-  { to: '/settings/billing', label: 'Billing Config' },
-  { to: '/reports', label: 'Report Dashboard' },
-  { to: '/reports/history', label: 'Report History' },
+  { to: '/settings', label: 'Profile' },
+  { to: '/settings/billing', label: 'Billing Configuration' },
+  { to: '/settings/organization-website', label: 'Organization & Website Management' },
 ]
 
 const managementNav = [
@@ -135,7 +134,7 @@ export function Sidebar() {
           <SideNavLink key={item.to} to={item.to} icon={item.icon} label={item.label} />
         ))}
 
-        {/* Settings submenu */}
+        {/* Account submenu */}
         <div>
           <button
             type="button"
@@ -147,7 +146,7 @@ export function Sidebar() {
             }}
           >
             <Settings size={15} />
-            <span style={{ flex: 1 }}>Settings &amp; Reports</span>
+            <span style={{ flex: 1 }}>Account</span>
             <ChevronDown
               size={13}
               style={{
@@ -159,7 +158,7 @@ export function Sidebar() {
           {settingsOpen && (
             <div style={{ paddingLeft: '8px' }}>
               {settingsSubItems.map((item) => {
-                const active = pathname === item.to || (item.to !== '/settings' && item.to !== '/reports' && pathname.startsWith(item.to))
+                const active = pathname === item.to || (item.to !== '/settings' && pathname.startsWith(item.to))
                 return (
                   <NavLink key={item.to} to={item.to}
                     className={`side-nav-link${active ? ' side-nav-link--active' : ''}`}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Building2,
@@ -20,15 +20,15 @@ import {
   Phone,
   Plus,
   Save,
-  Search,
   Smartphone,
   Tablet,
   Trash2,
 } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import { Panel, SectionHeader } from "@/components/admin";
 import { Button } from "@/components/ui";
+import LocationPicker from "@/components/map/LocationPicker";
 import {
   defaultPortalBundle,
   getPortalManagementBundle,
@@ -37,12 +37,12 @@ import {
   type PortalRecord,
 } from "@/services/portalManagement";
 
-type BundleListKey = "notices" | "water_schedules" | "quick_services" | "downloads" | "payment_providers";
+type BundleListKey = "notices" | "water_schedules" | "quick_services" | "downloads";
 type PreviewMode = "desktop" | "tablet" | "mobile";
 
 const draftKey = "swms:portal_management:draft";
-const input = "h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100";
-const area = "min-h-24 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100";
+const input = "h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100";
+const area = "min-h-24 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100";
 const label = "mb-1.5 block text-xs font-semibold text-slate-600";
 
 const tabs = [
@@ -52,13 +52,21 @@ const tabs = [
   ["water", "Water Schedule", CalendarDays],
   ["services", "Quick Services", Globe2],
   ["downloads", "Downloads", Download],
-  ["payments", "Payment Methods", CreditCard],
   ["contact", "Contact Info", Phone],
-  ["seo", "SEO Settings", Search],
   ["footer", "Footer Management", LinkIcon],
 ] as const;
 
 const iconMap = { FileText, CreditCard, MessageCircle, Download, CalendarDays, Info, Phone, Mail, MapPin };
+
+function mapEmbedUrl(v: unknown): string | null {
+  try {
+    const { lat, lng } = JSON.parse(String(v ?? "{}"));
+    if (lat == null || lng == null) return null;
+    return `https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.01},${lat - 0.01},${lng + 0.01},${lat + 0.01}&marker=${lat},${lng}&layer=mapnik`;
+  } catch {
+    return null;
+  }
+}
 
 function asText(v: unknown, fallback = "") {
   return typeof v === "string" ? v : fallback;
@@ -94,6 +102,49 @@ function Field({ name, labelText, value, onChange, type = "text", placeholder }:
   type?: string;
   placeholder?: string;
 }) {
+  if (type === "file") {
+    return (
+      <label>
+        <span className={label}>{labelText}</span>
+        <div className="flex items-center gap-3">
+          <input type="file" className="text-xs" onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => onChange(name, reader.result);
+            reader.readAsDataURL(file);
+          }} />
+          {value && <span className="text-xs text-slate-500">File stored</span>}
+        </div>
+      </label>
+    );
+  }
+  if (type === "image") {
+    return (
+      <label>
+        <span className={label}>{labelText}</span>
+        <div className="flex items-start gap-3">
+          {value ? (
+            <img src={String(value)} alt={labelText} className="h-20 w-20 rounded-lg border object-contain" />
+          ) : (
+            <div className="flex h-20 w-20 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-400">No image</div>
+          )}
+          <div className="flex flex-col gap-2">
+            <input type="file" accept="image/*" className="text-xs" onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = () => onChange(name, reader.result);
+              reader.readAsDataURL(file);
+            }} />
+            {value && (
+              <button type="button" onClick={() => onChange(name, "")} className="text-xs font-semibold text-rose-500 hover:underline">Remove</button>
+            )}
+          </div>
+        </div>
+      </label>
+    );
+  }
   return (
     <label>
       <span className={label}>{labelText}</span>
@@ -142,7 +193,7 @@ function ToggleField({ name, labelText, value, onChange }: {
   return (
     <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
       <span className="text-sm font-semibold text-slate-700">{labelText}</span>
-      <input type="checkbox" className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" checked={asBool(value)} onChange={(e) => onChange(name, e.target.checked)} />
+      <input type="checkbox" className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" checked={asBool(value)} onChange={(e) => onChange(name, e.target.checked)} />
     </label>
   );
 }
@@ -159,7 +210,7 @@ function CollectionEditor({
   title: string;
   description: string;
   rows: PortalRecord[];
-  fields: { key: string; label: string; type?: "text" | "textarea" | "select" | "toggle" | "number" | "date" | "time"; options?: string[] }[];
+  fields: { key: string; label: string; type?: "text" | "textarea" | "select" | "toggle" | "image" | "file" | "number" | "date" | "time"; options?: string[] }[];
   onChange: (index: number, key: string, value: unknown) => void;
   onAdd: () => void;
   onDelete: (index: number) => void;
@@ -185,6 +236,8 @@ function CollectionEditor({
                 if (field.type === "textarea") return <div key={field.key} className="md:col-span-2"><TextAreaField {...common} /></div>;
                 if (field.type === "select") return <SelectField key={field.key} {...common} options={field.options ?? []} />;
                 if (field.type === "toggle") return <ToggleField key={field.key} {...common} />;
+                if (field.type === "image") return <div key={field.key} className="md:col-span-2"><Field {...common} type="image" /></div>;
+                if (field.type === "file") return <div key={field.key} className="md:col-span-2"><Field {...common} type="file" /></div>;
                 return <Field key={field.key} {...common} type={field.type ?? "text"} />;
               })}
             </div>
@@ -228,11 +281,6 @@ function WebsitePreview({ bundle, mode }: { bundle: PortalBundle; mode: PreviewM
             <p className="text-sm font-extrabold" style={{ color }}>{asText(home.hero_subtitle, "Welcome to")}</p>
             <h3 className="mt-2 text-2xl font-black leading-tight" style={{ color }}>{asText(home.hero_title)}</h3>
             <p className="mt-2 text-sm font-semibold text-slate-700">{asText(home.hero_description)}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {[["primary_button_text", color], ["secondary_button_text", secondary], ["third_button_text", "#ffffff"]].map(([key, bg], i) => (
-                <span key={key} className={`rounded-lg px-3 py-2 text-xs font-bold ${i === 2 ? "border text-slate-800" : "text-white"}`} style={{ background: bg }}>{asText(home[key], `Button ${i + 1}`)}</span>
-              ))}
-            </div>
           </div>
         </section>
       )}
@@ -261,13 +309,17 @@ function WebsitePreview({ bundle, mode }: { bundle: PortalBundle; mode: PreviewM
           </div>
         </div>
       </div>
+      {mapEmbedUrl(bundle.contact.google_map) ? (
+        <div className="border-t border-slate-100">
+          <iframe src={mapEmbedUrl(bundle.contact.google_map)!} width="100%" height="180" style={{ border: 0 }} loading="lazy" />
+        </div>
+      ) : null}
       <div className="border-t border-slate-100 px-4 py-3 text-xs font-semibold text-slate-600">{asText(bundle.footer.copyright_text)}</div>
     </div>
   );
 }
 
 export default function OrganizationWebsiteManagementPage() {
-  const { pathname } = useLocation();
   const [activeTab, setActiveTab] = useState<(typeof tabs)[number][0]>("organization");
   const [previewMode, setPreviewMode] = useState<PreviewMode>("desktop");
   const [bundle, setBundle] = useState<PortalBundle>(defaultPortalBundle);
@@ -291,12 +343,6 @@ export default function OrganizationWebsiteManagementPage() {
     const id = window.setTimeout(() => localStorage.setItem(draftKey, JSON.stringify(bundle)), 350);
     return () => window.clearTimeout(id);
   }, [bundle]);
-
-  const nav = useMemo(() => [
-    { to: "/settings", label: "Profile" },
-    { to: "/settings/billing", label: "Billing Configuration" },
-    { to: "/settings/organization-website", label: "Organization & Website Management" },
-  ], []);
 
   const updateSingle = (section: keyof PortalBundle, key: string, value: unknown) => {
     setBundle((prev) => ({ ...prev, [section]: updateRecord(prev[section] as PortalRecord, key, value) }));
@@ -338,8 +384,7 @@ export default function OrganizationWebsiteManagementPage() {
           <Field name="secondary_color" labelText="Secondary Color" type="color" value={bundle.organization.secondary_color} onChange={(k, v) => updateSingle("organization", k, v)} />
           <div className="md:col-span-2"><TextAreaField name="description" labelText="Description" value={bundle.organization.description} onChange={(k, v) => updateSingle("organization", k, v)} /></div>
           <div className="md:col-span-2"><TextAreaField name="working_days" labelText="Working Days (one per line)" value={listValue(bundle.organization.working_days).join("\n")} onChange={(k, v) => updateSingle("organization", k, String(v).split("\n").filter(Boolean))} /></div>
-          <Field name="logo_path" labelText="Organization Logo URL" value={bundle.organization.logo_path} onChange={(k, v) => updateSingle("organization", k, v)} />
-          <Field name="favicon_path" labelText="Favicon URL" value={bundle.organization.favicon_path} onChange={(k, v) => updateSingle("organization", k, v)} />
+          <Field name="logo_path" labelText="Organization Logo" type="image" value={bundle.organization.logo_path} onChange={(k, v) => updateSingle("organization", k, v)} />
         </div>
       </Panel>
     );
@@ -350,21 +395,18 @@ export default function OrganizationWebsiteManagementPage() {
           <Field name="hero_title" labelText="Hero Title" value={bundle.homepage.hero_title} onChange={(k, v) => updateSingle("homepage", k, v)} />
           <Field name="hero_subtitle" labelText="Hero Subtitle" value={bundle.homepage.hero_subtitle} onChange={(k, v) => updateSingle("homepage", k, v)} />
           <div className="md:col-span-2"><TextAreaField name="hero_description" labelText="Hero Description" value={bundle.homepage.hero_description} onChange={(k, v) => updateSingle("homepage", k, v)} /></div>
-          <Field name="hero_banner_image" labelText="Hero Banner Image URL" value={bundle.homepage.hero_banner_image} onChange={(k, v) => updateSingle("homepage", k, v)} />
+          <Field name="hero_banner_image" labelText="Hero Banner Image" type="image" value={bundle.homepage.hero_banner_image} onChange={(k, v) => updateSingle("homepage", k, v)} />
           <ToggleField name="enable_hero_section" labelText="Enable Hero Section" value={bundle.homepage.enable_hero_section} onChange={(k, v) => updateSingle("homepage", k, v)} />
-          {["primary", "secondary", "third"].flatMap((prefix) => [
-            <Field key={`${prefix}_text`} name={`${prefix}_button_text`} labelText={`${prefix[0].toUpperCase() + prefix.slice(1)} Button Text`} value={bundle.homepage[`${prefix}_button_text`]} onChange={(k, v) => updateSingle("homepage", k, v)} />,
-            <Field key={`${prefix}_url`} name={`${prefix}_button_url`} labelText={`${prefix[0].toUpperCase() + prefix.slice(1)} Button URL`} value={bundle.homepage[`${prefix}_button_url`]} onChange={(k, v) => updateSingle("homepage", k, v)} />,
-          ])}
         </div>
       </Panel>
     );
 
     if (activeTab === "notices") return <CollectionEditor title="Notice Management" description="Latest active notices are displayed on the landing page." rows={bundle.notices} onChange={(i, k, v) => updateList("notices", i, k, v)} onAdd={() => addRow("notices", { title: "New Notice", notice_type: "Notice", priority: "Medium", status: "Draft", show_on_homepage: true })} onDelete={(i) => deleteRow("notices", i)} fields={[
-      { key: "title", label: "Title" }, { key: "notice_type", label: "Notice Type", type: "select", options: ["Notice", "Information", "Maintenance", "Emergency"] },
+      { key: "image", label: "Notice Image", type: "image" }, { key: "title", label: "Title" }, { key: "notice_type", label: "Notice Type", type: "select", options: ["Notice", "Information", "Maintenance", "Emergency"] },
       { key: "priority", label: "Priority", type: "select", options: ["Low", "Medium", "High"] }, { key: "status", label: "Status", type: "select", options: ["Published", "Draft"] },
       { key: "publish_date", label: "Publish Date", type: "date" }, { key: "expiry_date", label: "Expiry Date", type: "date" },
-      { key: "show_on_homepage", label: "Show On Homepage", type: "toggle" }, { key: "description", label: "Description", type: "textarea" },
+      { key: "show_on_homepage", label: "Show On Homepage", type: "toggle" }, { key: "contact_numbers", label: "Contact Numbers (one per line)", type: "textarea" },
+      { key: "description", label: "Description", type: "textarea" },
     ]} />;
 
     if (activeTab === "water") return <CollectionEditor title="Water Supply Schedule" description="Active schedules feed the homepage schedule widget." rows={bundle.water_schedules} onChange={(i, k, v) => updateList("water_schedules", i, k, v)} onAdd={() => addRow("water_schedules", { ward: "Ward", area: "Area", day: "Sunday", start_time: "06:00", end_time: "09:00", status: "Active", remarks: "" })} onDelete={(i) => deleteRow("water_schedules", i)} fields={[
@@ -379,14 +421,9 @@ export default function OrganizationWebsiteManagementPage() {
       { key: "active", label: "Active", type: "toggle" }, { key: "description", label: "Description", type: "textarea" },
     ]} />;
 
-    if (activeTab === "downloads") return <CollectionEditor title="Download Management" description="Published files appear in the downloads section." rows={bundle.downloads} onChange={(i, k, v) => updateList("downloads", i, k, v)} onAdd={() => addRow("downloads", { title: "New Download", category: "Document", file_path: "#", description: "", published: true })} onDelete={(i) => deleteRow("downloads", i)} fields={[
+    if (activeTab === "downloads") return <CollectionEditor title="Download Management" description="Published files appear in the downloads section." rows={bundle.downloads} onChange={(i, k, v) => updateList("downloads", i, k, v)} onAdd={() => addRow("downloads", { title: "New Download", category: "Document", file_path: "", description: "", published: true })} onDelete={(i) => deleteRow("downloads", i)} fields={[
       { key: "title", label: "Title" }, { key: "category", label: "Category", type: "select", options: ["Form", "Document", "Notice", "Report"] },
-      { key: "file_path", label: "File URL" }, { key: "published", label: "Published", type: "toggle" }, { key: "description", label: "Description", type: "textarea" },
-    ]} />;
-
-    if (activeTab === "payments") return <CollectionEditor title="Payment Methods" description="Enabled providers automatically generate the public online payment section." rows={bundle.payment_providers} onChange={(i, k, v) => updateList("payment_providers", i, k, v)} onAdd={() => addRow("payment_providers", { provider: "Bank Transfer", enabled: true, merchant_code: "", public_key: "", logo_path: "", display_order: bundle.payment_providers.length + 1 })} onDelete={(i) => deleteRow("payment_providers", i)} fields={[
-      { key: "provider", label: "Provider" }, { key: "enabled", label: "Enabled", type: "toggle" }, { key: "merchant_code", label: "Merchant Code" },
-      { key: "public_key", label: "Public Key" }, { key: "logo_path", label: "Logo URL" }, { key: "display_order", label: "Display Order", type: "number" },
+      { key: "file_path", label: "Upload File", type: "file" }, { key: "published", label: "Published", type: "toggle" }, { key: "description", label: "Description", type: "textarea" },
     ]} />;
 
     if (activeTab === "contact") return (
@@ -397,17 +434,15 @@ export default function OrganizationWebsiteManagementPage() {
           ].map(([key, title]) => <TextAreaField key={key} name={key} labelText={`${title} (one per line)`} value={listValue(bundle.contact[key]).join("\n")} onChange={(k, v) => updateSingle("contact", k, String(v).split("\n").filter(Boolean))} />)}
           <Field name="support_desk" labelText="Support Desk" value={bundle.contact.support_desk} onChange={(k, v) => updateSingle("contact", k, v)} />
           <Field name="customer_service_hours" labelText="Customer Service Hours" value={bundle.contact.customer_service_hours} onChange={(k, v) => updateSingle("contact", k, v)} />
-          <div className="md:col-span-2"><TextAreaField name="google_map" labelText="Google Map" value={bundle.contact.google_map} onChange={(k, v) => updateSingle("contact", k, v)} /></div>
-        </div>
-      </Panel>
-    );
-
-    if (activeTab === "seo") return (
-      <Panel title="SEO Settings" description="Search and analytics metadata for the public portal.">
-        <div className="grid gap-4 p-4 md:grid-cols-2">
-          {["site_title", "meta_title", "open_graph_image", "google_analytics_id", "google_tag_manager"].map((key) => <Field key={key} name={key} labelText={key.split("_").map((x) => x[0].toUpperCase() + x.slice(1)).join(" ")} value={bundle.seo[key]} onChange={(k, v) => updateSingle("seo", k, v)} />)}
-          <TextAreaField name="meta_description" labelText="Meta Description" value={bundle.seo.meta_description} onChange={(k, v) => updateSingle("seo", k, v)} />
-          <TextAreaField name="meta_keywords" labelText="Meta Keywords" value={bundle.seo.meta_keywords} onChange={(k, v) => updateSingle("seo", k, v)} />
+          <div className="md:col-span-2">
+            <span className={label}>Office Location (click on map to set)</span>
+            <LocationPicker
+              latitude={(() => { try { return JSON.parse(String(bundle.contact.google_map ?? "{}")).lat } catch { return null } })()}
+              longitude={(() => { try { return JSON.parse(String(bundle.contact.google_map ?? "{}")).lng } catch { return null } })()}
+              onChange={(lat, lng) => updateSingle("contact", "google_map", JSON.stringify({ lat, lng }))}
+              height="280px"
+            />
+          </div>
         </div>
       </Panel>
     );
@@ -432,19 +467,15 @@ export default function OrganizationWebsiteManagementPage() {
         actions={
           <>
             <Link to="/" target="_blank" className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50"><Eye className="h-4 w-4" /> Preview Portal</Link>
-            <Button variant="success" size="sm" onClick={save} loading={saving}><Save className="h-4 w-4" /> Save All Changes</Button>
+            <Button variant="primary" size="sm" onClick={save} loading={saving}><Save className="h-4 w-4" /> Save All Changes</Button>
           </>
         }
       />
 
-      <div className="flex gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
-        {nav.map((item) => <Link key={item.to} to={item.to} className={`flex-1 rounded-lg px-4 py-2 text-center text-sm font-semibold transition ${pathname === item.to ? "bg-emerald-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}>{item.label}</Link>)}
-      </div>
-
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="flex gap-1 overflow-x-auto border-b border-slate-200 p-2">
           {tabs.map(([key, title, Icon]) => (
-            <button key={key} type="button" onClick={() => setActiveTab(key)} className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-xs font-bold transition ${activeTab === key ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200" : "text-slate-600 hover:bg-slate-50"}`}>
+            <button key={key} type="button" onClick={() => setActiveTab(key)} className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-xs font-bold transition ${activeTab === key ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200" : "text-slate-600 hover:bg-slate-50"}`}>
               <Icon className="h-4 w-4" /> {title}
             </button>
           ))}
@@ -462,7 +493,7 @@ export default function OrganizationWebsiteManagementPage() {
                   ["tablet", Tablet],
                   ["mobile", Smartphone],
                 ].map(([mode, Icon]) => (
-                  <button key={String(mode)} type="button" onClick={() => setPreviewMode(mode as PreviewMode)} className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold ${previewMode === mode ? "bg-emerald-600 text-white" : "text-slate-600 hover:bg-slate-50"}`}>
+                  <button key={String(mode)} type="button" onClick={() => setPreviewMode(mode as PreviewMode)} className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold ${previewMode === mode ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-50"}`}>
                     <Icon className="h-3.5 w-3.5" /> {String(mode)[0].toUpperCase() + String(mode).slice(1)}
                   </button>
                 ))}
@@ -481,8 +512,8 @@ export default function OrganizationWebsiteManagementPage() {
       </div>
 
       {saved && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-emerald-100 bg-white px-4 py-3 text-sm font-semibold text-emerald-800 shadow-lg">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600" /> Organization website settings saved.
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-blue-100 bg-white px-4 py-3 text-sm font-semibold text-blue-800 shadow-lg">
+          <CheckCircle2 className="h-5 w-5 text-blue-600" /> Organization website settings saved.
         </div>
       )}
     </div>

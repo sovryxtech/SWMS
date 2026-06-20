@@ -75,7 +75,16 @@ export const mainNav: NavItem[] = [
       { to: '/reports/history', label: 'Report History', icon: ClipboardCheck },
     ],
   },
-  { to: '/settings', icon: Settings, label: 'Settings' },
+  {
+    to: '/settings',
+    icon: Settings,
+    label: 'Account',
+    children: [
+      { to: '/settings', label: 'Profile', icon: UserCog },
+      { to: '/settings/billing', label: 'Billing Configuration', icon: CreditCard },
+      { to: '/settings/organization-website', label: 'Organization & Website Management', icon: ClipboardCheck },
+    ],
+  },
 ]
 
 export const managementNav: NavItem[] = []
