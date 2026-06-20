@@ -296,10 +296,9 @@ export default function PaymentsPage() {
                       <button
                         type="button"
                         onClick={() => setDrawerRecord(row)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-blue-300 hover:text-blue-600"
-                        title="View details"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
                       >
-                        <Eye className="h-4 w-4" />
+                        <Eye className="h-3.5 w-3.5" /> View
                       </button>
                       {row.status === 'pending' && (
                         <>

@@ -324,26 +324,27 @@ interface RowActionsProps {
   onDelete?: () => void
 }
 
-export function RowActions({ label = 'record', onView, onEdit, onDelete }: RowActionsProps) {
-  const itemLabel = label.startsWith('View ') ? label.slice(5) : label
-
+export function RowActions({ onView, onEdit, onDelete }: RowActionsProps) {
   return (
-    <div className="flex items-center gap-2">
-      <IconButton label={label.startsWith('View ') ? label : `View ${itemLabel}`} onClick={onView}>
-        <Eye className="h-4 w-4" />
-      </IconButton>
-      {onEdit && (
-        <IconButton label={`Edit ${itemLabel}`} onClick={onEdit}>
-          <Pencil className="h-4 w-4" />
-        </IconButton>
+    <div className="flex items-center gap-1.5">
+      {onView && (
+        <button type="button" onClick={onView}
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">
+          <Eye className="h-3.5 w-3.5" /> View
+        </button>
       )}
-      <IconButton
-        label={`Delete ${itemLabel}`}
-        onClick={onDelete}
-        className="text-rose-500 border-rose-200 hover:border-rose-300 hover:text-rose-600"
-      >
-        <Trash2 className="h-4 w-4" />
-      </IconButton>
+      {onEdit && (
+        <button type="button" onClick={onEdit}
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 text-xs font-semibold text-amber-700 transition hover:bg-amber-100">
+          <Pencil className="h-3.5 w-3.5" /> Edit
+        </button>
+      )}
+      {onDelete && (
+        <button type="button" onClick={onDelete}
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100">
+          <Trash2 className="h-3.5 w-3.5" /> Delete
+        </button>
+      )}
     </div>
   )
 }

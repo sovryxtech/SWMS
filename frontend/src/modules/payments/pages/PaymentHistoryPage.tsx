@@ -241,15 +241,15 @@ export default function PaymentHistoryPage() {
                   <td>
                     <div className="flex items-center gap-1">
                       <button type="button" onClick={() => setDrawerRecord(row)}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:border-blue-300 hover:text-blue-600">
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">
                         <Eye className="h-3.5 w-3.5" /> View
                       </button>
                       <button type="button" onClick={() => setPrintRecord(row)}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-800">
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2.5 text-xs font-semibold text-violet-700 transition hover:bg-violet-100">
                         <Printer className="h-3.5 w-3.5" /> Print
                       </button>
                       <button type="button" onClick={() => setPrintRecord(row)}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-800">
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-cyan-200 bg-cyan-50 px-2.5 text-xs font-semibold text-cyan-700 transition hover:bg-cyan-100">
                         <Download className="h-3.5 w-3.5" /> Download
                       </button>
                     </div>
