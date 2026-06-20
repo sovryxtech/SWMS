@@ -85,7 +85,7 @@ class EmployeeController extends Controller
                 'employment_status' => $emp?->employment_status ?? $emp?->employment_status,
                 'attendance_record' => $emp?->attendance_record,
                 'remarks' => $emp?->remarks,
-                'documents_count' => 0,
+                'documents_count' => $user->employeeDocuments()->count(),
                 'profile_photo' => $user->profile_photo,
             ];
         });
@@ -148,6 +148,16 @@ class EmployeeController extends Controller
             $user->update([
                 'profile_photo_path' => $request->file('profile_photo')->store('employee-photos', 'public'),
             ]);
+        }
+
+        if ($request->hasFile('documents')) {
+            foreach ($request->file('documents') as $idx => $file) {
+                $user->employeeDocuments()->create([
+                    'document_type' => $request->document_types[$idx] ?? 'Other',
+                    'file_path' => $file->store('employee-documents', 'public'),
+                    'original_name' => $file->getClientOriginalName(),
+                ]);
+            }
         }
 
         $user->load('employee');
@@ -242,6 +252,16 @@ class EmployeeController extends Controller
             $emp->update($empUpdate);
         }
 
+        if ($request->hasFile('documents')) {
+            foreach ($request->file('documents') as $idx => $file) {
+                $user->employeeDocuments()->create([
+                    'document_type' => $request->document_types[$idx] ?? 'Other',
+                    'file_path' => $file->store('employee-documents', 'public'),
+                    'original_name' => $file->getClientOriginalName(),
+                ]);
+            }
+        }
+
         $user->load('employee');
 
         return $this->success($this->formatUser($user), 'Employee updated successfully');
@@ -308,7 +328,7 @@ class EmployeeController extends Controller
             'employment_status' => $emp?->employment_status,
             'attendance_record' => $emp?->attendance_record,
             'remarks' => $emp?->remarks,
-            'documents_count' => 0,
+            'documents_count' => $user->employeeDocuments()->count(),
             'profile_photo' => $user->profile_photo,
         ];
     }

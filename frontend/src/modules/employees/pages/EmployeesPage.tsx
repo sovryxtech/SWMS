@@ -146,7 +146,11 @@ export default function EmployeesPage() {
               header: 'Employee Name',
               render: (row) => (
                 <div className="flex items-center gap-3">
-                  <Avatar name={row.name} size="sm" />
+                  {row.profile_photo ? (
+                    <img src={row.profile_photo} alt="" className="h-8 w-8 rounded-full object-cover ring-1 ring-slate-200" />
+                  ) : (
+                    <Avatar name={row.name} size="sm" />
+                  )}
                   <div>
                     <p className="font-semibold text-slate-900">{row.name}</p>
                     <p className="text-xs text-slate-500">{row.email}</p>
@@ -157,12 +161,9 @@ export default function EmployeesPage() {
             },
             { key: 'designation', header: 'Designation', render: (row) => row.designation ?? '-' },
             { key: 'department', header: 'Department' },
-            { key: 'phone', header: 'Contact Number' },
-            { key: 'date_of_joining', header: 'Date of Joining', render: (row) => row.date_of_joining || '-' },
-            { key: 'salary_grade', header: 'Pay Grade', render: (row) => row.salary_grade ?? '-' },
             {
               key: 'role',
-              header: 'System Role',
+              header: 'Role',
               render: (row) => <span className="badge badge-blue capitalize">{row.role.replace(/_/g, ' ')}</span>,
             },
             { 
@@ -176,14 +177,13 @@ export default function EmployeesPage() {
             },
             {
               key: 'documents_count',
-              header: 'Documents',
+              header: 'Docs',
               render: (row) => (
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${row.documents_count ? 'bg-sky-50 text-sky-700 border border-sky-100' : 'bg-slate-100 text-slate-500'}`}>
                   {row.documents_count ? `${row.documents_count} Files` : 'No Files'}
                 </span>
               )
             },
-            { key: 'remarks', header: 'Remarks', render: (row) => row.remarks || '-' },
             {
               key: 'action',
               header: 'Action',

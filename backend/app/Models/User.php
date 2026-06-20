@@ -84,6 +84,11 @@ class User extends Authenticatable
         return $this->hasOne(\App\Modules\Employee\Models\Employee::class);
     }
 
+    public function employeeDocuments()
+    {
+        return $this->hasMany(\App\Modules\Employee\Models\EmployeeDocument::class, 'user_id');
+    }
+
     public function getProfilePhotoAttribute(): ?string
     {
         return $this->profile_photo_path

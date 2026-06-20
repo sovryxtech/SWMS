@@ -88,7 +88,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('employees', [EmployeeController::class, 'index']);
     Route::post('employees', [EmployeeController::class, 'store']);
     Route::get('employees/{user}', [EmployeeController::class, 'show']);
-    Route::put('employees/{user}', [EmployeeController::class, 'update']);
+    Route::match(['put', 'post'], 'employees/{user}', [EmployeeController::class, 'update']);
     Route::delete('employees/{user}', [EmployeeController::class, 'destroy']);
 
     // Inventory

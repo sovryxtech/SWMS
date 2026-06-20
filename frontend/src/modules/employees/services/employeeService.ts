@@ -54,6 +54,11 @@ export interface EmployeeStats {
   admins: number;
 }
 
+export interface DocumentItem {
+  file: File;
+  type: string;
+}
+
 export async function fetchEmployees(params?: EmployeeListParams): Promise<PaginatedResponse<Employee>> {
   const res = await api.get(endpoints.employees.list, { params });
   const body = res.data;
@@ -73,19 +78,32 @@ export async function fetchEmployee(id: number): Promise<Employee> {
   return res.data?.data ?? res.data;
 }
 
-function toFormData(data: Record<string, unknown>, extra?: Record<string, unknown>): FormData {
+function buildFormData(data: Record<string, unknown>, documents?: DocumentItem[], photoFile?: File, extra?: Record<string, unknown>): FormData {
   const fd = new FormData()
   const all = { ...data, ...extra }
   Object.entries(all).forEach(([k, v]) => {
-    if (v !== undefined && v !== null) fd.append(k, String(v))
+    if (v === undefined || v === null) return
+    if (typeof v === 'boolean') fd.append(k, v ? '1' : '0')
+    else fd.append(k, String(v))
   })
+  if (photoFile) fd.append('profile_photo', photoFile)
+  if (documents) {
+    documents.forEach((doc, idx) => {
+      fd.append(`documents[${idx}]`, doc.file)
+      fd.append(`document_types[${idx}]`, doc.type)
+    })
+  }
   return fd
 }
 
-export async function createEmployee(data: Partial<Employee> & { password: string }, photoFile?: File): Promise<Employee> {
-  if (photoFile) {
-    const fd = toFormData(data)
-    fd.append('profile_photo', photoFile)
+export async function createEmployee(
+  data: Partial<Employee> & { password: string },
+  photoFile?: File,
+  documents?: DocumentItem[],
+): Promise<Employee> {
+  const hasFiles = photoFile || (documents && documents.length > 0)
+  if (hasFiles) {
+    const fd = buildFormData(data, documents, photoFile)
     const res = await api.post(endpoints.employees.create, fd)
     return res.data?.data ?? res.data;
   }
@@ -93,10 +111,15 @@ export async function createEmployee(data: Partial<Employee> & { password: strin
   return res.data?.data ?? res.data;
 }
 
-export async function updateEmployee(id: number, data: Partial<Employee>, photoFile?: File): Promise<Employee> {
-  if (photoFile) {
-    const fd = toFormData(data, { _method: 'PUT' })
-    fd.append('profile_photo', photoFile)
+export async function updateEmployee(
+  id: number,
+  data: Partial<Employee>,
+  photoFile?: File,
+  documents?: DocumentItem[],
+): Promise<Employee> {
+  const hasFiles = photoFile || (documents && documents.length > 0)
+  if (hasFiles) {
+    const fd = buildFormData(data, documents, photoFile)
     const res = await api.post(endpoints.employees.update(id), fd)
     return res.data?.data ?? res.data;
   }

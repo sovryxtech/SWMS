@@ -22,7 +22,7 @@ const mainNav = [
 const managementNav = [
   { to: '/employees',       icon: UserCog,   label: 'Employees' },
   { to: '/user-management', icon: UserCheck, label: 'User Management' },
-  { to: '/system-settings', icon: Settings,  label: 'System Settings' },
+  { to: '/settings', icon: Settings, label: 'System Settings' },
 ]
 
 export function Sidebar() {
