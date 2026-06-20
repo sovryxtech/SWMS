@@ -69,4 +69,11 @@ class AssetController extends Controller
 
         return $this->success($asset, 'Asset updated successfully');
     }
+
+    public function destroy(Asset $asset)
+    {
+        $asset->delete();
+
+        return $this->success(null, 'Asset deleted successfully');
+    }
 }
