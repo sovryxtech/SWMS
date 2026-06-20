@@ -10,6 +10,7 @@ import LandingPage from "@/pages/LandingPage";
 import AdminLoginPage from "@/portals/admin/pages/AdminLoginPage";
 import DashboardPage from "@/modules/dashboard/pages/DashboardPage";
 import ConsumersPage from "@/modules/consumers/pages/ConsumersPage";
+import ConsumerVerificationPage from "@/modules/consumers/pages/ConsumerVerificationPage";
 import AddConsumerPage from "@/modules/consumers/pages/AddConsumerPage";
 import ItMeterAddPage from "@/modules/meter-reading/pages/MeterAddPage";
 import ItMeterEditPage from "@/modules/meter-reading/pages/MeterEditPage";
@@ -265,6 +266,7 @@ export function AppRouter() {
         >
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/consumers" element={<ConsumersPage />} />
+          <Route path="/consumer-verification" element={<ConsumerVerificationPage />} />
           <Route path="/consumers/:id" element={<ConsumerDetailsPage />} />
           <Route path="/consumers/:id/edit" element={<AddConsumerPage />} />
           <Route path="/add-consumer" element={<AddConsumerPage />} />

@@ -11,6 +11,9 @@ import {
   UserCog,
   Shield,
   Settings,
+  UserPlus,
+  ClipboardCheck,
+  List,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -18,11 +21,21 @@ export interface NavItem {
   to: string
   label: string
   icon: LucideIcon
+  children?: { to: string; label: string; icon?: LucideIcon }[]
 }
 
 export const mainNav: NavItem[] = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/consumers', icon: Users, label: 'Consumers' },
+  {
+    to: '/consumers',
+    icon: Users,
+    label: 'Consumers',
+    children: [
+      { to: '/consumers', label: 'All Consumers', icon: List },
+      { to: '/add-consumer', label: 'Add Consumer', icon: UserPlus },
+      { to: '/consumer-verification', label: 'Verification', icon: ClipboardCheck },
+    ],
+  },
   { to: '/meter-reading', icon: Gauge, label: 'Meter Management' },
   { to: '/payments', icon: Receipt, label: 'Payments' },
   { to: '/billing', icon: FileText, label: 'Billing' },

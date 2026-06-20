@@ -1,5 +1,6 @@
-import { NavLink, useNavigate } from "react-router-dom";
-import { Droplets, LogOut, ChevronRight, X } from "lucide-react";
+import { useState } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Droplets, LogOut, ChevronDown, ChevronRight, X } from "lucide-react";
 import { useAppDispatch } from "@/hooks";
 import { logout } from "@/store/authSlice";
 import { mainNav } from "@/constants/navigation";
@@ -19,11 +20,28 @@ export function Sidebar({
 }: SidebarProps) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [openMenus, setOpenMenus] = useState<Record<string, boolean>>(() => {
+    const open: Record<string, boolean> = {};
+    for (const item of mainNav) {
+      if (item.children?.some((c) => pathname.startsWith(c.to))) {
+        open[item.to] = true;
+      }
+    }
+    return open;
+  });
+
+  const toggleMenu = (to: string) => {
+    setOpenMenus((prev) => ({ ...prev, [to]: !prev[to] }));
+  };
 
   const handleLogout = async () => {
     await dispatch(logout());
     navigate("/admin/login");
   };
+
+  const isActiveParent = (item: typeof mainNav[number]) =>
+    pathname === item.to || item.children?.some((c) => pathname.startsWith(c.to));
 
   return (
     <aside
@@ -53,7 +71,6 @@ export function Sidebar({
           )}
         </div>
 
-        {/* Mobile close */}
         {onClose && (
           <button
             type="button"
@@ -69,42 +86,111 @@ export function Sidebar({
       {/* ── Navigation ──────────────────────────────────────────── */}
       <nav className="flex-1 overflow-y-auto px-2 py-3">
         <div className="space-y-0.5">
-          {mainNav.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              title={item.label}
-              className={({ isActive }) =>
-                cn(
-                  "group flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition duration-150",
-                  isActive
-                    ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
-                    : "text-slate-300 hover:bg-slate-800 hover:text-white",
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <item.icon
+          {mainNav.map((item) => {
+            const active = isActiveParent(item);
+            const expanded = openMenus[item.to];
+            const hasChildren = item.children && item.children.length > 0;
+
+            if (hasChildren) {
+              return (
+                <div key={item.to}>
+                  <button
+                    type="button"
+                    onClick={() => { if (collapsed) { navigate(item.to) } else { toggleMenu(item.to) } }}
+                    title={item.label}
                     className={cn(
-                      "h-[18px] w-[18px] shrink-0 transition-colors",
-                      isActive
-                        ? "text-white"
-                        : "text-slate-400 group-hover:text-white",
+                      "group flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium transition duration-150",
+                      active
+                        ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
+                        : "text-slate-300 hover:bg-slate-800 hover:text-white",
                     )}
-                  />
-                  {!collapsed && (
-                    <>
-                      <span className="flex-1 truncate">{item.label}</span>
-                      {!isActive && (
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-600 transition group-hover:text-slate-400" />
+                  >
+                    <item.icon
+                      className={cn(
+                        "h-[18px] w-[18px] shrink-0 transition-colors",
+                        active
+                          ? "text-white"
+                          : "text-slate-400 group-hover:text-white",
                       )}
-                    </>
+                    />
+                    {!collapsed && (
+                      <>
+                        <span className="flex-1 truncate text-left">{item.label}</span>
+                        {expanded ? (
+                          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-500 transition group-hover:text-slate-300" />
+                        ) : (
+                          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-600 transition group-hover:text-slate-400" />
+                        )}
+                      </>
+                    )}
+                  </button>
+
+                  {!collapsed && expanded && (
+                    <div className="ml-2 mt-0.5 space-y-0.5 border-l border-slate-700/50 pl-2">
+                      {item.children!.map((child) => {
+                        const childActive = pathname === child.to || pathname.startsWith(child.to);
+                        return (
+                          <NavLink
+                            key={child.to}
+                            to={child.to}
+                            onClick={() => onClose?.()}
+                            className={cn(
+                              "group flex h-9 items-center gap-3 rounded-lg px-3 text-xs font-medium transition duration-150",
+                              childActive
+                                ? "bg-blue-500/20 text-blue-300"
+                                : "text-slate-400 hover:bg-slate-800 hover:text-slate-200",
+                            )}
+                          >
+                            {child.icon && (
+                              <child.icon className="h-3.5 w-3.5 shrink-0" />
+                            )}
+                            <span className="truncate">{child.label}</span>
+                          </NavLink>
+                        );
+                      })}
+                    </div>
                   )}
-                </>
-              )}
-            </NavLink>
-          ))}
+                </div>
+              );
+            }
+
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                title={item.label}
+                className={({ isActive }) =>
+                  cn(
+                    "group flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition duration-150",
+                    isActive
+                      ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
+                      : "text-slate-300 hover:bg-slate-800 hover:text-white",
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <item.icon
+                      className={cn(
+                        "h-[18px] w-[18px] shrink-0 transition-colors",
+                        isActive
+                          ? "text-white"
+                          : "text-slate-400 group-hover:text-white",
+                      )}
+                    />
+                    {!collapsed && (
+                      <>
+                        <span className="flex-1 truncate">{item.label}</span>
+                        {!isActive && (
+                          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-600 transition group-hover:text-slate-400" />
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
         </div>
       </nav>
 

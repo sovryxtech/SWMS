@@ -57,7 +57,7 @@ class ConsumerController extends Controller
             }
         }
 
-        $consumers = $query->orderBy('created_at', 'desc')
+        $consumers = $query->orderBy('updated_at', 'desc')
             ->paginate($request->per_page ?? 10);
 
         return $this->paginatedSuccess($consumers);
