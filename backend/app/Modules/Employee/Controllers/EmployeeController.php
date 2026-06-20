@@ -191,22 +191,44 @@ class EmployeeController extends Controller
 
         $user->update($userUpdate);
 
-        if ($user->employee) {
-            $empUpdate = collect($validated)->only([
-                'designation', 'department', 'address',
-                'province_id', 'district_id', 'palika_id',
-                'date_of_joining', 'salary_grade',
-                'employment_status', 'attendance_record', 'remarks',
-            ])->filter(fn($v) => !is_null($v))->toArray();
+        $emp = $user->employee;
+        if (!$emp) {
+            $emp = $user->employee()->create([
+                'employee_code' => 'EMP-' . $user->id,
+                'designation' => null,
+                'department' => null,
+                'joining_date' => null,
+                'salary' => null,
+                'salary_grade' => null,
+                'phone' => $user->phone,
+                'address' => null,
+                'province_id' => null,
+                'district_id' => null,
+                'palika_id' => null,
+                'ward_no' => null,
+                'work_ward_no' => null,
+                'employment_status' => null,
+                'attendance_record' => null,
+                'remarks' => null,
+            ]);
+        }
 
-            if ($request->has('ward_id')) {
-                $empUpdate['ward_no'] = $request->ward_id;
-            }
-            if ($request->has('work_ward_id')) {
-                $empUpdate['work_ward_no'] = $request->work_ward_id;
-            }
+        $empUpdate = collect($validated)->only([
+            'designation', 'department', 'address',
+            'province_id', 'district_id', 'palika_id',
+            'date_of_joining', 'salary_grade',
+            'employment_status', 'attendance_record', 'remarks',
+        ])->filter(fn($v) => !is_null($v))->toArray();
 
-            $user->employee()->update($empUpdate);
+        if ($request->has('ward_id')) {
+            $empUpdate['ward_no'] = $request->ward_id;
+        }
+        if ($request->has('work_ward_id')) {
+            $empUpdate['work_ward_no'] = $request->work_ward_id;
+        }
+
+        if (!empty($empUpdate)) {
+            $emp->update($empUpdate);
         }
 
         $user->load('employee');

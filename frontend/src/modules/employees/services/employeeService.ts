@@ -29,6 +29,12 @@ export interface Employee extends User {
   employee_id?: string;
   department: string;
   designation?: string;
+  province_id?: number | null;
+  district_id?: number | null;
+  palika_id?: number | null;
+  ward_id?: number | null;
+  address?: string | null;
+  work_ward_no?: number | null;
   assigned_area?: string;
   last_active?: string;
   date_of_joining?: string;
