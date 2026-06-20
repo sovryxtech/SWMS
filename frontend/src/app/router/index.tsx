@@ -43,6 +43,7 @@ import SettingsPage from "@/modules/settings/pages/SettingsPage";
 import GisPage from "@/modules/gis/pages/GisPage";
 import GISNetworkPage from "@/modules/gis/pages/GISNetworkPage";
 import BillingConfigPage from "@/modules/settings/pages/BillingConfigPage";
+import OrganizationWebsiteManagementPage from "@/modules/settings/pages/OrganizationWebsiteManagementPage";
 
 import ConsumerLoginPage from "@/portals/consumer/pages/ConsumerLoginPage";
 import ConsumerRegisterPage from "@/portals/consumer/pages/ConsumerRegisterPage";
@@ -312,6 +313,7 @@ export function AppRouter() {
           <Route path="/roles-permissions" element={<RolesPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/settings/billing" element={<BillingConfigPage />} />
+          <Route path="/settings/organization-website" element={<OrganizationWebsiteManagementPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

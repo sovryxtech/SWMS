@@ -169,6 +169,7 @@ export default function SettingsPage() {
         {[
           { to: '/settings', label: 'Profile' },
           { to: '/settings/billing', label: 'Billing Configuration' },
+          { to: '/settings/organization-website', label: 'Organization & Website Management' },
         ].map((item) => (
           <Link
             key={item.to}

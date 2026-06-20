@@ -107,6 +107,13 @@ export const endpoints = {
     item: (id: number) => `/settings/${id}`,
     byKey: (key: string) => `/settings/key/${key}`,
   },
+  portal: {
+    public: "/portal/public",
+    management: "/portal-management",
+    organization: "/portal-management/organization",
+    section: (section: string) => `/portal-management/${section}`,
+    record: (section: string, id: number) => `/portal-management/${section}/${id}`,
+  },
   reports: {
     dailyCollection: "/reports/daily-collection",
     monthlyRevenue: "/reports/monthly-revenue",

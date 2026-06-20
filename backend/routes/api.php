@@ -17,6 +17,7 @@ use App\Modules\CitizenPortal\Controllers\CitizenPortalController;
 use App\Modules\Report\Controllers\ReportController;
 use App\Modules\Report\Controllers\ReportManageController;
 use App\Modules\Settings\Controllers\SettingsController;
+use App\Modules\Settings\Controllers\OrganizationWebsiteController;
 
 // Public routes
 Route::prefix('auth')->group(function () {
@@ -30,6 +31,8 @@ Route::prefix('citizen')->group(function () {
     Route::post('bills', [CitizenPortalController::class, 'getBills']);
     Route::post('complaints', [CitizenPortalController::class, 'submitComplaint']);
 });
+
+Route::get('portal/public', [OrganizationWebsiteController::class, 'publicBundle']);
 
 // Authenticated routes
 Route::middleware('auth:sanctum')->group(function () {
@@ -144,6 +147,20 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('settings', SettingsController::class);
     Route::get('settings/key/{key}', [SettingsController::class, 'getByKey'])->where('key', '.*');
     Route::put('settings/key/{key}', [SettingsController::class, 'updateByKey'])->where('key', '.*');
+    Route::prefix('portal-management')->group(function () {
+        Route::get('/', [OrganizationWebsiteController::class, 'show']);
+        Route::put('organization', [OrganizationWebsiteController::class, 'updateOrganization']);
+        Route::put('{section}', [OrganizationWebsiteController::class, 'updateSingle'])
+            ->whereIn('section', ['homepage', 'contact', 'footer', 'seo']);
+        Route::get('{section}', [OrganizationWebsiteController::class, 'indexCollection'])
+            ->whereIn('section', ['notices', 'water-schedules', 'quick-services', 'downloads', 'payment-providers']);
+        Route::post('{section}', [OrganizationWebsiteController::class, 'storeCollection'])
+            ->whereIn('section', ['notices', 'water-schedules', 'quick-services', 'downloads', 'payment-providers']);
+        Route::put('{section}/{id}', [OrganizationWebsiteController::class, 'updateCollection'])
+            ->whereIn('section', ['notices', 'water-schedules', 'quick-services', 'downloads', 'payment-providers']);
+        Route::delete('{section}/{id}', [OrganizationWebsiteController::class, 'destroyCollection'])
+            ->whereIn('section', ['notices', 'water-schedules', 'quick-services', 'downloads', 'payment-providers']);
+    });
 
     // Locations
     Route::prefix('locations')->group(function () {
