@@ -9,10 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('employees', function (Blueprint $table) {
-            // Permanent address
-            $table->foreignId('province_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('district_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('palika_id')->nullable()->constrained()->nullOnDelete();
+            // Permanent address (no FK constraints — using static location data)
+            $table->unsignedBigInteger('province_id')->nullable();
+            $table->unsignedBigInteger('district_id')->nullable();
+            $table->unsignedBigInteger('palika_id')->nullable();
             $table->unsignedTinyInteger('ward_no')->nullable();
             // Work area
             $table->unsignedTinyInteger('work_ward_no')->nullable();
@@ -22,9 +22,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('employees', function (Blueprint $table) {
-            $table->dropForeign(['province_id']);
-            $table->dropForeign(['district_id']);
-            $table->dropForeign(['palika_id']);
             $table->dropColumn(['province_id', 'district_id', 'palika_id', 'ward_no', 'work_ward_no']);
         });
     }

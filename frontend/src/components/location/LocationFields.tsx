@@ -55,7 +55,7 @@ export default function LocationFields({
     onChange({ province_id: provinceId, district_id: districtId, palika_id: palikaId, ward_id: wardId, area_name: val || null })
   }, [onChange, provinceId, districtId, palikaId, wardId])
 
-  const selectedWard = wards.find((w) => w.id === wardId)
+  const selectedWard = wardId ? wards.find((w) => w.id === wardId || w.ward_number === wardId) : null
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -113,7 +113,7 @@ export default function LocationFields({
         >
           <option value="">Select {wardLabel}</option>
           {wards.map((w) => (
-            <option key={w.id} value={w.id}>{w.name}</option>
+            <option key={w.id} value={w.ward_number}>{w.name}</option>
           ))}
         </select>
         {selectedWard && (
