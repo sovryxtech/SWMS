@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Banknote, Wallet, TrendingUp, AlertTriangle, Eye, Printer, Download, X, FileText, Calendar,
@@ -11,11 +11,32 @@ import {
 } from '@/components/admin'
 import { Button } from '@/components/ui'
 import { Avatar, StatCard, StatusBadge } from '@/components/shared'
+import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared/UnifiedBillDocument'
 import {
   getHistoryRecords,
   onHistoryChanged,
   type PaymentHistoryRecord,
 } from '../shared/historyStore'
+
+function popupPrint(elementId: string) {
+  const el = document.getElementById(elementId)
+  if (!el) return
+  const w = window.open('', '_blank', 'width=440,height=820')
+  if (!w) return
+  w.document.write(
+    '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Payment Receipt</title>' +
+    '<style>' +
+    '@page { size: 80mm auto; margin: 0; }' +
+    '* { margin:0; padding:0; box-sizing:border-box; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }' +
+    'html,body { background:#f5f5f5; display:flex; justify-content:center; padding:20px; }' +
+    'body > * { background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.12); }' +
+    '@media print { html,body { background:#fff; padding:0; } body > * { box-shadow:none; } }' +
+    '</style></head>' +
+    `<body>${el.outerHTML}</body></html>`,
+  )
+  w.document.close()
+  setTimeout(() => { w.focus(); w.print(); w.close() }, 400)
+}
 
 export default function PaymentHistoryPage() {
   const navigate = useNavigate()
@@ -25,10 +46,42 @@ export default function PaymentHistoryPage() {
   const [page, setPage] = useState(1)
   const [drawerRecord, setDrawerRecord] = useState<PaymentHistoryRecord | null>(null)
   const [records, setRecords] = useState<PaymentHistoryRecord[]>(() => getHistoryRecords())
+  const [printRecord, setPrintRecord] = useState<PaymentHistoryRecord | null>(null)
 
   useEffect(() => {
     return onHistoryChanged(() => setRecords(getHistoryRecords()))
   }, [])
+
+  useEffect(() => {
+    if (printRecord) {
+      setTimeout(() => { popupPrint('history-receipt-print'); setPrintRecord(null) }, 100)
+    }
+  }, [printRecord])
+
+  const buildReceiptData = useCallback((record: PaymentHistoryRecord): BillDocumentData => ({
+    docType: 'payment_receipt',
+    officeName: 'Water Supply Office',
+    municipalityName: 'Sample Municipality',
+    receiptNumber: record.receiptNumber,
+    billNumber: record.billNumber,
+    receiptDate: record.paymentDate,
+    receiptTime: record.recordedDate.split(' ').slice(1).join(' ') || '',
+    consumerId: record.consumerId,
+    consumerName: record.consumerName,
+    address: record.address,
+    mobile: record.consumerPhone,
+    currentBill: record.amount,
+    previousDue: 0,
+    totalPayable: record.amount,
+    paymentStatus: 'PAID',
+    paymentMethod: record.paymentMethod,
+    amountPaid: record.amount,
+    dueAmount: 0,
+    collectedBy: record.receivedBy,
+    transactionId: record.transactionId,
+    collectionDate: record.paymentDate,
+    collectionTime: record.recordedDate.split(' ').slice(1).join(' ') || '',
+  }), [])
 
   const filtered = useMemo(() => {
     let list = [...records]
@@ -192,14 +245,14 @@ export default function PaymentHistoryPage() {
                         title="View details">
                         <Eye className="h-4 w-4" />
                       </button>
-                      <button type="button"
+                      <button type="button" onClick={() => setPrintRecord(row)}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:text-slate-700"
                         title="Print receipt">
                         <Printer className="h-4 w-4" />
                       </button>
-                      <button type="button"
+                      <button type="button" onClick={() => setPrintRecord(row)}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:text-slate-700"
-                        title="Download receipt">
+                        title="Download receipt PDF">
                         <Download className="h-4 w-4" />
                       </button>
                     </div>
@@ -221,7 +274,15 @@ export default function PaymentHistoryPage() {
         <PaymentDetailsDrawer
           record={drawerRecord}
           onClose={() => setDrawerRecord(null)}
+          onPrint={() => { setDrawerRecord(null); setTimeout(() => setPrintRecord(drawerRecord), 50) }}
         />
+      )}
+
+      {/* Hidden receipt for printing */}
+      {printRecord && (
+        <div id="history-receipt-print" style={{ position: 'absolute', left: '-9999px', top: 0 }}>
+          <UnifiedBillDocument data={buildReceiptData(printRecord)} paperWidth="80mm" />
+        </div>
       )}
     </div>
   )
@@ -230,9 +291,11 @@ export default function PaymentHistoryPage() {
 function PaymentDetailsDrawer({
   record,
   onClose,
+  onPrint,
 }: {
   record: PaymentHistoryRecord
   onClose: () => void
+  onPrint?: () => void
 }) {
   return (
     <>
@@ -396,10 +459,12 @@ function PaymentDetailsDrawer({
         {/* Footer Actions */}
         <div className="border-t border-slate-200 px-5 py-4">
           <div className="flex gap-3">
-            <button type="button" className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+            <button type="button" onClick={onPrint}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
               <Printer className="h-4 w-4" /> Print Receipt
             </button>
-            <button type="button" className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700">
+            <button type="button" onClick={onPrint}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700">
               <Download className="h-4 w-4" /> Download PDF
             </button>
           </div>

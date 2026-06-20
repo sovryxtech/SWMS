@@ -44,8 +44,8 @@ export const mainNav: NavItem[] = [
     icon: Receipt,
     label: 'Payments',
     children: [
-      { to: '/payments', label: 'Payment Verification', icon: ClipboardCheck },
       { to: '/payments/record', label: 'Record Payment', icon: CreditCard },
+      { to: '/payments', label: 'Payment Verification', icon: ClipboardCheck },
       { to: '/payments/history', label: 'Payment History', icon: Clock },
     ],
   },
