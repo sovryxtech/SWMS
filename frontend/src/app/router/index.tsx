@@ -32,6 +32,8 @@ import StockOutPage from "@/modules/inventory/pages/StockOutPage";
 import TransactionHistoryPage from "@/modules/inventory/pages/TransactionHistoryPage";
 import EmployeesPage from "@/modules/employees/pages/EmployeesPage";
 import EmployeeCreatePage from "@/modules/employees/pages/EmployeeCreatePage";
+import EmployeeViewPage from "@/modules/employees/pages/EmployeeViewPage";
+import EmployeeEditPage from "@/modules/employees/pages/EmployeeEditPage";
 import RolesPage from "@/modules/roles-permissions/pages/RolesPage";
 import ReportsPage from "@/modules/reports/pages/ReportsPage";
 import SettingsPage from "@/modules/settings/pages/SettingsPage";
@@ -297,6 +299,8 @@ export function AppRouter() {
           <Route path="/gis-network" element={<GISNetworkPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/employees" element={<EmployeesPage />} />
+          <Route path="/employees/:id" element={<EmployeeViewPage />} />
+          <Route path="/employees/:id/edit" element={<EmployeeEditPage />} />
           <Route path="/employees/new" element={<EmployeeCreatePage />} />
           <Route path="/roles-permissions" element={<RolesPage />} />
           <Route path="/settings" element={<SettingsPage />} />

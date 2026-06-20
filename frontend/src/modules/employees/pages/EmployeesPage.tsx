@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Briefcase, Plus, ShieldCheck, UserCheck, UserX, Users } from 'lucide-react'
 import {
   FilterPanel,
@@ -13,7 +13,7 @@ import { Button } from '@/components/ui'
 import { Avatar, DataTable, LocationFilter, NewBadge, StatCard } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
 import { usePageData } from '@/hooks/usePageData'
-import { fetchEmployees, fetchEmployeeStats } from '../services/employeeService'
+import { deleteEmployee, fetchEmployees, fetchEmployeeStats } from '../services/employeeService'
 import type { Employee, EmployeeStats, PaginatedResponse } from '../services/employeeService'
 
 interface EmployeesPageData {
@@ -22,6 +22,7 @@ interface EmployeesPageData {
 }
 
 export default function EmployeesPage() {
+  const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [role, setRole] = useState('All Roles')
   const [status, setStatus] = useState('All Status')
@@ -189,9 +190,13 @@ export default function EmployeesPage() {
               render: (row) => (
                 <RowActions
                   label={row.name}
-                  onView={() => window.alert(`Employee Profile Details:\n\nID: ${row.employee_id || row.id}\nName: ${row.name}\nDesignation: ${row.designation ?? '-'}\nDepartment: ${row.department}\nPhone: ${row.phone}\nEmail: ${row.email}\nDate of Joining: ${row.date_of_joining ?? '-'}\nSalary/Pay Grade: ${row.salary_grade ?? '-'}\nStatus: ${row.employment_status ?? (row.is_active ? 'Active' : 'Inactive')}\nAttendance Rating: ${row.attendance_record ?? 'No Record'}\nRemarks: ${row.remarks ?? '-'}\nDocuments Uploaded: ${row.documents_count ?? 0} Files`)}
-                  onEdit={() => window.alert(`Edit employee ${row.name}`)}
-                  onDelete={() => window.confirm(`Delete employee ${row.name}?`) && window.alert('Delete action is not implemented.')}
+                  onView={() => navigate(`/employees/${row.id}`)}
+                  onEdit={() => navigate(`/employees/${row.id}/edit`)}
+                  onDelete={() => {
+                    if (window.confirm(`Deactivate employee ${row.name}?`)) {
+                      deleteEmployee(row.id).then(() => window.location.reload())
+                    }
+                  }}
                 />
               ),
             },
