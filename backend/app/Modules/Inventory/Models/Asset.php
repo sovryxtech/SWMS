@@ -12,7 +12,7 @@ class Asset extends Model
 
     protected $fillable = [
         'asset_code', 'name', 'type', 'status', 'description',
-        'location', 'latitude', 'longitude', 'installation_date',
+        'location', 'latitude', 'longitude', 'coordinates', 'installation_date',
         'last_maintenance_date', 'manufacturer', 'model',
     ];
 
@@ -21,6 +21,7 @@ class Asset extends Model
         return [
             'installation_date' => 'date',
             'last_maintenance_date' => 'date',
+            'coordinates' => 'array',
         ];
     }
 

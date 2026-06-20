@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import {
   MapPin, ZoomIn, ZoomOut, Locate, ChevronDown,
   AlertTriangle, Plus, FileText, Map, Activity,
-  Droplets, Settings, Loader2, Trash2, X, Crosshair,
+  Droplets, Settings, Loader2, Trash2, X, Crosshair, Check,
 } from 'lucide-react'
 import { MapContainer, TileLayer, Marker, Popup, Polyline, Circle, useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
@@ -30,21 +30,15 @@ const userIcon = L.divIcon({
   iconSize: [20, 20], iconAnchor: [10, 10],
 })
 
-const pipelineRoutes = [
-  { id: 'PL-102', name: 'Pipeline #PL-102', coordinates: [[27.7172, 85.324],[27.7182,85.326],[27.7192,85.328],[27.7202,85.330]] as [number,number][], type: 'Distribution Line', diameter: '150 mm', material: 'HDPE', length: '850 m', status: 'Active', color: '#06b6d4' },
-  { id: 'PL-103', name: 'Pipeline #PL-103', coordinates: [[27.7150,85.322],[27.7165,85.325],[27.7175,85.327]] as [number,number][], type: 'Main Line', diameter: '200 mm', material: 'DI', length: '1200 m', status: 'Active', color: '#0891b2' },
-]
-
 const toPosition = (lat: number | null, lng: number | null): [number, number] | null =>
   lat != null && lng != null ? [lat, lng] : null
 
 const gisLayers = [
   { id: 'consumers', label: 'Consumers', checked: true, color: '#3b82f6' },
-  { id: 'pipelines', label: 'Water Pipelines', checked: true, color: '#06b6d4' },
+  { id: 'pipelines', label: 'Pipelines', checked: true, color: '#06b6d4' },
   { id: 'tanks', label: 'Tanks', checked: true, color: '#10b981' },
   { id: 'pumps', label: 'Pump Stations', checked: true, color: '#f59e0b' },
   { id: 'valves', label: 'Valves', checked: true, color: '#f43f5e' },
-  { id: 'complaints', label: 'Complaints', checked: false, color: '#f97316' },
 ]
 
 const gisReports = [
@@ -74,10 +68,6 @@ function isAsset(item: any): item is Asset {
   return item && 'asset_code' in item
 }
 
-function isConsumer(item: any): item is Consumer {
-  return item && 'consumer_code' in item && !('asset_code' in item)
-}
-
 export default function GISNetworkPage() {
   const [selectedAsset, setSelectedAsset] = useState<any>(null)
   const [layers, setLayers] = useState(gisLayers)
@@ -92,7 +82,8 @@ export default function GISNetworkPage() {
 
   // Direct map asset placement
   const [addMode, setAddMode] = useState(false)
-  const [pendingCoords, setPendingCoords] = useState<[number, number] | null>(null)
+  const [pipelineMode, setPipelineMode] = useState(false)
+  const [pendingWaypoints, setPendingWaypoints] = useState<[number, number][]>([])
   const [pendingName, setPendingName] = useState('')
   const [pendingType, setPendingType] = useState('Tank')
   const [pendingStatus, setPendingStatus] = useState('active')
@@ -108,12 +99,16 @@ export default function GISNetworkPage() {
 
   useEffect(() => { loadData() }, [])
 
+  const visibleConsumers = consumers.filter((c) => c.latitude != null && c.longitude != null)
+
   const tanks = assets.filter((a) => a.type.toLowerCase().includes('tank'))
   const pumpStations = assets.filter((a) => a.type.toLowerCase().includes('pump'))
   const valvePoints = assets.filter((a) => a.type.toLowerCase().includes('valve'))
+  const pipelineAssets = assets.filter((a) => a.type.toLowerCase().includes('pipe'))
 
-  const withCoords = <T extends Consumer | Asset>(items: T[]): T[] =>
-    items.filter((i) => i.latitude != null && i.longitude != null)
+  const visibleTanks = tanks.filter((a) => a.latitude != null && a.longitude != null)
+  const visiblePumps = pumpStations.filter((a) => a.latitude != null && a.longitude != null)
+  const visibleValves = valvePoints.filter((a) => a.latitude != null && a.longitude != null)
 
   const toggleLayer = (id: string) => setLayers(layers.map((l) => l.id === id ? { ...l, checked: !l.checked } : l))
 
@@ -147,26 +142,40 @@ export default function GISNetworkPage() {
 
   const handleMapClick = (lat: number, lng: number) => {
     if (!addMode) return
-    setPendingCoords([lat, lng])
-    setPendingName('')
-    setPendingType('Tank')
-    setPendingStatus('active')
+    if (pipelineMode) {
+      setPendingWaypoints((prev) => [...prev, [lat, lng]])
+    } else {
+      setPendingWaypoints([[lat, lng]])
+      setPendingName('')
+      setPendingType('Tank')
+      setPendingStatus('active')
+    }
   }
 
   const handlePlaceAsset = async () => {
-    if (!pendingCoords || !pendingName) return
+    if (!pendingWaypoints.length || !pendingName) return
     setAdding(true)
     try {
-      await createAsset({
-        name: pendingName,
-        type: pendingType,
-        status: pendingStatus,
-        latitude: pendingCoords[0],
-        longitude: pendingCoords[1],
-      })
-      setPendingCoords(null)
+      if (pipelineMode) {
+        await createAsset({
+          name: pendingName,
+          type: 'Pipeline',
+          status: pendingStatus,
+          coordinates: pendingWaypoints,
+        })
+      } else {
+        await createAsset({
+          name: pendingName,
+          type: pendingType,
+          status: pendingStatus,
+          latitude: pendingWaypoints[0][0],
+          longitude: pendingWaypoints[0][1],
+        })
+      }
+      setPendingWaypoints([])
       setPendingName('')
       setAddMode(false)
+      setPipelineMode(false)
       loadData()
     } catch { alert('Failed to create asset') }
     setAdding(false)
@@ -178,12 +187,6 @@ export default function GISNetworkPage() {
   const showTanks = sL('tanks')
   const showPumps = sL('pumps')
   const showValves = sL('valves')
-  const showComplaints = sL('complaints')
-
-  const visibleConsumers = withCoords(consumers)
-  const visibleTanks = withCoords(tanks)
-  const visiblePumps = withCoords(pumpStations)
-  const visibleValves = withCoords(valvePoints)
 
   return (
     <div className="space-y-6">
@@ -200,31 +203,59 @@ export default function GISNetworkPage() {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Consumers" value={visibleConsumers.length.toLocaleString()} icon={MapPin} variant="blue" status="Located" />
-        <StatCard label="Pipelines" value={pipelineRoutes.length.toString()} icon={Activity} variant="cyan" status="Active" />
+        <StatCard label="Pipelines" value={pipelineAssets.length.toString()} icon={Activity} variant="cyan" status="Active" />
         <StatCard label="Tanks" value={visibleTanks.length.toString()} icon={Droplets} variant="emerald" status={visibleTanks.length ? 'Operational' : 'N/A'} />
         <StatCard label="Pump Stations" value={visiblePumps.length.toString()} icon={Settings} variant="amber" status={visiblePumps.length ? 'Running' : 'N/A'} />
         <StatCard label="Valves" value={visibleValves.length.toString()} icon={Settings} variant="rose" status={visibleValves.length ? 'Active' : 'N/A'} />
-        <StatCard label="Leakage Reports" value="0" icon={AlertTriangle} variant="purple" status="N/A" />
+        <StatCard label="All Assets" value={assets.length.toString()} icon={MapPin} variant="purple" status="Total" />
       </div>
 
-      <div className="flex items-center gap-3">
-        <button type="button" onClick={() => { setAddMode(!addMode); setPendingCoords(null) }}
+      <div className="flex items-center gap-3 flex-wrap">
+        <button type="button" onClick={() => { setAddMode(!addMode); setPipelineMode(false); setPendingWaypoints([]) }}
           className={`inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium shadow-sm transition ${
-            addMode
-              ? 'bg-rose-600 text-white hover:bg-rose-700'
-              : 'bg-blue-600 text-white hover:bg-blue-700'
-          }`}>
-          {addMode ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-          {addMode ? 'Cancel' : 'Place Asset'}
+            addMode && !pipelineMode ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-blue-600 text-white hover:bg-blue-700'}`}>
+          {addMode && !pipelineMode ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+          {addMode && !pipelineMode ? 'Cancel' : 'Place Asset'}
+        </button>
+        <button type="button" onClick={() => { setAddMode(!addMode); setPipelineMode(true); setPendingWaypoints([]) }}
+          className={`inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium shadow-sm transition ${
+            pipelineMode ? 'bg-rose-600 text-white hover:bg-rose-700' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
+          {pipelineMode ? <X className="h-4 w-4" /> : <Activity className="h-4 w-4" />}
+          {pipelineMode ? 'Cancel' : 'Draw Pipeline'}
         </button>
         <button type="button" onClick={handleLocate}
           className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">
           <Crosshair className="h-4 w-4" /> My Location
         </button>
       </div>
-      {addMode && (
+
+      {addMode && pipelineMode && (
+        <div className="rounded-xl border border-cyan-200 bg-cyan-50 px-4 py-2.5 text-xs text-cyan-700">
+          Click points on the map to draw a pipeline path. Click <strong>Finish</strong> below to save.
+        </div>
+      )}
+      {addMode && !pipelineMode && (
         <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs text-blue-700">
           Click anywhere on the map to place a new asset
+        </div>
+      )}
+
+      {pendingWaypoints.length > 0 && pipelineMode && (
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex items-center gap-4 flex-wrap">
+            <span className="text-sm text-slate-600"><strong>{pendingWaypoints.length}</strong> point{pendingWaypoints.length > 1 ? 's' : ''} placed</span>
+            <input value={pendingName} onChange={(e) => setPendingName(e.target.value)}
+              placeholder="Pipeline name" className="h-9 rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 w-48" />
+            <button type="button" onClick={handlePlaceAsset} disabled={adding || !pendingName || pendingWaypoints.length < 2}
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50">
+              {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+              Finish Pipeline
+            </button>
+            <button type="button" onClick={() => setPendingWaypoints([])}
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+              Clear Points
+            </button>
+          </div>
         </div>
       )}
 
@@ -259,41 +290,43 @@ export default function GISNetworkPage() {
               zoomControl={false} key={`${mapCenter[0]}-${mapCenter[1]}-${mapZoom}`}>
               <MapController center={mapCenter} zoom={mapZoom} />
               {addMode && <MapClickHandler onMapClick={handleMapClick} />}
-              {pendingCoords && (
-                <Marker position={pendingCoords} icon={createCustomIcon('#6366f1', '?')}>
-                  <Popup>
-                    <div className="p-1 min-w-[200px]">
-                      <h4 className="text-sm font-semibold text-slate-900 mb-2">New Asset</h4>
-                      <input value={pendingName} onChange={(e) => setPendingName(e.target.value)}
-                        placeholder="Asset name" autoFocus
-                        className="w-full h-9 rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 mb-2" />
-                      <select value={pendingType} onChange={(e) => setPendingType(e.target.value)}
-                        className="w-full h-9 rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-blue-400 mb-2">
-                        <option>Tank</option><option>Pump Station</option><option>Valve</option><option>Pipeline</option><option>Meter</option><option>Other</option>
-                      </select>
-                      <div className="flex gap-2">
-                        <button type="button" onClick={() => setPendingCoords(null)}
-                          className="flex-1 h-8 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
-                        <button type="button" onClick={handlePlaceAsset} disabled={adding || !pendingName}
-                          className="flex-1 h-8 rounded-lg bg-blue-600 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
-                          {adding ? <Loader2 className="inline h-3 w-3 animate-spin" /> : 'Save'}
-                        </button>
-                      </div>
-                    </div>
-                  </Popup>
-                </Marker>
-              )}
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
 
-              {showPipelines && pipelineRoutes.map((p) => (
-                <Polyline key={p.id} positions={p.coordinates} color={p.color} weight={4} opacity={opacity / 100}
-                  eventHandlers={{ click: () => handleAssetClick(p) }}>
-                  <Popup><div className="p-2"><h4 className="text-sm font-semibold">{p.name}</h4><div className="mt-1 space-y-1 text-xs text-slate-600"><span>Type: {p.type}</span><br /><span>Diameter: {p.diameter}</span><br /><span>Status: {p.status}</span></div></div></Popup>
-                </Polyline>
+              {/* Pipeline assets (polylines) */}
+              {showPipelines && pipelineAssets.map((p) => {
+                if (p.coordinates && p.coordinates.length >= 2) {
+                  return (
+                    <Polyline key={`pl-${p.id}`} positions={p.coordinates as [number, number][]}
+                      color="#06b6d4" weight={4} opacity={opacity / 100}
+                      eventHandlers={{ click: () => handleAssetClick(p) }}>
+                      <Popup><div className="p-2"><h4 className="text-sm font-semibold">{p.name}</h4><div className="mt-1 text-xs text-slate-600">Code: {p.asset_code}<br />Points: {p.coordinates.length}<br />Status: {p.status}</div></div></Popup>
+                    </Polyline>
+                  )
+                }
+                const pos = toPosition(p.latitude, p.longitude)
+                if (!pos) return null
+                return (
+                  <Marker key={`pm-${p.id}`} position={pos} icon={createCustomIcon('#06b6d4', 'P')}
+                    eventHandlers={{ click: () => handleAssetClick(p) }}>
+                    <Popup><div className="p-2"><h4 className="text-sm font-semibold">{p.name}</h4><div className="mt-1 text-xs text-slate-600">Code: {p.asset_code}<br />Status: {p.status}</div></div></Popup>
+                  </Marker>
+                )
+              })}
+
+              {/* Preview polyline while drawing */}
+              {addMode && pipelineMode && pendingWaypoints.length >= 2 && (
+                <Polyline positions={pendingWaypoints} color="#06b6d4" weight={3} dashArray="8 6" opacity={0.7} />
+              )}
+
+              {/* Preview waypoint markers */}
+              {addMode && pipelineMode && pendingWaypoints.map((wp, i) => (
+                <Marker key={`wp-${i}`} position={wp}
+                  icon={L.divIcon({ className: '', html: `<div style="width:10px;height:10px;border-radius:50%;background:#06b6d4;border:2px solid white"></div>`, iconSize: [10, 10], iconAnchor: [5, 5] })} />
               ))}
 
+              {/* Tanks */}
               {showTanks && visibleTanks.map((t) => { const p = toPosition(t.latitude, t.longitude); if (!p) return null; return (
                 <Marker key={`t-${t.id}`} position={p} icon={createCustomIcon('#10b981', 'T')}
                   eventHandlers={{ click: () => handleAssetClick(t) }}>
@@ -301,6 +334,7 @@ export default function GISNetworkPage() {
                 </Marker>
               )})}
 
+              {/* Pump Stations */}
               {showPumps && visiblePumps.map((p) => { const pos = toPosition(p.latitude, p.longitude); if (!pos) return null; return (
                 <Marker key={`pu-${p.id}`} position={pos} icon={createCustomIcon('#f59e0b', 'P')}
                   eventHandlers={{ click: () => handleAssetClick(p) }}>
@@ -308,6 +342,7 @@ export default function GISNetworkPage() {
                 </Marker>
               )})}
 
+              {/* Valves */}
               {showValves && visibleValves.map((v) => { const pos = toPosition(v.latitude, v.longitude); if (!pos) return null; return (
                 <Marker key={`v-${v.id}`} position={pos} icon={createCustomIcon('#f43f5e', 'V')}
                   eventHandlers={{ click: () => handleAssetClick(v) }}>
@@ -315,6 +350,7 @@ export default function GISNetworkPage() {
                 </Marker>
               )})}
 
+              {/* Consumers */}
               {showConsumers && visibleConsumers.map((c) => { const p = toPosition(c.latitude, c.longitude); if (!p) return null; return (
                 <Marker key={`c-${c.id}`} position={p}
                   eventHandlers={{ click: () => handleAssetClick(c) }}>
@@ -360,6 +396,9 @@ export default function GISNetworkPage() {
                   {selectedAsset.manufacturer && <div><span className="text-slate-500">Manufacturer:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.manufacturer}</p></div>}
                   {selectedAsset.model && <div><span className="text-slate-500">Model:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.model}</p></div>}
                   {selectedAsset.installation_date && <div><span className="text-slate-500">Installed:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.installation_date}</p></div>}
+                  {selectedAsset.coordinates && selectedAsset.coordinates.length > 0 && (
+                    <div><span className="text-slate-500">Path Points:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.coordinates.length} points</p></div>
+                  )}
                   {selectedAsset.latitude != null && selectedAsset.longitude != null && (
                     <div><span className="text-slate-500">Coordinates:</span><p className="mt-1 font-mono text-xs text-slate-900">{selectedAsset.latitude}, {selectedAsset.longitude}</p></div>
                   )}
@@ -401,8 +440,6 @@ export default function GISNetworkPage() {
           </div>
         </div>
       </div>
-
-
     </div>
   )
 }

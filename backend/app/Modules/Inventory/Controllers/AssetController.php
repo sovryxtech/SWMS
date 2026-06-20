@@ -35,6 +35,7 @@ class AssetController extends Controller
             'location' => 'nullable|string|max:255',
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
+            'coordinates' => 'nullable|json',
             'installation_date' => 'nullable|date',
             'manufacturer' => 'nullable|string|max:200',
             'model' => 'nullable|string|max:200',

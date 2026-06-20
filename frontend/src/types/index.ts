@@ -289,6 +289,7 @@ export interface Asset {
   location?: string | null
   latitude: number | null
   longitude: number | null
+  coordinates?: number[][] | null
   installation_date?: string | null
   last_maintenance_date?: string | null
   manufacturer?: string | null
