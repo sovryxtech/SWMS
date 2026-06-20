@@ -2,8 +2,8 @@
    Dev mode: pass-through only (no caching of JS assets)
    Production: network-first for JS/CSS, cache-first for static assets
 */
-const CACHE_NAME = 'swms-shell-v3'
-const STATIC_CACHE = 'swms-static-v3'
+const CACHE_NAME = 'swms-shell-v4'
+const STATIC_CACHE = 'swms-static-v4'
 const PRE_CACHE = ['/', '/index.html', '/favicon.svg', '/manifest.json']
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
@@ -67,15 +67,18 @@ self.addEventListener('fetch', (event) => {
   // 1. Always pass through API calls
   if (url.pathname.startsWith('/api')) return
 
-  // 2. JS / CSS assets: NETWORK FIRST — never serve stale bundles
-  if (url.pathname.match(/\.(js|jsx|ts|tsx|css|mjs)(\?|$)/)) {
+  // 2. Vite dev modules (ts/tsx): always pass through, never cache
+  if (url.pathname.match(/\/src\/.*\.(ts|tsx)(\?|$)/)) return
+
+  // 3. JS / CSS assets: NETWORK FIRST — never serve stale bundles
+  if (url.pathname.match(/\.(js|jsx|css|mjs)(\?|$)/)) {
     event.respondWith(
       fetch(req).catch(() => caches.match(req))
     )
     return
   }
 
-  // 3. Navigation: network first, fall back to /index.html
+  // 4. Navigation: network first, fall back to /index.html
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req).catch(() =>
@@ -85,7 +88,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // 4. Static assets (images, fonts, icons): cache first
+  // 5. Static assets (images, fonts, icons): cache first
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached

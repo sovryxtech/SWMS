@@ -86,3 +86,15 @@ export function getLocalSetting(key: string): unknown | null {
   const s = readMockSettings();
   return Object.prototype.hasOwnProperty.call(s, key) ? s[key] : null;
 }
+
+export async function updateProfile(data: FormData | Record<string, unknown>): Promise<Record<string, unknown>> {
+  if (data instanceof FormData) {
+    data.append('_method', 'PUT')
+    const res = await api.post(endpoints.auth.updateProfile, data, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    return res.data?.data ?? res.data
+  }
+  const res = await api.put(endpoints.auth.updateProfile, data)
+  return res.data?.data ?? res.data
+}

@@ -74,6 +74,7 @@ export default function AddComplaintPage() {
   const [searching, setSearching] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
+  const [validationError, setValidationError] = useState('')
   const searchTimer = useRef<ReturnType<typeof setTimeout>>()
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -139,8 +140,9 @@ export default function AddComplaintPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setValidationError('')
     if (!form.consumer_id || !form.subject || !form.description || !form.category || !form.priority) {
-      alert('Please complete all required fields.')
+      setValidationError('Please complete all required fields.')
       return
     }
     setSubmitting(true)
@@ -191,6 +193,12 @@ export default function AddComplaintPage() {
       success={{ show: showSuccess, message: isEdit ? 'Complaint updated successfully' : 'Complaint registered successfully', tone: 'rose' }}
     >
       <form onSubmit={handleSubmit} className="space-y-5">
+
+        {validationError && (
+          <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800">
+            {validationError}
+          </div>
+        )}
 
         {/* Consumer */}
         <FormSection eyebrow="Consumer Information" title="Affected consumer" accent="blue">

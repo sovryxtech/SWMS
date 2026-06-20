@@ -135,6 +135,14 @@ const authSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
+    setUser: (state, action) => {
+      state.user = action.payload;
+      const raw = sessionStorage.getItem("user") || localStorage.getItem("user");
+      if (raw) {
+        const storage = sessionStorage.getItem("user") ? sessionStorage : localStorage;
+        storage.setItem("user", JSON.stringify(action.payload));
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -178,5 +186,5 @@ const authSlice = createSlice({
 });
 
 export { getRedirectPath };
-export const { clearError } = authSlice.actions;
+export const { clearError, setUser } = authSlice.actions;
 export default authSlice.reducer;

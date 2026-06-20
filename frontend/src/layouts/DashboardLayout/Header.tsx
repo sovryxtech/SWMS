@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Bell, ChevronDown, Menu, Search } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/hooks";
@@ -42,6 +42,7 @@ export function Header({
 }: HeaderProps) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
   const dispatch = useAppDispatch();
   const user = useAppSelector((s) => s.auth.user);
   const { pathname } = useLocation();
@@ -49,6 +50,17 @@ export function Header({
   const pageTitle = pageTitles[pathname] ?? "Dashboard";
   const searchPlaceholder =
     searchPlaceholders[pathname] ?? "Search anything...";
+
+  useEffect(() => {
+    if (!profileOpen) return;
+    function onDown(e: MouseEvent) {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setProfileOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [profileOpen]);
 
   const handleLogout = async () => {
     await dispatch(logout());
@@ -147,15 +159,23 @@ export function Header({
         </div>
 
         {/* Profile */}
-        <div className="relative">
+        <div className="relative" ref={profileRef}>
           <button
             type="button"
             onClick={() => setProfileOpen((s) => !s)}
             className="flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white pl-1 pr-3 text-sm text-slate-700 transition hover:bg-slate-50 hover:border-slate-300"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 text-xs font-bold text-white">
-              {user?.name?.charAt(0)?.toUpperCase() ?? "A"}
-            </div>
+            {user?.profile_photo ? (
+              <img
+                src={user.profile_photo}
+                alt=""
+                className="h-7 w-7 rounded-lg object-cover"
+              />
+            ) : (
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 text-xs font-bold text-white">
+                {user?.name?.charAt(0)?.toUpperCase() ?? "A"}
+              </div>
+            )}
             <div className="hidden flex-col text-left sm:flex">
               <span className="text-xs font-semibold leading-tight text-slate-900">
                 {user?.name ?? "Admin"}

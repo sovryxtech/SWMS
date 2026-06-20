@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   NavLink,
   Outlet,
@@ -204,6 +204,7 @@ function Header({
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const user = useAppSelector((s) => s.auth.user);
@@ -211,6 +212,17 @@ function Header({
   const pending = getUnsyncedCount();
 
   const pageTitle = pageTitles[pathname] ?? "Meter Reader";
+
+  useEffect(() => {
+    if (!profileOpen) return;
+    function onDown(e: MouseEvent) {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setProfileOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [profileOpen]);
 
   const handleLogout = async () => {
     await dispatch(logout());
@@ -316,15 +328,23 @@ function Header({
         </div>
 
         {/* Profile */}
-        <div className="relative">
+        <div className="relative" ref={profileRef}>
           <button
             type="button"
             onClick={() => setProfileOpen((s) => !s)}
             className="flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white pl-1 pr-3 text-sm text-slate-700 transition hover:bg-slate-50 hover:border-slate-300"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-teal-500 text-xs font-bold text-white">
-              {user?.name?.charAt(0)?.toUpperCase() ?? "M"}
-            </div>
+            {user?.profile_photo ? (
+              <img
+                src={user.profile_photo}
+                alt=""
+                className="h-7 w-7 rounded-lg object-cover"
+              />
+            ) : (
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-teal-500 text-xs font-bold text-white">
+                {user?.name?.charAt(0)?.toUpperCase() ?? "M"}
+              </div>
+            )}
             <div className="hidden flex-col text-left sm:flex">
               <span className="text-xs font-semibold leading-tight text-slate-900">
                 {user?.name ?? "Meter Reader"}

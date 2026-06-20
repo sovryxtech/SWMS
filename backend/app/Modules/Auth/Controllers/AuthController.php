@@ -68,16 +68,26 @@ class AuthController extends Controller
 
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255',
+            'email' => 'sometimes|email|unique:users,email,' . $user->id,
             'phone' => 'sometimes|string|max:20',
+            'current_password' => 'required_with:password|string',
             'password' => 'sometimes|string|min:8|confirmed',
         ]);
 
+        if ($request->hasFile('profile_photo')) {
+            $user->profile_photo_path = $request->file('profile_photo')->store('employee-photos', 'public');
+        }
+
         if (isset($validated['password'])) {
+            if (!Hash::check($validated['current_password'], $user->password)) {
+                return $this->error('Current password is incorrect', 422);
+            }
             $validated['password'] = Hash::make($validated['password']);
         }
 
         $user->update($validated);
+        $user->save();
 
-        return $this->success(new UserResource($user), 'Profile updated');
+        return $this->success(new UserResource($user->fresh()), 'Profile updated');
     }
 }

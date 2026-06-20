@@ -48,10 +48,10 @@ class ReportController extends Controller
             ->pluck('total', 'm');
 
         $billed = Bill::select(
-            DB::raw("CAST(strftime('%m', bill_date) AS INTEGER) as m"),
+            DB::raw("CAST(strftime('%m', billing_period_start) AS INTEGER) as m"),
             DB::raw('SUM(total_amount) as total')
         )
-            ->whereYear('bill_date', $year)
+            ->whereYear('billing_period_start', $year)
             ->groupBy('m')
             ->pluck('total', 'm');
 

@@ -4,6 +4,7 @@ export const endpoints = {
     register: "/auth/register",
     logout: "/auth/logout",
     profile: "/auth/profile",
+    updateProfile: "/auth/profile",
   },
   citizen: {
     lookup: "/citizen/lookup",
