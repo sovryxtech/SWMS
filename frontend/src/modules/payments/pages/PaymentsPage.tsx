@@ -1,254 +1,479 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
-  Banknote,
-  CreditCard,
-  Diamond,
-  ClipboardList,
-  Download,
-  Receipt,
-  SlidersHorizontal,
-} from "lucide-react";
+  ClipboardList, UserCheck, UserX, Banknote, Eye, CheckCircle2, Ban, X, Download,
+  FileText, Search,
+} from 'lucide-react'
 import {
   FilterPanel,
   FilterPanelSelect,
   Panel,
-  RowActions,
   SectionHeader,
   TableFooter,
-} from "@/components/admin";
-import { Button } from "@/components/ui";
-import { DataTable, StatCard } from "@/components/shared";
-import { usePageData } from "@/hooks/usePageData";
-import { fetchPayments } from "../services/paymentService";
-import type { Payment } from "@/types";
+} from '@/components/admin'
+import { Button } from '@/components/ui'
+import { Avatar, DataTable, StatCard, StatusBadge } from '@/components/shared'
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-type PaymentStatus = "due" | "paid" | "partial" | "overdue";
-
-interface ConsumerRow {
-  id: number;
-  consumer_name: string;
-  consumer_phone: string;
-  consumer_id: string;
-  meter_no: string;
-  last_bill_date: string;
-  current_bill: number;
-  due_amount: number;
-  advance: number;
-  status: PaymentStatus;
+interface PaymentRecord {
+  id: number
+  paymentId: string
+  consumerName: string
+  consumerPhone: string
+  billNumber: string
+  amount: number
+  paymentMethod: string
+  transactionId: string
+  submittedDate: string
+  status: 'pending' | 'verified' | 'rejected'
+  consumerId: string
+  address: string
+  billingMonth: string
+  dueDate: string
+  consumption: string
+  proofImage?: string
 }
 
-const paymentStats = [
-  { label: "Total Outstanding", value: "Rs. 1",   icon: ClipboardList, variant: "rose" as const,  status: "Pending"   },
-  { label: "Bills Due Today",   value: "0",        icon: Receipt,       variant: "amber" as const, status: "Due"       },
-  { label: "Collected Today",   value: "Rs. 849",  icon: Banknote,      variant: "blue" as const,  status: "Received"  },
-  { label: "Advance Balances",  value: "Rs. 0",    icon: Diamond,       variant: "cyan" as const,  status: "Available" },
-];
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-function StatusBadge({ status }: { status: PaymentStatus }) {
-  const map: Record<PaymentStatus, string> = {
-    due:     "bg-red-100 text-red-700 border border-red-200",
-    overdue: "bg-red-100 text-red-700 border border-red-200",
-    partial: "bg-amber-100 text-amber-700 border border-amber-200",
-    paid:    "bg-blue-100 text-blue-700 border border-blue-200",
-  };
-  return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${map[status]}`}>
-      {status === "due" || status === "overdue" ? "Due" : status === "partial" ? "Partial" : "Paid"}
-    </span>
-  );
-}
-
-function mapPaymentToRow(p: Payment): ConsumerRow {
-  const raw = p.payment_status?.toLowerCase() ?? "";
-  let status: PaymentStatus = "due";
-  if (raw === "paid" || raw === "partial" || raw === "overdue") status = raw as PaymentStatus;
-  return {
-    id: p.id,
-    consumer_name: "",
-    consumer_phone: "",
-    consumer_id: String(p.consumer_id),
-    meter_no: "",
-    last_bill_date: p.payment_date,
-    current_bill: p.amount,
-    due_amount: p.amount,
-    advance: 0,
-    status,
-  };
-}
-
-// ── Collect Payment Tab ───────────────────────────────────────────────────────
-
-function CollectPaymentTab() {
-  const navigate = useNavigate();
-  const [query, setQuery] = useState("");
-  const [ward, setWard] = useState("All Wards");
-  const [zone, setZone] = useState("All Zones");
-  const [billStatus, setBillStatus] = useState("All");
-  const [paymentStatus, setPaymentStatus] = useState("All");
-  const [cacheKey, setCacheKey] = useState("payments:default");
-
-  const { data, loading } = usePageData(cacheKey, async () => {
-    const params: Record<string, string | undefined> = {};
-    const q = query.trim();
-    if (q) params.search = q;
-    if (paymentStatus !== "All") params.payment_status = paymentStatus.toLowerCase();
-    const res = await fetchPayments(params);
-    return (res.data ?? []).map(mapPaymentToRow);
-  });
-
-  const results = data ?? [];
-
-  const handleSearch = () => {
-    const q = query.trim();
-    const ps = paymentStatus !== "All" ? paymentStatus.toLowerCase() : "";
-    setCacheKey(`payments:${q}|${ps}`);
-  };
-
-  const handleReset = () => {
-    setQuery("");
-    setWard("All Wards");
-    setZone("All Zones");
-    setBillStatus("All");
-    setPaymentStatus("All");
-    setCacheKey("payments:default");
-  };
-
-  return (
-    <div className="space-y-4">
-      {/* Stat Cards */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {paymentStats.map((s) => (
-          <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} variant={s.variant} status={s.status} />
-        ))}
-      </div>
-
-      {/* Filter Panel */}
-      <FilterPanel
-        title="Search Consumer"
-        searchValue={query}
-        onSearchChange={setQuery}
-        searchPlaceholder="Search by consumer code, name, meter no, mobile..."
-        onSearch={handleSearch}
-        onReset={handleReset}
-        extraActions={
-          <button
-            type="button"
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" /> Advanced Filter
-          </button>
-        }
-        filters={
-          <>
-            <FilterPanelSelect label="Ward"           value={ward}          onChange={setWard}          options={["All Wards", "Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5"]} />
-            <FilterPanelSelect label="Zone"           value={zone}          onChange={setZone}          options={["All Zones", "Zone A", "Zone B", "Zone C"]} />
-            <FilterPanelSelect label="Bill Status"    value={billStatus}    onChange={setBillStatus}    options={["All", "Generated", "Pending"]} />
-            <FilterPanelSelect label="Payment Status" value={paymentStatus} onChange={setPaymentStatus} options={["All", "Due", "Paid", "Partial", "Overdue"]} />
-          </>
-        }
-      />
-
-      {/* Results Panel */}
-      <Panel
-        title="Search Results"
-        description="Showing consumers with outstanding payments"
-        actions={
-          <button
-            type="button"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
-          >
-            <Download className="h-3.5 w-3.5" /> Export
-          </button>
-        }
-      >
-        <DataTable<ConsumerRow>
-          loading={loading && !data}
-          data={results}
-          keyField="id"
-          columns={[
-            {
-              key: "consumer_id",
-              header: "Consumer ID",
-              render: (row) => <span className="font-mono text-xs text-slate-700">{row.consumer_id}</span>,
-            },
-            {
-              key: "consumer_name",
-              header: "Consumer",
-              render: (row) => (
-                <div>
-                  <p className="font-semibold text-slate-900">{row.consumer_name || "—"}</p>
-                  <p className="text-[11px] text-slate-400">{row.consumer_phone}</p>
-                </div>
-              ),
-            },
-            {
-              key: "meter_no",
-              header: "Meter No.",
-              render: (row) => <span className="font-mono text-xs text-slate-700">{row.meter_no || "—"}</span>,
-            },
-            { key: "last_bill_date", header: "Last Bill Date" },
-            {
-              key: "current_bill",
-              header: "Current Bill",
-              render: (row) => <span className="font-medium text-slate-800">Rs. {row.current_bill.toLocaleString()}</span>,
-            },
-            {
-              key: "due_amount",
-              header: "Due Amount",
-              render: (row) => <span className="font-bold text-red-600">Rs. {row.due_amount.toLocaleString()}</span>,
-            },
-            {
-              key: "advance",
-              header: "Advance",
-              render: (row) => `Rs. ${row.advance.toLocaleString()}`,
-            },
-            {
-              key: "status",
-              header: "Status",
-              render: (row) => <StatusBadge status={row.status} />,
-            },
-            {
-              key: "action",
-              header: "Action",
-              render: (row) => (
-                <button
-                  type="button"
-                  onClick={() => navigate(`/payments/collect/${row.id}`)}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white transition hover:bg-blue-700"
-                >
-                  Collect Payment
-                </button>
-              ),
-            },
-          ]}
-        />
-      </Panel>
-    </div>
-  );
-}
-
-// ── Main Page ─────────────────────────────────────────────────────────────────
+const mockPayments: PaymentRecord[] = [
+  { id: 1, paymentId: 'PAY-001', consumerName: 'Ram Bahadur Thapa', consumerPhone: '9841234567', billNumber: 'BILL-2025-00124', amount: 1250, paymentMethod: 'eSewa', transactionId: 'ESW-8A3F2B', submittedDate: '2026-06-19', status: 'pending', consumerId: 'CNS-001', address: 'Ward 3, Main Road', billingMonth: 'Jestha 2082', dueDate: '2026-07-15', consumption: '32 KL' },
+  { id: 2, paymentId: 'PAY-002', consumerName: 'Sita Tamang', consumerPhone: '9812345678', billNumber: 'BILL-2025-00125', amount: 850, paymentMethod: 'Cash', transactionId: '—', submittedDate: '2026-06-19', status: 'pending', consumerId: 'CNS-002', address: 'Ward 2, Lakeside', billingMonth: 'Jestha 2082', dueDate: '2026-07-15', consumption: '18 KL' },
+  { id: 3, paymentId: 'PAY-003', consumerName: 'Kumar Rai', consumerPhone: '9851023456', billNumber: 'BILL-2025-00126', amount: 3350, paymentMethod: 'Khalti', transactionId: 'KHT-7D1E9C', submittedDate: '2026-06-18', status: 'pending', consumerId: 'CNS-003', address: 'Ward 4, Market Chowk', billingMonth: 'Jestha 2082', dueDate: '2026-07-15', consumption: '67 KL' },
+  { id: 4, paymentId: 'PAY-004', consumerName: 'Maya Magar', consumerPhone: '9800112233', billNumber: 'BILL-2025-00127', amount: 2100, paymentMethod: 'Fonepay', transactionId: 'FNP-4B5C8A', submittedDate: '2026-06-18', status: 'verified', consumerId: 'CNS-004', address: 'Ward 1, Hillside', billingMonth: 'Baishakh 2082', dueDate: '2026-06-15', consumption: '45 KL' },
+  { id: 5, paymentId: 'PAY-005', consumerName: 'Bikram Gurung', consumerPhone: '9851098765', billNumber: 'BILL-2025-00128', amount: 500, paymentMethod: 'Bank Transfer', transactionId: 'BTX-9A2D7F', submittedDate: '2026-06-17', status: 'rejected', consumerId: 'CNS-005', address: 'Ward 3, Shanti Nagar', billingMonth: 'Baishakh 2082', dueDate: '2026-06-15', consumption: '10 KL' },
+  { id: 6, paymentId: 'PAY-006', consumerName: 'Sita Tamang', consumerPhone: '9812345678', billNumber: 'BILL-2025-00129', amount: 850, paymentMethod: 'Cash', transactionId: '—', submittedDate: '2026-06-17', status: 'pending', consumerId: 'CNS-002', address: 'Ward 2, Lakeside', billingMonth: 'Baishakh 2082', dueDate: '2026-06-15', consumption: '18 KL' },
+  { id: 7, paymentId: 'PAY-007', consumerName: 'Ram Bahadur Thapa', consumerPhone: '9841234567', billNumber: 'BILL-2025-00130', amount: 1250, paymentMethod: 'eSewa', transactionId: 'ESW-2C4D6E', submittedDate: '2026-06-16', status: 'verified', consumerId: 'CNS-001', address: 'Ward 3, Main Road', billingMonth: 'Chaitra 2081', dueDate: '2026-05-15', consumption: '30 KL' },
+  { id: 8, paymentId: 'PAY-008', consumerName: 'Maya Magar', consumerPhone: '9800112233', billNumber: 'BILL-2025-00131', amount: 2100, paymentMethod: 'Cheque', transactionId: 'CHQ-001234', submittedDate: '2026-06-15', status: 'pending', consumerId: 'CNS-004', address: 'Ward 1, Hillside', billingMonth: 'Chaitra 2081', dueDate: '2026-05-15', consumption: '45 KL' },
+]
 
 export default function PaymentsPage() {
-  const navigate = useNavigate();
+  const navigate = useNavigate()
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('All')
+  const [methodFilter, setMethodFilter] = useState('All')
+  const [page, setPage] = useState(1)
+  const [selected, setSelected] = useState<Set<number>>(new Set())
+  const [drawerRecord, setDrawerRecord] = useState<PaymentRecord | null>(null)
+  const [processingId, setProcessingId] = useState<number | null>(null)
+
+  const filtered = useMemo(() => {
+    let list = [...mockPayments]
+    if (search) {
+      const q = search.toLowerCase()
+      list = list.filter(
+        (r) =>
+          r.consumerName.toLowerCase().includes(q) ||
+          r.paymentId.toLowerCase().includes(q) ||
+          r.transactionId.toLowerCase().includes(q) ||
+          r.billNumber.toLowerCase().includes(q),
+      )
+    }
+    if (statusFilter !== 'All') {
+      list = list.filter((r) => r.status === statusFilter.toLowerCase())
+    }
+    if (methodFilter !== 'All') {
+      list = list.filter((r) => r.paymentMethod === methodFilter)
+    }
+    return list
+  }, [search, statusFilter, methodFilter])
+
+  const totalPages = Math.ceil(filtered.length / 10)
+  const paginated = filtered.slice((page - 1) * 10, page * 10)
+
+  const stats = useMemo(() => {
+    const pending = mockPayments.filter((r) => r.status === 'pending').length
+    const verified = mockPayments.filter((r) => r.status === 'verified').length
+    const rejected = mockPayments.filter((r) => r.status === 'rejected').length
+    const today = mockPayments.filter((r) => r.submittedDate === new Date().toISOString().slice(0, 10)).length
+    const todayCollection = mockPayments
+      .filter((r) => r.status !== 'rejected' && r.submittedDate === new Date().toISOString().slice(0, 10))
+      .reduce((sum, r) => sum + r.amount, 0)
+    return { pending, verified, rejected, today, todayCollection }
+  }, [])
+
+  const allSelected = paginated.length > 0 && selected.size === paginated.length
+  const someSelected = selected.size > 0
+
+  const toggleAll = () => {
+    if (allSelected) {
+      setSelected(new Set())
+    } else {
+      setSelected(new Set(paginated.map((r) => r.id)))
+    }
+  }
+
+  const toggleOne = (id: number) => {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const bulkVerify = () => {
+    selected.forEach((id) => {
+      const r = mockPayments.find((p) => p.id === id)
+      if (r) r.status = 'verified'
+    })
+    setSelected(new Set())
+  }
+
+  const bulkReject = () => {
+    selected.forEach((id) => {
+      const r = mockPayments.find((p) => p.id === id)
+      if (r) r.status = 'rejected'
+    })
+    setSelected(new Set())
+  }
+
+  const handleVerify = (id: number) => {
+    setProcessingId(id)
+    setTimeout(() => {
+      const r = mockPayments.find((p) => p.id === id)
+      if (r) r.status = 'verified'
+      setProcessingId(null)
+      setDrawerRecord(null)
+    }, 600)
+  }
+
+  const handleReject = (id: number) => {
+    setProcessingId(id)
+    setTimeout(() => {
+      const r = mockPayments.find((p) => p.id === id)
+      if (r) r.status = 'rejected'
+      setProcessingId(null)
+      setDrawerRecord(null)
+    }, 600)
+  }
 
   return (
     <div className="space-y-5">
       <SectionHeader
-        title="Payments"
-        description="Collect payments and view payment history."
+        title="Payment Verification"
+        description="Review and verify incoming payment submissions"
         actions={
-          <Button variant="primary" size="sm" onClick={() => navigate("/payments/record")}>
-            <CreditCard className="h-4 w-4" /> Record Payment
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="primary" size="sm" onClick={() => navigate('/payments/record')}>
+              <Banknote className="h-4 w-4" /> Record Payment
+            </Button>
+          </div>
         }
       />
-      <CollectPaymentTab />
+
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+        <StatCard label="Pending Verification" value={stats.pending} icon={ClipboardList} variant="amber" status="Needs Review" />
+        <StatCard label="Verified Today" value={stats.verified} icon={UserCheck} variant="emerald" status="Approved" />
+        <StatCard label="Rejected Today" value={stats.rejected} icon={UserX} variant="rose" status="Declined" />
+        <StatCard label="Today's Collection" value={`Rs. ${stats.todayCollection.toLocaleString()}`} icon={Banknote} variant="blue" status="Collected" />
+      </div>
+
+      <FilterPanel
+        title="Search Payments"
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search consumer, payment ID, transaction ID..."
+        onReset={() => { setSearch(''); setStatusFilter('All'); setMethodFilter('All'); setPage(1) }}
+        filters={
+          <>
+            <FilterPanelSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setPage(1) }} options={['All', 'Pending', 'Verified', 'Rejected']} />
+            <FilterPanelSelect label="Payment Method" value={methodFilter} onChange={(v) => { setMethodFilter(v); setPage(1) }} options={['All', 'Cash', 'eSewa', 'Khalti', 'Fonepay', 'Bank Transfer', 'Cheque']} />
+          </>
+        }
+      />
+
+      {someSelected && (
+        <div className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 shadow-sm">
+          <span className="text-sm font-semibold text-blue-800">{selected.size} selected</span>
+          <div className="ml-auto flex items-center gap-2">
+            <button type="button" onClick={bulkVerify} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white transition hover:bg-emerald-700">
+              <CheckCircle2 className="h-3.5 w-3.5" /> Verify Selected
+            </button>
+            <button type="button" onClick={bulkReject} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-rose-600 px-3 text-xs font-semibold text-white transition hover:bg-rose-700">
+              <Ban className="h-3.5 w-3.5" /> Reject Selected
+            </button>
+            <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">
+              <Download className="h-3.5 w-3.5" /> Export Selected
+            </button>
+          </div>
+        </div>
+      )}
+
+      <Panel
+        title="Payment Verification Queue"
+        description="Review payment submissions before approving"
+        footer={
+          filtered.length > 0 && (
+            <TableFooter
+              from={(page - 1) * 10 + 1}
+              to={Math.min(page * 10, filtered.length)}
+              total={filtered.length}
+              page={page}
+              pages={totalPages}
+              onPageChange={setPage}
+            />
+          )
+        }
+      >
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th className="w-10 px-4">
+                  <input
+                    type="checkbox"
+                    checked={allSelected}
+                    onChange={toggleAll}
+                    className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  />
+                </th>
+                <th>Payment ID</th>
+                <th>Consumer</th>
+                <th>Bill Number</th>
+                <th>Amount</th>
+                <th>Payment Method</th>
+                <th>Transaction ID</th>
+                <th>Submitted Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {paginated.map((row) => (
+                <tr key={row.id} className={`transition ${selected.has(row.id) ? 'bg-blue-50/50' : ''}`}>
+                  <td className="px-4">
+                    <input
+                      type="checkbox"
+                      checked={selected.has(row.id)}
+                      onChange={() => toggleOne(row.id)}
+                      className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    />
+                  </td>
+                  <td><span className="font-mono text-xs font-semibold text-slate-800">{row.paymentId}</span></td>
+                  <td>
+                    <div className="flex items-center gap-2.5">
+                      <Avatar name={row.consumerName} size="sm" />
+                      <div>
+                        <p className="font-semibold text-slate-900">{row.consumerName}</p>
+                        <p className="text-[11px] text-slate-400">{row.consumerPhone}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span className="font-mono text-xs text-slate-600">{row.billNumber}</span></td>
+                  <td><span className="font-semibold text-slate-800">Rs. {row.amount.toLocaleString()}</span></td>
+                  <td><span className="badge badge-blue">{row.paymentMethod}</span></td>
+                  <td><span className="font-mono text-xs text-slate-500">{row.transactionId}</span></td>
+                  <td className="text-sm text-slate-600">{row.submittedDate}</td>
+                  <td><StatusBadge status={row.status} /></td>
+                  <td>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setDrawerRecord(row)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-blue-300 hover:text-blue-600"
+                        title="View details"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </button>
+                      {row.status === 'pending' && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleVerify(row.id)}
+                            disabled={processingId === row.id}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
+                          >
+                            {processingId === row.id ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-emerald-700 border-t-transparent" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                            Verify
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleReject(row.id)}
+                            disabled={processingId === row.id}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg bg-rose-50 px-2.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                          >
+                            <Ban className="h-3.5 w-3.5" /> Reject
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {paginated.length === 0 && (
+                <tr>
+                  <td colSpan={10} className="py-16 text-center text-sm text-slate-500">No payment records found.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
+
+      {/* Verification Drawer */}
+      {drawerRecord && (
+        <PaymentVerificationDrawer
+          record={drawerRecord}
+          onClose={() => setDrawerRecord(null)}
+          onVerify={handleVerify}
+          onReject={handleReject}
+          processing={processingId === drawerRecord.id}
+        />
+      )}
     </div>
-  );
+  )
+}
+
+function PaymentVerificationDrawer({
+  record,
+  onClose,
+  onVerify,
+  onReject,
+  processing,
+}: {
+  record: PaymentRecord
+  onClose: () => void
+  onVerify: (id: number) => void
+  onReject: (id: number) => void
+  processing: boolean
+}) {
+  return (
+    <>
+      <div className="fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-sm" onClick={onClose} />
+      <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-lg flex-col bg-white shadow-2xl shadow-slate-900/20">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">Payment Verification</h2>
+            <p className="text-xs text-slate-500 mt-0.5">{record.paymentId} · {record.billNumber}</p>
+          </div>
+          <button type="button" onClick={onClose} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-700">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-6">
+          {/* Consumer Information */}
+          <section>
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-blue-600">Consumer Information</h3>
+            <div className="flex items-center gap-3 mb-4">
+              <Avatar name={record.consumerName} size="lg" />
+              <div>
+                <p className="text-sm font-bold text-slate-900">{record.consumerName}</p>
+                <p className="text-xs text-slate-500">{record.consumerId}</p>
+              </div>
+            </div>
+            <div className="space-y-2.5 text-sm">
+              <div className="flex justify-between">
+                <span className="text-slate-400">Phone</span>
+                <span className="font-medium text-slate-800">{record.consumerPhone}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Address</span>
+                <span className="font-medium text-slate-800">{record.address}</span>
+              </div>
+            </div>
+          </section>
+
+          <hr className="border-slate-100" />
+
+          {/* Bill Information */}
+          <section>
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-emerald-600">Bill Information</h3>
+            <div className="space-y-2.5 text-sm">
+              <div className="flex justify-between">
+                <span className="text-slate-400">Bill Number</span>
+                <span className="font-mono font-medium text-slate-800">{record.billNumber}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Billing Month</span>
+                <span className="font-medium text-slate-800">{record.billingMonth}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Consumption</span>
+                <span className="font-medium text-slate-800">{record.consumption}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Due Date</span>
+                <span className="font-medium text-slate-800">{record.dueDate}</span>
+              </div>
+              <div className="flex justify-between border-t border-slate-100 pt-2.5">
+                <span className="font-semibold text-slate-700">Total Amount</span>
+                <span className="font-bold text-slate-900">Rs. {record.amount.toLocaleString()}</span>
+              </div>
+            </div>
+          </section>
+
+          <hr className="border-slate-100" />
+
+          {/* Payment Information */}
+          <section>
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-violet-600">Payment Information</h3>
+            <div className="space-y-2.5 text-sm">
+              <div className="flex justify-between">
+                <span className="text-slate-400">Payment Method</span>
+                <span className="badge badge-blue">{record.paymentMethod}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Transaction ID</span>
+                <span className="font-mono font-medium text-slate-800">{record.transactionId}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Submitted Date</span>
+                <span className="font-medium text-slate-800">{record.submittedDate}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Amount</span>
+                <span className="font-bold text-slate-900">Rs. {record.amount.toLocaleString()}</span>
+              </div>
+            </div>
+          </section>
+
+          <hr className="border-slate-100" />
+
+          {/* Payment Proof */}
+          <section>
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-amber-600">Payment Proof Screenshot</h3>
+            <div className="flex items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-8">
+              <div className="text-center">
+                <FileText className="mx-auto h-10 w-10 text-slate-300" />
+                <p className="mt-2 text-sm font-medium text-slate-500">Payment Receipt</p>
+                <p className="text-xs text-slate-400 mt-1">{record.paymentMethod} · {record.transactionId !== '—' ? record.transactionId : 'Cash'}</p>
+                <button type="button" className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">
+                  <Download className="h-3.5 w-3.5" /> View Receipt
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* Footer Actions */}
+        <div className="border-t border-slate-200 px-5 py-4">
+          {record.status === 'pending' ? (
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => onReject(record.id)}
+                disabled={processing}
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-rose-200 bg-white px-4 py-2.5 text-sm font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
+              >
+                {processing ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-rose-700 border-t-transparent" /> : <Ban className="h-4 w-4" />}
+                Reject Payment
+              </button>
+              <button
+                type="button"
+                onClick={() => onVerify(record.id)}
+                disabled={processing}
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {processing ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <CheckCircle2 className="h-4 w-4" />}
+                Verify Payment
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={onClose} className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700">
+              Close
+            </button>
+          )}
+        </div>
+      </div>
+    </>
+  )
 }

@@ -20,6 +20,7 @@ import BillingPage from "@/modules/billing/pages/BillingPage";
 import BillViewPage from "@/modules/billing/pages/BillViewPage";
 import GenerateBillPage from "@/modules/billing/pages/GenerateBillPage";
 import PaymentsPage from "@/modules/payments/pages/PaymentsPage";
+import PaymentHistoryPage from "@/modules/payments/pages/PaymentHistoryPage";
 import CollectPaymentPage from "@/modules/payments/pages/CollectPaymentPage";
 import RecordPaymentPage from "@/modules/payments/pages/RecordPaymentPage";
 import MetersPage from "@/modules/meter-reading/pages/MetersPage";
@@ -276,6 +277,7 @@ export function AppRouter() {
           <Route path="/billing/:id" element={<BillViewPage />} />
           <Route path="/payments" element={<PaymentsPage />} />
           <Route path="/payments/record" element={<RecordPaymentPage />} />
+          <Route path="/payments/history" element={<PaymentHistoryPage />} />
           <Route
             path="/payments/collect/:id"
             element={<CollectPaymentPage />}

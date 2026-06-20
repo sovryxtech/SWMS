@@ -14,6 +14,8 @@ import {
   UserPlus,
   ClipboardCheck,
   List,
+  CreditCard,
+  Clock,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -37,7 +39,16 @@ export const mainNav: NavItem[] = [
     ],
   },
   { to: '/meter-reading', icon: Gauge, label: 'Meter Management' },
-  { to: '/payments', icon: Receipt, label: 'Payments' },
+  {
+    to: '/payments',
+    icon: Receipt,
+    label: 'Payments',
+    children: [
+      { to: '/payments', label: 'Payment Verification', icon: ClipboardCheck },
+      { to: '/payments/record', label: 'Record Payment', icon: CreditCard },
+      { to: '/payments/history', label: 'Payment History', icon: Clock },
+    ],
+  },
   { to: '/billing', icon: FileText, label: 'Billing' },
   { to: '/complaints', icon: Bell, label: 'Complaints' },
   { to: '/inventory', icon: Package, label: 'Inventory' },
