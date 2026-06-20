@@ -60,6 +60,7 @@ export const endpoints = {
     list: "/complaints",
     store: "/complaints",
     show: (id: number) => `/complaints/${id}`,
+    update: (id: number) => `/complaints/${id}`,
     destroy: (id: number) => `/complaints/${id}`,
     stats: "/complaints/stats",
     assign: (id: number) => `/complaints/${id}/assign`,
@@ -83,6 +84,10 @@ export const endpoints = {
     stockOut: "/inventory/stock-out",
     transactions: "/inventory/transactions",
     assets: "/assets",
+    assetShow: (id: number) => `/assets/${id}`,
+    assetStore: "/assets",
+    assetUpdate: (id: number) => `/assets/${id}`,
+    assetDestroy: (id: number) => `/assets/${id}`,
   },
   locations: {
     provinces: "/locations/provinces",

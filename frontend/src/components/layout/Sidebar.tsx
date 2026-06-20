@@ -15,7 +15,7 @@ const mainNav = [
   { to: '/payments',      icon: Receipt,  label: 'Payments' },
   { to: '/complaints',    icon: Bell,     label: 'Complaints' },
   { to: '/inventory',     icon: Package,  label: 'Assets & Inventory' },
-  { to: '/gis',           icon: MapPin,   label: 'GIS Mapping' },
+  { to: '/gis-network',   icon: MapPin,   label: 'GIS Mapping' },
   { to: '/reports',       icon: BarChart3,label: 'Reports & Analytics' },
 ]
 

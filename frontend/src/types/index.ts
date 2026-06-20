@@ -279,6 +279,27 @@ export interface ConsumerDocument {
   created_at: string
 }
 
+export interface Asset {
+  id: number
+  asset_code: string
+  name: string
+  type: string
+  status: string
+  description?: string | null
+  location?: string | null
+  latitude: number | null
+  longitude: number | null
+  installation_date?: string | null
+  last_maintenance_date?: string | null
+  manufacturer?: string | null
+  model?: string | null
+}
+
+export interface MapData {
+  consumers: Consumer[]
+  assets: Asset[]
+}
+
 export interface ConsumerDetail extends Consumer {
   payments?: Payment[]
   complaints?: Complaint[]

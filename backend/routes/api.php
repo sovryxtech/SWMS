@@ -76,7 +76,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('meter-readings/sync', [MeterReadingController::class, 'sync']);
 
     // Complaints
+    Route::get('complaints/stats', [ComplaintController::class, 'stats']);
     Route::apiResource('complaints', ComplaintController::class)->except(['update']);
+    Route::put('complaints/{complaint}', [ComplaintController::class, 'update']);
     Route::put('complaints/{complaint}/assign', [ComplaintController::class, 'assign']);
     Route::put('complaints/{complaint}/resolve', [ComplaintController::class, 'resolve']);
     Route::put('complaints/{complaint}/close', [ComplaintController::class, 'close']);

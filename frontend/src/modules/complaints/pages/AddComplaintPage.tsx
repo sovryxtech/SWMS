@@ -1,230 +1,305 @@
-import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import React, { useState, useEffect, useRef } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import {
   FormActions,
   FormPageLayout,
   FormSection,
   formBtnDanger,
-  formBtnPrimary,
   formBtnSecondary,
   formGrid,
   formInp,
-  formInpDisabled,
   formLbl,
   formTextarea,
 } from '@/components/admin'
 import { LocationFields } from '@/components/shared'
+import { createComplaint, updateComplaint } from '../services/complaintService'
+import { searchConsumers } from '@/modules/consumers/services/consumerService'
+import { clearPageCache } from '@/hooks/usePageData'
+import type { Consumer, Complaint } from '@/types'
 
 const req = <span className="text-rose-500"> *</span>
 
-const complaintCategories = ['Supply', 'Meter', 'Billing', 'Leakage', 'Connection', 'Quality', 'Other']
-const priorities = ['Low', 'Medium', 'High']
+const CATEGORIES = ['Supply', 'Meter', 'Billing', 'Leakage', 'Connection', 'Quality', 'Other']
+const PRIORITIES = ['low', 'medium', 'high', 'critical']
+
+interface LocationState {
+  editComplaint?: Complaint
+}
+
+const emptyForm = () => ({
+  consumer_id: '' as string | number,
+  subject: '',
+  description: '',
+  category: '',
+  priority: 'medium',
+  province_id: null as number | null,
+  district_id: null as number | null,
+  palika_id: null as number | null,
+  ward_id: null as number | null,
+  ward_no: null as number | null,
+})
 
 export default function AddComplaintPage() {
   const navigate = useNavigate()
-  const [showSuccess, setShowSuccess] = useState(false)
-  const [form, setForm] = useState({
-    consumerId: '',
-    consumerName: '',
-    consumerPhone: '',
-    category: 'supply',
-    subject: '',
-    description: '',
-    priority: 'medium',
-    reporterName: '',
-    reporterPhone: '',
-    reporterEmail: '',
-    province_id: null as number | null,
-    district_id: null as number | null,
-    palika_id: null as number | null,
-    ward_id: null as number | null,
+  const location = useLocation()
+  const editComplaint = (location.state as LocationState)?.editComplaint ?? null
+  const isEdit = !!editComplaint
+
+  const [form, setForm] = useState(() => {
+    if (editComplaint) {
+      return {
+        consumer_id: editComplaint.consumer_id,
+        subject: editComplaint.subject,
+        description: editComplaint.description,
+        category: editComplaint.category ?? '',
+        priority: editComplaint.priority ?? 'medium',
+        province_id: editComplaint.province_id,
+        district_id: editComplaint.district_id,
+        palika_id: editComplaint.palika_id,
+        ward_id: editComplaint.ward_id,
+        ward_no: editComplaint.ward_no,
+      }
+    }
+    return emptyForm()
   })
+
+  const [consumerSearch, setConsumerSearch] = useState(
+    editComplaint?.consumer?.name ?? ''
+  )
+  const [consumerResults, setConsumerResults] = useState<Consumer[]>([])
+  const [selectedConsumer, setSelectedConsumer] = useState<Consumer | null>(
+    editComplaint?.consumer ?? null
+  )
+  const [showDropdown, setShowDropdown] = useState(false)
+  const [searching, setSearching] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [showSuccess, setShowSuccess] = useState(false)
+  const searchTimer = useRef<ReturnType<typeof setTimeout>>()
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  // Consumer search with debounce
+  useEffect(() => {
+    if (!consumerSearch || consumerSearch.length < 2 || selectedConsumer) {
+      setConsumerResults([])
+      setShowDropdown(false)
+      return
+    }
+    clearTimeout(searchTimer.current)
+    searchTimer.current = setTimeout(async () => {
+      setSearching(true)
+      try {
+        const results = await searchConsumers(consumerSearch)
+        setConsumerResults(results)
+        setShowDropdown(results.length > 0)
+      } catch {
+        setConsumerResults([])
+      }
+      setSearching(false)
+    }, 300)
+    return () => clearTimeout(searchTimer.current)
+  }, [consumerSearch, selectedConsumer])
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setShowDropdown(false)
+      }
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [])
 
   const set = (k: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
-      setForm((prev) => ({ ...prev, [k]: e.target.value }))
+      setForm((p) => ({ ...p, [k]: e.target.value }))
 
   const handleLocationChange = (vals: { province_id: number | null; district_id: number | null; palika_id: number | null; ward_id: number | null }) => {
-    setForm((prev) => ({ ...prev, ...vals }))
+    setForm((p) => ({ ...p, ...vals }))
+  }
+
+  const selectConsumer = (c: Consumer) => {
+    setSelectedConsumer(c)
+    setConsumerSearch(c.name)
+    setForm((p) => ({ ...p, consumer_id: c.id }))
+    setShowDropdown(false)
+    setConsumerResults([])
+  }
+
+  const clearConsumer = () => {
+    setSelectedConsumer(null)
+    setConsumerSearch('')
+    setForm((p) => ({ ...p, consumer_id: '' }))
   }
 
   const handleReset = () => {
-    setForm({
-      consumerId: '',
-      consumerName: '',
-      consumerPhone: '',
-      category: 'supply',
-      subject: '',
-      description: '',
-      priority: 'medium',
-      reporterName: '',
-      reporterPhone: '',
-      reporterEmail: '',
-      province_id: null,
-      district_id: null,
-      palika_id: null,
-      ward_id: null,
-    })
+    setForm(emptyForm())
+    clearConsumer()
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!form.consumerId || !form.category || !form.subject || !form.description || !form.priority || !form.reporterName) {
-      alert('Please complete all required fields before submitting.')
+    if (!form.consumer_id || !form.subject || !form.description || !form.category || !form.priority) {
+      alert('Please complete all required fields.')
       return
     }
-
-    const payload = {
-      consumer_id: form.consumerId,
-      consumer_name: form.consumerName,
-      consumer_phone: form.consumerPhone,
-      category: form.category,
-      subject: form.subject,
-      description: form.description,
-      priority: form.priority,
-      reporter_name: form.reporterName,
-      reporter_phone: form.reporterPhone,
-      reporter_email: form.reporterEmail,
-      province_id: form.province_id,
-      district_id: form.district_id,
-      palika_id: form.palika_id,
-      ward_id: form.ward_id,
+    setSubmitting(true)
+    try {
+      if (isEdit) {
+        await updateComplaint(editComplaint.id, {
+          subject: form.subject,
+          description: form.description,
+          category: form.category,
+          priority: form.priority,
+          province_id: form.province_id,
+          district_id: form.district_id,
+          palika_id: form.palika_id,
+          ward_id: form.ward_id,
+          ward_no: form.ward_no,
+        })
+      } else {
+        await createComplaint({
+          consumer_id: Number(form.consumer_id),
+          subject: form.subject,
+          description: form.description,
+          category: form.category,
+          priority: form.priority,
+          province_id: form.province_id,
+          district_id: form.district_id,
+          palika_id: form.palika_id,
+          ward_id: form.ward_id,
+          ward_no: form.ward_no,
+        })
+      }
+      clearPageCache()
+      setShowSuccess(true)
+      setTimeout(() => navigate('/complaints'), 1400)
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> } }; message?: string }
+      const d = axiosErr.response?.data
+      const msg = d?.errors ? Object.values(d.errors).flat().join('\n') : (d?.message ?? axiosErr.message ?? 'Failed to save complaint')
+      alert(msg)
     }
-
-    console.log('Submitting complaint:', payload)
-
-    setShowSuccess(true)
-    setTimeout(() => navigate('/complaints'), 1400)
+    setSubmitting(false)
   }
 
   return (
     <FormPageLayout
-      title="Register New Complaint"
-      description="Log a new service complaint or issue."
+      title={isEdit ? `Edit Complaint — ${editComplaint.ticket_number}` : 'Register New Complaint'}
+      description={isEdit ? 'Update the complaint details below.' : 'Log a new service complaint or issue.'}
       backTo="/complaints"
-      success={{ show: showSuccess, message: 'Complaint registered successfully', tone: 'rose' }}
+      success={{ show: showSuccess, message: isEdit ? 'Complaint updated successfully' : 'Complaint registered successfully', tone: 'rose' }}
     >
       <form onSubmit={handleSubmit} className="space-y-5">
+
+        {/* Consumer */}
         <FormSection eyebrow="Consumer Information" title="Affected consumer" accent="blue">
           <div className={formGrid}>
-            <div>
-              <label className={formLbl}>Consumer ID{req}</label>
-              <select name="consumerId" required value={form.consumerId} onChange={set('consumerId')} className={`${formInp} cursor-pointer`}>
-                <option value="">Select consumer</option>
-                <option value="C001">C001 - John Doe</option>
-                <option value="C002">C002 - Jane Smith</option>
-                <option value="C003">C003 - Ram Sharma</option>
-                <option value="C004">C004 - Sita Nepal</option>
-              </select>
+            <div className="md:col-span-2" ref={dropdownRef}>
+              <label className={formLbl}>Consumer{req}</label>
+              {selectedConsumer ? (
+                <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-slate-900">{selectedConsumer.name}</p>
+                    <p className="text-xs text-slate-500">{selectedConsumer.consumer_code} · {selectedConsumer.phone ?? 'No phone'}</p>
+                  </div>
+                  {!isEdit && (
+                    <button type="button" onClick={clearConsumer}
+                      className="text-xs text-rose-500 hover:text-rose-700 font-semibold">Change</button>
+                  )}
+                </div>
+              ) : (
+                <div className="relative">
+                  <input
+                    value={consumerSearch}
+                    onChange={(e) => { setConsumerSearch(e.target.value); setSelectedConsumer(null) }}
+                    placeholder="Search by name or consumer code..."
+                    className={formInp}
+                    autoComplete="off"
+                  />
+                  {searching && <span className="absolute right-3 top-2.5 text-xs text-slate-400">Searching…</span>}
+                  {showDropdown && (
+                    <div className="absolute z-20 mt-1 w-full rounded-xl border border-slate-200 bg-white shadow-lg">
+                      {consumerResults.map((c) => (
+                        <button key={c.id} type="button"
+                          className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-blue-50 transition"
+                          onClick={() => selectConsumer(c)}>
+                          <div>
+                            <p className="text-sm font-semibold text-slate-900">{c.name}</p>
+                            <p className="text-xs text-slate-500">{c.consumer_code} · {c.phone ?? 'No phone'}</p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
-            <div>
-              <label className={formLbl}>Consumer Name</label>
-              <input name="consumerName" value={form.consumerName} onChange={set('consumerName')} placeholder="Auto-filled from selection" className={formInpDisabled} disabled />
-            </div>
-            <div>
-              <label className={formLbl}>Consumer Phone</label>
-              <input name="consumerPhone" value={form.consumerPhone} onChange={set('consumerPhone')} placeholder="Auto-filled from selection" className={formInpDisabled} disabled />
-            </div>
+            {selectedConsumer && (
+              <>
+                <div>
+                  <label className={formLbl}>Phone</label>
+                  <input value={selectedConsumer.phone ?? '-'} disabled className="block w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500 cursor-not-allowed" />
+                </div>
+                <div>
+                  <label className={formLbl}>Connection Type</label>
+                  <input value={selectedConsumer.connection_type ?? '-'} disabled className="block w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500 cursor-not-allowed" />
+                </div>
+              </>
+            )}
           </div>
         </FormSection>
 
-        <FormSection eyebrow="Complaint Location" title="Location details" accent="blue">
-          <div className={formGrid}>
-            <div className="md:col-span-2">
-              <LocationFields
-                provinceId={form.province_id}
-                districtId={form.district_id}
-                palikaId={form.palika_id}
-                wardId={form.ward_id}
-                onChange={handleLocationChange}
-              />
-            </div>
-          </div>
-        </FormSection>
-
+        {/* Complaint Details */}
         <FormSection eyebrow="Complaint Details" title="Issue information" accent="emerald">
           <div className={formGrid}>
             <div>
               <label className={formLbl}>Category{req}</label>
-              <select name="category" required value={form.category} onChange={set('category')} className={`${formInp} cursor-pointer`}>
+              <select required value={form.category} onChange={set('category')} className={`${formInp} cursor-pointer`}>
                 <option value="">Select category</option>
-                {complaintCategories.map((cat) => (
-                  <option key={cat} value={cat.toLowerCase()}>
-                    {cat}
-                  </option>
-                ))}
+                {CATEGORIES.map((c) => <option key={c} value={c.toLowerCase()}>{c}</option>)}
               </select>
             </div>
             <div>
               <label className={formLbl}>Priority{req}</label>
-              <select name="priority" required value={form.priority} onChange={set('priority')} className={`${formInp} cursor-pointer`}>
-                <option value="">Select priority</option>
-                {priorities.map((pri) => (
-                  <option key={pri} value={pri.toLowerCase()}>
-                    {pri}
-                  </option>
-                ))}
+              <select required value={form.priority} onChange={set('priority')} className={`${formInp} cursor-pointer`}>
+                {PRIORITIES.map((p) => <option key={p} value={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</option>)}
               </select>
             </div>
             <div className="md:col-span-2">
               <label className={formLbl}>Subject{req}</label>
-              <input name="subject" required value={form.subject} onChange={set('subject')} placeholder="Brief subject of the complaint" className={formInp} />
+              <input required value={form.subject} onChange={set('subject')} placeholder="Brief subject of the complaint" className={formInp} />
             </div>
             <div className="md:col-span-2">
               <label className={formLbl}>Description{req}</label>
-              <textarea name="description" required value={form.description} onChange={set('description')} placeholder="Detailed description of the issue" className={formTextarea} />
+              <textarea required value={form.description} onChange={set('description')} placeholder="Detailed description of the issue" className={formTextarea} rows={4} />
             </div>
           </div>
         </FormSection>
 
-        <FormSection eyebrow="Reporter Information" title="Complaint reporter" accent="amber">
-          <div className={formGrid}>
-            <div>
-              <label className={formLbl}>Reporter Name{req}</label>
-              <input name="reporterName" required value={form.reporterName} onChange={set('reporterName')} placeholder="Name of person reporting complaint" className={formInp} />
-            </div>
-            <div>
-              <label className={formLbl}>Reporter Phone{req}</label>
-              <input name="reporterPhone" required value={form.reporterPhone} onChange={set('reporterPhone')} placeholder="Contact number" className={formInp} />
-            </div>
-            <div>
-              <label className={formLbl}>Reporter Email</label>
-              <input name="reporterEmail" type="email" value={form.reporterEmail} onChange={set('reporterEmail')} placeholder="Email address" className={formInp} />
-            </div>
-          </div>
+        {/* Location */}
+        <FormSection eyebrow="Complaint Location" title="Location details" accent="violet">
+          <LocationFields
+            provinceId={form.province_id}
+            districtId={form.district_id}
+            palikaId={form.palika_id}
+            wardId={form.ward_id}
+            onChange={handleLocationChange}
+          />
         </FormSection>
-
-        <section className="rounded-2xl border border-rose-100 bg-rose-50 p-4">
-          <h3 className="text-sm font-bold text-rose-800 mb-3">Summary</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {[
-              { label: 'Consumer', value: form.consumerId || 'Not selected' },
-              { label: 'Category', value: form.category ? form.category.charAt(0).toUpperCase() + form.category.slice(1) : 'Not selected' },
-              {
-                label: 'Priority',
-                value: form.priority ? form.priority.charAt(0).toUpperCase() + form.priority.slice(1) : 'Not selected',
-                color: form.priority === 'high' ? 'text-rose-600' : form.priority === 'medium' ? 'text-amber-600' : 'text-emerald-600',
-              },
-              { label: 'Reporter', value: form.reporterName || 'Not entered' },
-            ].map((item) => (
-              <div key={item.label} className="rounded-xl border border-rose-100 bg-white px-3.5 py-2.5">
-                <p className="text-[11px] font-semibold text-slate-500">{item.label}</p>
-                <p className={`text-sm font-bold text-slate-900 mt-0.5 ${'color' in item ? item.color : ''}`}>{item.value}</p>
-              </div>
-            ))}
-          </div>
-        </section>
 
         <FormActions>
-          <button type="button" onClick={handleReset} className={formBtnSecondary}>
-            Clear Form
-          </button>
+          {!isEdit && (
+            <button type="button" onClick={handleReset} className={formBtnSecondary}>
+              Clear Form
+            </button>
+          )}
           <div className="flex gap-2.5 flex-wrap">
             <button type="button" onClick={() => navigate('/complaints')} className={formBtnSecondary}>
               Cancel
             </button>
-            <button type="submit" className={formBtnDanger}>
-              Register Complaint
+            <button type="submit" disabled={submitting} className={formBtnDanger}>
+              {submitting ? 'Saving…' : isEdit ? 'Update Complaint' : 'Register Complaint'}
             </button>
           </div>
         </FormActions>

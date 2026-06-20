@@ -13,6 +13,16 @@ class ComplaintController extends Controller
     {
         $query = Complaint::with(['consumer', 'assignedTo', 'createdBy']);
 
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('ticket_number', 'like', "%{$s}%")
+                  ->orWhere('subject', 'like', "%{$s}%")
+                  ->orWhereHas('consumer', fn($cq) => $cq->where('name', 'like', "%{$s}%")
+                      ->orWhere('consumer_code', 'like', "%{$s}%"));
+            });
+        }
+
         if ($request->filled('status')) {
             $query->byStatus($request->status);
         }
@@ -49,6 +59,17 @@ class ComplaintController extends Controller
             ->paginate($request->per_page ?? 15);
 
         return $this->paginatedSuccess($complaints);
+    }
+
+    public function stats()
+    {
+        return $this->success([
+            'total'       => Complaint::count(),
+            'open'        => Complaint::where('status', 'open')->orWhere('status', 'pending')->count(),
+            'in_progress' => Complaint::where('status', 'in_progress')->count(),
+            'resolved'    => Complaint::where('status', 'resolved')->count(),
+            'closed'      => Complaint::where('status', 'closed')->count(),
+        ]);
     }
 
     public function store(Request $request)
@@ -90,6 +111,26 @@ class ComplaintController extends Controller
         $complaint->load(['consumer', 'assignedTo', 'createdBy']);
 
         return $this->success($complaint);
+    }
+
+    public function update(Request $request, Complaint $complaint)
+    {
+        $validated = $request->validate([
+            'subject'      => 'sometimes|string|max:255',
+            'description'  => 'sometimes|string',
+            'category'     => 'nullable|string|max:100',
+            'priority'     => 'nullable|string|in:low,medium,high,critical',
+            'status'       => 'nullable|string|in:pending,open,in_progress,resolved,closed',
+            'province_id'  => 'nullable|exists:provinces,id',
+            'district_id'  => 'nullable|exists:districts,id',
+            'palika_id'    => 'nullable|exists:palikas,id',
+            'ward_no'      => 'nullable|integer|min:1|max:99',
+            'ward_id'      => 'nullable|exists:wards,id',
+        ]);
+
+        $complaint->update($validated);
+
+        return $this->success($complaint->fresh(['consumer', 'assignedTo']), 'Complaint updated successfully');
     }
 
     public function assign(Request $request, Complaint $complaint)

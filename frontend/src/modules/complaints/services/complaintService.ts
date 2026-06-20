@@ -32,6 +32,32 @@ export interface ComplaintStats {
   overdue?: number;
 }
 
+export interface CreateComplaintPayload {
+  consumer_id: number;
+  subject: string;
+  description: string;
+  category?: string;
+  priority?: string;
+  province_id?: number | null;
+  district_id?: number | null;
+  palika_id?: number | null;
+  ward_no?: number | null;
+  ward_id?: number | null;
+}
+
+export interface UpdateComplaintPayload {
+  subject?: string;
+  description?: string;
+  category?: string;
+  priority?: string;
+  status?: string;
+  province_id?: number | null;
+  district_id?: number | null;
+  palika_id?: number | null;
+  ward_no?: number | null;
+  ward_id?: number | null;
+}
+
 export async function fetchComplaints(params?: ComplaintListParams): Promise<PaginatedResponse<Complaint>> {
   const res = await api.get(endpoints.complaints.list, { params });
   const body = res.data;
@@ -51,6 +77,16 @@ export async function fetchComplaint(id: number): Promise<Complaint> {
   return res.data?.data ?? res.data;
 }
 
+export async function createComplaint(data: CreateComplaintPayload): Promise<Complaint> {
+  const res = await api.post(endpoints.complaints.store, data);
+  return res.data?.data ?? res.data;
+}
+
+export async function updateComplaint(id: number, data: UpdateComplaintPayload): Promise<Complaint> {
+  const res = await api.put(endpoints.complaints.update(id), data);
+  return res.data?.data ?? res.data;
+}
+
 export async function deleteComplaint(id: number): Promise<void> {
   await api.delete(endpoints.complaints.destroy(id));
 }
@@ -61,7 +97,7 @@ export async function fetchComplaintStats(): Promise<ComplaintStats> {
 }
 
 export async function assignComplaint(id: number, userId: number): Promise<Complaint> {
-  const res = await api.put(endpoints.complaints.assign(id), { user_id: userId });
+  const res = await api.put(endpoints.complaints.assign(id), { assigned_to: userId });
   return res.data?.data ?? res.data;
 }
 
