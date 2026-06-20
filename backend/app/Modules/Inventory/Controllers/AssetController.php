@@ -58,6 +58,7 @@ class AssetController extends Controller
     {
         $validated = $request->validate([
             'name' => 'sometimes|string|max:200',
+            'type' => 'sometimes|string|max:100',
             'status' => 'sometimes|string|max:50',
             'location' => 'nullable|string|max:255',
             'latitude' => 'nullable|numeric',

@@ -113,3 +113,125 @@ p {
     font-family: "Courier New", Courier, monospace !important;
   }
 }
+
+/* ─── Report A4 Print Area ──────────────────────────────────────── */
+.report-print-area {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  color: #1e293b;
+}
+
+.report-print-area .report-header {
+  text-align: center;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #1e40af;
+  padding-bottom: 12px;
+}
+
+.report-print-area .report-header h1 {
+  font-size: 18pt;
+  color: #1e40af;
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.report-print-area .report-header p {
+  margin: 2px 0;
+  font-size: 9pt;
+  color: #475569;
+}
+
+.report-print-area .report-title {
+  text-align: center;
+  margin: 16px 0;
+}
+
+.report-print-area .report-title h2 {
+  font-size: 14pt;
+  color: #1e40af;
+  margin: 0;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.report-print-area .report-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8pt;
+  color: #64748b;
+  margin-bottom: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.report-print-area .report-meta span {
+  display: inline-block;
+}
+
+.report-print-area .filter-info {
+  font-size: 8pt;
+  color: #475569;
+  margin-bottom: 12px;
+  padding: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.report-print-area .filter-info strong {
+  color: #1e40af;
+}
+
+.report-print-area .footer {
+  margin-top: 20px;
+  padding-top: 8px;
+  border-top: 1px solid #1e40af;
+  font-size: 8pt;
+  color: #64748b;
+  display: flex;
+  justify-content: space-between;
+}
+
+@media print {
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 15mm;
+  }
+  .no-print,
+  .print\:hidden,
+  button,
+  input,
+  select,
+  .sidebar,
+  nav,
+  header,
+  footer:not(.report-print-area .footer) {
+    display: none !important;
+  }
+  .report-print-area table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .report-print-area th {
+    background: #1e40af !important;
+    color: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .report-print-area thead {
+    display: table-header-group;
+  }
+  .report-print-area tfoot {
+    display: table-footer-group;
+  }
+  .report-print-area tr:nth-child(even) {
+    background: #f8fafc;
+  }
+  .report-print-area {
+    margin: 0;
+    padding: 0;
+  }
+}

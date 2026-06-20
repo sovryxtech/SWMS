@@ -2,13 +2,13 @@ import { useState, useRef, useEffect } from 'react'
 import {
   MapPin, ZoomIn, ZoomOut, Locate, ChevronDown,
   AlertTriangle, Plus, FileText, Map, Activity,
-  Droplets, Settings, Loader2, Trash2, X, Crosshair, Check,
+  Droplets, Settings, Loader2, Trash2, X, Crosshair, Check, Pencil,
 } from 'lucide-react'
 import { MapContainer, TileLayer, Marker, Popup, Polyline, Circle, useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { StatCard } from '@/components/shared'
-import { fetchMapData, createAsset, deleteAsset } from '../services/gisService'
+import { fetchMapData, createAsset, updateAsset, deleteAsset } from '../services/gisService'
 import type { Consumer, Asset } from '@/types'
 
 import icon from 'leaflet/dist/images/marker-icon.png'
@@ -88,6 +88,11 @@ export default function GISNetworkPage() {
   const [pendingType, setPendingType] = useState('Tank')
   const [pendingStatus, setPendingStatus] = useState('active')
   const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [editName, setEditName] = useState('')
+  const [editType, setEditType] = useState('')
+  const [editStatus, setEditStatus] = useState('')
+  const [saving, setSaving] = useState(false)
 
   const loadData = () => {
     setLoading(true)
@@ -142,6 +147,31 @@ export default function GISNetworkPage() {
     }
     setDeleting(false)
   }
+
+  const handleEditStart = () => {
+    if (!selectedAsset || !isAsset(selectedAsset)) return
+    setEditName(selectedAsset.name ?? '')
+    setEditType(selectedAsset.type ?? '')
+    setEditStatus(selectedAsset.status ?? 'active')
+    setEditing(true)
+  }
+
+  const handleEditSave = async () => {
+    if (!selectedAsset || !isAsset(selectedAsset) || !editName) return
+    setSaving(true)
+    try {
+      await updateAsset(selectedAsset.id, { name: editName, type: editType, status: editStatus })
+      setEditing(false)
+      setSelectedAsset(null)
+      loadData()
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string }
+      alert(axiosErr.response?.data?.message ?? axiosErr.message ?? 'Failed to update asset')
+    }
+    setSaving(false)
+  }
+
+  const handleEditCancel = () => { setEditing(false) }
 
   const handleMapClick = (lat: number, lng: number) => {
     if (!addMode) return
@@ -409,40 +439,93 @@ export default function GISNetworkPage() {
           <div className="p-5">
             {selectedAsset ? (
               <>
-                <div className="mb-4">
-                  <h4 className="text-lg font-semibold text-slate-900">{selectedAsset.name}</h4>
-                  <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">{selectedAsset.status ?? selectedAsset.connection_status}</span>
-                </div>
-                <div className="space-y-3 text-sm">
-                  {(selectedAsset.type || selectedAsset.connection_type) && (
-                    <div><span className="text-slate-500">Type:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.type ?? selectedAsset.connection_type}</p></div>
-                  )}
-                  {selectedAsset.asset_code && <div><span className="text-slate-500">Asset Code:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.asset_code}</p></div>}
-                  {selectedAsset.consumer_code && <div><span className="text-slate-500">Consumer Code:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.consumer_code}</p></div>}
-                  {selectedAsset.description && <div><span className="text-slate-500">Description:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.description}</p></div>}
-                  {selectedAsset.location && <div><span className="text-slate-500">Location:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.location}</p></div>}
-                  {selectedAsset.address && <div><span className="text-slate-500">Address:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.address}</p></div>}
-                  {selectedAsset.ward_number && <div><span className="text-slate-500">Ward:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.ward_number}</p></div>}
-                  {selectedAsset.manufacturer && <div><span className="text-slate-500">Manufacturer:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.manufacturer}</p></div>}
-                  {selectedAsset.model && <div><span className="text-slate-500">Model:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.model}</p></div>}
-                  {selectedAsset.installation_date && <div><span className="text-slate-500">Installed:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.installation_date}</p></div>}
-                  {selectedAsset.coordinates && selectedAsset.coordinates.length > 0 && (
-                    <div><span className="text-slate-500">Path Points:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.coordinates.length} points</p></div>
-                  )}
-                  {selectedAsset.latitude != null && selectedAsset.longitude != null && (
-                    <div><span className="text-slate-500">Coordinates:</span><p className="mt-1 font-mono text-xs text-slate-900">{selectedAsset.latitude}, {selectedAsset.longitude}</p></div>
-                  )}
-                </div>
+                {editing && isAsset(selectedAsset) ? (
+                  /* ── Edit Form ── */
+                  <div className="space-y-4">
+                    <h4 className="text-base font-semibold text-slate-900">Edit Asset</h4>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">Name</label>
+                      <input value={editName} onChange={(e) => setEditName(e.target.value)}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">Type</label>
+                      <select value={editType} onChange={(e) => setEditType(e.target.value)}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer">
+                        <option value="Tank">Tank</option>
+                        <option value="Pump Station">Pump Station</option>
+                        <option value="Valve">Valve</option>
+                        <option value="Pipeline">Pipeline</option>
+                        <option value="Treatment Plant">Treatment Plant</option>
+                        <option value="Reservoir">Reservoir</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">Status</label>
+                      <select value={editStatus} onChange={(e) => setEditStatus(e.target.value)}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer">
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="maintenance">Maintenance</option>
+                        <option value="faulty">Faulty</option>
+                      </select>
+                    </div>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={handleEditSave} disabled={saving || !editName}
+                        className="flex-1 rounded-lg bg-blue-600 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
+                        {saving ? 'Saving…' : 'Save Changes'}
+                      </button>
+                      <button type="button" onClick={handleEditCancel}
+                        className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  /* ── View Mode ── */
+                  <>
+                    <div className="mb-4">
+                      <h4 className="text-lg font-semibold text-slate-900">{selectedAsset.name}</h4>
+                      <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">{selectedAsset.status ?? selectedAsset.connection_status}</span>
+                    </div>
+                    <div className="space-y-3 text-sm">
+                      {(selectedAsset.type || selectedAsset.connection_type) && (
+                        <div><span className="text-slate-500">Type:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.type ?? selectedAsset.connection_type}</p></div>
+                      )}
+                      {selectedAsset.asset_code && <div><span className="text-slate-500">Asset Code:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.asset_code}</p></div>}
+                      {selectedAsset.consumer_code && <div><span className="text-slate-500">Consumer Code:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.consumer_code}</p></div>}
+                      {selectedAsset.description && <div><span className="text-slate-500">Description:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.description}</p></div>}
+                      {selectedAsset.location && <div><span className="text-slate-500">Location:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.location}</p></div>}
+                      {selectedAsset.address && <div><span className="text-slate-500">Address:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.address}</p></div>}
+                      {selectedAsset.ward_number && <div><span className="text-slate-500">Ward:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.ward_number}</p></div>}
+                      {selectedAsset.manufacturer && <div><span className="text-slate-500">Manufacturer:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.manufacturer}</p></div>}
+                      {selectedAsset.model && <div><span className="text-slate-500">Model:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.model}</p></div>}
+                      {selectedAsset.installation_date && <div><span className="text-slate-500">Installed:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.installation_date}</p></div>}
+                      {selectedAsset.coordinates && selectedAsset.coordinates.length > 0 && (
+                        <div><span className="text-slate-500">Path Points:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.coordinates.length} points</p></div>
+                      )}
+                      {selectedAsset.latitude != null && selectedAsset.longitude != null && (
+                        <div><span className="text-slate-500">Coordinates:</span><p className="mt-1 font-mono text-xs text-slate-900">{selectedAsset.latitude}, {selectedAsset.longitude}</p></div>
+                      )}
+                    </div>
 
-                <div className="mt-6 space-y-2">
-                  {isAsset(selectedAsset) && (
-                    <button type="button" onClick={handleDeleteAsset} disabled={deleting}
-                      className="flex w-full items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 py-2.5 text-sm font-medium text-rose-700 transition hover:bg-rose-100 disabled:opacity-50">
-                      {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                      Delete Asset
-                    </button>
-                  )}
-                </div>
+                    <div className="mt-6 space-y-2">
+                      {isAsset(selectedAsset) && (
+                        <>
+                          <button type="button" onClick={handleEditStart}
+                            className="flex w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 py-2.5 text-sm font-medium text-blue-700 transition hover:bg-blue-100">
+                            <Settings className="h-4 w-4" /> Edit Asset
+                          </button>
+                          <button type="button" onClick={handleDeleteAsset} disabled={deleting}
+                            className="flex w-full items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 py-2.5 text-sm font-medium text-rose-700 transition hover:bg-rose-100 disabled:opacity-50">
+                            {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                            Delete Asset
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </>
+                )}
               </>
             ) : (
               <div className="py-8 text-center">

@@ -12,6 +12,11 @@ export async function createAsset(data: Partial<Asset>): Promise<Asset> {
   return res.data?.data ?? res.data
 }
 
+export async function updateAsset(id: number, data: Partial<Asset>): Promise<Asset> {
+  const res = await api.put(endpoints.inventory.assetUpdate(id), data)
+  return res.data?.data ?? res.data
+}
+
 export async function deleteAsset(id: number): Promise<void> {
   await api.delete(endpoints.inventory.assetDestroy(id))
 }
