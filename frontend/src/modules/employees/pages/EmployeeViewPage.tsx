@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Briefcase, Calendar, Edit3, Mail, MapPin, Phone, Shield, User } from 'lucide-react'
+import { Briefcase, Edit3, MapPin, Shield, User } from 'lucide-react'
 import { Avatar, Skeleton, StatusBadge } from '@/components/shared'
 import { fetchEmployee } from '../services/employeeService'
 import { getProvinceName, getDistrictName, getPalikaName } from '@/helpers/locationData'
@@ -34,14 +34,6 @@ function StatBox({ label, value, accent }: { label: string; value: string; accen
   )
 }
 
-function SectionHeader({ icon, title, color }: { icon: React.ReactNode; title: string; color: string }) {
-  return (
-    <h3 className={`text-sm font-bold text-slate-800 flex items-center gap-2 mb-3 ${color}`}>
-      {icon} {title}
-    </h3>
-  )
-}
-
 export default function EmployeeViewPage() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -71,8 +63,8 @@ export default function EmployeeViewPage() {
       <div className="space-y-4 p-6">
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-4 w-96" />
-        <div className="grid grid-cols-5 gap-3">
-          {[1,2,3,4,5].map(i => <Skeleton key={i} className="h-24 rounded-xl" />)}
+        <div className="grid grid-cols-4 gap-3">
+          {[1,2,3,4].map(i => <Skeleton key={i} className="h-24 rounded-xl" />)}
         </div>
         <Skeleton className="h-64 rounded-2xl" />
       </div>
@@ -101,7 +93,7 @@ export default function EmployeeViewPage() {
               <StatusBadge status={employee.is_active ? 'active' : 'inactive'} />
             </div>
             <p className="text-sm text-slate-500">
-              {employee.employee_id || `EMP-${employee.id}`} &middot; {employee.designation ?? 'No Designation'}
+              {employee.designation ?? 'No Designation'}
             </p>
           </div>
         </div>
@@ -115,10 +107,10 @@ export default function EmployeeViewPage() {
 
       {/* Stat Cards */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatBox label="Employee ID" value={employee.employee_id || `EMP-${employee.id}`} />
         <StatBox label="System Role" value={employee.role.replace(/_/g, ' ')} accent="text-violet-600" />
         <StatBox label="Department" value={employee.department || '—'} />
         <StatBox label="Designation" value={employee.designation ?? '—'} />
+        <StatBox label="Account Status" value={employee.is_active ? 'Active' : 'Inactive'} />
       </div>
 
       {/* Tabs */}
@@ -141,31 +133,21 @@ export default function EmployeeViewPage() {
         {activeTab === 'personal' && (
           <div className="space-y-5">
             <div>
-              <SectionHeader icon={<User className="h-4 w-4 text-blue-500" />} title="Personal Information" color="" />
+              <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3"><User className="h-4 w-4 text-blue-500" /> Personal Information</h3>
               <div className="space-y-1">
                 <DetailRow label="Full Name" value={employee.name} />
-                <DetailRow label="Employee ID" value={employee.employee_id || `EMP-${employee.id}`} />
                 <DetailRow label="Email Address" value={employee.email} />
                 <DetailRow label="Phone Number" value={employee.phone ?? '—'} />
               </div>
             </div>
             <hr className="border-slate-100" />
             <div>
-              <SectionHeader icon={<MapPin className="h-4 w-4 text-emerald-500" />} title="Address" color="" />
+              <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3"><MapPin className="h-4 w-4 text-emerald-500" /> Address</h3>
               <div className="space-y-1">
                 <DetailRow label="Province" value={locationNames.province || employee.province_id || '—'} />
                 <DetailRow label="District" value={locationNames.district || employee.district_id || '—'} />
                 <DetailRow label="Municipality / Palika" value={locationNames.palika || employee.palika_id || '—'} />
                 <DetailRow label="Ward No." value={employee.ward_id ?? '—'} />
-                <DetailRow label="Street / Address" value={employee.address ?? '—'} />
-              </div>
-            </div>
-            <hr className="border-slate-100" />
-            <div>
-              <SectionHeader icon={<Calendar className="h-4 w-4 text-slate-500" />} title="Account Timeline" color="" />
-              <div className="space-y-1">
-                <DetailRow label="Created At" value={employee.created_at ? new Date(employee.created_at).toLocaleString() : '—'} />
-                <DetailRow label="Updated At" value={employee.updated_at ? new Date(employee.updated_at).toLocaleString() : '—'} />
               </div>
             </div>
           </div>
@@ -174,14 +156,12 @@ export default function EmployeeViewPage() {
         {activeTab === 'employment' && (
           <div className="space-y-5">
             <div>
-              <SectionHeader icon={<Briefcase className="h-4 w-4 text-amber-500" />} title="Employment Details" color="" />
+              <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3"><Briefcase className="h-4 w-4 text-amber-500" /> Employment Details</h3>
               <div className="space-y-1">
                 <DetailRow label="Department" value={employee.department || '—'} />
                 <DetailRow label="Designation" value={employee.designation ?? '—'} />
                 <DetailRow label="Date of Joining" value={employee.date_of_joining ? new Date(employee.date_of_joining).toLocaleDateString() : '—'} />
                 <DetailRow label="Salary / Pay Grade" value={employee.salary_grade ?? '—'} />
-                <DetailRow label="Work Ward No." value={employee.work_ward_no ?? '—'} />
-                <DetailRow label="Assigned Area" value={employee.assigned_area ?? '—'} />
               </div>
             </div>
           </div>
@@ -190,11 +170,10 @@ export default function EmployeeViewPage() {
         {activeTab === 'credentials' && (
           <div className="space-y-5">
             <div>
-              <SectionHeader icon={<Shield className="h-4 w-4 text-violet-500" />} title="System Access" color="" />
+              <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3"><Shield className="h-4 w-4 text-violet-500" /> System Access</h3>
               <div className="space-y-1">
                 <DetailRow label="System Role" value={employee.role.replace(/_/g, ' ')} />
                 <DetailRow label="Account Status" value={employee.is_active ? 'Active' : 'Inactive'} />
-                <DetailRow label="Last Active" value={employee.last_active ?? '—'} />
               </div>
             </div>
           </div>
@@ -203,12 +182,11 @@ export default function EmployeeViewPage() {
         {activeTab === 'additional' && (
           <div className="space-y-5">
             <div>
-              <SectionHeader icon={<Calendar className="h-4 w-4 text-rose-500" />} title="Additional Information" color="" />
+              <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3"><User className="h-4 w-4 text-rose-500" /> Additional Information</h3>
               <div className="space-y-1">
                 <DetailRow label="Employment Status" value={employee.employment_status ?? '—'} />
                 <DetailRow label="Attendance Record" value={employee.attendance_record ?? '—'} />
                 <DetailRow label="Remarks" value={employee.remarks ?? '—'} />
-                <DetailRow label="Documents Uploaded" value={employee.documents_count ?? 0} />
               </div>
             </div>
           </div>
