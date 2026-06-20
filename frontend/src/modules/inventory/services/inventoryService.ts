@@ -81,7 +81,7 @@ function withCache<T>(key: string, fn: () => Promise<T>, ttl = CACHE_TTL): Promi
   return promise;
 }
 
-function clearCache(prefix?: string) {
+export function clearCache(prefix?: string) {
   for (const k of cache.keys()) {
     if (!prefix || k.startsWith(prefix)) cache.delete(k);
   }
@@ -119,44 +119,48 @@ export async function fetchItemStats(): Promise<InventoryStats> {
 }
 
 export async function fetchItem(id: number): Promise<InventoryItem> {
-  const key = cacheKey("fetchItem", [id]);
-  return withCache(key, async () => {
-    const res = await api.get(endpoints.inventory.show(id));
-    return res.data?.data ?? res.data;
-  });
-}
-
-export async function createItem(data: Partial<InventoryItem>): Promise<InventoryItem> {
-  clearCache("fetchItems");
-  clearCache("fetchItemStats");
-  const res = await api.post(endpoints.inventory.store, data);
+  const res = await api.get(endpoints.inventory.show(id));
   return res.data?.data ?? res.data;
 }
 
-export async function updateItem(id: number, data: Partial<InventoryItem>): Promise<InventoryItem> {
+function clearAllItemCaches() {
+  clearCache("fetchItem");
   clearCache("fetchItems");
   clearCache("fetchItemStats");
+}
+
+export async function createItem(data: Partial<InventoryItem> | FormData): Promise<InventoryItem> {
+  clearAllItemCaches();
+  const isFormData = data instanceof FormData;
+  const res = await api.post(endpoints.inventory.store, data, isFormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined);
+  return res.data?.data ?? res.data;
+}
+
+export async function updateItem(id: number, data: Partial<InventoryItem> | FormData): Promise<InventoryItem> {
+  clearAllItemCaches();
+  if (data instanceof FormData) {
+    data.append('_method', 'PUT');
+    const res = await api.post(endpoints.inventory.update(id), data, { headers: { 'Content-Type': 'multipart/form-data' } });
+    return res.data?.data ?? res.data;
+  }
   const res = await api.put(endpoints.inventory.update(id), data);
   return res.data?.data ?? res.data;
 }
 
 export async function deleteItem(id: number): Promise<void> {
-  clearCache("fetchItems");
-  clearCache("fetchItemStats");
+  clearAllItemCaches();
   await api.delete(endpoints.inventory.destroy(id));
 }
 
 export async function stockIn(data: StockInPayload): Promise<InventoryTransaction[]> {
-  clearCache("fetchItems");
-  clearCache("fetchItemStats");
+  clearAllItemCaches();
   clearCache("fetchTransactions");
   const res = await api.post(endpoints.inventory.stockIn, data);
   return res.data?.data ?? [];
 }
 
 export async function stockOut(data: StockOutPayload): Promise<InventoryTransaction[]> {
-  clearCache("fetchItems");
-  clearCache("fetchItemStats");
+  clearAllItemCaches();
   clearCache("fetchTransactions");
   const res = await api.post(endpoints.inventory.stockOut, data);
   return res.data?.data ?? [];

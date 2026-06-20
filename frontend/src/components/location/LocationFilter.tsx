@@ -1,6 +1,5 @@
-import { useState, useEffect, useCallback } from 'react'
-import { fetchProvinces, fetchDistricts, fetchPalikas, fetchWards } from '@/modules/locations/services/locationService'
-import type { Province, District, Palika, Ward } from '@/types/location'
+import { useCallback } from 'react'
+import { useProvinces, useDistricts, usePalikas, useWards } from '@/hooks/useLocationData'
 
 interface LocationFilterValue {
   province_id: number | null
@@ -15,36 +14,10 @@ interface Props {
 }
 
 export default function LocationFilter({ value, onChange }: Props) {
-  const [provinces, setProvinces] = useState<Province[]>([])
-  const [districts, setDistricts] = useState<District[]>([])
-  const [palikas, setPalikas] = useState<Palika[]>([])
-  const [wards, setWards] = useState<Ward[]>([])
-
-  useEffect(() => { fetchProvinces().then(setProvinces) }, [])
-
-  useEffect(() => {
-    if (value.province_id) {
-      fetchDistricts(value.province_id).then(setDistricts)
-    } else {
-      setTimeout(() => setDistricts([]))
-    }
-  }, [value.province_id])
-
-  useEffect(() => {
-    if (value.district_id) {
-      fetchPalikas(value.district_id).then(setPalikas)
-    } else {
-      setTimeout(() => setPalikas([]))
-    }
-  }, [value.district_id])
-
-  useEffect(() => {
-    if (value.palika_id) {
-      fetchWards(value.palika_id).then(setWards)
-    } else {
-      setTimeout(() => setWards([]))
-    }
-  }, [value.palika_id])
+  const provinces = useProvinces()
+  const districts = useDistricts(value.province_id)
+  const palikas   = usePalikas(value.district_id)
+  const wards     = useWards(value.palika_id)
 
   const handleProvince = useCallback((val: string) => {
     onChange({ province_id: val ? Number(val) : null, district_id: null, palika_id: null, ward_id: null })

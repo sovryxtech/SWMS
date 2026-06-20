@@ -6,7 +6,8 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    private array $tables = ['consumers', 'meters', 'employees', 'complaints', 'inventory_items'];
+    // inventory_items already has ward_id in its create migration
+    private array $tables = ['consumers', 'meters', 'employees', 'complaints'];
 
     public function up(): void
     {

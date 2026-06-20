@@ -1,6 +1,5 @@
-import { useState, useEffect, useCallback } from 'react'
-import { fetchProvinces, fetchDistricts, fetchPalikas, fetchWards } from '@/modules/locations/services/locationService'
-import type { Province, District, Palika, Ward } from '@/types/location'
+import { useCallback } from 'react'
+import { useProvinces, useDistricts, usePalikas, useWards } from '@/hooks/useLocationData'
 
 interface Props {
   provinceId: number | null
@@ -8,7 +7,13 @@ interface Props {
   palikaId: number | null
   wardId: number | null
   areaName?: string | null
-  onChange: (vals: { province_id: number | null; district_id: number | null; palika_id: number | null; ward_id: number | null; area_name?: string | null }) => void
+  onChange: (vals: {
+    province_id: number | null
+    district_id: number | null
+    palika_id: number | null
+    ward_id: number | null
+    area_name?: string | null
+  }) => void
   showArea?: boolean
   provinceLabel?: string
   districtLabel?: string
@@ -23,36 +28,10 @@ export default function LocationFields({
   provinceLabel = 'Province', districtLabel = 'District',
   palikaLabel = 'Palika', wardLabel = 'Ward No.', areaLabel = 'Area / Tole',
 }: Props) {
-  const [provinces, setProvinces] = useState<Province[]>([])
-  const [districts, setDistricts] = useState<District[]>([])
-  const [palikas, setPalikas] = useState<Palika[]>([])
-  const [wards, setWards] = useState<Ward[]>([])
-
-  useEffect(() => { fetchProvinces().then(setProvinces) }, [])
-
-  useEffect(() => {
-    if (provinceId) {
-      fetchDistricts(provinceId).then(setDistricts)
-    } else {
-      setTimeout(() => setDistricts([]))
-    }
-  }, [provinceId])
-
-  useEffect(() => {
-    if (districtId) {
-      fetchPalikas(districtId).then(setPalikas)
-    } else {
-      setTimeout(() => setPalikas([]))
-    }
-  }, [districtId])
-
-  useEffect(() => {
-    if (palikaId) {
-      fetchWards(palikaId).then(setWards)
-    } else {
-      setTimeout(() => setWards([]))
-    }
-  }, [palikaId])
+  const provinces = useProvinces()
+  const districts = useDistricts(provinceId)
+  const palikas   = usePalikas(districtId)
+  const wards     = useWards(palikaId)
 
   const handleProvince = useCallback((val: string) => {
     const id = val ? Number(val) : null
@@ -138,7 +117,9 @@ export default function LocationFields({
           ))}
         </select>
         {selectedWard && (
-          <p className="mt-1 text-xs text-slate-400">{selectedWard.ward_number}{getOrdinalSuffix(selectedWard.ward_number)} ward of selected palika</p>
+          <p className="mt-1 text-xs text-slate-400">
+            {selectedWard.ward_number}{getOrdinalSuffix(selectedWard.ward_number)} ward of selected palika
+          </p>
         )}
       </div>
 

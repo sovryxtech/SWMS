@@ -84,6 +84,12 @@ export const endpoints = {
     transactions: "/inventory/transactions",
     assets: "/assets",
   },
+  locations: {
+    provinces: "/locations/provinces",
+    districts: "/locations/districts",
+    palikas: "/locations/palikas",
+    wards: "/locations/wards",
+  },
   gis: {
     mapData: "/map-data",
     updateLocation: (id: number) => `/consumers/${id}/location`,

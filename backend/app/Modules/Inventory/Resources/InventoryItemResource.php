@@ -22,6 +22,7 @@ class InventoryItemResource extends JsonResource
             'supplier' => $this->supplier,
             'stock_location' => $this->stock_location,
             'description' => $this->description,
+            'photo' => $this->photo ? asset('storage/' . $this->photo) : null,
             'province_id' => $this->province_id,
             'district_id' => $this->district_id,
             'palika_id' => $this->palika_id,

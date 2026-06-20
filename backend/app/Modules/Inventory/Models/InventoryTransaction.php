@@ -9,18 +9,40 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class InventoryTransaction extends Model
 {
     protected $fillable = [
-        'transaction_number', 'inventory_item_id', 'type', 'quantity',
-        'unit_cost', 'total_cost', 'reference_number', 'supplier',
-        'department', 'requested_by', 'work_order_number', 'purpose',
-        'location', 'remarks', 'performed_by',
+        'transaction_number',
+        'inventory_item_id',
+        'type',
+        'quantity',
+        'unit_cost',
+        'total_cost',
+        'reference_number',
+        'invoice_number',
+        'supplier',
+        'department',
+        'requested_by',
+        'work_order_number',
+        'purpose',
+        'location',
+        'transaction_date',
+        'remarks',
+        'performed_by',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'transaction_date' => 'date',
+            'unit_cost'        => 'decimal:2',
+            'total_cost'       => 'decimal:2',
+        ];
+    }
 
     public function inventoryItem(): BelongsTo
     {
         return $this->belongsTo(InventoryItem::class);
     }
 
-    public function performedBy(): BelongsTo
+    public function performer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'performed_by');
     }
@@ -35,7 +57,7 @@ class InventoryTransaction extends Model
         return $query->where('type', 'stock_out');
     }
 
-    public function scopeAdjustment($query)
+    public function scopeAdjustments($query)
     {
         return $query->where('type', 'adjustment');
     }

@@ -16,7 +16,8 @@ class InventoryItem extends Model
 
     protected $fillable = [
         'item_code', 'name', 'category', 'unit', 'quantity',
-        'min_quantity', 'unit_price', 'supplier', 'stock_location', 'description',
+        'min_quantity', 'unit_price', 'supplier', 'stock_location',
+        'purchase_date', 'description', 'photo',
         'province_id', 'district_id', 'palika_id', 'ward_no', 'ward_id', 'ward_name',
     ];
 
