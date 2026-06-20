@@ -86,6 +86,7 @@ class EmployeeController extends Controller
                 'attendance_record' => $emp?->attendance_record,
                 'remarks' => $emp?->remarks,
                 'documents_count' => 0,
+                'profile_photo' => $user->profile_photo,
             ];
         });
 
@@ -143,6 +144,12 @@ class EmployeeController extends Controller
             'remarks' => $validated['remarks'] ?? null,
         ]);
 
+        if ($request->hasFile('profile_photo')) {
+            $user->update([
+                'profile_photo_path' => $request->file('profile_photo')->store('employee-photos', 'public'),
+            ]);
+        }
+
         $user->load('employee');
 
         return $this->success($this->formatUser($user), 'Employee created successfully', 201);
@@ -187,6 +194,10 @@ class EmployeeController extends Controller
 
         if ($request->filled('password')) {
             $userUpdate['password'] = Hash::make($request->password);
+        }
+
+        if ($request->hasFile('profile_photo')) {
+            $userUpdate['profile_photo_path'] = $request->file('profile_photo')->store('employee-photos', 'public');
         }
 
         $user->update($userUpdate);
@@ -298,6 +309,7 @@ class EmployeeController extends Controller
             'attendance_record' => $emp?->attendance_record,
             'remarks' => $emp?->remarks,
             'documents_count' => 0,
+            'profile_photo' => $user->profile_photo,
         ];
     }
 }

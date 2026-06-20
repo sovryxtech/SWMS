@@ -20,7 +20,10 @@ class User extends Authenticatable
         'password',
         'role',
         'is_active',
+        'profile_photo_path',
     ];
+
+    protected $appends = ['profile_photo'];
 
     protected $hidden = [
         'password',
@@ -79,5 +82,12 @@ class User extends Authenticatable
     public function employee()
     {
         return $this->hasOne(\App\Modules\Employee\Models\Employee::class);
+    }
+
+    public function getProfilePhotoAttribute(): ?string
+    {
+        return $this->profile_photo_path
+            ? '/storage/' . $this->profile_photo_path
+            : null;
     }
 }

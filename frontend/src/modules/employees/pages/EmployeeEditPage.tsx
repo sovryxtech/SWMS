@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Loader2 } from 'lucide-react'
+import { Camera, Loader2, User } from 'lucide-react'
 import {
   FormActions,
   FormPageLayout,
@@ -34,9 +34,12 @@ const roleOptions = [
 export default function EmployeeEditPage() {
   const navigate = useNavigate()
   const { id } = useParams()
+  const photoInputRef = useRef<HTMLInputElement>(null)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
+  const [photoFile, setPhotoFile] = useState<File | null>(null)
 
   const [form, setForm] = useState({
     name: '', email: '', phone: '', role: 'billing_staff', is_active: true,
@@ -66,6 +69,7 @@ export default function EmployeeEditPage() {
           attendance_record: emp.attendance_record ?? '',
           remarks: emp.remarks ?? '',
         })
+        if (emp.profile_photo) setPhotoPreview(emp.profile_photo)
       })
       .catch(() => navigate('/employees'))
       .finally(() => setLoading(false))
@@ -96,7 +100,7 @@ export default function EmployeeEditPage() {
         employment_status: form.employment_status || undefined,
         attendance_record: form.attendance_record || undefined,
         remarks: form.remarks || undefined,
-      })
+      }, photoFile ?? undefined)
       setShowSuccess(true)
       setTimeout(() => navigate(`/employees/${id}`), 1200)
     } catch {
@@ -123,6 +127,33 @@ export default function EmployeeEditPage() {
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         <FormSection eyebrow="Personal" title="Personal Information" accent="blue">
+          <div className="flex items-center gap-4 mb-4">
+            <div className="relative">
+              {photoPreview ? (
+                <img src={photoPreview} alt="" className="h-20 w-20 rounded-full object-cover ring-2 ring-slate-200" />
+              ) : (
+                <div className="h-20 w-20 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 ring-2 ring-slate-200">
+                  <User className="h-8 w-8" />
+                </div>
+              )}
+            </div>
+            <div>
+              <input ref={photoInputRef} type="file" accept="image/*" onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) { setPhotoFile(file); setPhotoPreview(URL.createObjectURL(file)) }
+              }} className="hidden" />
+              <button type="button" onClick={() => photoInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 px-3 py-1.5 rounded-lg border border-blue-200 hover:bg-blue-50 transition">
+                <Camera className="h-4 w-4" /> {photoPreview ? 'Change' : 'Upload'} Photo
+              </button>
+              {photoPreview && (
+                <button type="button" onClick={() => { setPhotoFile(null); setPhotoPreview(null) }}
+                  className="text-sm font-semibold text-rose-600 hover:text-rose-700 px-3 py-1.5 ml-2 rounded-lg border border-rose-200 hover:bg-rose-50 transition">
+                  Remove
+                </button>
+              )}
+            </div>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={formLbl}>Full Name</label>

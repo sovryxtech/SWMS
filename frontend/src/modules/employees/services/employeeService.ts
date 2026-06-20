@@ -43,6 +43,7 @@ export interface Employee extends User {
   attendance_record?: string;
   remarks?: string;
   documents_count?: number;
+  profile_photo?: string | null;
 }
 
 export interface EmployeeStats {
@@ -72,13 +73,34 @@ export async function fetchEmployee(id: number): Promise<Employee> {
   return res.data?.data ?? res.data;
 }
 
-export async function createEmployee(data: Partial<Employee> & { password: string }): Promise<Employee> {
-  const res = await api.post(endpoints.employees.create, data);
+function toFormData(data: Record<string, unknown>, extra?: Record<string, unknown>): FormData {
+  const fd = new FormData()
+  const all = { ...data, ...extra }
+  Object.entries(all).forEach(([k, v]) => {
+    if (v !== undefined && v !== null) fd.append(k, String(v))
+  })
+  return fd
+}
+
+export async function createEmployee(data: Partial<Employee> & { password: string }, photoFile?: File): Promise<Employee> {
+  if (photoFile) {
+    const fd = toFormData(data)
+    fd.append('profile_photo', photoFile)
+    const res = await api.post(endpoints.employees.create, fd)
+    return res.data?.data ?? res.data;
+  }
+  const res = await api.post(endpoints.employees.create, data)
   return res.data?.data ?? res.data;
 }
 
-export async function updateEmployee(id: number, data: Partial<Employee>): Promise<Employee> {
-  const res = await api.put(endpoints.employees.update(id), data);
+export async function updateEmployee(id: number, data: Partial<Employee>, photoFile?: File): Promise<Employee> {
+  if (photoFile) {
+    const fd = toFormData(data, { _method: 'PUT' })
+    fd.append('profile_photo', photoFile)
+    const res = await api.post(endpoints.employees.update(id), fd)
+    return res.data?.data ?? res.data;
+  }
+  const res = await api.put(endpoints.employees.update(id), data)
   return res.data?.data ?? res.data;
 }
 

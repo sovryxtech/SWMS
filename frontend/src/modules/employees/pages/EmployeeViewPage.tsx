@@ -86,7 +86,11 @@ export default function EmployeeViewPage() {
       {/* Header */}
       <div className="flex items-center justify-between bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <div className="flex items-center gap-4">
-          <Avatar name={employee.name} size="lg" />
+          {employee.profile_photo ? (
+            <img src={employee.profile_photo} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-sky-100" />
+          ) : (
+            <Avatar name={employee.name} size="lg" />
+          )}
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold text-slate-900">{employee.name}</h1>

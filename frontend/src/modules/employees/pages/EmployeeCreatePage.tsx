@@ -115,6 +115,7 @@ type FileItem = { name: string; size: string }
 export default function EmployeeCreatePage() {
   const navigate = useNavigate()
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const photoInputRef = useRef<HTMLInputElement>(null)
   
   const [currentStep, setCurrentStep] = useState(0)
   const [formErrors, setFormErrors] = useState<Record<string, string>>({})
@@ -142,6 +143,8 @@ export default function EmployeeCreatePage() {
   })
 
   const [documents, setDocuments] = useState<FileItem[]>([])
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
+  const [photoFile, setPhotoFile] = useState<File | null>(null)
   const [showSuccess, setShowSuccess] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [workWards, setWorkWards] = useState<Ward[]>([])
@@ -230,6 +233,14 @@ export default function EmployeeCreatePage() {
     setDocuments((prev) => prev.filter((_, i) => i !== idx))
   }
 
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      setPhotoFile(file)
+      setPhotoPreview(URL.createObjectURL(file))
+    }
+  }
+
   const handleReset = () => {
     setForm({
       employee_id: '',
@@ -316,7 +327,7 @@ export default function EmployeeCreatePage() {
         employment_status: newEmployee.employment_status,
         attendance_record: newEmployee.attendance_record,
         remarks: newEmployee.remarks,
-      })
+      }, photoFile ?? undefined)
     } catch (apiError) {
       console.error('Employee creation failed:', apiError)
       alert('Failed to create employee via API. Please try again.')
@@ -468,6 +479,46 @@ export default function EmployeeCreatePage() {
                     wardId={form.ward_id}
                     onChange={handleLocationChange}
                   />
+                </div>
+
+                <div className="md:col-span-2 border-t border-slate-200 pt-4 mt-2">
+                  <h4 className="text-md font-semibold text-slate-800 mb-3">Profile Photo</h4>
+                  <div className="flex items-center gap-4">
+                    <div className="relative">
+                      {photoPreview ? (
+                        <img src={photoPreview} alt="" className="h-20 w-20 rounded-full object-cover ring-2 ring-slate-200" />
+                      ) : (
+                        <div className="h-20 w-20 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 ring-2 ring-slate-200">
+                          <UserPlus className="h-8 w-8" />
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <input
+                        ref={photoInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePhotoChange}
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => photoInputRef.current?.click()}
+                        className="text-sm font-semibold text-blue-600 hover:text-blue-700 px-3 py-1.5 rounded-lg border border-blue-200 hover:bg-blue-50 transition"
+                      >
+                        {photoPreview ? 'Change Photo' : 'Upload Photo'}
+                      </button>
+                      {photoPreview && (
+                        <button
+                          type="button"
+                          onClick={() => { setPhotoFile(null); setPhotoPreview(null) }}
+                          className="text-sm font-semibold text-rose-600 hover:text-rose-700 px-3 py-1.5 ml-2 rounded-lg border border-rose-200 hover:bg-rose-50 transition"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
