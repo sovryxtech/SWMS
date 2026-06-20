@@ -72,6 +72,12 @@ class EmployeeController extends Controller
                 'employee_id' => $emp?->employee_code,
                 'department' => $emp?->department ?? '',
                 'designation' => $emp?->designation,
+                'province_id' => $emp?->province_id,
+                'district_id' => $emp?->district_id,
+                'palika_id' => $emp?->palika_id,
+                'ward_id' => $emp?->ward_no ?? $emp?->ward_id,
+                'address' => $emp?->address,
+                'work_ward_no' => $emp?->work_ward_no,
                 'assigned_area' => null,
                 'last_active' => null,
                 'date_of_joining' => $emp?->joining_date?->toISOString(),
@@ -80,7 +86,6 @@ class EmployeeController extends Controller
                 'attendance_record' => $emp?->attendance_record,
                 'remarks' => $emp?->remarks,
                 'documents_count' => 0,
-                'employee' => $emp,
             ];
         });
 
@@ -257,6 +262,12 @@ class EmployeeController extends Controller
             'employee_id' => $emp?->employee_code,
             'department' => $emp?->department ?? '',
             'designation' => $emp?->designation,
+            'province_id' => $emp?->province_id,
+            'district_id' => $emp?->district_id,
+            'palika_id' => $emp?->palika_id,
+            'ward_id' => $emp?->ward_no ?? $emp?->ward_id,
+            'address' => $emp?->address,
+            'work_ward_no' => $emp?->work_ward_no,
             'assigned_area' => null,
             'last_active' => null,
             'date_of_joining' => $emp?->joining_date?->toISOString(),

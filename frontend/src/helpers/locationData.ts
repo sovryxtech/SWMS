@@ -56,3 +56,15 @@ export function getPalikas(districtId: number): Palika[] {
 export function getWards(palikaId: number): Ward[] {
   return wards.filter((w) => w.palika_id === palikaId)
 }
+
+export function getProvinceName(id: number | null): string {
+  return provinces.find((p) => p.id === id)?.name ?? ''
+}
+
+export function getDistrictName(id: number | null): string {
+  return districts.find((d) => d.id === id)?.name ?? ''
+}
+
+export function getPalikaName(id: number | null): string {
+  return palikas.find((p) => p.id === id)?.name ?? ''
+}
