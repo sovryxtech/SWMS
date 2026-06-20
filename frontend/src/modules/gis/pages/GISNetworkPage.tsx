@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import {
-  MapPin, ZoomIn, ZoomOut, Locate, ChevronDown, Search, Filter, RotateCcw,
-  Edit, Wrench, History, AlertTriangle, Plus, FileText, Map, Activity,
-  Droplets, Settings, Loader2, Trash2, CheckCircle2, X, Crosshair,
+  MapPin, ZoomIn, ZoomOut, Locate, ChevronDown,
+  AlertTriangle, Plus, FileText, Map, Activity,
+  Droplets, Settings, Loader2, Trash2, X, Crosshair,
 } from 'lucide-react'
 import { MapContainer, TileLayer, Marker, Popup, Polyline, Circle, useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
@@ -90,15 +90,12 @@ export default function GISNetworkPage() {
   const [userPosition, setUserPosition] = useState<[number, number] | null>(null)
   const [deleting, setDeleting] = useState(false)
 
-  // Add Asset modal
-  const [showAddModal, setShowAddModal] = useState(false)
-  const [addName, setAddName] = useState('')
-  const [addType, setAddType] = useState('Tank')
-  const [addLat, setAddLat] = useState('')
-  const [addLng, setAddLng] = useState('')
-  const [addStatus, setAddStatus] = useState('active')
-  const [addDescription, setAddDescription] = useState('')
-  const [addLocation, setAddLocation] = useState('')
+  // Direct map asset placement
+  const [addMode, setAddMode] = useState(false)
+  const [pendingCoords, setPendingCoords] = useState<[number, number] | null>(null)
+  const [pendingName, setPendingName] = useState('')
+  const [pendingType, setPendingType] = useState('Tank')
+  const [pendingStatus, setPendingStatus] = useState('active')
   const [adding, setAdding] = useState(false)
 
   const loadData = () => {
@@ -148,31 +145,31 @@ export default function GISNetworkPage() {
     setDeleting(false)
   }
 
-  const handleAddAsset = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!addName || !addType) return
+  const handleMapClick = (lat: number, lng: number) => {
+    if (!addMode) return
+    setPendingCoords([lat, lng])
+    setPendingName('')
+    setPendingType('Tank')
+    setPendingStatus('active')
+  }
+
+  const handlePlaceAsset = async () => {
+    if (!pendingCoords || !pendingName) return
     setAdding(true)
     try {
       await createAsset({
-        name: addName,
-        type: addType,
-        status: addStatus,
-        latitude: Number(addLat) || null,
-        longitude: Number(addLng) || null,
-        description: addDescription || undefined,
-        location: addLocation || undefined,
+        name: pendingName,
+        type: pendingType,
+        status: pendingStatus,
+        latitude: pendingCoords[0],
+        longitude: pendingCoords[1],
       })
-      setShowAddModal(false)
-      setAddName(''); setAddType('Tank'); setAddLat(''); setAddLng(''); setAddStatus('active'); setAddDescription(''); setAddLocation('')
+      setPendingCoords(null)
+      setPendingName('')
+      setAddMode(false)
       loadData()
     } catch { alert('Failed to create asset') }
     setAdding(false)
-  }
-
-  const handleMapClick = (lat: number, lng: number) => {
-    if (!showAddModal) return
-    setAddLat(lat.toFixed(6))
-    setAddLng(lng.toFixed(6))
   }
 
   const sL = (id: string) => layers.find((l) => l.id === id)?.checked
@@ -211,15 +208,25 @@ export default function GISNetworkPage() {
       </div>
 
       <div className="flex items-center gap-3">
-        <button type="button" onClick={() => { setShowAddModal(true); setAddLat(''); setAddLng('') }}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-blue-700">
-          <Plus className="h-4 w-4" /> Add Asset
+        <button type="button" onClick={() => { setAddMode(!addMode); setPendingCoords(null) }}
+          className={`inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium shadow-sm transition ${
+            addMode
+              ? 'bg-rose-600 text-white hover:bg-rose-700'
+              : 'bg-blue-600 text-white hover:bg-blue-700'
+          }`}>
+          {addMode ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+          {addMode ? 'Cancel' : 'Place Asset'}
         </button>
         <button type="button" onClick={handleLocate}
           className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">
           <Crosshair className="h-4 w-4" /> My Location
         </button>
       </div>
+      {addMode && (
+        <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs text-blue-700">
+          Click anywhere on the map to place a new asset
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr_320px]">
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -251,7 +258,31 @@ export default function GISNetworkPage() {
             <MapContainer center={mapCenter} zoom={mapZoom} style={{ height: '100%', width: '100%' }}
               zoomControl={false} key={`${mapCenter[0]}-${mapCenter[1]}-${mapZoom}`}>
               <MapController center={mapCenter} zoom={mapZoom} />
-              {showAddModal && <MapClickHandler onMapClick={handleMapClick} />}
+              {addMode && <MapClickHandler onMapClick={handleMapClick} />}
+              {pendingCoords && (
+                <Marker position={pendingCoords} icon={createCustomIcon('#6366f1', '?')}>
+                  <Popup>
+                    <div className="p-1 min-w-[200px]">
+                      <h4 className="text-sm font-semibold text-slate-900 mb-2">New Asset</h4>
+                      <input value={pendingName} onChange={(e) => setPendingName(e.target.value)}
+                        placeholder="Asset name" autoFocus
+                        className="w-full h-9 rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 mb-2" />
+                      <select value={pendingType} onChange={(e) => setPendingType(e.target.value)}
+                        className="w-full h-9 rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-blue-400 mb-2">
+                        <option>Tank</option><option>Pump Station</option><option>Valve</option><option>Pipeline</option><option>Meter</option><option>Other</option>
+                      </select>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => setPendingCoords(null)}
+                          className="flex-1 h-8 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+                        <button type="button" onClick={handlePlaceAsset} disabled={adding || !pendingName}
+                          className="flex-1 h-8 rounded-lg bg-blue-600 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
+                          {adding ? <Loader2 className="inline h-3 w-3 animate-spin" /> : 'Save'}
+                        </button>
+                      </div>
+                    </div>
+                  </Popup>
+                </Marker>
+              )}
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
@@ -371,90 +402,7 @@ export default function GISNetworkPage() {
         </div>
       </div>
 
-      {/* ── Add Asset Modal ── */}
-      {showAddModal && (
-        <>
-          <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowAddModal(false)} />
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div onClick={(e) => e.stopPropagation()} className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
-              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-                <div>
-                  <h2 className="text-base font-bold text-slate-900">Add Asset</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">Click on the map to set coordinates, or enter them manually</p>
-                </div>
-                <button type="button" onClick={() => setShowAddModal(false)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700">
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              <form onSubmit={handleAddAsset} className="px-5 py-4 space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="col-span-2">
-                    <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Name <span className="text-rose-500">*</span></label>
-                    <input required value={addName} onChange={(e) => setAddName(e.target.value)}
-                      placeholder="e.g. Main Tank 1" className="w-full h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Type</label>
-                    <select value={addType} onChange={(e) => setAddType(e.target.value)}
-                      className="w-full h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
-                      <option>Tank</option>
-                      <option>Pump Station</option>
-                      <option>Valve</option>
-                      <option>Pipeline</option>
-                      <option>Meter</option>
-                      <option>Other</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Status</label>
-                    <select value={addStatus} onChange={(e) => setAddStatus(e.target.value)}
-                      className="w-full h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
-                      <option value="active">Active</option>
-                      <option value="inactive">Inactive</option>
-                      <option value="maintenance">Maintenance</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Latitude</label>
-                    <input type="number" step="any" value={addLat} onChange={(e) => setAddLat(e.target.value)}
-                      placeholder="e.g. 27.7172" className="w-full h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Longitude</label>
-                    <input type="number" step="any" value={addLng} onChange={(e) => setAddLng(e.target.value)}
-                      placeholder="e.g. 85.3240" className="w-full h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
-                  </div>
-                  <div className="col-span-2">
-                    <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Location Description</label>
-                    <input value={addLocation} onChange={(e) => setAddLocation(e.target.value)}
-                      placeholder="e.g. Central Warehouse, Rack 3" className="w-full h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
-                  </div>
-                  <div className="col-span-2">
-                    <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Description</label>
-                    <textarea value={addDescription} onChange={(e) => setAddDescription(e.target.value)} rows={2}
-                      placeholder="Optional details about this asset" className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none resize-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
-                  </div>
-                </div>
-                {addLat && addLng && (
-                  <div className="rounded-lg bg-blue-50 border border-blue-200 px-3 py-2 text-xs text-blue-700">
-                    Coordinates set: {addLat}, {addLng} (click on map to change)
-                  </div>
-                )}
-                <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
-                  <button type="button" onClick={() => setShowAddModal(false)}
-                    className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
-                  <button type="submit" disabled={adding}
-                    className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60">
-                    {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                    Save Asset
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </>
-      )}
+
     </div>
   )
 }
