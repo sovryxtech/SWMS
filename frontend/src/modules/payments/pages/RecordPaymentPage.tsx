@@ -84,7 +84,7 @@ export default function RecordPaymentPage() {
             const outstanding = unpaid.reduce((sum, b) => sum + b.due_amount, 0)
             const latestUnpaid = unpaid[0] ?? bills[0]
             setSelectedBill(latestUnpaid)
-            setPaidAmount(String(outstanding || latestUnpaid.due_amount || latestUnpaid.total_amount))
+            setPaidAmount(String(latestUnpaid.due_amount || latestUnpaid.total_amount))
           }
         })
         .catch(() => { setConsumerBills([]) })
