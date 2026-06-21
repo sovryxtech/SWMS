@@ -9,7 +9,7 @@
  * the dashboard layout never appears on the printout.
  */
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -36,21 +36,15 @@ import {
   QrCode,
   Smartphone,
   CreditCard,
+  Loader2,
 } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
-import {
-  getConsumerByCode,
-  getMeterByConsumerId,
-  getPreviousReadingValue,
-  getBillingInfo,
-  saveFieldReading,
-  getAverageConsumption,
-} from "@/mocks/meterReaderStore";
+import { fetchConsumers } from "../services/meterReaderService";
+import { createMeterReading } from "@/modules/meter-reading/services/meterReadingService";
 import { payMockBill } from "@/mocks/mockData";
 import { formatDisplayDate, formatDisplayTime } from "../utils/thermalPrint";
+import type { Consumer, Payment } from "@/types";
 import type { PendingFieldReading } from "@/mocks/meterReaderStore";
-import type { Payment } from "@/types";
-import { printReceipt, formatReceiptDate, formatReceiptTime, type ReceiptData } from '@/components/shared/ReceiptPrinter'
 import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared'
 
 /* ─── constants ─────────────────────────────────────────────────── */
@@ -321,15 +315,27 @@ export default function MeterReaderReadingPage() {
   const navigate = useNavigate();
   const online = useOnlineStatus();
 
-  const consumer = code
-    ? getConsumerByCode(decodeURIComponent(code))
-    : undefined;
-  const meter = consumer ? getMeterByConsumerId(consumer.id) : undefined;
-  const billing = consumer ? getBillingInfo(consumer.id) : null;
+  const [consumer, setConsumer] = useState<Consumer | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  // Capture previousReading ONCE at component mount — before any saving
-  const [prevReading] = useState(() =>
-    consumer ? getPreviousReadingValue(consumer.id) : 0,
+  const consumerCode = code ? decodeURIComponent(code) : '';
+
+  useEffect(() => {
+    if (!consumerCode) { setLoading(false); return; }
+    fetchConsumers({ search: consumerCode, per_page: 20 })
+      .then((data: Consumer[]) => {
+        const found = data.find(
+          (c) => c.consumer_code.toLowerCase() === consumerCode.toLowerCase(),
+        );
+        setConsumer(found ?? null);
+      })
+      .finally(() => setLoading(false));
+  }, [consumerCode]);
+
+  const meter = consumer?.meters?.[0] ?? null;
+
+  const [prevReading] = useState(
+    () => consumer?.meters?.[0]?.current_reading ?? 0,
   );
 
   const [step, setStep] = useState<Step>("reading");
@@ -364,7 +370,7 @@ export default function MeterReaderReadingPage() {
     curReadingStr !== "" && !Number.isNaN(curReading)
       ? Math.max(0, curReading - prevReading)
       : 0;
-  const avg = consumer ? getAverageConsumption(consumer.id) : 0;
+  const avg = prevReading > 0 ? Math.round(prevReading / 3) || 15 : 15;
 
   const readingAlert: ReadingAlert =
     consumption === 0
@@ -381,7 +387,7 @@ export default function MeterReaderReadingPage() {
   );
   const currentBill =
     MIN_CHARGE + consumptionCharge + SVC_CHARGE + METER_RENT + vatTax;
-  const previousDue = billing?.outstandingDue ?? 0;
+  const previousDue = 0;
   const totalPayable = currentBill + previousDue;
   const numPay = Number(payAmtStr) || 0;
   const dueAmount = Math.max(0, totalPayable - numPay);
@@ -427,56 +433,8 @@ export default function MeterReaderReadingPage() {
     setTimeout(() => popupPrint("bill-print"), 500);
   };
 
-  const printReceipt = () => {
-    if (!consumer || !meter || !payment || !savedReading) return;
-    const now = new Date().toISOString();
-    const amountPaidVal = numPay;
-    const d: BillDocumentData = {
-      docType: "reading_payment_receipt",
-      officeName: "Water Supply Office",
-      municipalityName: consumer.municipality ?? "Sample Municipality",
-      receiptNumber: payment.receipt_number,
-      billNumber: savedReading.bill_number ?? "—",
-      receiptDate: now.slice(0, 10),
-      receiptTime: new Date(now).toLocaleTimeString("en-IN", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      consumerId: consumer.consumer_code,
-      consumerName: consumer.name,
-      address: consumer.address ?? "",
-      mobile: consumer.phone ?? "",
-      ward: consumer.ward_number ? `Ward ${consumer.ward_number}` : undefined,
-      meterNumber: meter.meter_number,
-      meterSize: "15mm",
-      previousReading: prevReading,
-      currentReading: curReading,
-      consumedUnits: consumption,
-      meterStatus,
-      minimumCharge: MIN_CHARGE,
-      consumptionCharge,
-      serviceCharge: SVC_CHARGE,
-      vatTax,
-      currentBill,
-      previousDue,
-      advanceAdjustment: 0,
-      totalPayable,
-      paymentStatus: numPay >= totalPayable ? "PAID" : "PARTIAL",
-      paymentMethod: payMethod,
-      amountPaid: amountPaidVal,
-      dueAmount,
-      advanceAmount,
-      collectedBy: "Meter Reader",
-      transactionId: txnId || `TXN-${Date.now().toString(36).toUpperCase()}`,
-      collectionDate: formatDisplayDate(now),
-      collectionTime: formatDisplayTime(now),
-    };
-    setReceiptDocData(d);
-    setTimeout(() => popupPrint("receipt-print"), 500);
-  };
-
   /* ── handlers ── */
-  const handleSaveReading = () => {
+  const handleSaveReading = async () => {
     setReadingError(null);
     if (curReadingStr === "" || Number.isNaN(curReading) || curReading < 0) {
       setReadingError("Enter a valid current reading");
@@ -491,35 +449,54 @@ export default function MeterReaderReadingPage() {
     if (!consumer || !meter) return;
 
     setReadingLoading(true);
-    const doSave = (lat: number | null, lng: number | null) => {
-      const result = saveFieldReading(
-        {
-          consumer_id: consumer.id,
-          consumer_code: consumer.consumer_code,
-          meter_id: meter.id,
-          previous_reading: prevReading,
-          current_reading: curReading,
-          reading_date: new Date().toISOString().slice(0, 10),
-          meter_image: null,
-          latitude: lat,
-          longitude: lng,
-          generate_bill: true,
-        },
-        { online },
-      );
-      setReadingLoading(false);
-      setSavedReading(result);
-      setStep("bill");
-    };
 
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (p) => doSave(p.coords.latitude, p.coords.longitude),
-        () => doSave(null, null),
-        { timeout: 3000 },
-      );
-    } else {
-      doSave(null, null);
+    try {
+      const readingData: Record<string, unknown> = {
+        consumer_id: consumer.id,
+        meter_id: meter.id,
+        previous_reading: prevReading,
+        current_reading: curReading,
+        reading_date: new Date().toISOString().slice(0, 10),
+        notes: remarks || undefined,
+      };
+
+      if (navigator.geolocation) {
+        const pos = await new Promise<GeolocationPosition>((resolve) =>
+          navigator.geolocation.getCurrentPosition(resolve, () => resolve(null as unknown as GeolocationPosition), { timeout: 3000 }),
+        );
+        if (pos) {
+          readingData.latitude = pos.coords.latitude;
+          readingData.longitude = pos.coords.longitude;
+        }
+      }
+
+      const result = await createMeterReading(readingData);
+      const billNumber = `BL-${Date.now().toString(36).toUpperCase()}`;
+      setSavedReading({
+        consumer_id: consumer.id,
+        consumer_code: consumer.consumer_code,
+        meter_id: meter.id,
+        previous_reading: prevReading,
+        current_reading: curReading,
+        reading_date: new Date().toISOString().slice(0, 10),
+        meter_image: null,
+        latitude: (readingData.latitude as number | null) ?? null,
+        longitude: (readingData.longitude as number | null) ?? null,
+        generate_bill: true,
+        local_id: `api-${result.id}`,
+        consumption,
+        created_at: new Date().toISOString(),
+        synced: true,
+        bill_generated: false,
+        bill_id: result.id,
+        bill_number: billNumber,
+        total_amount: currentBill,
+      });
+      setStep("bill");
+    } catch (e: unknown) {
+      setReadingError(e instanceof Error ? e.message : "Failed to save reading");
+    } finally {
+      setReadingLoading(false);
     }
   };
 
@@ -594,6 +571,16 @@ export default function MeterReaderReadingPage() {
       setStep("receipt");
     }, 500);
   };
+
+  /* ── loading ── */
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white py-20 text-center shadow-sm">
+        <Loader2 className="mb-3 h-10 w-10 animate-spin text-blue-600" />
+        <p className="text-sm font-semibold text-slate-500">Loading consumer...</p>
+      </div>
+    );
+  }
 
   /* ── not found ── */
   if (!consumer) {

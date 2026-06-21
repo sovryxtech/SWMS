@@ -1,28 +1,29 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   Search, CheckCircle2, Clock, Wifi, WifiOff,
-  User, Gauge, CreditCard, AlertTriangle, History,
-  ChevronRight, Users, ArrowRight, RefreshCw,
-  FileText, DollarSign, MessageSquare, CloudUpload,
-  Loader2,
+  Gauge, CreditCard, AlertTriangle, History,
+  ChevronRight, Users, RefreshCw,
+  FileText, DollarSign, Bell, Info,
+  Loader2, CloudUpload,
 } from 'lucide-react'
+import {
+  PieChart, Pie, Cell, ResponsiveContainer,
+} from 'recharts'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { useAppSelector } from '@/hooks'
-import { StatCard } from '@/components/shared'
+import {
+  StatCard,
+  SkeletonStatCard,
+  SkeletonCard,
+  SkeletonDonut,
+  Skeleton,
+} from '@/components/shared'
+import { useQuery } from '@/hooks'
 import {
   fetchDashboard,
   type DashboardData,
 } from '../services/meterReaderService'
-
-const AVATAR_COLORS = [
-  'bg-blue-500', 'bg-violet-500',
-  'bg-amber-500', 'bg-rose-500', 'bg-teal-500',
-]
-
-function initials(name: string) {
-  return name.split(' ').slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('')
-}
 
 const ICON_MAP: Record<string, React.ReactNode> = {
   CheckCircle2: <CheckCircle2 className="h-4 w-4 text-blue-600" />,
@@ -38,19 +39,27 @@ const BG_MAP: Record<string, string> = {
   CloudUpload: 'bg-violet-100',
 }
 
+const QUICK_ACTIONS = [
+  { to: '/meter-reader/search', icon: Search, label: 'Search Consumer', desc: 'Find by ID, meter, name or phone', color: 'bg-blue-600' },
+  { to: '/meter-reader/take-reading', icon: Gauge, label: 'Take Reading', desc: 'Select consumer & enter reading', color: 'bg-teal-600' },
+  { to: '/meter-reader/history', icon: History, label: 'Reading History', desc: 'View past readings & consumption', color: 'bg-indigo-600' },
+  { to: '/meter-reader/sync', icon: Wifi, label: 'Sync Data', desc: 'All data synced', color: 'bg-slate-600' },
+  { to: '/meter-reader/payments', icon: CreditCard, label: 'Payments', desc: 'View collections & payments', color: 'bg-amber-600' },
+  { to: '/meter-reader/complaints', icon: AlertTriangle, label: 'Complaints', desc: 'View & register complaints', color: 'bg-red-600' },
+]
+
 export default function MeterReaderHomePage() {
   const navigate = useNavigate()
   const online = useOnlineStatus()
   const user = useAppSelector((s) => s.auth.user)
 
-  const [data, setData] = useState<DashboardData | null>(null)
-  const [loading, setLoading] = useState(true)
+  const { data, loading, refreshing } = useQuery<DashboardData>(
+    'meter-reader-dashboard',
+    fetchDashboard,
+    { ttl: 60_000 },
+  )
 
-  useEffect(() => {
-    fetchDashboard()
-      .then(setData)
-      .finally(() => setLoading(false))
-  }, [])
+  const [actionLoading, setActionLoading] = useState<string | null>(null)
 
   const userName = user?.name ?? 'Meter Reader'
   const greeting = (() => {
@@ -60,21 +69,61 @@ export default function MeterReaderHomePage() {
     return 'Good evening'
   })()
 
+  const stats = data?.stats ?? { total_assigned: 0, completed: 0, pending: 0 }
+  const summary = data?.summary ?? { bills_generated: 0, payments_collected: 0, pending_collection: 0, complaints_registered: 0, complaints_resolved: 0 }
+  const activities = data?.recent_activities ?? []
+  const notices = data?.notices ?? []
+
+  const completionPercent = stats.total_assigned > 0
+    ? Math.round((stats.completed / stats.total_assigned) * 100)
+    : 0
+
+  const handleActionClick = (label: string, to: string) => {
+    setActionLoading(label)
+    navigate(to)
+  }
+
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
+      <div className="space-y-6">
+        <div className="space-y-1">
+          <Skeleton className="h-8 w-64" />
+          <Skeleton className="h-4 w-48" />
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <SkeletonStatCard key={i} />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <Skeleton className="mb-4 h-4 w-36" />
+            <div className="flex items-center gap-4">
+              <SkeletonDonut />
+              <div className="flex-1 space-y-2">
+                {[1,2,3].map(i=><div key={i} className="flex justify-between"><Skeleton className="h-3 w-24"/><Skeleton className="h-3 w-10"/></div>)}
+              </div>
+            </div>
+          </div>
+          <SkeletonCard rows={6} />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <SkeletonCard rows={4} />
+          <SkeletonCard rows={4} />
+        </div>
       </div>
     )
   }
 
-  const stats = data?.stats ?? { total_assigned: 0, completed: 0, pending: 0 }
-  const summary = data?.summary ?? { bills_generated: 0, payments_collected: 0, pending_collection: 0, complaints_registered: 0, complaints_resolved: 0 }
-  const consumers = data?.consumers ?? []
-  const activities = data?.recent_activities ?? []
-
   return (
     <div className="space-y-6">
+      {refreshing && (
+        <div className="flex items-center gap-2 text-xs text-slate-400">
+          <Loader2 className="h-3 w-3 animate-spin" />
+          Refreshing...
+        </div>
+      )}
+
       {/* Greeting */}
       <div>
         <h1 className="text-2xl font-extrabold text-slate-900">
@@ -83,175 +132,207 @@ export default function MeterReaderHomePage() {
         <p className="mt-0.5 text-sm text-slate-500">Here's your field dashboard overview</p>
       </div>
 
-      {/* Stat Cards */}
+      {/* Stat Cards using shared StatCard component */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Link to="/meter-reader/search" className="block">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition">
-            <div className="flex items-start gap-3 mb-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100">
-                <Users className="h-5 w-5 text-blue-600" />
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Total Assigned</p>
-                <p className="text-3xl font-extrabold text-slate-900 leading-tight">{stats.total_assigned}</p>
-                <p className="text-[10px] text-slate-400">Consumers assigned today</p>
-              </div>
-            </div>
-            <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
-              View Details <ArrowRight className="h-3 w-3" />
-            </div>
-          </div>
+          <StatCard
+            icon={Users}
+            label="Total Assigned"
+            value={stats.total_assigned}
+            status="Consumers assigned today"
+            variant="blue"
+          />
         </Link>
-
         <Link to="/meter-reader/history" className="block">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition">
-            <div className="flex items-start gap-3 mb-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100">
-                <CheckCircle2 className="h-5 w-5 text-blue-600" />
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Completed</p>
-                <p className="text-3xl font-extrabold text-slate-900 leading-tight">{stats.completed}</p>
-                <p className="text-[10px] text-slate-400">Readings completed</p>
-              </div>
-            </div>
-            <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
-              View Details <ArrowRight className="h-3 w-3" />
-            </div>
-          </div>
+          <StatCard
+            icon={CheckCircle2}
+            label="Completed"
+            value={stats.completed}
+            status="Readings completed"
+            variant="emerald"
+          />
         </Link>
-
         <Link to="/meter-reader/take-reading" className="block">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition">
-            <div className="flex items-start gap-3 mb-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-100">
-                <Clock className="h-5 w-5 text-amber-600" />
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Pending</p>
-                <p className="text-3xl font-extrabold text-amber-500 leading-tight">{stats.pending}</p>
-                <p className="text-[10px] text-slate-400">Readings pending</p>
-              </div>
-            </div>
-            <div className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 hover:text-amber-700">
-              View Details <ArrowRight className="h-3 w-3" />
-            </div>
-          </div>
+          <StatCard
+            icon={Clock}
+            label="Pending"
+            value={stats.pending}
+            status="Readings pending"
+            variant="amber"
+          />
         </Link>
-
         <Link to="/meter-reader/sync" className="block">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition">
-            <div className="flex items-start gap-3 mb-3">
-              <div className={`flex h-11 w-11 items-center justify-center rounded-full ${online ? 'bg-blue-100' : 'bg-red-100'}`}>
-                {online ? <Wifi className="h-5 w-5 text-blue-600" /> : <WifiOff className="h-5 w-5 text-red-600" />}
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">Sync Status</p>
-                <p className={`text-3xl font-extrabold leading-tight ${online ? 'text-blue-600' : 'text-red-600'}`}>
-                  {online ? 'Online' : 'Offline'}
-                </p>
-                <p className="text-[10px] text-slate-400">
-                  {online ? 'All systems operational' : 'No internet connection'}
-                </p>
-              </div>
-            </div>
-            <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
-              View Sync Center <ArrowRight className="h-3 w-3" />
-            </div>
-          </div>
+          <StatCard
+            icon={online ? Wifi : WifiOff}
+            label="Sync Status"
+            value={online ? 'Online' : 'Offline'}
+            status={online ? 'All systems operational' : 'No internet connection'}
+            variant={online ? 'violet' : 'rose'}
+          />
         </Link>
       </div>
 
-      {/* Quick Actions */}
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="border-b border-slate-100 px-5 py-3.5">
-          <h2 className="text-sm font-bold text-slate-900">Quick Actions</h2>
+      {/* Progress bar — measurable */}
+      {stats.total_assigned > 0 && (
+        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500">Daily Reading Progress</span>
+            <span className="text-xs font-bold text-slate-700">{completionPercent}%</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-full rounded-full bg-blue-500 transition-all duration-500"
+              style={{ width: `${completionPercent}%` }}
+            />
+          </div>
+          <p className="mt-1.5 text-[10px] text-slate-400">
+            {stats.completed} of {stats.total_assigned} readings completed
+          </p>
         </div>
-        <div className="grid grid-cols-1 gap-px bg-slate-100 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
-          {[
-            { to: '/meter-reader/search', icon: Search, label: 'Search Consumer', desc: 'Find by ID, meter, name or phone', color: 'bg-blue-600' },
-            { to: '/meter-reader/take-reading', icon: Gauge, label: 'Take Reading', desc: 'Select consumer & enter reading', color: 'bg-teal-600' },
-            { to: '/meter-reader/history', icon: History, label: 'Reading History', desc: 'View past readings & consumption', color: 'bg-indigo-600' },
-            { to: '/meter-reader/sync', icon: Wifi, label: 'Sync Data', desc: 'All data synced', color: 'bg-slate-600' },
-            { to: '/meter-reader/payments', icon: CreditCard, label: 'Payments', desc: 'View collections & payments', color: 'bg-amber-600' },
-            { to: '/meter-reader/complaints', icon: AlertTriangle, label: 'Complaints', desc: 'View & register complaints', color: 'bg-red-600' },
-          ].map((a) => (
-            <Link
-              key={a.label}
-              to={a.to}
-              className="flex items-center gap-3 sm:gap-4 bg-white px-4 sm:px-5 py-4 transition hover:bg-slate-50"
-            >
-              <div className={`flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full ${a.color} shadow-sm`}>
-                <a.icon className="h-5 w-5 text-white" />
+      )}
+
+      {/* ── Row 1: Today's Summary (left) + Quick Actions (right) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Left — Today's Summary with donut chart */}
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="border-b border-slate-100 px-5 py-3.5">
+            <div className="flex items-center gap-2">
+              <FileText className="h-4 w-4 text-blue-600" />
+              <h2 className="text-sm font-bold text-slate-900">Today's Summary</h2>
+            </div>
+          </div>
+          <div className="flex items-center justify-between px-5 py-5">
+            {/* Stats on left — text style */}
+            <div className="min-w-0 space-y-2">
+              <div className="flex items-center justify-between gap-4 text-xs">
+                <span className="flex items-center gap-1.5 text-slate-500">
+                  <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
+                  Resolved
+                </span>
+                <span className="font-semibold text-emerald-600">{summary.complaints_resolved}</span>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs sm:text-sm font-bold text-slate-800">{a.label}</p>
-                <p className="text-[10px] sm:text-xs text-slate-400">{a.desc}</p>
+              <div className="flex items-center justify-between gap-4 text-xs">
+                <span className="flex items-center gap-1.5 text-slate-500">
+                  <span className="inline-block h-2 w-2 rounded-full bg-amber-500" />
+                  Pending
+                </span>
+                <span className="font-semibold text-amber-600">{Math.max(0, summary.complaints_registered - summary.complaints_resolved)}</span>
               </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
-            </Link>
-          ))}
+              <div className="flex items-center justify-between gap-4 text-xs">
+                <span className="flex items-center gap-1.5 text-slate-500">
+                  <span className="inline-block h-2 w-2 rounded-full bg-slate-300" />
+                  Total
+                </span>
+                <span className="font-semibold text-slate-800">{summary.complaints_registered}</span>
+              </div>
+              <hr className="border-slate-100" />
+              <div className="flex items-center justify-between gap-4 text-xs">
+                <span className="text-slate-500">Bills Generated</span>
+                <span className="font-semibold text-slate-800">{summary.bills_generated}</span>
+              </div>
+              <div className="flex items-center justify-between gap-4 text-xs">
+                <span className="text-slate-500">Payments Collected</span>
+                <span className="font-semibold text-emerald-600">Rs. {summary.payments_collected.toLocaleString()}</span>
+              </div>
+              <div className="flex items-center justify-between gap-4 text-xs">
+                <span className="text-slate-500">Pending Collection</span>
+                <span className="font-semibold text-amber-600">Rs. {summary.pending_collection.toLocaleString()}</span>
+              </div>
+            </div>
+            {/* Large donut on right */}
+            <div className="relative shrink-0" style={{ width: 200, height: 200 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={(() => {
+                      const registered = summary.complaints_registered
+                      const resolved = summary.complaints_resolved
+                      const pending = Math.max(0, registered - resolved)
+                      return registered > 0
+                        ? [
+                            { name: 'Resolved', value: resolved, color: '#10b981' },
+                            { name: 'Pending', value: pending, color: '#f59e0b' },
+                          ]
+                        : [{ name: 'Empty', value: 1, color: '#e2e8f0' }]
+                    })()}
+                    cx="50%" cy="50%" innerRadius={60} outerRadius={90}
+                    startAngle={90} endAngle={-270} dataKey="value" strokeWidth={0}
+                  >
+                    {(() => {
+                      const registered = summary.complaints_registered
+                      const resolved = summary.complaints_resolved
+                      const pending = Math.max(0, registered - resolved)
+                      return registered > 0
+                        ? [<Cell key="resolved" fill="#10b981" />, <Cell key="pending" fill="#f59e0b" />]
+                        : [<Cell key="empty" fill="#e2e8f0" />]
+                    })()}
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
+              <span className="absolute inset-0 flex items-center justify-center text-center text-4xl font-bold leading-none text-slate-800">
+                {summary.complaints_registered > 0
+                  ? `${Math.round((summary.complaints_resolved / summary.complaints_registered) * 100)}%`
+                  : '—'}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right — Quick Actions */}
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="border-b border-slate-100 px-5 py-3.5">
+            <h2 className="text-sm font-bold text-slate-900">Quick Actions</h2>
+          </div>
+          <div className="grid grid-cols-1 gap-px bg-slate-100 sm:grid-cols-2">
+            {QUICK_ACTIONS.map((a) => (
+              <button
+                key={a.label}
+                onClick={() => handleActionClick(a.label, a.to)}
+                disabled={actionLoading === a.label}
+                className="flex items-center gap-3 sm:gap-4 bg-white px-4 sm:px-5 py-4 text-left transition hover:bg-slate-50 disabled:opacity-60"
+              >
+                <div className={`flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full ${a.color} shadow-sm`}>
+                  {actionLoading === a.label ? (
+                    <Loader2 className="h-5 w-5 animate-spin text-white" />
+                  ) : (
+                    <a.icon className="h-5 w-5 text-white" />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs sm:text-sm font-bold text-slate-800">{a.label}</p>
+                  <p className="text-[10px] sm:text-xs text-slate-400">{a.desc}</p>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Bottom two-column */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr,360px] gap-6">
-        {/* Today's Assigned Consumers */}
+      {/* ── Bottom row: Recent Activities (left) + Notices (right) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Left — Recent Activities */}
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
             <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-blue-600" />
-              <h2 className="text-sm font-bold text-slate-900">Today's Assigned Consumers</h2>
+              <RefreshCw className="h-4 w-4 text-purple-600" />
+              <h2 className="text-sm font-bold text-slate-900">Recent Activities</h2>
             </div>
-            <Link to="/meter-reader/search" className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1">
-              View All <ArrowRight className="h-3 w-3" />
-            </Link>
           </div>
           <div className="divide-y divide-slate-50">
-            {consumers.length === 0 ? (
-              <div className="px-5 py-8 text-center text-sm text-slate-400">No consumers assigned</div>
+            {activities.length === 0 ? (
+              <div className="px-5 py-8 text-center text-sm text-slate-400">No recent activities</div>
             ) : (
-              consumers.map((c, idx) => {
-                const abbr = initials(c.name)
-                const bg = AVATAR_COLORS[idx % AVATAR_COLORS.length]
+              activities.slice(0, 5).map((a, i) => {
+                const iconNode = ICON_MAP[a.icon] ?? <RefreshCw className="h-4 w-4 text-slate-500" />
+                const bg = BG_MAP[a.icon] ?? 'bg-slate-100'
                 return (
-                  <div key={c.id} className="flex items-center gap-4 px-5 py-3.5 hover:bg-slate-50/60 transition">
-                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${bg} text-xs font-bold text-white`}>
-                      {abbr}
+                  <div key={i} className="flex items-center gap-3 px-5 py-3">
+                    <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${bg}`}>
+                      {iconNode}
                     </div>
-                    <div
-                      className="flex-1 min-w-0 cursor-pointer hidden sm:block"
-                      onClick={() => navigate(`/meter-reader/consumer/${encodeURIComponent(c.consumer_code)}`)}
-                    >
-                      <p className="text-sm font-bold text-slate-900">{c.name}</p>
-                      <p className="text-[11px] font-mono text-slate-500">
-                        {c.consumer_code} &nbsp;·&nbsp; {c.meter_number ?? 'No meter'}
-                      </p>
-                      <p className="text-xs text-slate-400">{c.address}</p>
-                    </div>
-                    <div
-                      className="flex-1 min-w-0 cursor-pointer sm:hidden"
-                      onClick={() => navigate(`/meter-reader/consumer/${encodeURIComponent(c.consumer_code)}`)}
-                    >
-                      <p className="text-sm font-bold text-slate-900">{c.name}</p>
-                      <p className="text-[11px] font-mono text-slate-500">{c.consumer_code}</p>
-                      <p className="text-xs text-slate-400">{c.address}</p>
-                    </div>
-                    {c.reading_taken ? (
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-green-100 px-3 py-1.5 text-[11px] font-bold text-green-700 shrink-0">
-                        <CheckCircle2 className="h-3 w-3" /> Done
-                      </span>
-                    ) : (
-                      <Link
-                        to={`/meter-reader/reading/${encodeURIComponent(c.consumer_code)}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 sm:px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition active:scale-[0.97] shrink-0"
-                      >
-                        <Gauge className="h-3.5 w-3.5" />
-                        <span className="hidden sm:inline">Take Reading</span>
-                        <span className="sm:hidden">Take</span>
-                      </Link>
-                    )}
-                    <ChevronRight className="h-4 w-4 text-slate-300 hidden sm:block" />
+                    <p className="flex-1 min-w-0 text-xs text-slate-700 leading-relaxed">{a.text}</p>
+                    <span className="text-[10px] text-slate-400 shrink-0">{a.time}</span>
                   </div>
                 )
               })
@@ -259,59 +340,43 @@ export default function MeterReaderHomePage() {
           </div>
         </div>
 
-        {/* Right column */}
-        <div className="space-y-5">
-          {/* Today's Summary */}
-          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="border-b border-slate-100 px-5 py-3.5">
-              <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-blue-600" />
-                <h2 className="text-sm font-bold text-slate-900">Today's Summary</h2>
-              </div>
-            </div>
-            <div className="p-5 space-y-3">
-              {[
-                { icon: <FileText className="h-4 w-4 text-slate-500" />, label: 'Bills Generated', value: String(summary.bills_generated), valueColor: 'text-slate-900' },
-                { icon: <DollarSign className="h-4 w-4 text-blue-500" />, label: 'Payments Collected', value: `Rs. ${summary.payments_collected.toLocaleString()}`, valueColor: 'text-blue-600 font-bold' },
-                { icon: <Clock className="h-4 w-4 text-amber-500" />, label: 'Pending Collection', value: `Rs. ${summary.pending_collection.toLocaleString()}`, valueColor: 'text-amber-600 font-bold' },
-                { icon: <AlertTriangle className="h-4 w-4 text-red-500" />, label: 'Complaints Registered', value: String(summary.complaints_registered), valueColor: 'text-slate-900' },
-                { icon: <CheckCircle2 className="h-4 w-4 text-blue-500" />, label: 'Complaints Resolved', value: String(summary.complaints_resolved), valueColor: 'text-slate-900' },
-              ].map((row) => (
-                <div key={row.label} className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">{row.icon}<span className="text-sm text-slate-600">{row.label}</span></div>
-                  <span className={`text-sm font-bold ${row.valueColor}`}>{row.value}</span>
-                </div>
-              ))}
+        {/* Right — Notices */}
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+            <div className="flex items-center gap-2">
+              <Bell className="h-4 w-4 text-blue-600" />
+              <h2 className="text-sm font-bold text-slate-900">Notices</h2>
             </div>
           </div>
-
-          {/* Recent Activities */}
-          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-              <div className="flex items-center gap-2">
-                <RefreshCw className="h-4 w-4 text-purple-600" />
-                <h2 className="text-sm font-bold text-slate-900">Recent Activities</h2>
-              </div>
-            </div>
-            <div className="divide-y divide-slate-50">
-              {activities.length === 0 ? (
-                <div className="px-5 py-8 text-center text-sm text-slate-400">No recent activities</div>
-              ) : (
-                activities.map((a, i) => {
-                  const iconNode = ICON_MAP[a.icon] ?? <RefreshCw className="h-4 w-4 text-slate-500" />
-                  const bg = BG_MAP[a.icon] ?? 'bg-slate-100'
-                  return (
-                    <div key={i} className="flex items-center gap-3 px-5 py-3">
-                      <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${bg}`}>
-                        {iconNode}
-                      </div>
-                      <p className="flex-1 min-w-0 text-xs text-slate-700 leading-relaxed">{a.text}</p>
-                      <span className="text-[10px] text-slate-400 shrink-0">{a.time}</span>
+          <div className="divide-y divide-slate-50">
+            {notices.length === 0 ? (
+              <div className="px-5 py-8 text-center text-sm text-slate-400">No notices</div>
+            ) : (
+              notices.slice(0, 5).map((n, idx) => {
+                const noteIcon = n.type === 'alert' || n.type === 'warning'
+                  ? <AlertTriangle className="h-4 w-4 text-red-500" />
+                  : n.type === 'bill_generated' || n.type === 'payment_confirmed'
+                    ? <Bell className="h-4 w-4 text-blue-500" />
+                    : <Info className="h-4 w-4 text-slate-500" />
+                const noteBg = n.type === 'alert' || n.type === 'warning'
+                  ? 'bg-red-100'
+                  : n.type === 'bill_generated' || n.type === 'payment_confirmed'
+                    ? 'bg-blue-100'
+                    : 'bg-slate-100'
+                return (
+                  <div key={n.id ?? idx} className="flex items-start gap-3 px-5 py-3.5">
+                    <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${noteBg} mt-0.5`}>
+                      {noteIcon}
                     </div>
-                  )
-                })
-              )}
-            </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-bold text-slate-900">{n.title}</p>
+                      <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">{n.message}</p>
+                      <p className="text-[10px] text-slate-400 mt-1">{n.time}</p>
+                    </div>
+                  </div>
+                )
+              })
+            )}
           </div>
         </div>
       </div>

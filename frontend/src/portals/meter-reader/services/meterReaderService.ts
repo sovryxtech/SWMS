@@ -35,6 +35,13 @@ export interface DashboardData {
     text: string;
     time: string;
   }>;
+  notices: Array<{
+    id: number;
+    title: string;
+    message: string;
+    type: string;
+    time: string;
+  }>;
 }
 
 export async function fetchDashboard(): Promise<DashboardData> {
@@ -44,7 +51,7 @@ export async function fetchDashboard(): Promise<DashboardData> {
 
 export async function fetchConsumers(params?: { search?: string; page?: number; per_page?: number }) {
   const res = await api.get(endpoints.meterReader.consumers, { params });
-  return res.data;
+  return res.data?.data ?? res.data;
 }
 
 export async function fetchPendingCount(): Promise<number> {

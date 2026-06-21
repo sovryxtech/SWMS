@@ -9,6 +9,7 @@ use App\Modules\Billing\Models\Payment;
 use App\Modules\Billing\Models\Bill;
 use App\Modules\Complaint\Models\Complaint;
 use App\Modules\Employee\Models\Employee;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 
 class MeterReaderController extends Controller
@@ -136,6 +137,22 @@ class MeterReaderController extends Controller
             ->values()
             ->map(fn($a) => $a->except('created_at'));
 
+        // Recent notices (notifications)
+        $notices = \App\Models\Notification::where(function ($q) use ($user) {
+                $q->where('notifiable_id', $user->id)
+                  ->orWhereNull('notifiable_id');
+            })
+            ->latest()
+            ->limit(5)
+            ->get(['id', 'title', 'message', 'type', 'created_at'])
+            ->map(fn($n) => [
+                'id' => $n->id,
+                'title' => $n->title,
+                'message' => $n->message,
+                'type' => $n->type,
+                'time' => $n->created_at->diffForHumans(),
+            ]);
+
         return $this->success([
             'stats' => [
                 'total_assigned' => $totalAssigned,
@@ -151,6 +168,7 @@ class MeterReaderController extends Controller
                 'complaints_resolved' => $complaintsResolved,
             ],
             'recent_activities' => $activities,
+            'notices' => $notices,
         ]);
     }
 

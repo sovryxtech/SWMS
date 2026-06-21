@@ -2,23 +2,15 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Search, X, Gauge, Smartphone, MapPin, Phone, CheckCircle2, IdCard,
+  Loader2,
 } from 'lucide-react'
-import {
-  getMeterReaderConsumers,
-  getMeterByConsumerId,
-  getLastReadingForConsumer,
-  getBillingInfo,
-  findConsumerByMeter,
-  getConsumerByCode,
-} from '@/mocks/meterReaderStore'
+import { fetchConsumers } from '../services/meterReaderService'
 import type { Consumer } from '@/types'
 
 type SearchMode = 'meter' | 'mobile' | 'consumer_id'
 
 function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeReading: () => void }) {
-  const meter       = getMeterByConsumerId(consumer.id)
-  const lastReading = getLastReadingForConsumer(consumer.id)
-  const billing     = getBillingInfo(consumer.id)
+  const meter = consumer.meters?.[0]
 
   const initials = consumer.name
     .split(' ')
@@ -92,15 +84,6 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
 
       {/* Bottom row */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6 px-4 sm:px-6 py-4">
-        {/* Last Reading */}
-        <div className="flex-1 text-center sm:text-left">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Last Reading</p>
-          <p className="mt-0.5 text-lg font-extrabold text-blue-600">
-            {lastReading?.current_reading ?? '—'}
-          </p>
-          <p className="text-[10px] text-slate-400">{lastReading?.reading_date ?? '—'}</p>
-        </div>
-
         {/* Status */}
         <div className="flex-1 text-center sm:text-left">
           <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Status</p>
@@ -110,16 +93,6 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
             }`} />
             <span className="capitalize">{consumer.connection_status}</span>
           </span>
-        </div>
-
-        {/* Outstanding Due */}
-        <div className="flex-1 text-center sm:text-left">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Outstanding Due</p>
-          <p className={`mt-0.5 text-base font-extrabold ${
-            (billing.outstandingDue ?? 0) > 0 ? 'text-red-500' : 'text-slate-400'
-          }`}>
-            Rs. {billing.outstandingDue?.toLocaleString() ?? '0.00'}
-          </p>
         </div>
 
         {/* Take Reading button */}
@@ -142,26 +115,25 @@ export default function MeterReaderTakeReadingPage() {
   const [inputValue, setInputValue] = useState('')
   const [searched, setSearched]     = useState(false)
   const [results, setResults]       = useState<Consumer[]>([])
+  const [loading, setLoading]       = useState(false)
 
-  const allConsumers = getMeterReaderConsumers()
-
-  const runSearch = () => {
-    const q = inputValue.trim().toLowerCase()
+  const runSearch = async () => {
+    const q = inputValue.trim()
     if (!q) return
     setSearched(true)
+    setLoading(true)
 
-    if (searchMode === 'meter') {
-      const consumer = findConsumerByMeter(q)
-      setResults(consumer ? [consumer] : [])
-    } else if (searchMode === 'consumer_id') {
-      const consumer = getConsumerByCode(q)
-      setResults(consumer ? [consumer] : [])
-    } else {
-      // mobile
-      const found = allConsumers.filter((c) =>
-        c.phone?.replace(/\s+/g, '').includes(q.replace(/\s+/g, ''))
-      )
-      setResults(found)
+    try {
+      const consumers: Consumer[] = await fetchConsumers({ search: q, per_page: 20 })
+      setResults(consumers.filter((c) => {
+        if (searchMode === 'meter') return c.meters?.some((m) => m.meter_number.toLowerCase().includes(q.toLowerCase()))
+        if (searchMode === 'consumer_id') return c.consumer_code.toLowerCase().includes(q.toLowerCase())
+        return c.phone?.replace(/\s+/g, '').includes(q.replace(/\s+/g, ''))
+      }))
+    } catch {
+      setResults([])
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -262,16 +234,21 @@ export default function MeterReaderTakeReadingPage() {
           {/* Search button */}
           <button
             type="button"
+            disabled={loading}
             onClick={runSearch}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition active:scale-[0.98] disabled:opacity-60"
           >
-            <Search className="h-4 w-4" />
-            Search
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Search className="h-4 w-4" />
+            )}
+            {loading ? 'Searching...' : 'Search'}
           </button>
         </div>
 
         {/* Result status bar */}
-        {searched && (
+        {searched && !loading && (
           <div className={`mt-4 flex items-center justify-between rounded-lg px-4 py-2.5 text-sm font-semibold ${
             results.length > 0
               ? 'bg-blue-50 text-blue-700'
@@ -292,10 +269,23 @@ export default function MeterReaderTakeReadingPage() {
             )}
           </div>
         )}
+        {searched && loading && (
+          <div className="mt-4 flex items-center justify-between rounded-lg bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-500">
+            <span className="flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Searching...
+            </span>
+          </div>
+        )}
       </div>
 
       {/* ── Results ── */}
-      {searched && results.length > 0 && (
+      {searched && loading && (
+        <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-12 shadow-sm">
+          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        </div>
+      )}
+      {searched && !loading && results.length > 0 && (
         <div className="space-y-3">
           {results.map((c) => (
             <ResultCard
@@ -309,8 +299,8 @@ export default function MeterReaderTakeReadingPage() {
         </div>
       )}
 
-      {/* ── Empty state when no search yet ── */}
-      {!searched && (
+      {/* ── Empty state when no search or no results ── */}
+      {(!searched || (searched && !loading && results.length === 0)) && (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-16 text-center shadow-sm">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
             <Search className="h-7 w-7 text-slate-400" />
