@@ -1,8 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Bell, ChevronDown, Menu, Search } from "lucide-react";
+import { Bell, ChevronDown, Menu, Search, Receipt, AlertTriangle, CheckCircle2, Package } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { logout } from "@/store/authSlice";
+import api from "@/api/client";
+import { endpoints } from "@/services/endpoints";
+
+interface NotificationItem {
+  id: number;
+  type: string;
+  subject: string;
+  message: string;
+  created_at: string;
+  is_read: boolean;
+  data?: Record<string, any>;
+}
+
+const NOTIF_ICONS: Record<string, { icon: React.ReactNode; bg: string }> = {
+  bill_generated: { icon: <Receipt className="h-4 w-4 text-amber-600" />, bg: "bg-amber-100" },
+  payment_confirmed: { icon: <CheckCircle2 className="h-4 w-4 text-blue-600" />, bg: "bg-blue-100" },
+  payment_verified: { icon: <CheckCircle2 className="h-4 w-4 text-emerald-600" />, bg: "bg-emerald-100" },
+  payment_rejected: { icon: <AlertTriangle className="h-4 w-4 text-rose-600" />, bg: "bg-rose-100" },
+  low_stock: { icon: <Package className="h-4 w-4 text-orange-600" />, bg: "bg-orange-100" },
+  complaint: { icon: <AlertTriangle className="h-4 w-4 text-rose-600" />, bg: "bg-rose-100" },
+};
 
 interface HeaderProps {
   sidebarOpen: boolean;
@@ -41,11 +62,35 @@ export function Header({
   onOpenMobile,
 }: HeaderProps) {
   const [showNotifications, setShowNotifications] = useState(false);
+  const [notifs, setNotifs] = useState<NotificationItem[]>([]);
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
   const dispatch = useAppDispatch();
   const user = useAppSelector((s) => s.auth.user);
   const { pathname } = useLocation();
+
+  const fetchNotifs = async () => {
+    try {
+      const res = await api.get(endpoints.notifications.list, { params: { per_page: 5 } });
+      if (res.data?.success) setNotifs(res.data.data);
+    } catch { /* silent */ }
+  };
+
+  useEffect(() => { fetchNotifs(); }, []);
+
+  useEffect(() => {
+    if (showNotifications) fetchNotifs();
+  }, [showNotifications]);
+
+  const unreadCount = notifs.filter((n) => !n.is_read).length;
+  const displayNotifs = notifs.slice(0, 5);
+
+  function getIcon(type: string) {
+    for (const key of Object.keys(NOTIF_ICONS)) {
+      if (type.startsWith(key)) return NOTIF_ICONS[key];
+    }
+    return { icon: <Bell className="h-4 w-4 text-slate-600" />, bg: "bg-slate-100" };
+  }
 
   const pageTitle = pageTitles[pathname] ?? "Dashboard";
   const searchPlaceholder =
@@ -119,9 +164,11 @@ export function Header({
             aria-label="Notifications"
           >
             <Bell className="h-4.5 w-4.5" />
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white ring-2 ring-white">
-              5
-            </span>
+            {unreadCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white ring-2 ring-white">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
           </button>
 
           {showNotifications && (
@@ -135,20 +182,32 @@ export function Header({
                 </p>
               </div>
               <div className="divide-y divide-slate-100">
-                <div className="px-4 py-3 text-sm text-slate-600 transition hover:bg-slate-50">
-                  Payment of Rs. 1,250 received from a customer.
-                </div>
-                <div className="px-4 py-3 text-sm text-slate-600 transition hover:bg-slate-50">
-                  Meter reading recorded successfully.
-                </div>
-                <div className="px-4 py-3 text-sm text-slate-600 transition hover:bg-slate-50">
-                  15mm Pipe stock is running low.
-                </div>
+                {displayNotifs.length === 0 && (
+                  <div className="px-4 py-6 text-center text-xs text-slate-400">
+                    No notifications
+                  </div>
+                )}
+                {displayNotifs.map((n) => {
+                  const cfg = getIcon(n.type);
+                  return (
+                    <div key={n.id} className="flex items-start gap-3 px-4 py-3 transition hover:bg-slate-50">
+                      <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${cfg.bg}`}>
+                        {cfg.icon}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className={`text-xs font-semibold ${!n.is_read ? "text-slate-900" : "text-slate-600"}`}>
+                          {n.subject}
+                        </p>
+                        <p className="mt-0.5 truncate text-[11px] text-slate-500">{n.message}</p>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
               <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs text-slate-500">
-                <span>Recent alerts</span>
+                <span>{unreadCount > 0 ? `${unreadCount} unread` : "All caught up"}</span>
                 <Link
-                  to="/reports"
+                  to="/notifications"
                   className="font-semibold text-blue-600 hover:text-blue-700"
                 >
                   View all
