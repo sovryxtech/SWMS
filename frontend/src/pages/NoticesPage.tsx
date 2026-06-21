@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft, AlertTriangle, CalendarDays, Download, FileText,
@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import swmsLogoIcon from "@/assets/swms-logo-icon.png";
 import { getPublicPortalBundle, type PortalBundle, type PortalRecord } from "@/services/portalManagement";
+import { useQuery } from "@/hooks/useQuery";
 
 const shell = "w-full px-6 md:px-10";
 
@@ -42,13 +43,13 @@ function Skeleton() {
 }
 
 export default function NoticesPage() {
-  const [bundle, setBundle] = useState<PortalBundle | null>(null);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
 
-  useEffect(() => {
-    getPublicPortalBundle().then(setBundle).finally(() => setLoading(false));
-  }, []);
+  const { data: bundle, loading } = useQuery<PortalBundle>({
+    key: "portal-bundle",
+    fetcher: getPublicPortalBundle,
+    ttl: 300_000,
+  });
 
   if (loading) return <Skeleton />;
   if (!bundle) return null;

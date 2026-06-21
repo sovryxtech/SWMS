@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertTriangle,
@@ -38,6 +38,7 @@ import {
   type PortalBundle,
   type PortalRecord,
 } from "@/services/portalManagement";
+import { useQuery } from "@/hooks/useQuery";
 
 const shell = "w-full px-6 md:px-10";
 const iconMap = {
@@ -231,35 +232,37 @@ const TOP_BAR_LINKS = [
 ];
 
 export default function LandingPage() {
-  const [bundle, setBundle] = useState<PortalBundle | null>(null);
-  const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const firstMeta = useRef(false);
+
+  const { data: bundle, loading } = useQuery<PortalBundle>({
+    key: "portal-bundle",
+    fetcher: getPublicPortalBundle,
+    ttl: 300_000,
+  });
 
   useEffect(() => {
-    getPublicPortalBundle()
-      .then((data) => {
-        setBundle(data);
-        const seo = data.seo;
-        const org = data.organization;
-        document.title = text(seo.site_title, text(org.name, "SWMS"));
-        const setMeta = (name: string, content: string) => {
-          if (!content) return;
-          let tag = document.querySelector(
-            `meta[name="${name}"]`,
-          ) as HTMLMetaElement | null;
-          if (!tag) {
-            tag = document.createElement("meta");
-            tag.name = name;
-            document.head.appendChild(tag);
-          }
-          tag.content = content;
-        };
-        setMeta("description", text(seo.meta_description));
-        setMeta("keywords", text(seo.meta_keywords));
-      })
-      .finally(() => setLoading(false));
-  }, []);
+    if (!bundle || firstMeta.current) return;
+    firstMeta.current = true;
+    const seo = bundle.seo;
+    const org = bundle.organization;
+    document.title = text(seo.site_title, text(org.name, "SWMS"));
+    const setMeta = (name: string, content: string) => {
+      if (!content) return;
+      let tag = document.querySelector(
+        `meta[name="${name}"]`,
+      ) as HTMLMetaElement | null;
+      if (!tag) {
+        tag = document.createElement("meta");
+        tag.name = name;
+        document.head.appendChild(tag);
+      }
+      tag.content = content;
+    };
+    setMeta("description", text(seo.meta_description));
+    setMeta("keywords", text(seo.meta_keywords));
+  }, [bundle]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -592,19 +595,39 @@ export default function LandingPage() {
                 const Icon =
                   iconMap[text(service.icon, "Info") as keyof typeof iconMap] ??
                   Info;
-                return (
-                  <a
-                    key={String(service.id ?? service.service_name)}
-                    href={linkTo(service.url)}
-                    className="flex h-[140px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-gradient-to-b from-white to-blue-50 p-4 text-center shadow-sm transition hover:border-[var(--portal-primary)] hover:shadow-md hover:bg-blue-100"
-                  >
-                    <Icon className="mb-3 h-[40px] w-[40px] text-[var(--portal-primary)]" />
-                    <span className="text-[14px] font-bold leading-tight text-[#061a38]">
-                      {text(service.service_name)}
-                    </span>
-                    <span className="text-[11px] text-slate-500 mt-2">→</span>
-                  </a>
-                );
+                return (() => {
+                  const url = linkTo(service.url);
+                  const isHash = url.startsWith("#");
+                  const content = (
+                    <>
+                      <Icon className="mb-3 h-[40px] w-[40px] text-[var(--portal-primary)]" />
+                      <span className="text-[14px] font-bold leading-tight text-[#061a38]">
+                        {text(service.service_name)}
+                      </span>
+                      <span className="text-[11px] text-slate-500 mt-2">→</span>
+                    </>
+                  );
+                  if (isHash) {
+                    return (
+                      <button
+                        key={String(service.id ?? service.service_name)}
+                        onClick={() => scrollTo(url.slice(1))}
+                        className="flex h-[140px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-gradient-to-b from-white to-blue-50 p-4 text-center shadow-sm transition hover:border-[var(--portal-primary)] hover:shadow-md hover:bg-blue-100 cursor-pointer"
+                      >
+                        {content}
+                      </button>
+                    );
+                  }
+                  return (
+                    <Link
+                      key={String(service.id ?? service.service_name)}
+                      to={url}
+                      className="flex h-[140px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-gradient-to-b from-white to-blue-50 p-4 text-center shadow-sm transition hover:border-[var(--portal-primary)] hover:shadow-md hover:bg-blue-100"
+                    >
+                      {content}
+                    </Link>
+                  );
+                })();
               })}
             </div>
           </div>
@@ -677,7 +700,7 @@ export default function LandingPage() {
               <SectionHeader
                 title="Water Supply Schedule"
                 action="View Full Schedule"
-                sectionId="schedule"
+                linkTo="/water-schedule"
               />
               {schedules.length === 0 ? (
                 <p className="py-8 text-center text-[13px] text-slate-500">

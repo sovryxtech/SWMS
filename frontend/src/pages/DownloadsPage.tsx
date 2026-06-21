@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft, Download, FileText, Loader2, Search,
@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import swmsLogoIcon from "@/assets/swms-logo-icon.png";
 import { getPublicPortalBundle, type PortalBundle } from "@/services/portalManagement";
+import { useQuery } from "@/hooks/useQuery";
 
 const shell = "w-full px-6 md:px-10";
 
@@ -44,14 +45,14 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 export default function DownloadsPage() {
-  const [bundle, setBundle] = useState<PortalBundle | null>(null);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
 
-  useEffect(() => {
-    getPublicPortalBundle().then(setBundle).finally(() => setLoading(false));
-  }, []);
+  const { data: bundle, loading } = useQuery<PortalBundle>({
+    key: "portal-bundle",
+    fetcher: getPublicPortalBundle,
+    ttl: 300_000,
+  });
 
   const allDownloads = useMemo(() => {
     if (!bundle) return [];

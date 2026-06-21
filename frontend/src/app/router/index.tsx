@@ -9,6 +9,7 @@ import { ADMIN_ROLES, METER_READER_ROLES, CONSUMER_ROLES } from "@/utils/roles";
 import LandingPage from "@/pages/LandingPage";
 import NoticesPage from "@/pages/NoticesPage";
 import DownloadsPage from "@/pages/DownloadsPage";
+import WaterSchedulePage from "@/pages/WaterSchedulePage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import AdminLoginPage from "@/portals/admin/pages/AdminLoginPage";
@@ -96,6 +97,7 @@ export function AppRouter() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/notices" element={<NoticesPage />} />
         <Route path="/downloads" element={<DownloadsPage />} />
+        <Route path="/water-schedule" element={<WaterSchedulePage />} />
 
         {/* Admin auth */}
         <Route element={<AuthLayout />}>
