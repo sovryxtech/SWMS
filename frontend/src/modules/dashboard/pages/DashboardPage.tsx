@@ -159,7 +159,7 @@ export default function DashboardPage() {
           {Array.from({ length: 6 }).map((_, i) => <SkeletonStatCard key={i} />)}
         </div>
         {/* Middle row */}
-        <div className="grid gap-4 xl:grid-cols-[2fr_1.5fr_1.3fr]">
+        <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr] xl:grid-cols-[2fr_1.5fr_1.3fr]">
           <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
             <Skeleton className="mb-4 h-4 w-36" />
             <SkeletonChart height={260} />
@@ -186,7 +186,7 @@ export default function DashboardPage() {
           </div>
         </div>
         {/* Bottom row */}
-        <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
+        <div className="grid gap-4 lg:grid-cols-[1.7fr_1fr]">
           <div className="rounded-2xl border border-slate-100 bg-white shadow-sm overflow-hidden">
             <div className="px-5 py-4"><Skeleton className="h-4 w-28" /></div>
             <table className="data-table">
@@ -264,7 +264,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Middle row */}
-      <div className="grid gap-4 xl:grid-cols-[2fr_1.5fr_1.3fr]">
+      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr] xl:grid-cols-[2fr_1.5fr_1.3fr]">
         {/* Revenue chart */}
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between px-5 pt-4 pb-2">
@@ -365,7 +365,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Bottom row */}
-      <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
+      <div className="grid gap-4 lg:grid-cols-[1.7fr_1fr]">
         {/* Recent bills */}
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between px-5 py-4">
@@ -431,9 +431,9 @@ export default function DashboardPage() {
           {/* Quick actions — static, never loading */}
           <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
             <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-sm font-semibold text-slate-900">Quick Actions</h2></div>
-            <div className="grid grid-cols-4 p-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 p-2">
               {actions.map((action) => (
-                <Link key={action.label} to={action.to} className="flex flex-col items-center gap-2 rounded-xl p-3 text-center transition hover:bg-slate-50">
+                <Link key={action.label} to={action.to} className="flex flex-col items-center gap-2 rounded-xl p-2 sm:p-3 text-center transition hover:bg-slate-50">
                   <div className={`flex h-11 w-11 items-center justify-center rounded-full ${action.iconBg} shadow-sm`}>
                     <action.icon className="h-5 w-5 text-white" />
                   </div>

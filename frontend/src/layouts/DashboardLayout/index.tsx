@@ -2,12 +2,14 @@ import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 export function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const isMobile = useMediaQuery("(max-width: 639px)");
 
-  const contentMargin = mobileOpen ? 0 : sidebarOpen ? 220 : 72;
+  const contentMargin = isMobile ? 0 : sidebarOpen ? 220 : 72;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-sky-50/40">

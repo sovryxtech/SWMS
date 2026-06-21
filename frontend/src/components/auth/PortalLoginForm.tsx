@@ -88,7 +88,7 @@ export function PortalLoginForm({
   };
 
   return (
-    <div style={{ width: "100%", maxWidth: 374 }}>
+    <div className="w-full">
       <div
         style={{
           background: "rgba(255,255,255,0.85)",
@@ -96,8 +96,8 @@ export function PortalLoginForm({
           borderRadius: 20,
           border: "1px solid rgba(255,255,255,0.6)",
           boxShadow: "0 8px 40px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04)",
-          padding: "26px 26px 20px",
         }}
+        className="px-5 sm:px-[26px] pt-6 sm:pt-[26px] pb-5 sm:pb-5"
       >
         {/* ── Header ── */}
         <div
@@ -108,7 +108,7 @@ export function PortalLoginForm({
             marginBottom: 19,
           }}
         >
-          <img src={swmsLogoIcon} alt="SWMS Logo" className="h-[64px] w-[54px] object-contain" />
+          <img src={swmsLogoIcon} alt="SWMS Logo" className="h-14 sm:h-[64px] w-auto sm:w-[54px] object-contain" />
           <p style={{ fontSize: 12.5, fontWeight: 700, color: "#2563EB", margin: "5px 0 0", lineHeight: 1 }}>
             Municipality
           </p>
@@ -345,7 +345,8 @@ export function PortalLoginForm({
       <div style={{
         display: "flex",
         justifyContent: "center",
-        gap: 16,
+        flexWrap: "wrap",
+        gap: 12,
         marginTop: 14,
       }}>
         {trustItems.map((item) => (

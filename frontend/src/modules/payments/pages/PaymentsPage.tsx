@@ -226,9 +226,9 @@ export default function PaymentsPage() {
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Date Range</span>
               <div className="flex items-center gap-1">
-                <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="h-9 w-[130px] rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
-                <span className="text-xs text-slate-400">to</span>
-                <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="h-9 w-[130px] rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+                <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="h-9 w-[110px] sm:w-[130px] rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+                <span className="text-xs text-slate-400 shrink-0">to</span>
+                <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="h-9 w-[110px] sm:w-[130px] rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
               </div>
             </div>
           </>

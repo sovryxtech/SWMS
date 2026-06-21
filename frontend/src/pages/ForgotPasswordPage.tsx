@@ -63,15 +63,14 @@ export default function ForgotPasswordPage() {
 
   if (sent) {
     return (
-      <div style={{ width: "100%", maxWidth: 500, textAlign: "center" }}>
-        <div style={{
+      <div className="w-full max-w-[500px]" style={{ textAlign: "center" }}>
+        <div className="px-6 sm:px-10 py-10 sm:py-12" style={{
           background: "#FFFFFF",
           borderRadius: 16,
           border: "1px solid #E5E7EB",
           boxShadow: "0 4px 24px rgba(0,0,0,0.07)",
-          padding: "48px 40px",
         }}>
-          <CheckCircle2 size={56} color="#059669" style={{ marginBottom: 16 }} />
+          <CheckCircle2 className="w-12 h-12 sm:w-14 sm:h-14" color="#059669" style={{ marginBottom: 16 }} />
           <h1 style={{ fontSize: 24, fontWeight: 800, color: "#111827", margin: "0 0 8px" }}>
             Check Your Email
           </h1>
@@ -98,13 +97,12 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div style={{ width: "100%", maxWidth: 500 }}>
-      <div style={{
+    <div className="w-full max-w-[500px]">
+      <div className="px-5 sm:px-10 pt-6 sm:pt-7 pb-5 sm:pb-6" style={{
         background: "#FFFFFF",
         borderRadius: 16,
         border: "1px solid #E5E7EB",
         boxShadow: "0 4px 24px rgba(0,0,0,0.07)",
-        padding: "28px 40px 24px",
       }}>
         <div style={{ textAlign: "center", marginBottom: 20 }}>
           <h1 style={{ fontSize: 24, fontWeight: 800, color: "#111827", margin: "0 0 4px" }}>

@@ -174,7 +174,7 @@ export default function ComplaintsPage() {
               key: 'subject', header: 'Subject',
               render: (row) => (
                 <div>
-                  <p className="font-medium text-slate-900 max-w-[220px] truncate">{row.subject}</p>
+                  <p className="font-medium text-slate-900">{row.subject}</p>
                   <p className="text-xs text-slate-500 capitalize">{row.category ?? '-'}</p>
                 </div>
               ),

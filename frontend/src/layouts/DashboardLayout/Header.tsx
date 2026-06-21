@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Bell, ChevronDown, Menu, Search, Receipt, AlertTriangle, CheckCircle2, Package } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { logout } from "@/store/authSlice";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import api from "@/api/client";
 import { endpoints } from "@/services/endpoints";
 
@@ -61,6 +62,7 @@ export function Header({
   onToggleSidebar,
   onOpenMobile,
 }: HeaderProps) {
+  const isMobile = useMediaQuery("(max-width: 639px)");
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifs, setNotifs] = useState<NotificationItem[]>([]);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -115,7 +117,7 @@ export function Header({
   return (
     <header
       className="fixed top-0 z-30 flex h-[64px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 shadow-sm backdrop-blur-md transition-all duration-300"
-      style={{ left: sidebarOpen ? 220 : 72, right: 0 }}
+      style={{ left: isMobile ? 0 : sidebarOpen ? 220 : 72, right: 0 }}
     >
       {/* Left: hamburger + page title */}
       <div className="flex items-center gap-3">

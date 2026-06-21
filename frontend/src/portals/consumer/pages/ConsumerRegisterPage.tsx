@@ -32,17 +32,13 @@ export default function ConsumerRegisterPage() {
   const navigate = useNavigate()
 
   return (
-    <div style={{ width: '100%', maxWidth: 520 }}>
+    <div className="w-full max-w-[520px]">
 
-      {/* ══════════════════════════════
-          CARD
-      ══════════════════════════════ */}
-      <div style={{
+      <div className="px-5 sm:px-10 pt-8 sm:pt-10 pb-7 sm:pb-9" style={{
         background: '#FFFFFF',
         borderRadius: 16,
         border: '1px solid #E5E7EB',
         boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
-        padding: '40px 40px 36px',
       }}>
 
         {/* ── Header ── */}
@@ -77,7 +73,7 @@ export default function ConsumerRegisterPage() {
         </div>
 
         {/* ── Two option cards ── */}
-        <div style={{ display: 'flex', gap: 16 }}>
+        <div className="flex flex-col sm:flex-row gap-4 sm:gap-4">
 
           {/* Already Registered */}
           <div style={{

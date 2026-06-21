@@ -391,7 +391,7 @@ export default function LandingPage() {
               className="h-[64px] w-[64px] object-contain"
             />
             <div>
-              <h1 className="max-w-[520px] text-[28px] font-extrabold leading-[1.1] text-[var(--portal-primary)]">
+              <h1 className="max-w-[520px] text-[20px] sm:text-[28px] font-extrabold leading-[1.1] text-[var(--portal-primary)]">
                 {text(org.name, "Soveryx Tech Pvt. Ltd.")}
               </h1>
               <div className="mt-1 flex items-center gap-3">
@@ -482,7 +482,7 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section id="home" className="scroll-mt-[100px]">
         {bool(home.enable_hero_section) ? (
-          <section className="relative min-h-[520px] overflow-hidden">
+          <section className="relative min-h-[300px] sm:min-h-[420px] lg:min-h-[520px] overflow-hidden">
             {/* Background Image */}
             <img
               src={text(home.hero_banner_image) || heroImage}
@@ -492,14 +492,14 @@ export default function LandingPage() {
 
 
             <div
-              className={`${shell} relative flex min-h-[520px] flex-col lg:flex-row items-center justify-between gap-8 py-12`}
+              className={`${shell} relative flex min-h-[300px] sm:min-h-[420px] lg:min-h-[520px] flex-col lg:flex-row items-center justify-between gap-8 py-8 sm:py-12`}
             >
               {/* Left Content */}
               <div className="max-w-[550px] z-10">
-                <p className="text-[16px] font-bold text-[var(--portal-primary)] uppercase tracking-wide">
+                <p className="text-[13px] sm:text-[16px] font-bold text-[var(--portal-primary)] uppercase tracking-wide">
                   {text(home.hero_subtitle, "Welcome to SWMS")}
                 </p>
-                <h2 className="mt-3 text-[48px] font-black leading-[1.1] text-[var(--portal-primary)]">
+                <h2 className="mt-3 text-[28px] sm:text-[36px] lg:text-[48px] font-black leading-[1.1] text-[var(--portal-primary)]">
                   {text(
                     home.hero_title,
                     "Smart Water Management for Modern Communities",
@@ -843,7 +843,7 @@ export default function LandingPage() {
         {/* Contact Info */}
         <section id="contact" className="scroll-mt-[100px]">
           <div className="rounded-xl border border-slate-300 bg-gradient-to-r from-[var(--portal-primary)] to-blue-700 p-8 shadow-md text-white">
-            <div className="flex items-center justify-center gap-3 text-center text-[15px] font-semibold">
+            <div className="flex flex-wrap items-center justify-center gap-3 text-center text-[13px] sm:text-[15px] font-semibold">
               <Info className="h-6 w-6 shrink-0" /> For any queries, contact us
               at{" "}
               <span className="font-bold">
