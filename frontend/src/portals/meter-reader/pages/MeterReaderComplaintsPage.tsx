@@ -1,11 +1,11 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   AlertTriangle, CheckCircle2, Clock, MessageSquare,
   ChevronRight, ChevronLeft, Search, RefreshCw, Download,
   SlidersHorizontal, FileText, X, Plus, Filter, ClipboardList, FolderOpen, Loader2, Ban,
 } from 'lucide-react'
-import { getMockComplaints } from '@/mocks/mockData'
+import { fetchComplaints } from '@/modules/complaints/services/complaintService'
 import { StatusBadge, StatCard } from '@/components/shared'
 import type { Complaint } from '@/types'
 
@@ -88,7 +88,14 @@ function ComplaintRow({ complaint, idx, onView }: {
 
 export default function MeterReaderComplaintsPage() {
   const navigate = useNavigate()
-  const allComplaints = getMockComplaints()
+  const [allComplaints, setAllComplaints] = useState<Complaint[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetchComplaints({ per_page: 50 })
+      .then((res) => setAllComplaints(res.data ?? []))
+      .finally(() => setLoading(false))
+  }, [])
 
   /* ─── filters ─── */
   const [query,    setQuery]    = useState('')
@@ -127,6 +134,10 @@ export default function MeterReaderComplaintsPage() {
     open:       allComplaints.filter((c) => c.status === 'pending').length,
     inProgress: allComplaints.filter((c) => c.status === 'in_progress').length,
     resolved:   allComplaints.filter((c) => c.status === 'resolved').length,
+  }
+
+  if (loading) {
+    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-blue-600" /></div>
   }
 
   return (

@@ -13,6 +13,7 @@ use App\Modules\Inventory\Controllers\InventoryController;
 use App\Modules\Inventory\Controllers\AssetController;
 use App\Modules\GIS\Controllers\GISController;
 use App\Modules\Dashboard\Controllers\DashboardController;
+use App\Modules\MeterReader\Controllers\MeterReaderController;
 use App\Modules\CitizenPortal\Controllers\CitizenPortalController;
 use App\Modules\Report\Controllers\ReportController;
 use App\Modules\Report\Controllers\ReportManageController;
@@ -92,6 +93,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('meter-readings', [MeterReadingController::class, 'index']);
     Route::post('meter-readings', [MeterReadingController::class, 'store']);
     Route::post('meter-readings/sync', [MeterReadingController::class, 'sync']);
+
+    // Meter Reader
+    Route::prefix('meter-reader')->group(function () {
+        Route::get('dashboard', [MeterReaderController::class, 'dashboard']);
+        Route::get('consumers', [MeterReaderController::class, 'consumers']);
+        Route::get('pending-count', [MeterReaderController::class, 'pendingCount']);
+    });
 
     // Complaints
     Route::get('complaints/stats', [ComplaintController::class, 'stats']);

@@ -1,20 +1,36 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
-  User, MapPin, Phone, Droplets, Gauge, History, ArrowRight, CreditCard,
+  User, MapPin, Phone, Droplets, Gauge, History, ArrowRight, CreditCard, Loader2,
 } from 'lucide-react'
-import {
-  getConsumerByCode,
-  getMeterByConsumerId,
-  getBillingInfo,
-} from '@/mocks/meterReaderStore'
+import { fetchConsumer } from '@/modules/consumers/services/consumerService'
+import type { ConsumerDetail } from '@/types'
 import { StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui'
 
 export default function MeterReaderConsumerPage() {
   const { code } = useParams()
-  const consumer = code ? getConsumerByCode(decodeURIComponent(code)) : undefined
-  const meter = consumer ? getMeterByConsumerId(consumer.id) : undefined
-  const billing = consumer ? getBillingInfo(consumer.id) : null
+  const [consumer, setConsumer] = useState<ConsumerDetail | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    if (!code) return
+    // Fetch consumer by searching via code
+    import('@/modules/consumers/services/consumerService').then(({ searchConsumers }) => {
+      searchConsumers(decodeURIComponent(code)).then((results) => {
+        const found = results.find((c: any) => c.consumer_code === decodeURIComponent(code))
+        if (found) {
+          return import('@/modules/consumers/services/consumerService').then(({ fetchConsumer }) =>
+            fetchConsumer(found.id).then(setConsumer)
+          )
+        }
+      }).finally(() => setLoading(false))
+    })
+  }, [code])
+
+  if (loading) {
+    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-blue-600" /></div>
+  }
 
   if (!consumer) {
     return (
@@ -25,6 +41,15 @@ export default function MeterReaderConsumerPage() {
         </Link>
       </div>
     )
+  }
+
+  const meter = (consumer as any).meters?.[0] ?? null
+  const lastBill = (consumer as any).bills?.[0] ?? null
+  const billing = {
+    previousReading: (consumer as any).meter_readings?.[0]?.current_reading ?? 0,
+    lastReadingDate: (consumer as any).meter_readings?.[0]?.reading_date ?? null,
+    outstandingDue: (consumer as any).bills?.reduce?.((s: number, b: any) => s + (b.due_amount ?? 0), 0) ?? 0,
+    lastBill,
   }
 
   return (

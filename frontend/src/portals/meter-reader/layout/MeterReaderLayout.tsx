@@ -28,7 +28,7 @@ import {
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { logout } from "@/store/authSlice";
 import { cn } from "@/lib/utils";
-import { getUnsyncedCount } from "@/mocks/meterReaderStore";
+import { fetchPendingCount } from "../services/meterReaderService";
 import { BottomNav } from "../components/BottomNav";
 import { MobileHeader } from "../components/MobileHeader";
 
@@ -68,15 +68,16 @@ const pageTitles: Record<string, string> = {
 function Sidebar({
   collapsed,
   mobileOpen,
+  pending,
   onClose,
 }: {
   collapsed: boolean;
   mobileOpen: boolean;
+  pending: number;
   onClose: () => void;
 }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const pending = getUnsyncedCount();
 
   const handleLogout = async () => {
     await dispatch(logout());
@@ -195,10 +196,12 @@ function Sidebar({
 // ─── Header ──────────────────────────────────────────────────
 function Header({
   sidebarOpen,
+  pending,
   onToggleSidebar,
   onOpenMobile,
 }: {
   sidebarOpen: boolean;
+  pending: number;
   onToggleSidebar: () => void;
   onOpenMobile: () => void;
 }) {
@@ -209,7 +212,6 @@ function Header({
   const navigate = useNavigate();
   const user = useAppSelector((s) => s.auth.user);
   const { pathname } = useLocation();
-  const pending = getUnsyncedCount();
 
   const pageTitle = pageTitles[pathname] ?? "Meter Reader";
 
@@ -377,9 +379,18 @@ function Header({
 export function MeterReaderLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [pending, setPending] = useState(0);
 
   const { pathname } = useLocation();
   const pageTitle = pageTitles[pathname] ?? "SWMS";
+
+  useEffect(() => {
+    fetchPendingCount().then(setPending).catch(() => setPending(0));
+    const interval = setInterval(() => {
+      fetchPendingCount().then(setPending).catch(() => {});
+    }, 30_000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -396,6 +407,7 @@ export function MeterReaderLayout() {
         <Sidebar
           collapsed={!sidebarOpen}
           mobileOpen={mobileOpen}
+          pending={pending}
           onClose={() => setMobileOpen(false)}
         />
       </div>
@@ -404,6 +416,7 @@ export function MeterReaderLayout() {
       <div className="hidden md:block print:hidden">
         <Header
           sidebarOpen={sidebarOpen}
+          pending={pending}
           onToggleSidebar={() => setSidebarOpen((o) => !o)}
           onOpenMobile={() => setMobileOpen(true)}
         />
@@ -419,6 +432,7 @@ export function MeterReaderLayout() {
           <Sidebar
             collapsed={false}
             mobileOpen={mobileOpen}
+            pending={pending}
             onClose={() => setMobileOpen(false)}
           />
         </>

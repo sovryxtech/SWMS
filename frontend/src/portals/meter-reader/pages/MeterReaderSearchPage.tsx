@@ -1,25 +1,21 @@
-import { useState, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Search, ChevronDown, Trash2, ChevronLeft, ChevronRight,
-  ClipboardList, Circle, CheckCircle2, RefreshCw,
+  ClipboardList, Circle, CheckCircle2, RefreshCw, Loader2,
 } from 'lucide-react'
-import {
-  getMeterReaderConsumers, getMeterByConsumerId, getBillingInfo,
-  getLastReadingForConsumer, getUnsyncedCount, getTodayStats,
-} from '@/mocks/meterReaderStore'
+import { fetchConsumers as fetchReaderConsumers } from '../services/meterReaderService'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { StatCard } from '@/components/shared'
-import type { Consumer } from '@/types'
+import type { DashboardConsumer } from '../services/meterReaderService'
 
 const WARDS = ['Ward 1', 'Ward 2', 'Ward 3', 'Ward 4', 'Ward 5', 'Ward 6']
 const STATUSES = ['Pending', 'Completed', 'Skipped']
 const PAGE_SIZE = 5
 
 /* ─── Consumer Row ─── */
-function ConsumerRow({ consumer, onTakeReading }: { consumer: Consumer; onTakeReading: (c: Consumer) => void }) {
-  const meter = getMeterByConsumerId(consumer.id)
-  const lastReading = getLastReadingForConsumer(consumer.id)
+function ConsumerRow({ consumer, onTakeReading }: { consumer: DashboardConsumer; onTakeReading: (c: DashboardConsumer) => void }) {
+  const lastReading = consumer.current_reading
 
   const initials = consumer.name
     .split(' ')
@@ -48,18 +44,23 @@ function ConsumerRow({ consumer, onTakeReading }: { consumer: Consumer; onTakeRe
       </td>
       {/* Meter No */}
       <td className="py-4 px-4 font-mono text-sm text-slate-700">
-        {meter?.meter_number ?? '—'}
+        {consumer.meter_number ?? '—'}
       </td>
       {/* Last Reading */}
       <td className="py-4 px-4">
-        <p className="text-sm font-extrabold text-slate-900">{lastReading?.current_reading ?? '—'}</p>
-        <p className="text-xs text-slate-400">{lastReading?.reading_date ?? '—'}</p>
+        <p className="text-sm font-extrabold text-slate-900">{lastReading ?? '—'}</p>
       </td>
       {/* Status */}
       <td className="py-4 px-4">
-        <span className="inline-flex items-center rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
-          Pending
-        </span>
+        {consumer.reading_taken ? (
+          <span className="inline-flex items-center rounded-md border border-green-300 bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">
+            <CheckCircle2 className="mr-1 h-3 w-3" /> Completed
+          </span>
+        ) : (
+          <span className="inline-flex items-center rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
+            Pending
+          </span>
+        )}
       </td>
       {/* Action */}
       <td className="py-4 px-4">
@@ -145,9 +146,6 @@ function Pagination({
 /* ─── Main Page ─── */
 export default function MeterReaderSearchPage() {
   const navigate = useNavigate()
-  const allConsumers = getMeterReaderConsumers()
-  const stats = getTodayStats()
-  const unsynced = getUnsyncedCount()
   const online = useOnlineStatus()
 
   const [activeTab, setActiveTab] = useState<'assigned' | 'search'>('assigned')
@@ -156,15 +154,30 @@ export default function MeterReaderSearchPage() {
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
 
+  const [consumers, setConsumers] = useState<DashboardConsumer[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetchReaderConsumers()
+      .then((res) => setConsumers(res.consumers ?? []))
+      .finally(() => setLoading(false))
+  }, [])
+
+  const stats = {
+    total_assigned: consumers.length,
+    pending: consumers.filter((c) => !c.reading_taken).length,
+    completed: consumers.filter((c) => c.reading_taken).length,
+  }
+
   const filtered = useMemo(() => {
-    let list = allConsumers
+    let list = consumers
     const q = query.trim().toLowerCase()
     if (q) {
       list = list.filter(
         (c) =>
           c.name.toLowerCase().includes(q) ||
           c.consumer_code.toLowerCase().includes(q) ||
-          getMeterByConsumerId(c.id)?.meter_number.toLowerCase().includes(q)
+          (c.meter_number ?? '').toLowerCase().includes(q),
       )
     }
     if (ward) {
@@ -172,17 +185,25 @@ export default function MeterReaderSearchPage() {
       list = list.filter((c) => c.ward_number === wardNum)
     }
     return list
-  }, [allConsumers, query, ward])
+  }, [consumers, query, ward])
 
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
-  const handleTakeReading = (consumer: Consumer) => {
+  const handleTakeReading = (consumer: DashboardConsumer) => {
     navigate(`/meter-reader/reading/${encodeURIComponent(consumer.consumer_code)}`)
   }
 
   const handleQueryChange = (v: string) => {
     setQuery(v)
     setPage(1)
+  }
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
+      </div>
+    )
   }
 
   return (
@@ -195,10 +216,10 @@ export default function MeterReaderSearchPage() {
 
       {/* ── Stat Cards ── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Today's Assigned" value={stats.totalAssigned} icon={ClipboardList} variant="blue" status="Total consumers" />
+        <StatCard label="Today's Assigned" value={stats.total_assigned} icon={ClipboardList} variant="blue" status="Total consumers" />
         <StatCard label="Pending Readings" value={stats.pending} icon={Circle} variant="blue" status="Remaining" />
         <StatCard label="Completed" value={stats.completed} icon={CheckCircle2} variant="blue" status="Today" />
-        <StatCard label="Not Synced" value={unsynced} icon={RefreshCw} variant="amber" status="Offline records" />
+        <StatCard label="Online Status" value={online ? 'Online' : 'Offline'} icon={RefreshCw} variant={online ? 'blue' : 'amber'} status={online ? 'Connected' : 'Offline'} />
       </div>
 
       {/* ── Tabs + Table ── */}

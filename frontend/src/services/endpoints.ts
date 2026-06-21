@@ -125,6 +125,11 @@ export const endpoints = {
     section: (section: string) => `/portal-management/${section}`,
     record: (section: string, id: number) => `/portal-management/${section}/${id}`,
   },
+  meterReader: {
+    dashboard: "/meter-reader/dashboard",
+    consumers: "/meter-reader/consumers",
+    pendingCount: "/meter-reader/pending-count",
+  },
   reports: {
     dailyCollection: "/reports/daily-collection",
     monthlyRevenue: "/reports/monthly-revenue",

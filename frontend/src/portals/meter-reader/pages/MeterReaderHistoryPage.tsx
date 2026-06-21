@@ -1,8 +1,7 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CheckCircle2, Clock, Search, Eye, Download } from 'lucide-react'
-import { getMockReadings } from '@/mocks/mockData'
-import { getPendingReadings, getMeterReaderConsumers, getMeterByConsumerId, getBillingInfo } from '@/mocks/meterReaderStore'
+import { CheckCircle2, Clock, Search, Eye, Download, Loader2 } from 'lucide-react'
+import { fetchMeterReadings } from '@/modules/meter-reading/services/meterReadingService'
 import { StatusBadge } from '@/components/shared'
 import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared'
 
@@ -48,17 +47,28 @@ export default function MeterReaderHistoryPage() {
   const [dateTo, setDateTo] = useState(new Date().toISOString().slice(0, 10))
   const [searchQuery, setSearchQuery] = useState(consumerFilter)
   const [billPreviewData, setBillPreviewData] = useState<BillDocumentData | null>(null)
+  const [readings, setReadings] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
 
-  const readings = getMockReadings()
-  const pending = getPendingReadings()
-  const consumers = getMeterReaderConsumers()
+  useEffect(() => {
+    fetchMeterReadings({ per_page: 50 })
+      .then((res) => setReadings(res.data ?? []))
+      .finally(() => setLoading(false))
+  }, [])
+
+  const consumers = readings
+    .filter((r, i, a) => a.findIndex((x) => x.consumer_id === r.consumer_id) === i)
+    .map((r) => ({
+      id: r.consumer_id,
+      name: r.consumer?.name ?? `ID ${r.consumer_id}`,
+      consumer_code: r.consumer?.consumer_code ?? '',
+    }))
 
   const nameFor = (id: number) => consumers.find((c) => c.id === id)?.name ?? `ID ${id}`
   const codeFor = (id: number) => consumers.find((c) => c.id === id)?.consumer_code ?? ''
-  const meterFor = (id: number) => {
-    const meter = getMeterByConsumerId(id)
-    return meter?.meter_number ?? ''
-  }
+  const meterFor = (id: number) => readings.find((r) => r.consumer_id === id)?.meter?.meter_number ?? ''
+  const getBillingInfo = (consumerId: number) => ({ outstandingDue: 0, lastReadingDate: null, previousReading: 0 })
+  const pending = []
 
   const filteredSynced = useMemo(() => {
     let items = [...readings]

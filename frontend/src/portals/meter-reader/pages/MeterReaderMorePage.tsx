@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   History, CloudUpload, CheckSquare, Settings, HelpCircle,
@@ -5,7 +6,7 @@ import {
 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '@/hooks'
 import { logout } from '@/store/authSlice'
-import { getUnsyncedCount } from '@/mocks/meterReaderStore'
+import { fetchPendingCount } from '../services/meterReaderService'
 
 const menuSections = [
   {
@@ -39,7 +40,11 @@ export default function MeterReaderMorePage() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const user = useAppSelector((s) => s.auth.user)
-  const pending = getUnsyncedCount()
+  const [pending, setPending] = useState(0)
+
+  useEffect(() => {
+    fetchPendingCount().then(setPending).catch(() => setPending(0))
+  }, [])
 
   const handleLogout = async () => {
     await dispatch(logout())

@@ -1,16 +1,12 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import {
   Search, RefreshCw, Download, X, CheckCircle2,
   Printer, ChevronLeft, ChevronRight,
-  SlidersHorizontal, History, AlertCircle, Calendar, DollarSign, Gem,
+  SlidersHorizontal, History, AlertCircle, Calendar, DollarSign, Gem, Loader2,
 } from 'lucide-react'
-import {
-  getMeterReaderConsumers,
-  getMeterByConsumerId,
-  getOutstandingDue,
-} from '@/mocks/meterReaderStore'
-import { getMockBills, getMockPayments } from '@/mocks/mockData'
+import { fetchPayments } from '@/modules/payments/services/paymentService'
+import { searchConsumers } from '@/modules/consumers/services/consumerService'
 import { formatDisplayDate } from '../utils/thermalPrint'
 import { printReceipt, formatReceiptDate, formatReceiptTime, type ReceiptData } from '@/components/shared/ReceiptPrinter'
 import { StatCard } from '@/components/shared'
