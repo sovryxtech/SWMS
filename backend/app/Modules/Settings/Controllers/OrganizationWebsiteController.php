@@ -95,6 +95,20 @@ class OrganizationWebsiteController extends Controller
         return $this->success($query->orderByDesc('id')->get());
     }
 
+    public function uploadFile(Request $request)
+    {
+        $validated = $request->validate([
+            'file' => 'required|file|max:10240',
+        ]);
+
+        $path = $request->file('file')->store('portal', 'public');
+
+        return $this->success([
+            'url' => '/storage/' . $path,
+            'path' => $path,
+        ], 'File uploaded', 201);
+    }
+
     public function storeCollection(Request $request, string $section)
     {
         abort_unless(isset($this->collectionTables[$section]), 404);

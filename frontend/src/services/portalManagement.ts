@@ -68,8 +68,9 @@ export const defaultPortalBundle: PortalBundle = {
     { id: 4, service_name: "Downloads", icon: "Download", description: "Download forms", url: "#downloads", display_order: 4, active: true },
   ],
   downloads: [
-    { id: 1, title: "New Connection Application Form", category: "Form", file_path: "#", description: "Application form for new water connection.", published: true },
-    { id: 2, title: "Consumer Service Charter", category: "Document", file_path: "#", description: "Service standards and responsibilities.", published: true },
+    { id: 1, title: "New Connection Application Form", category: "Form", file_path: "", description: "Application form for new water connection.", published: true },
+    { id: 2, title: "Consumer Service Charter", category: "Document", file_path: "", description: "Service standards and responsibilities.", published: true },
+    { id: 3, title: "Annual Water Quality Report 2025", category: "Report", file_path: "", description: "Water quality analysis and compliance report.", published: true },
   ],
   payment_providers: [
     { id: 1, provider: "eSewa", enabled: true, merchant_code: "", public_key: "", logo_path: "", display_order: 1 },
@@ -107,19 +108,20 @@ export const defaultPortalBundle: PortalBundle = {
 };
 
 function normalizeBundle(input?: Partial<PortalBundle>): PortalBundle {
+  const obj = input ?? {};
   return {
     ...defaultPortalBundle,
-    ...(input ?? {}),
-    organization: { ...defaultPortalBundle.organization, ...(input?.organization ?? {}) },
-    homepage: { ...defaultPortalBundle.homepage, ...(input?.homepage ?? {}) },
-    contact: { ...defaultPortalBundle.contact, ...(input?.contact ?? {}) },
-    footer: { ...defaultPortalBundle.footer, ...(input?.footer ?? {}) },
-    seo: { ...defaultPortalBundle.seo, ...(input?.seo ?? {}) },
-    notices: input?.notices ?? defaultPortalBundle.notices,
-    water_schedules: input?.water_schedules ?? defaultPortalBundle.water_schedules,
-    quick_services: input?.quick_services ?? defaultPortalBundle.quick_services,
-    downloads: input?.downloads ?? defaultPortalBundle.downloads,
-    payment_providers: input?.payment_providers ?? defaultPortalBundle.payment_providers,
+    ...obj,
+    organization: { ...defaultPortalBundle.organization, ...(obj.organization ?? {}) },
+    homepage: { ...defaultPortalBundle.homepage, ...(obj.homepage ?? {}) },
+    contact: { ...defaultPortalBundle.contact, ...(obj.contact ?? {}) },
+    footer: { ...defaultPortalBundle.footer, ...(obj.footer ?? {}) },
+    seo: { ...defaultPortalBundle.seo, ...(obj.seo ?? {}) },
+    notices: Array.isArray(obj.notices) ? obj.notices : defaultPortalBundle.notices,
+    water_schedules: Array.isArray(obj.water_schedules) ? obj.water_schedules : defaultPortalBundle.water_schedules,
+    quick_services: Array.isArray(obj.quick_services) ? obj.quick_services : defaultPortalBundle.quick_services,
+    downloads: Array.isArray(obj.downloads) ? obj.downloads : defaultPortalBundle.downloads,
+    payment_providers: Array.isArray(obj.payment_providers) ? obj.payment_providers : defaultPortalBundle.payment_providers,
   };
 }
 
@@ -140,7 +142,7 @@ export async function getPublicPortalBundle() {
     const { data: res } = await api.get(endpoints.portal.public);
     return normalizeBundle(res.data);
   } catch {
-    return readLocal();
+    return defaultPortalBundle;
   }
 }
 

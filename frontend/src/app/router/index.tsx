@@ -7,6 +7,8 @@ import { MeterReaderLayout } from "@/portals/meter-reader/layout/MeterReaderLayo
 import { ADMIN_ROLES, METER_READER_ROLES, CONSUMER_ROLES } from "@/utils/roles";
 
 import LandingPage from "@/pages/LandingPage";
+import NoticesPage from "@/pages/NoticesPage";
+import DownloadsPage from "@/pages/DownloadsPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import AdminLoginPage from "@/portals/admin/pages/AdminLoginPage";
@@ -92,6 +94,8 @@ export function AppRouter() {
       <AgentationLoader />
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/notices" element={<NoticesPage />} />
+        <Route path="/downloads" element={<DownloadsPage />} />
 
         {/* Admin auth */}
         <Route element={<AuthLayout />}>

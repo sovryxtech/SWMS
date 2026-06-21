@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   AlertTriangle,
   Building2,
@@ -10,22 +11,22 @@ import {
   FileText,
   Globe2,
   Home,
-  Image,
   Info,
   Link as LinkIcon,
+  Loader2,
   Mail,
   MapPin,
   MessageCircle,
-  Monitor,
   Phone,
   Plus,
   Save,
-  Smartphone,
-  Tablet,
   Trash2,
+  Upload,
+  X,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 
+import api from "@/api/client";
+import { endpoints } from "@/services/endpoints";
 import { Panel, SectionHeader } from "@/components/admin";
 import { Button } from "@/components/ui";
 import LocationPicker from "@/components/map/LocationPicker";
@@ -38,7 +39,6 @@ import {
 } from "@/services/portalManagement";
 
 type BundleListKey = "notices" | "water_schedules" | "quick_services" | "downloads";
-type PreviewMode = "desktop" | "tablet" | "mobile";
 
 const draftKey = "swms:portal_management:draft";
 const input = "h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100";
@@ -94,6 +94,69 @@ function updateRecord<T extends PortalRecord>(record: T, key: string, value: unk
   return { ...record, [key]: value };
 }
 
+function UploadField({ value, onUpload, onRemove, accept, preview }: {
+  value: unknown;
+  onUpload: (url: string) => void;
+  onRemove: () => void;
+  accept: string;
+  preview?: boolean;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setError("");
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await api.post("/portal-management/upload", formData);
+      if (res.data?.success) {
+        onUpload(res.data.data.url);
+      } else {
+        setError("Upload failed");
+      }
+    } catch {
+      setError("Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="flex items-start gap-3">
+      {preview && value ? (
+        typeof value === "string" && (String(value).startsWith("data:") || String(value).startsWith("blob:")) ? null : (
+          <img src={String(value)} alt="preview" className="h-20 w-20 rounded-lg border object-contain" />
+        )
+      ) : null}
+      <div className="flex flex-col gap-2">
+        {uploading ? (
+          <div className="flex items-center gap-2 text-xs text-slate-500">
+            <Loader2 className="h-4 w-4 animate-spin" /> Uploading...
+          </div>
+        ) : (
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+            <Upload className="h-4 w-4" /> Choose File
+            <input type="file" accept={accept} className="hidden" onChange={handleFile} />
+          </label>
+        )}
+        {value && (
+          <button type="button" onClick={onRemove} className="flex items-center gap-1 text-xs font-semibold text-rose-500 hover:underline">
+            <X className="h-3 w-3" /> Remove
+          </button>
+        )}
+        {error && <p className="text-xs text-rose-500">{error}</p>}
+        {value && !uploading && (
+          <p className="text-[10px] text-slate-400 break-all max-w-[200px]">{String(value).split("/").pop()}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Field({ name, labelText, value, onChange, type = "text", placeholder }: {
   name: string;
   labelText: string;
@@ -106,16 +169,7 @@ function Field({ name, labelText, value, onChange, type = "text", placeholder }:
     return (
       <label>
         <span className={label}>{labelText}</span>
-        <div className="flex items-center gap-3">
-          <input type="file" className="text-xs" onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => onChange(name, reader.result);
-            reader.readAsDataURL(file);
-          }} />
-          {value && <span className="text-xs text-slate-500">File stored</span>}
-        </div>
+        <UploadField value={value} onUpload={(url) => onChange(name, url)} onRemove={() => onChange(name, "")} accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt" />
       </label>
     );
   }
@@ -123,25 +177,7 @@ function Field({ name, labelText, value, onChange, type = "text", placeholder }:
     return (
       <label>
         <span className={label}>{labelText}</span>
-        <div className="flex items-start gap-3">
-          {value ? (
-            <img src={String(value)} alt={labelText} className="h-20 w-20 rounded-lg border object-contain" />
-          ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-400">No image</div>
-          )}
-          <div className="flex flex-col gap-2">
-            <input type="file" accept="image/*" className="text-xs" onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
-              const reader = new FileReader();
-              reader.onload = () => onChange(name, reader.result);
-              reader.readAsDataURL(file);
-            }} />
-            {value && (
-              <button type="button" onClick={() => onChange(name, "")} className="text-xs font-semibold text-rose-500 hover:underline">Remove</button>
-            )}
-          </div>
-        </div>
+        <UploadField value={value} onUpload={(url) => onChange(name, url)} onRemove={() => onChange(name, "")} accept="image/*" preview />
       </label>
     );
   }
@@ -226,7 +262,7 @@ function CollectionEditor({
           <details key={String(row.id ?? index)} open={index === 0} className="rounded-xl border border-slate-200 bg-white">
             <summary className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-800">
               <span>{String(row.title ?? row.service_name ?? row.provider ?? row.area ?? `Record ${index + 1}`)}</span>
-              <button type="button" className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 text-xs font-semibold text-rose-700" onClick={(e) => { e.preventDefault(); onDelete(index); }}>
+              <button type="button" className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 text-xs font-semibold text-rose-700" onClick={(e) => { e.preventDefault(); if (confirm("Are you sure you want to delete this record?")) onDelete(index); }}>
                 <Trash2 className="h-3.5 w-3.5" /> Remove
               </button>
             </summary>
@@ -249,79 +285,157 @@ function CollectionEditor({
   );
 }
 
-function WebsitePreview({ bundle, mode }: { bundle: PortalBundle; mode: PreviewMode }) {
-  const org = bundle.organization;
-  const home = bundle.homepage;
-  const color = asText(org.theme_color, "#003f8c");
-  const secondary = asText(org.secondary_color, "#07863d");
-  const width = mode === "desktop" ? "w-full" : mode === "tablet" ? "max-w-[720px]" : "max-w-[390px]";
-  const services = bundle.quick_services.filter((x) => asBool(x.active)).slice(0, mode === "mobile" ? 4 : 6);
-  const notices = bundle.notices.filter((x) => x.status !== "Draft" && asBool(x.show_on_homepage)).slice(0, 3);
-  const schedules = bundle.water_schedules.filter((x) => x.status !== "Inactive").slice(0, 3);
-
+function TableEditor({
+  title,
+  description,
+  rows,
+  fields,
+  onChange,
+  onAdd,
+  onDelete,
+}: {
+  title: string;
+  description: string;
+  rows: PortalRecord[];
+  fields: { key: string; label: string; type?: "text" | "textarea" | "select" | "toggle" | "image" | "file" | "number" | "date" | "time"; options?: string[] }[];
+  onChange: (index: number, key: string, value: unknown) => void;
+  onAdd: () => void;
+  onDelete: (index: number) => void;
+}) {
   return (
-    <div className={`mx-auto overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm ${width}`}>
-      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50" style={{ color }}><Building2 className="h-5 w-5" /></div>
-          <div>
-            <p className="text-sm font-black" style={{ color }}>{asText(org.short_name, "SWMS")}</p>
-            <p className="text-[10px] font-semibold text-slate-500">{asText(org.name)}</p>
-          </div>
-        </div>
-        <div className="hidden text-right text-[11px] font-semibold text-slate-600 sm:block">
-          <p>{asText(org.phone)}</p>
-          <p>{asText(org.email)}</p>
-        </div>
+    <Panel
+      title={title}
+      description={description}
+      actions={<Button size="sm" variant="success" onClick={onAdd}><Plus className="h-4 w-4" /> Add</Button>}
+    >
+      <div className="overflow-x-auto p-3">
+        {!rows.length ? (
+          <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">No records yet.</div>
+        ) : (
+          <table className="w-full text-left text-[12px]">
+            <thead>
+              <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                {fields.map((f) => (
+                  <th key={f.key} className="whitespace-nowrap px-2 py-2">{f.label}</th>
+                ))}
+                <th className="w-16 px-2 py-2 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {rows.map((row, index) => (
+                <tr key={String(row.id ?? index)} className="hover:bg-slate-50/50">
+                  {fields.map((field) => {
+                    const set = (v: unknown) => onChange(index, field.key, v);
+                    const val = row[field.key];
+                    if (field.type === "file") {
+                      return (
+                        <td key={field.key} className="px-2 py-1.5">
+                          <div className="flex items-center gap-2">
+                            {val ? (
+                              <a href={String(val)} target="_blank" rel="noopener noreferrer" className="truncate max-w-[120px] text-blue-600 hover:underline">
+                                {String(val).split("/").pop()}
+                              </a>
+                            ) : (
+                              <span className="text-slate-400">—</span>
+                            )}
+                            <UploadField
+                              value={val}
+                              onUpload={(url) => set(url)}
+                              onRemove={() => set("")}
+                              accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt"
+                            />
+                          </div>
+                        </td>
+                      );
+                    }
+                    if (field.type === "image") {
+                      return (
+                        <td key={field.key} className="px-2 py-1.5">
+                          <div className="flex items-center gap-2">
+                            {val ? (
+                              <img src={String(val)} alt="" className="h-10 w-14 rounded border object-cover" />
+                            ) : (
+                              <span className="text-slate-400">—</span>
+                            )}
+                            <UploadField
+                              value={val}
+                              onUpload={(url) => set(url)}
+                              onRemove={() => set("")}
+                              accept="image/*"
+                              preview
+                            />
+                          </div>
+                        </td>
+                      );
+                    }
+                    if (field.type === "select") {
+                      return (
+                        <td key={field.key} className="px-2 py-1.5">
+                          <select
+                            className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[11px] outline-none focus:border-blue-400"
+                            value={String(val ?? field.options?.[0] ?? "")}
+                            onChange={(e) => set(e.target.value)}
+                          >
+                            {field.options?.map((o) => <option key={o}>{o}</option>)}
+                          </select>
+                        </td>
+                      );
+                    }
+                    if (field.type === "toggle") {
+                      return (
+                        <td key={field.key} className="px-2 py-1.5 text-center">
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                            checked={val === true || val === 1 || val === "1" || val === "true"}
+                            onChange={(e) => set(e.target.checked)}
+                          />
+                        </td>
+                      );
+                    }
+                    if (field.type === "textarea") {
+                      return (
+                        <td key={field.key} className="px-2 py-1.5">
+                          <textarea
+                            className="h-8 w-36 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] outline-none focus:border-blue-400"
+                            value={String(val ?? "")}
+                            onChange={(e) => set(e.target.value)}
+                          />
+                        </td>
+                      );
+                    }
+                    return (
+                      <td key={field.key} className="px-2 py-1.5">
+                        <input
+                          className="h-8 w-28 rounded-lg border border-slate-200 bg-white px-2 text-[11px] outline-none focus:border-blue-400"
+                          type={field.type === "date" ? "date" : field.type === "number" ? "number" : "text"}
+                          value={String(val ?? "")}
+                          onChange={(e) => set(e.target.value)}
+                        />
+                      </td>
+                    );
+                  })}
+                  <td className="px-2 py-1.5 text-center">
+                    <button
+                      type="button"
+                      className="inline-flex h-7 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 text-[10px] font-semibold text-rose-700 hover:bg-rose-100"
+                      onClick={() => { if (confirm("Are you sure you want to delete this record?")) onDelete(index); }}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
-      {asBool(home.enable_hero_section) && (
-        <section className="relative overflow-hidden bg-slate-50 px-4 py-8">
-          {home.hero_banner_image ? <img src={asText(home.hero_banner_image)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" /> : null}
-          <div className="relative max-w-md">
-            <p className="text-sm font-extrabold" style={{ color }}>{asText(home.hero_subtitle, "Welcome to")}</p>
-            <h3 className="mt-2 text-2xl font-black leading-tight" style={{ color }}>{asText(home.hero_title)}</h3>
-            <p className="mt-2 text-sm font-semibold text-slate-700">{asText(home.hero_description)}</p>
-          </div>
-        </section>
-      )}
-      <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-3">
-        {services.map((service) => {
-          const Icon = iconMap[asText(service.icon, "Info") as keyof typeof iconMap] ?? Info;
-          return (
-            <div key={String(service.id ?? service.service_name)} className="rounded-xl border border-slate-200 p-3 text-center">
-              <Icon className="mx-auto mb-2 h-5 w-5" style={{ color }} />
-              <p className="text-xs font-bold text-slate-800">{asText(service.service_name)}</p>
-            </div>
-          );
-        })}
-      </div>
-      <div className="grid gap-3 p-3 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 p-3">
-          <h4 className="text-sm font-black" style={{ color }}>Latest Notices</h4>
-          <div className="mt-3 space-y-2">
-            {notices.map((notice) => <p key={String(notice.id ?? notice.title)} className="text-xs font-semibold text-slate-700">{asText(notice.title)}</p>)}
-          </div>
-        </div>
-        <div className="rounded-xl border border-slate-200 p-3">
-          <h4 className="text-sm font-black" style={{ color }}>Water Supply Schedule</h4>
-          <div className="mt-3 space-y-2">
-            {schedules.map((schedule) => <p key={String(schedule.id ?? schedule.area)} className="text-xs font-semibold text-slate-700">{asText(schedule.ward)} {asText(schedule.day)} {asText(schedule.start_time)}-{asText(schedule.end_time)}</p>)}
-          </div>
-        </div>
-      </div>
-      {mapEmbedUrl(bundle.contact.google_map) ? (
-        <div className="border-t border-slate-100">
-          <iframe src={mapEmbedUrl(bundle.contact.google_map)!} width="100%" height="180" style={{ border: 0 }} loading="lazy" />
-        </div>
-      ) : null}
-      <div className="border-t border-slate-100 px-4 py-3 text-xs font-semibold text-slate-600">{asText(bundle.footer.copyright_text)}</div>
-    </div>
+    </Panel>
   );
 }
 
 export default function OrganizationWebsiteManagementPage() {
   const [activeTab, setActiveTab] = useState<(typeof tabs)[number][0]>("organization");
-  const [previewMode, setPreviewMode] = useState<PreviewMode>("desktop");
   const [bundle, setBundle] = useState<PortalBundle>(defaultPortalBundle);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -353,11 +467,19 @@ export default function OrganizationWebsiteManagementPage() {
   };
 
   const addRow = (section: BundleListKey, row: PortalRecord) => {
-    setBundle((prev) => ({ ...prev, [section]: [...(prev[section] as PortalRecord[]), row] }));
+    setBundle((prev) => ({ ...prev, [section]: [row, ...(prev[section] as PortalRecord[])] }));
   };
 
   const deleteRow = (section: BundleListKey, index: number) => {
-    setBundle((prev) => ({ ...prev, [section]: (prev[section] as PortalRecord[]).filter((_, i) => i !== index) }));
+    setBundle((prev) => {
+      const records = prev[section] as PortalRecord[];
+      const removed = records[index];
+      if (removed?.id) {
+        const sectionName = section === "water_schedules" ? "water-schedules" : section === "quick_services" ? "quick-services" : section === "payment_providers" ? "payment-providers" : section;
+        api.delete(endpoints.portal.record(sectionName, Number(removed.id))).catch(() => {});
+      }
+      return { ...prev, [section]: records.filter((_, i) => i !== index) };
+    });
   };
 
   const save = async () => {
@@ -401,11 +523,11 @@ export default function OrganizationWebsiteManagementPage() {
       </Panel>
     );
 
-    if (activeTab === "notices") return <CollectionEditor title="Notice Management" description="Latest active notices are displayed on the landing page." rows={bundle.notices} onChange={(i, k, v) => updateList("notices", i, k, v)} onAdd={() => addRow("notices", { title: "New Notice", notice_type: "Notice", priority: "Medium", status: "Draft", show_on_homepage: true })} onDelete={(i) => deleteRow("notices", i)} fields={[
-      { key: "image", label: "Notice Image", type: "image" }, { key: "title", label: "Title" }, { key: "notice_type", label: "Notice Type", type: "select", options: ["Notice", "Information", "Maintenance", "Emergency"] },
+    if (activeTab === "notices") return <TableEditor title="Notice Management" description="Latest active notices are displayed on the landing page." rows={bundle.notices} onChange={(i, k, v) => updateList("notices", i, k, v)} onAdd={() => addRow("notices", { title: "New Notice", notice_type: "Notice", priority: "Medium", status: "Draft", show_on_homepage: true })} onDelete={(i) => deleteRow("notices", i)} fields={[
+      { key: "image", label: "Image", type: "image" }, { key: "title", label: "Title" }, { key: "notice_type", label: "Type", type: "select", options: ["Notice", "Information", "Maintenance", "Emergency"] },
       { key: "priority", label: "Priority", type: "select", options: ["Low", "Medium", "High"] }, { key: "status", label: "Status", type: "select", options: ["Published", "Draft"] },
-      { key: "publish_date", label: "Publish Date", type: "date" }, { key: "expiry_date", label: "Expiry Date", type: "date" },
-      { key: "show_on_homepage", label: "Show On Homepage", type: "toggle" }, { key: "contact_numbers", label: "Contact Numbers (one per line)", type: "textarea" },
+      { key: "publish_date", label: "Publish Date", type: "date" },
+      { key: "show_on_homepage", label: "Homepage", type: "toggle" },
       { key: "description", label: "Description", type: "textarea" },
     ]} />;
 
@@ -421,9 +543,9 @@ export default function OrganizationWebsiteManagementPage() {
       { key: "active", label: "Active", type: "toggle" }, { key: "description", label: "Description", type: "textarea" },
     ]} />;
 
-    if (activeTab === "downloads") return <CollectionEditor title="Download Management" description="Published files appear in the downloads section." rows={bundle.downloads} onChange={(i, k, v) => updateList("downloads", i, k, v)} onAdd={() => addRow("downloads", { title: "New Download", category: "Document", file_path: "", description: "", published: true })} onDelete={(i) => deleteRow("downloads", i)} fields={[
+    if (activeTab === "downloads") return <TableEditor title="Download Management" description="Published files appear in the downloads section." rows={bundle.downloads} onChange={(i, k, v) => updateList("downloads", i, k, v)} onAdd={() => addRow("downloads", { title: "New Download", category: "Document", file_path: "", description: "", published: true })} onDelete={(i) => deleteRow("downloads", i)} fields={[
       { key: "title", label: "Title" }, { key: "category", label: "Category", type: "select", options: ["Form", "Document", "Notice", "Report"] },
-      { key: "file_path", label: "Upload File", type: "file" }, { key: "published", label: "Published", type: "toggle" }, { key: "description", label: "Description", type: "textarea" },
+      { key: "file_path", label: "File", type: "file" }, { key: "published", label: "Published", type: "toggle" }, { key: "description", label: "Description", type: "textarea" },
     ]} />;
 
     if (activeTab === "contact") return (
@@ -481,30 +603,7 @@ export default function OrganizationWebsiteManagementPage() {
           ))}
         </div>
 
-        <div className="grid gap-5 p-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(420px,0.95fr)]">
-          <div>{renderTab()}</div>
-          <Panel
-            title="Live Website Preview"
-            description="Preview updates instantly from the draft state."
-            actions={
-              <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
-                {[
-                  ["desktop", Monitor],
-                  ["tablet", Tablet],
-                  ["mobile", Smartphone],
-                ].map(([mode, Icon]) => (
-                  <button key={String(mode)} type="button" onClick={() => setPreviewMode(mode as PreviewMode)} className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold ${previewMode === mode ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-50"}`}>
-                    <Icon className="h-3.5 w-3.5" /> {String(mode)[0].toUpperCase() + String(mode).slice(1)}
-                  </button>
-                ))}
-              </div>
-            }
-          >
-            <div className="max-h-[760px] overflow-auto bg-slate-50 p-4">
-              <WebsitePreview bundle={bundle} mode={previewMode} />
-            </div>
-          </Panel>
-        </div>
+        <div className="p-4">{renderTab()}</div>
       </div>
 
       <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700">

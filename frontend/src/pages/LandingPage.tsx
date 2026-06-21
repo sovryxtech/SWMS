@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertTriangle,
@@ -32,7 +32,7 @@ import fonepayLogo from "@/assets/fonepay-logo.png";
 import khaltiLogo from "@/assets/khalti-logo.png";
 import swmsLogoIcon from "@/assets/swms-logo-icon.png";
 import heroImage from "@/assets/hero.png";
-import { getPublicPortalBundle, type PortalBundle, type PortalRecord, defaultPortalBundle } from "@/services/portalManagement";
+import { getPublicPortalBundle, type PortalBundle, type PortalRecord } from "@/services/portalManagement";
 
 const shell = "w-full px-6 md:px-10";
 const iconMap = { FileText, CreditCard, MessageCircle, Download, CalendarDays, Info, Phone, Mail, MapPin, FileCheck2, Search, ReceiptText, UserPlus };
@@ -80,11 +80,15 @@ function scrollTo(id: string) {
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function SectionHeader({ title, action, sectionId }: { title: string; action?: string; sectionId?: string }) {
+function SectionHeader({ title, action, sectionId, linkTo }: { title: string; action?: string; sectionId?: string; linkTo?: string }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
       <h2 className="text-[22px] font-extrabold text-[var(--portal-primary)]">{title}</h2>
-      {action && sectionId ? (
+      {action && linkTo ? (
+        <Link to={linkTo} className="text-[12px] font-semibold text-[var(--portal-primary)] hover:underline">
+          {action} <span className="text-[16px]">→</span>
+        </Link>
+      ) : action && sectionId ? (
         <button onClick={() => scrollTo(sectionId)} className="cursor-pointer text-[12px] font-semibold text-[var(--portal-primary)] hover:underline">
           {action} <span className="text-[16px]">→</span>
         </button>
@@ -224,7 +228,7 @@ export default function LandingPage() {
   const notices = bundle.notices.filter((notice) => text(notice.status) !== "Draft" && bool(notice.show_on_homepage));
   const schedules = bundle.water_schedules.filter((schedule) => text(schedule.status) !== "Inactive");
   const services = bundle.quick_services.filter((service) => bool(service.active)).sort((a, b) => Number(a.display_order ?? 0) - Number(b.display_order ?? 0));
-  const downloads = bundle.downloads.filter((download) => bool(download.published));
+  const downloads = bundle.downloads.filter((download) => bool(download.published) && text(download.file_path));
   const providers = bundle.payment_providers.filter((provider) => bool(provider.enabled)).sort((a, b) => Number(a.display_order ?? 0) - Number(b.display_order ?? 0));
   const themeVars = {
     "--portal-primary": text(org.theme_color, "#003f8c"),
@@ -320,9 +324,9 @@ export default function LandingPage() {
             <span className="rounded bg-red-600 px-3 py-2 font-extrabold text-white">Important Notice</span>
             <span className="font-bold">Date: {text(topNotice.publish_date, "Published")}</span>
             <span className="flex-1">{text(topNotice.title)}</span>
-            <button onClick={() => scrollTo("notices")} className="cursor-pointer font-extrabold text-[var(--portal-primary)] hover:underline">
+            <Link to="/notices" className="font-extrabold text-[var(--portal-primary)] hover:underline">
               View All Notices <span className="text-lg">→</span>
-            </button>
+            </Link>
           </div>
         </section>
       ) : null}
@@ -368,18 +372,30 @@ export default function LandingPage() {
 
         <section id="notices" className="mt-6 scroll-mt-[100px]">
           <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-sm">
-            <SectionHeader title="Latest Notices" action="View All Notices" sectionId="notices" />
+            <SectionHeader title="Latest Notices" action="View All Notices" linkTo="/notices" />
             {notices.length === 0 ? (
               <p className="py-8 text-center text-[13px] text-slate-500">No notices available at this time.</p>
             ) : (
               <div className="space-y-3">
-                {notices.map((notice) => (
-                  <div key={String(notice.id ?? notice.title)} className="grid grid-cols-[88px_1fr_88px] items-start gap-3 text-[12px]">
-                    <NoticeBadge notice={notice} />
-                    <span className="leading-snug">{text(notice.title)}</span>
-                    <span className="text-right text-slate-600">{text(notice.publish_date)}</span>
-                  </div>
-                ))}
+                {notices.map((notice) => {
+                  const url = text(notice.file_path) && !String(notice.file_path).startsWith("data:") ? text(notice.file_path) : text(notice.image) && !String(notice.image).startsWith("data:") ? text(notice.image) : null;
+                  const Tag = url ? "a" : "div";
+                  const linkProps = url ? { href: url, target: "_blank" as const, rel: "noopener noreferrer" as const } : {};
+                  return (
+                    <Tag key={String(notice.id ?? notice.title)} {...linkProps} className={`grid grid-cols-[88px_1fr_88px] items-start gap-3 text-[12px] p-2 rounded-lg ${url ? "transition hover:bg-blue-50/50 hover:border-[var(--portal-primary)]" : ""}`}>
+                      <NoticeBadge notice={notice} />
+                      <div>
+                        <span className="leading-snug">{text(notice.title)}</span>
+                        {url && (
+                          <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[var(--portal-primary)]">
+                            <Download className="h-3 w-3" /> View
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-right text-slate-600">{text(notice.publish_date)}</span>
+                    </Tag>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -405,13 +421,13 @@ export default function LandingPage() {
 
         <section id="downloads" className="mt-6 scroll-mt-[100px]">
           <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-sm">
-            <SectionHeader title="Downloads" action="View All Downloads" sectionId="downloads" />
+            <SectionHeader title="Downloads" action="View All Downloads" linkTo="/downloads" />
             {downloads.length === 0 ? (
               <p className="py-8 text-center text-[13px] text-slate-500">No downloads available at this time.</p>
             ) : (
               <div className="divide-y divide-slate-100">
                 {downloads.map((download) => (
-                  <a key={String(download.id ?? download.title)} href={linkTo(download.file_path)} className="flex items-center justify-between gap-3 py-3 text-[13px] font-bold">
+                  <a key={String(download.id ?? download.title)} href={text(download.file_path) && !String(download.file_path).startsWith("data:") ? String(download.file_path) : "#"} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-between gap-3 py-3 text-[13px] font-bold ${!text(download.file_path) || String(download.file_path).startsWith("data:") ? "pointer-events-none opacity-60" : ""}`}>
                     <span className="flex items-center gap-2"><Download className="h-4 w-4 text-[var(--portal-primary)]" />{text(download.title)}</span>
                     <span className="rounded bg-slate-100 px-2 py-1 text-[11px] text-slate-600">{text(download.category)}</span>
                   </a>

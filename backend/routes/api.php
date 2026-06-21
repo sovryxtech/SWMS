@@ -163,6 +163,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('settings/key/{key}', [SettingsController::class, 'updateByKey'])->where('key', '.*');
     Route::prefix('portal-management')->group(function () {
         Route::get('/', [OrganizationWebsiteController::class, 'show']);
+        Route::post('upload', [OrganizationWebsiteController::class, 'uploadFile']);
         Route::put('organization', [OrganizationWebsiteController::class, 'updateOrganization']);
         Route::put('{section}', [OrganizationWebsiteController::class, 'updateSingle'])
             ->whereIn('section', ['homepage', 'contact', 'footer', 'seo']);

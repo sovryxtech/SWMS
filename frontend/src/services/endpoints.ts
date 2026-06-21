@@ -120,6 +120,7 @@ export const endpoints = {
   portal: {
     public: "/portal/public",
     management: "/portal-management",
+    upload: "/portal-management/upload",
     organization: "/portal-management/organization",
     section: (section: string) => `/portal-management/${section}`,
     record: (section: string, id: number) => `/portal-management/${section}/${id}`,
