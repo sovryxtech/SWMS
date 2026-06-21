@@ -1,66 +1,24 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, User, Lock, Eye, EyeOff, UserCog } from "lucide-react";
+import { ArrowRight, User, Lock, Eye, EyeOff, UserCog, ShieldCheck, Building2, Clock3 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { login, clearError, getRedirectPath } from "@/store/authSlice";
 import { DEMO_CREDENTIALS } from "@/mocks/credentials";
 import type { PortalType } from "@/mocks/mockAuth";
-import swmsLogoFull from "@/assets/swms-logo-full.png";
 import swmsLogoIcon from "@/assets/swms-logo-icon.png";
 
-/*
-  TARGET login card (from reference image):
-  ─────────────────────────────────────────
-  Card: white, border-radius 16px, padding 40px, border 1px #E5E7EB, shadow subtle
-  Width: ~480–520px (fits 60% panel nicely)
-
-  Header (centered):
-  • Emblem image: 100px × 100px centered
-  • "Municipality" — 18px, bold, #2563EB
-  • "Water Supply Management" — 12px, #9CA3AF
-  • "Welcome Back!" — 32px, 800 weight, #111827
-  • "Sign in to continue to your account" — 14px, #9CA3AF
-
-  Form fields:
-  • Label: 13px, 600 weight, #374151, mb 6px
-  • Input: h=54px, border 1px #D1D5DB, border-radius 10px, bg white,
-           left-icon (gray), placeholder #9CA3AF, fontSize 14px
-  • Focus: border #2563EB
-
-  Remember Me row:
-  • Checkbox (blue accent) + "Remember Me" 14px #374151
-  • "Forgot Password?" 14px bold #2563EB right-aligned
-
-  Sign In button:
-  • h=54px, w=100%, bg #2563EB, text white, 15px bold, border-radius 10px
-  • "Sign In" + ArrowRight icon right-side
-  • Hover: #1D4ED8
-
-  Divider: thin line + "or" center
-
-  Contact Administrator:
-  • h=54px, w=100%, bg white, border 1px #D1D5DB, border-radius 10px
-  • UserCog icon (gray) + "Contact Administrator" 14px #374151
-
-  Footer below card:
-  • "© 2026 Water Management System. All rights reserved." — 12px #9CA3AF
-  • "Powered by Municipality IT Department" — 12px, "Municipality IT Department" in #2563EB
-*/
+const trustItems = [
+  { icon: ShieldCheck, label: "SSL Protected" },
+  { icon: Building2, label: "Government Authorized" },
+  { icon: Clock3, label: "24/7 Support" },
+];
 
 interface PortalLoginFormProps {
   portal: PortalType;
-  title?: string;
-  subtitle?: string;
   registerLink?: string;
   defaultEmail?: string;
   defaultPassword?: string;
 }
-
-/**
- * Colorful municipality coat-of-arms style emblem SVG
- * Closely matches the reference: circular seal with mountains, sun, stars, wheat, ribbon
- */
-
 
 export function PortalLoginForm({
   portal,
@@ -96,52 +54,49 @@ export function PortalLoginForm({
     }
   };
 
-  /* ── shared styles ── */
   const labelStyle: React.CSSProperties = {
     display: "block",
-    fontSize: 13,
+    fontSize: 11.5,
     fontWeight: 600,
     color: "#374151",
-    marginBottom: 6,
+    marginBottom: 4,
   };
   const inputStyle: React.CSSProperties = {
     width: "100%",
-    height: 46,
-    border: "1px solid #D1D5DB",
-    borderRadius: 10,
-    paddingLeft: 44,
-    paddingRight: 16,
-    fontSize: 14,
+    height: 38,
+    border: "1.5px solid #E2E8F0",
+    borderRadius: 12,
+    paddingLeft: 34,
+    paddingRight: 13,
+    fontSize: 12.5,
     color: "#111827",
-    background: "#FFFFFF",
+    background: "#F8FAFC",
     outline: "none",
     boxSizing: "border-box",
     fontFamily: "inherit",
-    transition: "border-color 0.15s, box-shadow 0.15s",
+    transition: "border-color 0.2s, box-shadow 0.2s, background 0.2s",
   };
   const iconWrap: React.CSSProperties = {
     position: "absolute",
-    left: 14,
+    left: 11,
     top: "50%",
     transform: "translateY(-50%)",
-    color: "#9CA3AF",
+    color: "#94A3B8",
     display: "flex",
     alignItems: "center",
     pointerEvents: "none",
   };
 
   return (
-    <div style={{ width: "100%", maxWidth: 500 }}>
-      {/* ══════════════════════════════
-          LOGIN CARD
-      ══════════════════════════════ */}
+    <div style={{ width: "100%", maxWidth: 374 }}>
       <div
         style={{
-          background: "#FFFFFF",
-          borderRadius: 16,
-          border: "1px solid #E5E7EB",
-          boxShadow: "0 4px 24px rgba(0,0,0,0.07)",
-          padding: "28px 40px 24px",
+          background: "rgba(255,255,255,0.85)",
+          backdropFilter: "blur(16px)",
+          borderRadius: 20,
+          border: "1px solid rgba(255,255,255,0.6)",
+          boxShadow: "0 8px 40px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04)",
+          padding: "26px 26px 20px",
         }}
       >
         {/* ── Header ── */}
@@ -150,84 +105,52 @@ export function PortalLoginForm({
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            marginBottom: 20,
+            marginBottom: 19,
           }}
         >
-          <img
-                src={swmsLogoIcon}
-                alt="SWMS Logo"
-                className="h-[96px] w-[82px] object-contain"
-              />
-
-          <p
-            style={{
-              fontSize: 17,
-              fontWeight: 700,
-              color: "#2563EB",
-              margin: "8px 0 0",
-              lineHeight: 1,
-            }}
-          >
+          <img src={swmsLogoIcon} alt="SWMS Logo" className="h-[64px] w-[54px] object-contain" />
+          <p style={{ fontSize: 12.5, fontWeight: 700, color: "#2563EB", margin: "5px 0 0", lineHeight: 1 }}>
             Municipality
           </p>
-          <p
-            style={{
-              fontSize: 12,
-              color: "#9CA3AF",
-              margin: "3px 0 0",
-            }}
-          >
+          <p style={{ fontSize: 10.5, color: "#94A3B8", margin: "2px 0 0" }}>
             Water Supply Management
           </p>
-          <h1
-            style={{
-              fontSize: 28,
-              fontWeight: 800,
-              color: "#111827",
-              margin: "12px 0 0",
-              lineHeight: 1.1,
-              letterSpacing: "-0.02em",
-            }}
-          >
+          <h1 style={{
+            fontSize: 24,
+            fontWeight: 800,
+            color: "#0F172A",
+            margin: "11px 0 0",
+            lineHeight: 1.1,
+            letterSpacing: "-0.02em",
+          }}>
             Welcome Back!
           </h1>
-          <p
-            style={{
-              fontSize: 13.5,
-              color: "#9CA3AF",
-              margin: "4px 0 0",
-            }}
-          >
+          <p style={{ fontSize: 12, color: "#94A3B8", margin: "3px 0 0" }}>
             Sign in to continue to your account
           </p>
         </div>
 
         {/* ── Error ── */}
         {error && (
-          <div
-            style={{
-              background: "#FEF2F2",
-              border: "1px solid #FECACA",
-              borderRadius: 8,
-              padding: "10px 14px",
-              fontSize: 13,
-              color: "#B91C1C",
-              marginBottom: 16,
-            }}
-          >
+          <div style={{
+            background: "#FEF2F2",
+            border: "1px solid #FECACA",
+            borderRadius: 10,
+            padding: "8px 12px",
+            fontSize: 12,
+            color: "#B91C1C",
+            marginBottom: 13,
+          }}>
             {error}
           </div>
         )}
 
         {/* ── Form ── */}
         <form onSubmit={handleSubmit}>
-          {/* Username */}
-          <div style={{ marginBottom: 12 }}>
+          <div style={{ marginBottom: 11 }}>
             <label style={labelStyle}>Username</label>
             <div style={{ position: "relative" }}>
-              <span style={iconWrap}>
-                <User size={16} />
-              </span>
+              <span style={iconWrap}><User size={16} /></span>
               <input
                 type="email"
                 required
@@ -237,37 +160,38 @@ export function PortalLoginForm({
                 style={inputStyle}
                 onFocus={(e) => {
                   e.target.style.borderColor = "#2563EB";
-                  e.target.style.boxShadow = "0 0 0 3px rgba(37,99,235,0.1)";
+                  e.target.style.boxShadow = "0 0 0 2px rgba(37,99,235,0.1)";
+                  e.target.style.background = "#FFFFFF";
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = "#D1D5DB";
+                  e.target.style.borderColor = "#E2E8F0";
                   e.target.style.boxShadow = "none";
+                  e.target.style.background = "#F8FAFC";
                 }}
               />
             </div>
           </div>
 
-          {/* Password */}
-          <div style={{ marginBottom: 12 }}>
+          <div style={{ marginBottom: 11 }}>
             <label style={labelStyle}>Password</label>
             <div style={{ position: "relative" }}>
-              <span style={iconWrap}>
-                <Lock size={16} />
-              </span>
+              <span style={iconWrap}><Lock size={16} /></span>
               <input
                 type={showPw ? "text" : "password"}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                style={{ ...inputStyle, paddingRight: 44 }}
+                style={{ ...inputStyle, paddingRight: 36 }}
                 onFocus={(e) => {
                   e.target.style.borderColor = "#2563EB";
-                  e.target.style.boxShadow = "0 0 0 3px rgba(37,99,235,0.1)";
+                  e.target.style.boxShadow = "0 0 0 2px rgba(37,99,235,0.1)";
+                  e.target.style.background = "#FFFFFF";
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = "#D1D5DB";
+                  e.target.style.borderColor = "#E2E8F0";
                   e.target.style.boxShadow = "none";
+                  e.target.style.background = "#F8FAFC";
                 }}
               />
               <button
@@ -275,13 +199,13 @@ export function PortalLoginForm({
                 onClick={() => setShowPw(!showPw)}
                 style={{
                   position: "absolute",
-                  right: 12,
+                  right: 10,
                   top: "50%",
                   transform: "translateY(-50%)",
                   background: "none",
                   border: "none",
                   cursor: "pointer",
-                  color: "#9CA3AF",
+                  color: "#94A3B8",
                   display: "flex",
                   alignItems: "center",
                   padding: 4,
@@ -289,55 +213,23 @@ export function PortalLoginForm({
                 }}
                 aria-label={showPw ? "Hide password" : "Show password"}
               >
-                {showPw ? <EyeOff size={17} /> : <Eye size={17} />}
+                {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
           </div>
 
           {/* Remember Me + Forgot Password */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              marginBottom: 14,
-            }}
-          >
-            <label
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                fontSize: 14,
-                color: "#374151",
-                cursor: "pointer",
-                userSelect: "none",
-                fontWeight: 500,
-              }}
-            >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 13 }}>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "#374151", cursor: "pointer", userSelect: "none", fontWeight: 500 }}>
               <input
                 type="checkbox"
                 checked={remember}
                 onChange={(e) => setRemember(e.target.checked)}
-                style={{
-                  width: 16,
-                  height: 16,
-                  accentColor: "#2563EB",
-                  cursor: "pointer",
-                  margin: 0,
-                }}
+                style={{ width: 16, height: 16, accentColor: "#2563EB", cursor: "pointer", margin: 0 }}
               />
               Remember Me
             </label>
-            <Link
-              to="/forgot-password"
-              style={{
-                fontSize: 14,
-                fontWeight: 600,
-                color: "#2563EB",
-                textDecoration: "none",
-              }}
-            >
+            <Link to="/forgot-password" style={{ fontSize: 12, fontWeight: 600, color: "#2563EB", textDecoration: "none" }}>
               Forgot Password?
             </Link>
           </div>
@@ -348,79 +240,57 @@ export function PortalLoginForm({
             disabled={loading || signingIn}
             style={{
               width: "100%",
-              height: 48,
-              borderRadius: 10,
+              height: 38,
+              borderRadius: 12,
               border: "none",
               background: loading || signingIn ? "#93C5FD" : "#2563EB",
               color: "#FFFFFF",
-              fontSize: 15,
+              fontSize: 13,
               fontWeight: 700,
               cursor: loading || signingIn ? "not-allowed" : "pointer",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 10,
+              gap: 8,
               fontFamily: "inherit",
               letterSpacing: "0.01em",
-              transition: "background 0.15s",
-              marginBottom: 0,
+              transition: "background 0.15s, transform 0.1s",
+              boxShadow: "0 4px 10px rgba(37,99,235,0.3)",
             }}
             onMouseEnter={(e) => {
-              if (!loading && !signingIn)
-                (e.currentTarget as HTMLButtonElement).style.background =
-                  "#1D4ED8";
+              if (!loading && !signingIn) {
+                (e.currentTarget as HTMLButtonElement).style.background = "#1D4ED8";
+                (e.currentTarget as HTMLButtonElement).style.transform = "translateY(-1px)";
+              }
             }}
             onMouseLeave={(e) => {
-              if (!loading && !signingIn)
-                (e.currentTarget as HTMLButtonElement).style.background =
-                  "#2563EB";
+              if (!loading && !signingIn) {
+                (e.currentTarget as HTMLButtonElement).style.background = "#2563EB";
+                (e.currentTarget as HTMLButtonElement).style.transform = "translateY(0)";
+              }
             }}
           >
             {loading || signingIn ? (
               <>
-                <svg
-                  className="animate-spin"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                >
-                  <circle
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="rgba(255,255,255,0.3)"
-                    strokeWidth="4"
-                  />
-                  <path
-                    d="M4 12a8 8 0 018-8"
-                    stroke="white"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                  />
+                <svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" strokeWidth="4" />
+                  <path d="M4 12a8 8 0 018-8" stroke="white" strokeWidth="4" strokeLinecap="round" />
                 </svg>
                 Signing In...
               </>
             ) : (
               <>
                 Sign In
-                <ArrowRight size={18} />
+                <ArrowRight size={16} />
               </>
             )}
           </button>
 
           {/* Divider */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 12,
-              margin: "12px 0",
-            }}
-          >
-            <div style={{ flex: 1, height: 1, background: "#E5E7EB" }} />
-            <span style={{ fontSize: 13, color: "#9CA3AF" }}>or</span>
-            <div style={{ flex: 1, height: 1, background: "#E5E7EB" }} />
+          <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "13px 0" }}>
+            <div style={{ flex: 1, height: 1, background: "#E2E8F0" }} />
+            <span style={{ fontSize: 11.5, color: "#94A3B8" }}>or</span>
+            <div style={{ flex: 1, height: 1, background: "#E2E8F0" }} />
           </div>
 
           {/* Contact Administrator */}
@@ -430,52 +300,40 @@ export function PortalLoginForm({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 8,
+              gap: 6,
               width: "100%",
-              height: 48,
-              borderRadius: 10,
-              border: "1px solid #D1D5DB",
-              background: "#FFFFFF",
-              fontSize: 14,
+              height: 38,
+              borderRadius: 12,
+              border: "1.5px solid #E2E8F0",
+              background: "#F8FAFC",
+              fontSize: 12,
               fontWeight: 600,
-              color: "#374151",
+              color: "#475569",
               textDecoration: "none",
               boxSizing: "border-box",
               transition: "background 0.15s, border-color 0.15s",
             }}
             onMouseEnter={(e) => {
               const el = e.currentTarget;
-              el.style.background = "#F9FAFB";
-              el.style.borderColor = "#9CA3AF";
+              el.style.background = "#FFFFFF";
+              el.style.borderColor = "#2563EB";
+              el.style.color = "#2563EB";
             }}
             onMouseLeave={(e) => {
               const el = e.currentTarget;
-              el.style.background = "#FFFFFF";
-              el.style.borderColor = "#D1D5DB";
+              el.style.background = "#F8FAFC";
+              el.style.borderColor = "#E2E8F0";
+              el.style.color = "#475569";
             }}
           >
-            <UserCog size={17} color="#6B7280" />
+            <UserCog size={16} color="currentColor" />
             Contact Administrator
           </a>
 
           {registerLink && (
-            <p
-              style={{
-                textAlign: "center",
-                fontSize: 13,
-                color: "#9CA3AF",
-                marginTop: 16,
-              }}
-            >
+            <p style={{ textAlign: "center", fontSize: 11.5, color: "#94A3B8", marginTop: 11 }}>
               New consumer?{" "}
-              <Link
-                to={registerLink}
-                style={{
-                  fontWeight: 700,
-                  color: "#2563EB",
-                  textDecoration: "none",
-                }}
-              >
+              <Link to={registerLink} style={{ fontWeight: 700, color: "#2563EB", textDecoration: "none" }}>
                 Register here
               </Link>
             </p>
@@ -483,21 +341,29 @@ export function PortalLoginForm({
         </form>
       </div>
 
+      {/* ── Trust Badges ── */}
+      <div style={{
+        display: "flex",
+        justifyContent: "center",
+        gap: 16,
+        marginTop: 14,
+      }}>
+        {trustItems.map((item) => (
+          <div key={item.label} style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#64748B" }}>
+            <item.icon size={14} color="#2563EB" />
+            <span>{item.label}</span>
+          </div>
+        ))}
+      </div>
+
       {/* ── Footer ── */}
-      <div style={{ textAlign: "center", marginTop: 12, lineHeight: 1.7 }}>
-        <p style={{ fontSize: 12, color: "#9CA3AF", margin: 0 }}>
+      <div style={{ textAlign: "center", marginTop: 10, lineHeight: 1.7 }}>
+        <p style={{ fontSize: 10.5, color: "#94A3B8", margin: 0 }}>
           © 2026 Sovryxtech Company. All rights reserved.
         </p>
-        <p style={{ fontSize: 12, color: "#9CA3AF", margin: 0 }}>
+        <p style={{ fontSize: 10.5, color: "#94A3B8", margin: 0 }}>
           Powered by{" "}
-          <a
-            href="#"
-            style={{
-              color: "#2563EB",
-              fontWeight: 600,
-              textDecoration: "none",
-            }}
-          >
+          <a href="#" style={{ color: "#2563EB", fontWeight: 600, textDecoration: "none" }}>
             Municipality IT Department
           </a>
         </p>
