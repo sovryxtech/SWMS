@@ -42,7 +42,7 @@ import {
   type PortalRecord,
 } from "@/services/portalManagement";
 
-const shell = "w-full max-w-7xl mx-auto px-6 md:px-10";
+const shell = "w-full px-6 md:px-10";
 const iconMap = {
   FileText,
   CreditCard,
@@ -762,6 +762,7 @@ export default function LandingPage() {
                 action="View Full Schedule"
                 sectionId="schedule"
               />
+              <div className="min-h-[250px]">
               {schedules.length === 0 ? (
                 <p className="py-8 text-center text-[13px] text-slate-500">
                   No schedules available at this time.
@@ -797,6 +798,7 @@ export default function LandingPage() {
                   ))}
                 </div>
               )}
+              </div>
             </div>
           </section>
         </section>
