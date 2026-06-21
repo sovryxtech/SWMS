@@ -33,6 +33,7 @@ export interface BillDocumentData {
   minimumCharge?: number;
   consumptionCharge?: number;
   serviceCharge?: number;
+  penalty?: number;
   vatTax?: number;
   currentBill?: number;
   previousDue?: number;
@@ -368,6 +369,9 @@ export function UnifiedBillDocument({
       )}
       {data.serviceCharge !== undefined && (
         <AmtRow label="Service Charge" value={data.serviceCharge} />
+      )}
+      {data.penalty !== undefined && data.penalty > 0 && (
+        <AmtRow label="Late Penalty" value={data.penalty} />
       )}
       {data.vatTax !== undefined && (
         <AmtRow label="VAT / Tax" value={data.vatTax} />

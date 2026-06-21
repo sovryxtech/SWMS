@@ -133,6 +133,7 @@ export default function PaymentHistoryPage() {
     address: record.consumer?.address ?? '',
     mobile: record.consumer?.phone ?? '',
     currentBill: record.bill?.total_amount ?? record.amount,
+    penalty: record.bill?.penalty ?? 0,
     previousDue: 0,
     totalPayable: record.bill?.total_amount ?? record.amount,
     paymentStatus: record.payment_status === 'verified' ? 'PAID' : 'PARTIAL',

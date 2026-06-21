@@ -95,6 +95,7 @@ export default function MeterReaderCollectPaymentPage() {
   const latestBill = bills[0] ?? null;
 
   const currentBill = latestBill?.total_amount ?? 0;
+  const penalty = latestBill?.penalty ?? 0;
   const previousDue = 0;
   const advanceBalance = 0;
   const totalPayable = currentBill + previousDue;
@@ -165,6 +166,7 @@ export default function MeterReaderCollectPaymentPage() {
         meterNumber: meter?.meter_number ?? "—",
         meterSize: "15mm",
         currentBill,
+        penalty,
         previousDue,
         advanceAdjustment: 0,
         totalPayable,

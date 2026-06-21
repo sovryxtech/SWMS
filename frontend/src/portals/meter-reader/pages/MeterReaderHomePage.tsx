@@ -232,11 +232,11 @@ export default function MeterReaderHomePage() {
               </div>
               <div className="flex items-center justify-between gap-4 text-xs">
                 <span className="text-slate-500">Payments Collected</span>
-                <span className="font-semibold text-emerald-600">Rs. {summary.payments_collected.toLocaleString()}</span>
+                <span className="font-semibold text-emerald-600">Rs. {(summary.payments_collected ?? 0).toLocaleString()}</span>
               </div>
               <div className="flex items-center justify-between gap-4 text-xs">
                 <span className="text-slate-500">Pending Collection</span>
-                <span className="font-semibold text-amber-600">Rs. {summary.pending_collection.toLocaleString()}</span>
+                <span className="font-semibold text-amber-600">Rs. {(summary.pending_collection ?? 0).toLocaleString()}</span>
               </div>
             </div>
             {/* Large donut on right */}

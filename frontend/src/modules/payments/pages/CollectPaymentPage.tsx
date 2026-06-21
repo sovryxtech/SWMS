@@ -259,6 +259,7 @@ export default function CollectPaymentPage() {
       meterNumber: consumer.meter_no,
       meterSize: consumer.meter_size,
       currentBill: consumer.current_bill,
+      penalty: 0,
       previousDue: consumer.previous_due,
       advanceAdjustment: consumer.advance_balance,
       totalPayable,

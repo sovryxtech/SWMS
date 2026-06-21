@@ -141,6 +141,7 @@ export default function RecordPaymentPage() {
         address: selectedConsumer?.address ?? '',
         mobile: selectedConsumer?.phone ?? '',
         currentBill: selectedBill.total_amount,
+        penalty: selectedBill.penalty ?? 0,
         previousDue: 0,
         totalPayable,
         paymentStatus: paid >= totalPayable ? 'PAID' : 'PARTIAL',

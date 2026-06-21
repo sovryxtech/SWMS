@@ -3,6 +3,7 @@
 namespace App\Modules\Billing\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Settings\Models\Setting;
 use App\Modules\Billing\Models\Bill;
 use App\Modules\Billing\Models\Tariff;
 use App\Modules\Billing\Requests\BillRequest;
@@ -58,7 +59,8 @@ class BillController extends Controller
         }
 
         $latestReading = MeterReading::where('meter_id', $meter->id)
-            ->latest('reading_date')
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
             ->first();
 
         $tariff = Tariff::active()
@@ -70,7 +72,7 @@ class BillController extends Controller
             return $this->error('No active tariff found for this connection type', 400);
         }
 
-        $previousReading = $latestReading?->current_reading ?? $meter->initial_reading;
+        $previousReading = $latestReading?->previous_reading ?? $meter->initial_reading;
         $currentReading = $latestReading?->current_reading ?? $previousReading;
         $consumption = max(0, $currentReading - $previousReading);
 
@@ -79,6 +81,39 @@ class BillController extends Controller
             : $tariff->min_charge;
 
         $totalAmount = $usageCharge + $tariff->service_charge;
+
+        // Compute tax from billing.taxes setting
+        $taxAmount = 0;
+        $taxName = null;
+        $taxSetting = Setting::where('key', 'billing.taxes')->first();
+        $taxConfig = $taxSetting?->value;
+        if (($taxConfig['percent'] ?? 0) > 0) {
+            $taxName = $taxConfig['name'] ?? 'VAT';
+            $taxPercent = (float) $taxConfig['percent'];
+            $taxAmount = round($totalAmount * $taxPercent / 100, 2);
+        }
+
+        // Compute late penalty on overdue unpaid bills
+        $penaltyAmount = 0;
+        $penaltySetting = Setting::where('key', 'billing.penalty')->first();
+        $penaltyConfig = $penaltySetting?->value;
+        if (($penaltyConfig['enabled'] ?? false) && ($penaltyConfig['rate'] ?? 0) > 0) {
+            $graceDays = max(0, (int) ($penaltyConfig['grace_days'] ?? 0));
+            $penaltyRate = (float) ($penaltyConfig['rate'] ?? 0);
+            $cutoffDate = now()->subDays($graceDays);
+
+            $overdueBills = Bill::where('consumer_id', $consumer->id)
+                ->whereIn('status', ['unpaid', 'partial', 'overdue'])
+                ->where('due_date', '<', $cutoffDate)
+                ->get();
+
+            foreach ($overdueBills as $ob) {
+                $daysOverdue = now()->diffInDays($ob->due_date);
+                $monthsOverdue = max(1, (int) ceil($daysOverdue / 30));
+                $penaltyAmount += $ob->due_amount * ($penaltyRate / 100) * $monthsOverdue;
+            }
+            $penaltyAmount = round($penaltyAmount, 2);
+        }
 
         $bill = Bill::create([
             'bill_number' => 'BILL-' . strtoupper(Str::random(10)),
@@ -94,10 +129,12 @@ class BillController extends Controller
             'consumption' => $consumption,
             'usage_charge' => $usageCharge,
             'service_charge' => $tariff->service_charge,
-            'penalty' => 0,
-            'total_amount' => $totalAmount,
+            'tax_name' => $taxName,
+            'tax_amount' => $taxAmount,
+            'penalty' => $penaltyAmount,
+            'total_amount' => $totalAmount + $taxAmount + $penaltyAmount,
             'paid_amount' => 0,
-            'due_amount' => $totalAmount,
+            'due_amount' => $totalAmount + $taxAmount + $penaltyAmount,
             'status' => 'unpaid',
             'generated_by' => $request->user()->id,
             'notes' => $request->notes,

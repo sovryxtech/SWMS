@@ -33,6 +33,7 @@ export interface ReceiptData {
   serviceCharge: number
   vatTax: number
   currentBill: number
+  penalty?: number
   previousDue: number
   advanceAdjustment?: number
   totalPayable: number

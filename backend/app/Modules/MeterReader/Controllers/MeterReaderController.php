@@ -176,7 +176,9 @@ class MeterReaderController extends Controller
     {
         $wardNo = $this->getReaderScope($request);
 
-        $query = Consumer::with('meters')->active();
+        $query = Consumer::with('meters')
+            ->withSum(['bills as outstanding_balance' => fn($q) => $q->whereIn('status', ['unpaid', 'partial', 'overdue'])], 'due_amount')
+            ->active();
         if ($wardNo) $query->where('ward_number', $wardNo);
 
         if ($request->filled('search')) {

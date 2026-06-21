@@ -18,7 +18,7 @@ class Bill extends Model
         'bill_number', 'consumer_id', 'meter_id', 'meter_reading_id',
         'tariff_id', 'billing_period_start', 'billing_period_end',
         'due_date', 'previous_reading', 'current_reading', 'consumption',
-        'usage_charge', 'service_charge', 'penalty', 'total_amount',
+        'usage_charge', 'service_charge', 'tax_name', 'tax_amount', 'penalty', 'total_amount',
         'paid_amount', 'due_amount', 'status', 'paid_at', 'payment_method',
         'transaction_id', 'generated_by', 'paid_by', 'notes',
     ];

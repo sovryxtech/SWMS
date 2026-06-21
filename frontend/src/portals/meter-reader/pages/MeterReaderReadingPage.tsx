@@ -9,7 +9,7 @@
  * the dashboard layout never appears on the printout.
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -38,10 +38,12 @@ import {
   CreditCard,
   Loader2,
 } from "lucide-react";
+import api from "@/api/client";
+import { endpoints } from "@/services/endpoints";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { fetchConsumers } from "../services/meterReaderService";
 import { createMeterReading } from "@/modules/meter-reading/services/meterReadingService";
-import { payMockBill } from "@/mocks/mockData";
+import { processPayment } from "@/modules/payments/services/paymentService";
 import { formatDisplayDate, formatDisplayTime } from "../utils/thermalPrint";
 import type { Consumer, Payment } from "@/types";
 import type { PendingFieldReading } from "@/mocks/meterReaderStore";
@@ -334,9 +336,16 @@ export default function MeterReaderReadingPage() {
 
   const meter = consumer?.meters?.[0] ?? null;
 
-  const [prevReading] = useState(
-    () => consumer?.meters?.[0]?.current_reading ?? 0,
-  );
+  const billing = consumer
+    ? {
+        outstandingDue: (consumer as any).outstanding_balance ?? 0,
+        lastReadingDate: meter?.last_reading_date ?? null,
+        previousReading: meter?.current_reading ?? 0,
+      }
+    : null;
+
+  const prevReading = consumer?.meters?.[0]?.current_reading ?? 0;
+  const savedPrevRef = useRef(prevReading);
 
   const [step, setStep] = useState<Step>("reading");
 
@@ -363,6 +372,7 @@ export default function MeterReaderReadingPage() {
   const [receiptDocData, setReceiptDocData] = useState<BillDocumentData | null>(
     null,
   );
+  const [generatedBill, setGeneratedBill] = useState<{ id: number; bill_number: string; total_amount: number; penalty?: number; consumption?: number; usage_charge?: number; service_charge?: number; tax_name?: string; tax_amount?: number; previous_reading?: number; current_reading?: number } | null>(null);
 
   /* ── derived values ── */
   const curReading = Number(curReadingStr);
@@ -385,9 +395,11 @@ export default function MeterReaderReadingPage() {
   const vatTax = Math.round(
     (consumptionCharge + SVC_CHARGE + METER_RENT) * VAT_RATE,
   );
-  const currentBill =
+  const locallyComputedBill =
     MIN_CHARGE + consumptionCharge + SVC_CHARGE + METER_RENT + vatTax;
-  const previousDue = 0;
+  const penalty = generatedBill?.penalty ?? 0;
+  const currentBill = generatedBill?.total_amount ?? locallyComputedBill;
+  const previousDue = billing?.outstandingDue ?? 0;
   const totalPayable = currentBill + previousDue;
   const numPay = Number(payAmtStr) || 0;
   const dueAmount = Math.max(0, totalPayable - numPay);
@@ -414,14 +426,15 @@ export default function MeterReaderReadingPage() {
       ward: consumer.ward_number ? `Ward ${consumer.ward_number}` : undefined,
       meterNumber: meter.meter_number,
       meterSize: "15mm",
-      previousReading: prevReading,
+      previousReading: savedPrevRef.current,
       currentReading: curReading,
-      consumedUnits: consumption,
+      consumedUnits: generatedBill?.consumption ?? 0,
       meterStatus,
       minimumCharge: MIN_CHARGE,
-      consumptionCharge,
-      serviceCharge: SVC_CHARGE,
-      vatTax,
+      consumptionCharge: generatedBill?.usage_charge ?? 0,
+      serviceCharge: generatedBill?.service_charge ?? SVC_CHARGE,
+      penalty,
+      vatTax: generatedBill?.tax_amount ?? 0,
       currentBill,
       previousDue,
       advanceAdjustment: 0,
@@ -471,14 +484,42 @@ export default function MeterReaderReadingPage() {
       }
 
       const result = await createMeterReading(readingData);
-      const billNumber = `BL-${Date.now().toString(36).toUpperCase()}`;
+
+      const today = new Date().toISOString().slice(0, 10);
+      savedPrevRef.current = prevReading;
+
+      // Update local consumer so prevReading reflects the just-saved reading
+      setConsumer((prev) =>
+        prev
+          ? {
+              ...prev,
+              meters: prev.meters.map((m) =>
+                m.id === meter.id
+                  ? { ...m, current_reading: curReading, last_reading_date: today }
+                  : m,
+              ),
+            }
+          : prev,
+      );
+
+      // Generate bill via backend
+      const dueDate = new Date(Date.now() + 15 * 86400_000).toISOString().slice(0, 10);
+      const billRes = await api.post(endpoints.bills.generate, {
+        consumer_id: consumer.id,
+        billing_period_start: today,
+        billing_period_end: today,
+        due_date: dueDate,
+      });
+      const billData = billRes.data?.data ?? billRes.data;
+      setGeneratedBill(billData);
+
       setSavedReading({
         consumer_id: consumer.id,
         consumer_code: consumer.consumer_code,
         meter_id: meter.id,
         previous_reading: prevReading,
         current_reading: curReading,
-        reading_date: new Date().toISOString().slice(0, 10),
+        reading_date: today,
         meter_image: null,
         latitude: (readingData.latitude as number | null) ?? null,
         longitude: (readingData.longitude as number | null) ?? null,
@@ -487,20 +528,20 @@ export default function MeterReaderReadingPage() {
         consumption,
         created_at: new Date().toISOString(),
         synced: true,
-        bill_generated: false,
-        bill_id: result.id,
-        bill_number: billNumber,
-        total_amount: currentBill,
+        bill_generated: true,
+        bill_id: billData.id,
+        bill_number: billData.bill_number,
+        total_amount: billData.total_amount,
       });
       setStep("bill");
     } catch (e: unknown) {
-      setReadingError(e instanceof Error ? e.message : "Failed to save reading");
+      setReadingError(e instanceof Error ? e.message : "Failed to save reading or generate bill");
     } finally {
       setReadingLoading(false);
     }
   };
 
-  const handlePay = () => {
+  const handlePay = async () => {
     setPayError(null);
     if (numPay <= 0) {
       setPayError("Enter payment amount");
@@ -512,20 +553,28 @@ export default function MeterReaderReadingPage() {
     }
 
     setPayLoading(true);
-    setTimeout(() => {
-      const result = payMockBill(
-        savedReading.bill_id!,
-        numPay,
-        payMethod,
-        txnId || undefined,
-      );
-      setPayLoading(false);
-      if (!result) {
-        setPayError("Payment failed — bill not found");
-        return;
-      }
+    try {
+      const result = await processPayment({
+        bill_id: savedReading.bill_id,
+        amount: numPay,
+        payment_method: payMethod.toLowerCase(),
+        transaction_id: txnId || undefined,
+      });
       setPayment(result);
+      // Update local consumer so outstanding balance reflects the payment
+      setConsumer((prev) =>
+        prev
+          ? {
+              ...prev,
+              outstanding_balance: Math.max(
+                0,
+                ((prev as any).outstanding_balance ?? 0) - numPay,
+              ),
+            }
+          : prev,
+      );
       const now = new Date().toISOString();
+      const pStatus = numPay >= totalPayable ? "PAID" : "PARTIAL";
       setReceiptDocData({
         docType: "reading_payment_receipt",
         officeName: "Water Supply Office",
@@ -546,19 +595,19 @@ export default function MeterReaderReadingPage() {
           : undefined,
         meterNumber: meter?.meter_number ?? "—",
         meterSize: "15mm",
-        previousReading: prevReading,
+        previousReading: savedPrevRef.current,
         currentReading: curReading,
-        consumedUnits: consumption,
+      consumedUnits: generatedBill?.consumption ?? 0,
         meterStatus,
         minimumCharge: MIN_CHARGE,
-        consumptionCharge,
-        serviceCharge: SVC_CHARGE,
-        vatTax,
+      consumptionCharge: generatedBill?.usage_charge ?? 0,
+        serviceCharge: generatedBill?.service_charge ?? SVC_CHARGE,
+        vatTax: generatedBill?.tax_amount ?? 0,
         currentBill,
         previousDue,
         advanceAdjustment: 0,
         totalPayable,
-        paymentStatus: numPay >= totalPayable ? "PAID" : "PARTIAL",
+        paymentStatus: pStatus,
         paymentMethod: payMethod,
         amountPaid: numPay,
         dueAmount,
@@ -569,7 +618,11 @@ export default function MeterReaderReadingPage() {
         collectionTime: formatDisplayTime(now),
       });
       setStep("receipt");
-    }, 500);
+    } catch (e: unknown) {
+      setPayError(e instanceof Error ? e.message : "Payment failed");
+    } finally {
+      setPayLoading(false);
+    }
   };
 
   /* ── loading ── */
@@ -806,7 +859,7 @@ export default function MeterReaderReadingPage() {
           consumer={consumer}
           meter={meter}
           billing={billing}
-          prevReading={prevReading}
+          prevReading={savedPrevRef.current}
         />
 
         {/* Bill preview — UnifiedBillDocument */}
@@ -841,7 +894,7 @@ export default function MeterReaderReadingPage() {
                 {[
                   {
                     label: "Previous",
-                    value: prevReading,
+                    value: savedPrevRef.current,
                     color: "text-blue-600",
                   },
                   {
@@ -851,7 +904,7 @@ export default function MeterReaderReadingPage() {
                   },
                   {
                     label: "Consumed",
-                    value: `${consumption} Units`,
+                    value: `${(generatedBill?.consumption ?? 0)} Units`,
                     color: "text-blue-600",
                   },
                 ].map((c) => (
@@ -872,11 +925,12 @@ export default function MeterReaderReadingPage() {
                   [
                     [`Minimum Charge`, MIN_CHARGE],
                     [
-                      `Consumption (${consumption} × Rs.${RATE_PER_UNIT})`,
-                      consumptionCharge,
+                      `Consumption (${(generatedBill?.consumption ?? 0)} × Rs.${RATE_PER_UNIT})`,
+                      (generatedBill?.consumption ?? 0) * RATE_PER_UNIT,
                     ],
                     [`Service Charge`, SVC_CHARGE],
-                    [`VAT / Tax (${VAT_RATE * 100}%)`, vatTax],
+                    ...(penalty > 0 ? [[`Late Penalty`, penalty] as [string, number]] : []),
+                    [generatedBill?.tax_name ?? `VAT / Tax (${VAT_RATE * 100}%)`, generatedBill?.tax_amount ?? Math.round(((generatedBill?.consumption ?? 0) * RATE_PER_UNIT + SVC_CHARGE + METER_RENT) * VAT_RATE)],
                   ] as [string, number][]
                 ).map(([label, value]) => (
                   <div
@@ -943,13 +997,14 @@ export default function MeterReaderReadingPage() {
               Yes — Collect Payment
               <ChevronRight className="h-4 w-4" />
             </button>
+            <button
+              onClick={() => navigate("/meter-reader/take-reading")}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-slate-200 bg-slate-50 py-4 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition"
+            >
+              Skip & Next Consumer
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
-          <button
-            onClick={() => navigate("/meter-reader/take-reading")}
-            className="mt-3 w-full text-center text-xs text-slate-400 hover:text-slate-600 transition"
-          >
-            Skip & Next Consumer →
-          </button>
         </div>
       </div>
     );
@@ -973,7 +1028,7 @@ export default function MeterReaderReadingPage() {
           consumer={consumer}
           meter={meter}
           billing={billing}
-          prevReading={prevReading}
+          prevReading={savedPrevRef.current}
         />
 
         {/* Amount input */}

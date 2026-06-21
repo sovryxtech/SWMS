@@ -119,6 +119,9 @@ class PaymentController extends Controller
             'notes' => $validated['notes'] ?? null,
         ]);
 
+        $remainingDue = $bill->due_amount;
+        $excess = max(0, $validated['amount'] - $remainingDue);
+
         $totalPaid = $bill->payments()->sum('amount');
         $bill->update([
             'paid_amount' => $totalPaid,
@@ -126,6 +129,32 @@ class PaymentController extends Controller
             'status' => $totalPaid >= $bill->total_amount ? 'paid' : 'partial',
             'paid_at' => $totalPaid >= $bill->total_amount ? now() : null,
         ]);
+
+        // Distribute excess payment to older unpaid bills for the same consumer
+        if ($excess > 0) {
+            $olderBills = Bill::where('consumer_id', $bill->consumer_id)
+                ->where('id', '!=', $bill->id)
+                ->whereIn('status', ['unpaid', 'partial', 'overdue'])
+                ->where('due_amount', '>', 0)
+                ->orderBy('due_date')
+                ->orderBy('id')
+                ->get();
+
+            foreach ($olderBills as $olderBill) {
+                if ($excess <= 0) break;
+
+                $applyAmount = min($excess, $olderBill->due_amount);
+                $excess -= $applyAmount;
+
+                $olderTotalPaid = $olderBill->paid_amount + $applyAmount;
+                $olderBill->update([
+                    'paid_amount' => $olderTotalPaid,
+                    'due_amount' => max(0, $olderBill->total_amount - $olderTotalPaid),
+                    'status' => $olderTotalPaid >= $olderBill->total_amount ? 'paid' : 'partial',
+                    'paid_at' => $olderTotalPaid >= $olderBill->total_amount ? now() : null,
+                ]);
+            }
+        }
 
         $payment->load(['consumer', 'bill']);
 

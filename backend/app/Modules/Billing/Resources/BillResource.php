@@ -27,6 +27,8 @@ class BillResource extends JsonResource
             'consumption' => $this->consumption,
             'usage_charge' => $this->usage_charge,
             'service_charge' => $this->service_charge,
+            'tax_name' => $this->tax_name,
+            'tax_amount' => (float) $this->tax_amount,
             'penalty' => $this->penalty,
             'total_amount' => $this->total_amount,
             'paid_amount' => $this->paid_amount,

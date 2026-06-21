@@ -52,6 +52,17 @@ export default function BillingConfigPage() {
       ttl: 0,
     });
 
+  const { data: penaltyData, refetch: refetchPenalty } = useQuery({
+    key: "settings.billing.penalty",
+    fetcher: async () => {
+      const res = await getSettingByKey("billing.penalty");
+      return res
+        ? res.value
+        : { enabled: true, grace_days: 15, rate: 5 };
+    },
+    ttl: 0,
+  });
+
   const [saving, setSaving] = useState(false);
 
   // Local editable state
@@ -72,6 +83,10 @@ export default function BillingConfigPage() {
         service_charge: 100,
         meter_rent: 50,
       },
+  );
+
+  const [penaltyConfig, setPenaltyConfig] = useState(
+    () => penaltyData ?? { enabled: true, grace_days: 15, rate: 5 },
   );
 
   // Keep local state in sync when remote data arrives
@@ -150,6 +165,24 @@ export default function BillingConfigPage() {
     return undefined;
   }, [billingDefaultsData]);
 
+  React.useEffect(() => {
+    if (penaltyData !== undefined) {
+      const newVal = penaltyData ?? { enabled: true, grace_days: 15, rate: 5 };
+      const t = setTimeout(() => {
+        setPenaltyConfig((prev) => {
+          try {
+            if (JSON.stringify(prev) === JSON.stringify(newVal)) return prev;
+          } catch {
+            // ignore
+          }
+          return newVal;
+        });
+      }, 0);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [penaltyData]);
+
   const parsedTariffs = useMemo(() => {
     try {
       return JSON.parse(tariffsJson);
@@ -170,15 +203,18 @@ export default function BillingConfigPage() {
       await updateSettingByKey("billing.tariffs", parsedTariffs);
       await updateSettingByKey("billing.taxes", taxes);
       await updateSettingByKey("billing.defaults", billingDefaults);
+      await updateSettingByKey("billing.penalty", penaltyConfig);
 
       // invalidate caches and refetch
       invalidateCache("settings.payment");
       invalidateCache("settings.billing");
       invalidateCache("settings.billing.defaults");
+      invalidateCache("settings.billing.penalty");
       refetchQr();
       refetchTariffs();
       refetchTaxes();
       refetchBillingDefaults();
+      refetchPenalty();
 
       alert("Configuration saved");
     } catch (err) {
@@ -413,6 +449,76 @@ export default function BillingConfigPage() {
               }
             />
           </label>
+        </div>
+      </Panel>
+
+      <Panel
+        title="Late Penalty"
+        description="Automatically add a penalty to new bills when previous bills are overdue"
+      >
+        <div className="p-5 grid gap-4 sm:grid-cols-3">
+          <label className="flex items-center gap-3 sm:col-span-3">
+            <input
+              type="checkbox"
+              checked={!!penaltyConfig?.enabled}
+              onChange={(e) =>
+                setPenaltyConfig({ ...penaltyConfig, enabled: e.target.checked })
+              }
+              className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            />
+            <span className="text-sm text-slate-700">Enable late payment penalty</span>
+          </label>
+
+          <label className="block sm:col-span-1">
+            <span className="mb-1.5 block text-xs font-semibold text-slate-500">
+              Grace Period (days)
+            </span>
+            <input
+              className="form-input"
+              type="number"
+              min={0}
+              value={penaltyConfig?.grace_days ?? 15}
+              onChange={(e) =>
+                setPenaltyConfig({
+                  ...penaltyConfig,
+                  grace_days: Number(e.target.value),
+                })
+              }
+            />
+            <p className="mt-1 text-[11px] text-slate-400">
+              Days after due date before penalty applies
+            </p>
+          </label>
+
+          <label className="block sm:col-span-1">
+            <span className="mb-1.5 block text-xs font-semibold text-slate-500">
+              Penalty Rate (%)
+            </span>
+            <input
+              className="form-input"
+              type="number"
+              min={0}
+              step={0.5}
+              value={penaltyConfig?.rate ?? 5}
+              onChange={(e) =>
+                setPenaltyConfig({
+                  ...penaltyConfig,
+                  rate: Number(e.target.value),
+                })
+              }
+            />
+            <p className="mt-1 text-[11px] text-slate-400">
+              Percentage of overdue amount charged per month
+            </p>
+          </label>
+
+          <div className="sm:col-span-1 flex items-end pb-3">
+            <p className="text-xs text-slate-500">
+              {penaltyConfig?.enabled
+                ? `Penalty of ${penaltyConfig?.rate ?? 5}% applies ${(penaltyConfig?.grace_days ?? 15) > 0 ? `after ${penaltyConfig?.grace_days} days past due` : "immediately after due date"}`
+                : "Penalty is disabled"}
+            </p>
+          </div>
         </div>
       </Panel>
 
