@@ -78,8 +78,11 @@ export default function RecordPaymentPage() {
         .then((bills) => {
           setConsumerBills(bills)
           if (bills.length > 0) {
+            const outstanding = bills
+              .filter(b => ['unpaid', 'partial', 'overdue'].includes(b.status) && b.due_amount > 0)
+              .reduce((sum, b) => sum + b.due_amount, 0)
             setSelectedBill(bills[0])
-            setPaidAmount(String(bills[0].due_amount || bills[0].total_amount))
+            setPaidAmount(String(outstanding || bills[0].due_amount || bills[0].total_amount))
           }
         })
         .catch(() => { setConsumerBills([]) })
@@ -108,6 +111,10 @@ export default function RecordPaymentPage() {
     setNotes('')
   }
 
+  const totalOutstanding = consumerBills
+    .filter(b => ['unpaid', 'partial', 'overdue'].includes(b.status) && b.due_amount > 0)
+    .reduce((sum, b) => sum + b.due_amount, 0)
+
   const handleRecord = async () => {
     if (!selectedBill) {
       alert('Please select a consumer with an active bill.')
@@ -126,7 +133,6 @@ export default function RecordPaymentPage() {
       })
 
       const now = new Date()
-      const totalPayable = selectedBill.total_amount
       const paid = Number(paidAmount) || 0
       const billDoc: BillDocumentData = {
         docType: 'payment_receipt',
@@ -142,12 +148,13 @@ export default function RecordPaymentPage() {
         mobile: selectedConsumer?.phone ?? '',
         currentBill: selectedBill.total_amount,
         penalty: selectedBill.penalty ?? 0,
-        previousDue: 0,
-        totalPayable,
-        paymentStatus: paid >= totalPayable ? 'PAID' : 'PARTIAL',
+        previousDue: totalOutstanding - selectedBill.total_amount,
+        totalPayable: totalOutstanding,
+        paymentStatus: paid >= totalOutstanding ? 'PAID' : 'PARTIAL',
         paymentMethod,
         amountPaid: paid,
-        dueAmount: Math.max(totalPayable - paid, 0),
+        dueAmount: Math.max(totalOutstanding - paid, 0),
+        advanceAmount: Math.max(paid - totalOutstanding, 0),
         collectedBy: receivedBy,
         transactionId: referenceNumber || '—',
         collectionDate: fmtDate(new Date(paymentDate)),
@@ -399,13 +406,19 @@ export default function RecordPaymentPage() {
               <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                 <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Payment Summary</h3>
                 <div className="space-y-2.5 text-sm">
+                  {consumerBills.length > 1 && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Outstanding Bills</span>
+                      <span className="font-semibold text-slate-800">{consumerBills.length}x</span>
+                    </div>
+                  )}
                   <div className="flex justify-between">
                     <span className="text-slate-400">Due Amount</span>
-                    <span className="font-semibold text-slate-800">Rs. {(selectedBill.due_amount || selectedBill.total_amount).toLocaleString()}</span>
+                    <span className="font-semibold text-slate-800">Rs. {totalOutstanding.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between border-t border-slate-100 pt-2.5">
                     <span className="font-semibold text-slate-700">Total Payable</span>
-                    <span className="font-bold text-blue-600">Rs. {(selectedBill.due_amount || selectedBill.total_amount).toLocaleString()}</span>
+                    <span className="font-bold text-blue-600">Rs. {totalOutstanding.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">Paying</span>
