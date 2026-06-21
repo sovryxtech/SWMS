@@ -78,7 +78,9 @@ export default function RecordPaymentPage() {
         .then((bills) => {
           setConsumerBills(bills)
           if (bills.length > 0) {
-            const unpaid = bills.filter(b => ['unpaid', 'partial', 'overdue'].includes(b.status) && b.due_amount > 0)
+            const unpaid = bills
+              .filter(b => ['unpaid', 'partial', 'overdue'].includes(b.status) && b.due_amount > 0)
+              .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
             const outstanding = unpaid.reduce((sum, b) => sum + b.due_amount, 0)
             const latestUnpaid = unpaid[0] ?? bills[0]
             setSelectedBill(latestUnpaid)
@@ -113,6 +115,7 @@ export default function RecordPaymentPage() {
 
   const unpaidBills = consumerBills
     .filter(b => ['unpaid', 'partial', 'overdue'].includes(b.status) && b.due_amount > 0)
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
   const totalOutstanding = unpaidBills.reduce((sum, b) => sum + b.due_amount, 0)
 
   const handleRecord = async () => {
