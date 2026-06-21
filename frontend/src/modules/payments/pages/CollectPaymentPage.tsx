@@ -89,6 +89,10 @@ const PAYMENT_METHODS: PaymentMethod[] = [
 function popupPrint(elementId: string) {
   const el = document.getElementById(elementId);
   if (!el) return;
+  const clone = el.cloneNode(true) as HTMLElement;
+  clone.style.position = 'static';
+  clone.style.left = '';
+  clone.style.top = '';
   const w = window.open("", "_blank", "width=440,height=820");
   if (!w) return;
   w.document.write(
@@ -100,7 +104,7 @@ function popupPrint(elementId: string) {
       "body > * { background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.12); }" +
       "@media print { html,body { background:#fff; padding:0; } body > * { box-shadow:none; } }" +
       "</style></head>" +
-      `<body>${el.outerHTML}</body></html>`,
+      `<body>${clone.outerHTML}</body></html>`,
   );
   w.document.close();
   setTimeout(() => {

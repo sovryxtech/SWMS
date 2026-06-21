@@ -7,12 +7,16 @@ import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared/
 function popupPrint(elementId: string) {
   const el = document.getElementById(elementId)
   if (!el) return
+  const clone = el.cloneNode(true) as HTMLElement
+  clone.style.position = 'static'
+  clone.style.left = ''
+  clone.style.top = ''
   const w = window.open('', '_blank', 'width=440,height=900')
   if (!w) return
   w.document.write(
     '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Water Bill</title>' +
     '<style>@page{size:80mm auto;margin:0}*{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}html,body{background:#f5f5f5;display:flex;justify-content:center;padding:20px}body>*{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}@media print{html,body{background:#fff;padding:0}body>*{box-shadow:none}}</style>' +
-    `</head><body>${el.outerHTML}</body></html>`
+    `</head><body>${clone.outerHTML}</body></html>`
   )
   w.document.close()
   setTimeout(() => { w.focus(); w.print(); w.close() }, 400)
