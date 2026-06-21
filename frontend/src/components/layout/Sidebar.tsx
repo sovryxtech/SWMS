@@ -7,7 +7,7 @@ import {
   LayoutDashboard, Users, FileText, Receipt, Gauge,
   Bell, Package, MapPin, BarChart3, UserCog,
   LogOut, ExternalLink, HelpCircle, Settings,
-  UserCheck, ChevronDown,
+  UserCheck, ChevronDown, X,
 } from 'lucide-react'
 
 const mainNav = [
@@ -36,7 +36,12 @@ const managementNav = [
   { to: '/user-management', icon: UserCheck, label: 'User Management' },
 ]
 
-export function Sidebar() {
+interface SidebarProps {
+  isOpen: boolean
+  onClose: () => void
+}
+
+export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -48,15 +53,13 @@ export function Sidebar() {
     navigate('/login')
   }
 
+  // Close sidebar on nav click (mobile only — desktop ignores this)
+  const handleNavClick = () => {
+    if (window.innerWidth < 768) onClose()
+  }
+
   return (
-    <aside style={{
-      position: 'fixed', left: 0, top: 0, zIndex: 40,
-      height: '100vh', width: '240px',
-      display: 'flex', flexDirection: 'column',
-      background: '#fff',
-      borderRight: '1px solid #e5e7eb',
-      boxShadow: '1px 0 8px rgba(0,0,0,0.06)',
-    }}>
+    <aside className={`admin-sidebar${isOpen ? ' admin-sidebar--open' : ''}`}>
 
       {/* ── Logo ── */}
       <div style={{ padding: '14px 16px', borderBottom: '1px solid #f3f4f6', flexShrink: 0 }}>
@@ -69,17 +72,26 @@ export function Sidebar() {
           }}>
             <img src={swmsLogoIcon} alt="SWMS" style={{ width: 28, height: 28, objectFit: 'contain' }} />
           </div>
-          <div>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: '14px', fontWeight: 800, color: '#111827', lineHeight: 1.2 }}>SWMS</div>
             <div style={{ fontSize: '10px', color: '#6b7280', lineHeight: 1.3 }}>Smart Water Management System</div>
             <div style={{ fontSize: '9px', color: '#9ca3af', lineHeight: 1.2 }}>Drinking Water &amp; Sanitation</div>
           </div>
+          {/* Mobile close button */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="admin-sidebar-close"
+            aria-label="Close sidebar"
+          >
+            <X size={18} />
+          </button>
         </div>
       </div>
 
       {/* ── Dashboard link ── */}
       <div style={{ padding: '10px 10px 0', flexShrink: 0 }}>
-        <NavLink to="/dashboard"
+        <NavLink to="/dashboard" onClick={handleNavClick}
           className={({ isActive }) => `side-nav-link side-nav-link--dashboard${isActive ? ' side-nav-link--active' : ''}`}>
           {({ isActive }) => (
             <>
@@ -95,7 +107,7 @@ export function Sidebar() {
 
         <SectionLabel>MAIN</SectionLabel>
         {mainNav.map((item) => (
-          <SideNavLink key={item.to} to={item.to} icon={item.icon} label={item.label} />
+          <SideNavLink key={item.to} to={item.to} icon={item.icon} label={item.label} onClick={handleNavClick} />
         ))}
 
         {/* Reports submenu */}
@@ -118,7 +130,7 @@ export function Sidebar() {
               {reportSubItems.map((item) => {
                 const active = item.to === '/reports' ? pathname === '/reports' : pathname.startsWith(item.to)
                 return (
-                  <NavLink key={item.to} to={item.to}
+                  <NavLink key={item.to} to={item.to} onClick={handleNavClick}
                     className={`side-nav-link${active ? ' side-nav-link--active' : ''}`}
                     style={{ paddingLeft: '20px' }}
                   >
@@ -132,7 +144,7 @@ export function Sidebar() {
 
         <SectionLabel>MANAGEMENT</SectionLabel>
         {managementNav.map((item) => (
-          <SideNavLink key={item.to} to={item.to} icon={item.icon} label={item.label} />
+          <SideNavLink key={item.to} to={item.to} icon={item.icon} label={item.label} onClick={handleNavClick} />
         ))}
 
         {/* Account submenu */}
@@ -161,7 +173,7 @@ export function Sidebar() {
               {settingsSubItems.map((item) => {
                 const active = pathname === item.to || (item.to !== '/settings' && pathname.startsWith(item.to))
                 return (
-                  <NavLink key={item.to} to={item.to}
+                  <NavLink key={item.to} to={item.to} onClick={handleNavClick}
                     className={`side-nav-link${active ? ' side-nav-link--active' : ''}`}
                     style={{ paddingLeft: '20px' }}
                   >
@@ -229,10 +241,11 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   )
 }
 
-function SideNavLink({ to, icon: Icon, label }: { to: string; icon: React.ElementType; label: string }) {
+function SideNavLink({ to, icon: Icon, label, onClick }: { to: string; icon: React.ElementType; label: string; onClick?: () => void }) {
   return (
     <NavLink
       to={to}
+      onClick={onClick}
       className={({ isActive }) => `side-nav-link${isActive ? ' side-nav-link--active' : ''}`}
     >
       {({ isActive }) => (

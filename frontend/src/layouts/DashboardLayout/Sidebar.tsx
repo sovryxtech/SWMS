@@ -49,6 +49,8 @@ export function Sidebar({
       className={cn(
         "fixed inset-y-0 left-0 z-50 flex flex-col bg-[#0d1b2e] text-slate-100 shadow-2xl shadow-slate-950/30 transition-all duration-300",
         collapsed ? "w-[72px]" : "w-[220px]",
+        // Below sm (640px): hidden by default, visible when mobileOpen
+        // sm and above: always visible (translate-x-0)
         mobileOpen ? "translate-x-0" : "-translate-x-full sm:translate-x-0",
       )}
       style={{ minHeight: "100vh" }}

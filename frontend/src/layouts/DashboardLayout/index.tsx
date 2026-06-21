@@ -1,48 +1,89 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
+
+// Sidebar widths keep in sync with Sidebar component (w-[220px] / w-[72px])
+const SIDEBAR_FULL = 220;
+const SIDEBAR_COLLAPSED = 72;
+// Header height in px — keep in sync with Header h-[64px]
+const HEADER_H = 64;
 
 export function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const isMobile = useMediaQuery("(max-width: 639px)");
+  // Track mobile manually so we never depend on Tailwind breakpoints being generated
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 640);
 
-  const contentMargin = isMobile ? 0 : sidebarOpen ? 220 : 72;
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const onChange = (e: MediaQueryListEvent) => {
+      setIsMobile(e.matches);
+      if (!e.matches) setMobileOpen(false); // close drawer when going desktop
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  // Block body scroll when mobile drawer is open
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [mobileOpen]);
+
+  const marginLeft = isMobile ? 0 : sidebarOpen ? SIDEBAR_FULL : SIDEBAR_COLLAPSED;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-sky-50/40">
+    <div style={{ minHeight: "100vh", background: "linear-gradient(135deg, #f1f5f9, #f8fafc, #f0f9ff)", overflowX: "hidden" }}>
+
+      {/* ── Sidebar ── */}
       <Sidebar
         collapsed={!sidebarOpen}
         mobileOpen={mobileOpen}
-        onToggle={() => setSidebarOpen((open) => !open)}
+        onToggle={() => setSidebarOpen((o) => !o)}
         onClose={() => setMobileOpen(false)}
       />
 
+      {/* ── Header ── */}
       <Header
         sidebarOpen={sidebarOpen}
-        onToggleSidebar={() => setSidebarOpen((open) => !open)}
+        onToggleSidebar={() => setSidebarOpen((o) => !o)}
         onOpenMobile={() => setMobileOpen(true)}
       />
 
+      {/* ── Backdrop — blocks interaction + scroll when mobile drawer open ── */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-900/25 lg:hidden"
           onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+          style={{
+            position: "fixed", inset: 0, zIndex: 40,
+            background: "rgba(15,23,42,0.5)",
+            backdropFilter: "blur(2px)",
+          }}
         />
       )}
 
+      {/* ── Main content ── */}
       <main
-        className="min-h-screen pt-[64px] transition-all duration-300"
-        style={{ marginLeft: contentMargin, backgroundColor: "#F7F9FC" }}
+        style={{
+          marginLeft,
+          paddingTop: HEADER_H,
+          minHeight: "100vh",
+          backgroundColor: "#F7F9FC",
+          transition: "margin-left 0.3s cubic-bezier(0.4,0,0.2,1)",
+          overflowX: "hidden",
+          maxWidth: `calc(100vw - ${marginLeft}px)`,
+        }}
       >
-        <div className="p-5 md:p-6 lg:p-7">
+        <div style={{ padding: isMobile ? "12px" : "24px 28px" }}>
           <Outlet />
-          <div className="mt-8 border-t border-slate-200 pt-6">
-            <p className="text-center text-sm text-slate-500">
-              © 2026 Sovryxtech Company. All rights reserved.
-            </p>
+          <div style={{
+            marginTop: 32, paddingTop: 24,
+            borderTop: "1px solid #e2e8f0",
+            textAlign: "center", fontSize: 13, color: "#94a3b8",
+          }}>
+            © 2026 Sovryxtech Company. All rights reserved.
           </div>
         </div>
       </main>

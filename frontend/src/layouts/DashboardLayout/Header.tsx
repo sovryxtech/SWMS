@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import { Bell, ChevronDown, Menu, Search, Receipt, AlertTriangle, CheckCircle2, Package } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { logout } from "@/store/authSlice";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 import api from "@/api/client";
 import { endpoints } from "@/services/endpoints";
 
@@ -62,7 +61,7 @@ export function Header({
   onToggleSidebar,
   onOpenMobile,
 }: HeaderProps) {
-  const isMobile = useMediaQuery("(max-width: 639px)");
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 640);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifs, setNotifs] = useState<NotificationItem[]>([]);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -70,6 +69,13 @@ export function Header({
   const dispatch = useAppDispatch();
   const user = useAppSelector((s) => s.auth.user);
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const fetchNotifs = async () => {
     try {
@@ -120,28 +126,30 @@ export function Header({
       style={{ left: isMobile ? 0 : sidebarOpen ? 220 : 72, right: 0 }}
     >
       {/* Left: hamburger + page title */}
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3">
+        {/* Mobile hamburger — shown below sm (640px) */}
         <button
           type="button"
           onClick={onOpenMobile}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 lg:hidden"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 sm:hidden"
           aria-label="Open sidebar"
         >
           <Menu className="h-5 w-5" />
         </button>
+        {/* Desktop collapse toggle — hidden below sm */}
         <button
           type="button"
           onClick={onToggleSidebar}
-          className="hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 lg:inline-flex"
+          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 sm:inline-flex"
           aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
         >
           <Menu className="h-5 w-5" />
         </button>
-        <h1 className="text-xl font-bold text-slate-900">{pageTitle}</h1>
+        <h1 className="truncate text-base font-bold text-slate-900 sm:text-xl">{pageTitle}</h1>
       </div>
 
-      {/* Centre: search */}
-      <div className="mx-4 flex flex-1 items-center justify-center">
+      {/* Centre: search — hidden on mobile */}
+      <div className="mx-4 hidden flex-1 items-center justify-center sm:flex">
         <div className="flex w-full max-w-[500px] items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
           <Search className="h-4 w-4 shrink-0 text-slate-400" />
           <input
@@ -149,7 +157,7 @@ export function Header({
             placeholder={searchPlaceholder}
             className="min-w-0 flex-1 bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
           />
-          <kbd className="hidden shrink-0 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500 shadow-sm sm:inline-block">
+          <kbd className="hidden shrink-0 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500 shadow-sm lg:inline-block">
             Ctrl&nbsp;+&nbsp;/
           </kbd>
         </div>

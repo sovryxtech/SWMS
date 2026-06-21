@@ -2,9 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useAppSelector, useAppDispatch } from '@/hooks'
 import { useNavigate } from 'react-router-dom'
 import { logout } from '@/store/authSlice'
-import { Bell, Maximize2, ChevronDown, Calendar, Settings, LogOut } from 'lucide-react'
+import { Bell, Maximize2, ChevronDown, Calendar, Settings, LogOut, Menu } from 'lucide-react'
 
-export function Header() {
+interface HeaderProps {
+  onMenuClick: () => void
+}
+
+export function Header({ onMenuClick }: HeaderProps) {
   const user = useAppSelector((state) => state.auth.user)
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -26,34 +30,32 @@ export function Header() {
   const dateStr = today.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
   return (
-    <header style={{
-      position: 'fixed', top: 0, left: '240px', right: 0, zIndex: 30,
-      height: '56px', background: '#fff',
-      borderBottom: '1px solid #e5e7eb',
-      boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      padding: '0 20px',
-    }}>
-      {/* Left: Nepal flag + gov name */}
+    <header className="admin-header">
+      {/* Left: hamburger (mobile) + Nepal flag + gov name */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        {/* Mobile hamburger */}
+        <button
+          type="button"
+          onClick={onMenuClick}
+          className="admin-header-hamburger"
+          aria-label="Toggle sidebar"
+        >
+          <Menu size={20} />
+        </button>
+
         <img
           src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Flag_of_Nepal.svg/24px-Flag_of_Nepal.svg.png"
           alt="Nepal Flag"
           style={{ height: '22px', flexShrink: 0 }}
         />
-        <span style={{ fontSize: '14px', fontWeight: 700, color: '#111827' }}>Government of Nepal</span>
+        <span className="admin-header-title">Government of Nepal</span>
       </div>
 
       {/* Right: date, bell, fullscreen, user */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
 
-        {/* Date pill */}
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: '6px',
-          padding: '5px 12px', borderRadius: '6px',
-          border: '1px solid #e5e7eb', background: '#f9fafb',
-          fontSize: '12px', color: '#374151', fontWeight: 500,
-        }}>
+        {/* Date pill — hidden on small screens */}
+        <div className="admin-header-date">
           <Calendar size={13} color="#6b7280" />
           {dateStr}
         </div>
@@ -75,13 +77,15 @@ export function Header() {
           }} />
         </button>
 
-        {/* Fullscreen */}
-        <button style={{
-          width: 36, height: 36, borderRadius: '8px',
-          border: '1px solid #e5e7eb', background: '#f9fafb',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          cursor: 'pointer', color: '#6b7280', transition: 'all 0.15s',
-        }}
+        {/* Fullscreen — hidden on small screens */}
+        <button
+          className="admin-header-fullscreen"
+          style={{
+            width: 36, height: 36, borderRadius: '8px',
+            border: '1px solid #e5e7eb', background: '#f9fafb',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            cursor: 'pointer', color: '#6b7280', transition: 'all 0.15s',
+          }}
           onMouseEnter={(e) => (e.currentTarget.style.background = '#eff6ff')}
           onMouseLeave={(e) => (e.currentTarget.style.background = '#f9fafb')}
           onClick={() => document.documentElement.requestFullscreen?.()}>
@@ -116,7 +120,7 @@ export function Header() {
                 {user?.name?.charAt(0)?.toUpperCase() ?? 'S'}
               </div>
             )}
-            <div>
+            <div className="admin-header-user-info">
               <div style={{ fontSize: '12px', fontWeight: 700, color: '#111827', lineHeight: 1.2 }}>
                 {user?.name ?? 'Super Admin'}
               </div>
@@ -124,7 +128,7 @@ export function Header() {
                 {user?.role?.replace('_', ' ') ?? 'Super Admin'}
               </div>
             </div>
-            <ChevronDown size={13} color="#9ca3af" />
+            <ChevronDown size={13} color="#9ca3af" className="admin-header-chevron" />
           </div>
 
           {open && (
@@ -132,30 +136,30 @@ export function Header() {
               position: 'absolute', top: 'calc(100% + 4px)', right: 0,
               width: 180, background: '#fff', borderRadius: '8px',
               border: '1px solid #e5e7eb', boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-              padding: '4px', overflow: 'hidden',
+              padding: '4px', overflow: 'hidden', zIndex: 50,
             }}>
-                <button onClick={() => { setOpen(false); navigate('/settings') }} style={{
-                  display: 'flex', alignItems: 'center', gap: '8px',
-                  width: '100%', padding: '8px 10px', borderRadius: '6px',
-                  border: 'none', background: 'none', cursor: 'pointer',
-                  fontSize: '13px', color: '#374151', textAlign: 'left',
-                }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = '#f3f4f6')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}>
-                  <Settings size={14} /> Profile Settings
-                </button>
-                <hr style={{ margin: '2px 0', border: 'none', borderTop: '1px solid #e5e7eb' }} />
-                <button onClick={() => { dispatch(logout()); navigate('/login') }} style={{
-                  display: 'flex', alignItems: 'center', gap: '8px',
-                  width: '100%', padding: '8px 10px', borderRadius: '6px',
-                  border: 'none', background: 'none', cursor: 'pointer',
-                  fontSize: '13px', color: '#dc2626', textAlign: 'left',
-                }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = '#fef2f2')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}>
-                  <LogOut size={14} /> Sign Out
-                </button>
-              </div>
+              <button onClick={() => { setOpen(false); navigate('/settings') }} style={{
+                display: 'flex', alignItems: 'center', gap: '8px',
+                width: '100%', padding: '8px 10px', borderRadius: '6px',
+                border: 'none', background: 'none', cursor: 'pointer',
+                fontSize: '13px', color: '#374151', textAlign: 'left',
+              }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = '#f3f4f6')}
+                onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}>
+                <Settings size={14} /> Profile Settings
+              </button>
+              <hr style={{ margin: '2px 0', border: 'none', borderTop: '1px solid #e5e7eb' }} />
+              <button onClick={() => { dispatch(logout()); navigate('/login') }} style={{
+                display: 'flex', alignItems: 'center', gap: '8px',
+                width: '100%', padding: '8px 10px', borderRadius: '6px',
+                border: 'none', background: 'none', cursor: 'pointer',
+                fontSize: '13px', color: '#dc2626', textAlign: 'left',
+              }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = '#fef2f2')}
+                onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}>
+                <LogOut size={14} /> Sign Out
+              </button>
+            </div>
           )}
         </div>
       </div>
