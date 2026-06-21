@@ -6,8 +6,8 @@ import {
   useLocation,
   Link,
 } from "react-router-dom";
+import swmsLogoIcon from "@/assets/swms-logo-icon.png";
 import {
-  Droplets,
   LogOut,
   LayoutDashboard,
   Receipt,
@@ -90,7 +90,7 @@ function Sidebar({
       >
         <div className="flex items-center gap-3 overflow-hidden">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-600 shadow-lg shadow-sky-600/30">
-            <Droplets className="h-5 w-5 text-white" />
+            <img src={swmsLogoIcon} alt="SWMS" className="h-8 w-8 object-contain" />
           </div>
           {!collapsed && (
             <div className="min-w-0">
@@ -270,7 +270,7 @@ function Header({
           <Menu className="h-5 w-5" />
         </button>
         <div className="flex items-center gap-2">
-          <Droplets className="h-4 w-4 text-sky-600 hidden sm:block" />
+          <img src={swmsLogoIcon} alt="SWMS" className="h-7 w-7 object-contain hidden sm:block" />
           <h1 className="text-base sm:text-xl font-bold text-slate-900">
             {pageTitle}
           </h1>

@@ -156,7 +156,7 @@ export function PortalLoginForm({
           <img
                 src={swmsLogoIcon}
                 alt="SWMS Logo"
-                className="h-[78px] w-[66px] object-contain"
+                className="h-[96px] w-[82px] object-contain"
               />
 
           <p

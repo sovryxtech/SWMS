@@ -170,6 +170,11 @@ class OrganizationWebsiteController extends Controller
             ->limit($publicOnly ? 6 : 100)
             ->get();
 
+        $totalPayments = DB::table('payments')->whereIn('payment_status', ['verified', 'completed'])->count();
+        $onlinePayments = DB::table('payments')->whereIn('payment_method', ['esewa', 'khalti', 'fonepay', 'qr', 'bank_transfer'])->whereIn('payment_status', ['verified', 'completed'])->count();
+        $totalComplaints = DB::table('complaints')->count();
+        $resolvedComplaints = DB::table('complaints')->whereIn('status', ['resolved', 'closed'])->count();
+
         return [
             'organization' => DB::table('organizations')->find($organizationId) ?: DB::table('organizations')->first(),
             'homepage' => DB::table('homepage_settings')->where('organization_id', $organizationId)->first(),
@@ -181,6 +186,12 @@ class OrganizationWebsiteController extends Controller
             'contact' => DB::table('contact_settings')->where('organization_id', $organizationId)->first(),
             'footer' => DB::table('footer_settings')->where('organization_id', $organizationId)->first(),
             'seo' => DB::table('seo_settings')->where('organization_id', $organizationId)->first(),
+            'stats' => [
+                'total_consumers' => DB::table('consumers')->count(),
+                'active_connections' => DB::table('consumers')->where('connection_status', 'active')->count(),
+                'online_payments_pct' => $totalPayments > 0 ? round($onlinePayments / $totalPayments * 100, 1) : 0,
+                'complaints_resolved_pct' => $totalComplaints > 0 ? round($resolvedComplaints / $totalComplaints * 100, 1) : 0,
+            ],
         ];
     }
 

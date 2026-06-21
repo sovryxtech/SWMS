@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAppDispatch } from '@/hooks'
 import { logout } from '@/store/authSlice'
+import swmsLogoIcon from '@/assets/swms-logo-icon.png'
 import {
   LayoutDashboard, Users, FileText, Receipt, Gauge,
   Bell, Package, MapPin, BarChart3, UserCog,
-  Droplets, LogOut, ExternalLink, HelpCircle, Settings,
+  LogOut, ExternalLink, HelpCircle, Settings,
   UserCheck, ChevronDown,
 } from 'lucide-react'
 
@@ -66,7 +67,7 @@ export function Sidebar() {
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
             boxShadow: '0 2px 8px rgba(26,86,219,0.3)',
           }}>
-            <Droplets size={20} color="#fff" />
+            <img src={swmsLogoIcon} alt="SWMS" style={{ width: 28, height: 28, objectFit: 'contain' }} />
           </div>
           <div>
             <div style={{ fontSize: '14px', fontWeight: 800, color: '#111827', lineHeight: 1.2 }}>SWMS</div>

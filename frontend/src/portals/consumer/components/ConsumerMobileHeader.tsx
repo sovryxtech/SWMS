@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Menu, Bell, X, Droplets } from 'lucide-react'
+import swmsLogoIcon from '@/assets/swms-logo-icon.png'
+import { Menu, Bell, X } from 'lucide-react'
 import { useAppSelector } from '@/hooks'
 import { getMockBills, getMockComplaints } from '@/mocks/mockData'
 
@@ -38,7 +39,7 @@ export function ConsumerMobileHeader({ onMenuClick }: ConsumerMobileHeaderProps)
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600">
-              <Droplets className="h-5 w-5 text-white" />
+              <img src={swmsLogoIcon} alt="SWMS" className="h-7 w-7 object-contain" />
             </div>
           </div>
 

@@ -31,9 +31,6 @@ import {
   Users,
 } from "lucide-react";
 
-import esewaLogo from "@/assets/esewa-logo.png";
-import fonepayLogo from "@/assets/fonepay-logo.png";
-import khaltiLogo from "@/assets/khalti-logo.png";
 import swmsLogoIcon from "@/assets/swms-logo-icon.png";
 import heroImage from "@/assets/hero.png";
 import {
@@ -42,7 +39,7 @@ import {
   type PortalRecord,
 } from "@/services/portalManagement";
 
-const shell = "w-full max-w-7xl mx-auto px-6 md:px-10";
+const shell = "w-full px-6 md:px-10";
 const iconMap = {
   FileText,
   CreditCard,
@@ -63,9 +60,10 @@ const iconMap = {
   BarChart3,
 };
 const providerLogos: Record<string, string> = {
-  eSewa: esewaLogo,
-  Khalti: khaltiLogo,
-  FonePay: fonepayLogo,
+  eSewa: "https://upload.wikimedia.org/wikipedia/commons/f/ff/Esewa_logo.webp",
+  Khalti: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBAxpsECJu_o2_ejAwCFXKbm8VtMkqKaHPwsO7RWmSYw&s=10",
+  FonePay: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSoM9dT1GpXXAoZ88BMmGzWSPTwWFaS8WOyXnheJBJp&s",
+  ConnectIPS: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVaGdi33pq16rXnZAOY961V8e3npium9fHILLEvP-sqw&s=10",
 };
 
 function text(value: unknown, fallback = "") {
@@ -179,27 +177,28 @@ function PaymentProvider({ provider }: { provider: PortalRecord }) {
           : "bg-red-500";
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 text-center shadow-sm hover:shadow-md transition">
+    <div className="rounded-lg border border-slate-200 bg-white p-6 text-center shadow-md hover:shadow-lg transition">
       {logo ? (
-        <img src={logo} alt={name} className="h-8 mb-3 mx-auto" />
+        <img src={logo} alt={name} className="h-14 mb-4 mx-auto object-contain" />
       ) : (
         <div
-          className={`${color} h-10 w-10 rounded-lg mx-auto mb-3 flex items-center justify-center text-white font-bold`}
+          className={`${color} h-14 w-14 rounded-lg mx-auto mb-4 flex items-center justify-center text-white font-bold text-xl`}
         >
           {name.slice(0, 1)}
         </div>
       )}
-      <h4 className="text-[13px] font-bold mb-2">{name}</h4>
-      <ul className="text-[11px] space-y-1 text-slate-600 mb-3">
+      <h4 className="text-[15px] font-bold mb-3">{name}</h4>
+      <ul className="text-[13px] space-y-1.5 text-slate-600 mb-4">
         <li>✓ Instant Payment</li>
         <li>✓ Secure & Reliable</li>
         <li>✓ Available 24/7</li>
       </ul>
-      <button
-        className={`${color} w-full py-2 rounded text-white text-[12px] font-bold hover:opacity-90 transition`}
+      <Link
+        to="/consumer/login"
+        className={`${color} block w-full py-3 rounded text-white text-[14px] font-bold hover:opacity-90 transition`}
       >
         Pay with {name}
-      </button>
+      </Link>
     </div>
   );
 }
@@ -389,7 +388,7 @@ export default function LandingPage() {
             <img
               src={text(org.logo_path) || swmsLogoIcon}
               alt={text(org.short_name, "SWMS")}
-              className="h-[56px] w-[56px] object-contain"
+              className="h-[64px] w-[64px] object-contain"
             />
             <div>
               <h1 className="max-w-[520px] text-[28px] font-extrabold leading-[1.1] text-[var(--portal-primary)]">
@@ -483,16 +482,14 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section id="home" className="scroll-mt-[100px]">
         {bool(home.enable_hero_section) ? (
-          <section className="relative min-h-[520px] overflow-hidden bg-gradient-to-r from-white via-blue-50 to-blue-100">
+          <section className="relative min-h-[520px] overflow-hidden">
             {/* Background Image */}
             <img
               src={text(home.hero_banner_image) || heroImage}
               alt=""
-              className="absolute right-0 top-0 h-full w-1/2 object-cover opacity-30"
+              className="absolute inset-0 h-full w-full object-cover opacity-90"
             />
 
-            {/* Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-r from-white from-50% to-transparent" />
 
             <div
               className={`${shell} relative flex min-h-[520px] flex-col lg:flex-row items-center justify-between gap-8 py-12`}
@@ -544,7 +541,7 @@ export default function LandingPage() {
                 <div className="mt-12 grid grid-cols-2 gap-6 md:grid-cols-4">
                   <div className="text-center">
                     <div className="text-[28px] font-black text-[var(--portal-primary)]">
-                      25,842+
+                      {Number(bundle.stats.total_consumers ?? 0).toLocaleString()}+
                     </div>
                     <div className="text-[12px] font-semibold text-slate-600 mt-1">
                       Consumers Served
@@ -552,7 +549,7 @@ export default function LandingPage() {
                   </div>
                   <div className="text-center">
                     <div className="text-[28px] font-black text-[var(--portal-primary)]">
-                      32,415+
+                      {Number(bundle.stats.active_connections ?? 0).toLocaleString()}+
                     </div>
                     <div className="text-[12px] font-semibold text-slate-600 mt-1">
                       Water Connections
@@ -560,7 +557,7 @@ export default function LandingPage() {
                   </div>
                   <div className="text-center">
                     <div className="text-[28px] font-black text-[var(--portal-primary)]">
-                      98.6%
+                      {Number(bundle.stats.online_payments_pct ?? 0).toFixed(1)}%
                     </div>
                     <div className="text-[12px] font-semibold text-slate-600 mt-1">
                       Online Payments
@@ -568,90 +565,10 @@ export default function LandingPage() {
                   </div>
                   <div className="text-center">
                     <div className="text-[28px] font-black text-[var(--portal-primary)]">
-                      96.2%
+                      {Number(bundle.stats.complaints_resolved_pct ?? 0).toFixed(1)}%
                     </div>
                     <div className="text-[12px] font-semibold text-slate-600 mt-1">
                       Complaints Resolved
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Dashboard Preview */}
-              <div className="hidden lg:flex flex-1 justify-end">
-                <div className="bg-white rounded-lg shadow-2xl overflow-hidden border border-slate-200 max-w-[380px] w-full">
-                  {/* Dashboard Header */}
-                  <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-4 border-b">
-                    <div className="text-[12px] font-semibold text-slate-600 mb-3">
-                      Water Supply Overview
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="bg-white rounded p-2">
-                        <div className="text-[14px] font-bold text-[var(--portal-primary)]">
-                          32,415
-                        </div>
-                        <div className="text-[10px] text-slate-600">
-                          Total Connections
-                        </div>
-                      </div>
-                      <div className="bg-white rounded p-2">
-                        <div className="text-[14px] font-bold text-[var(--portal-primary)]">
-                          128.7 ML
-                        </div>
-                        <div className="text-[10px] text-slate-600">
-                          Water Supplied
-                        </div>
-                      </div>
-                      <div className="bg-white rounded p-2">
-                        <div className="text-[14px] font-bold text-green-600">
-                          Rs. 18.7M
-                        </div>
-                        <div className="text-[10px] text-slate-600">
-                          Revenue Collected
-                        </div>
-                      </div>
-                      <div className="bg-white rounded p-2">
-                        <div className="text-[14px] font-bold text-green-600">
-                          96.2%
-                        </div>
-                        <div className="text-[10px] text-slate-600">
-                          Collection Rate
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Chart Mock */}
-                  <div className="p-4">
-                    <div className="text-[12px] font-semibold text-slate-600 mb-3">
-                      Water Consumption (This Month)
-                    </div>
-                    <div className="h-32 bg-gradient-to-t from-blue-50 to-transparent rounded flex items-end justify-around px-2 gap-1">
-                      {[40, 60, 35, 75, 50, 85, 70, 45].map((h, i) => (
-                        <div
-                          key={i}
-                          className="flex-1 bg-blue-400 rounded-t opacity-70"
-                          style={{ height: `${h}%` }}
-                        />
-                      ))}
-                    </div>
-                    <div className="mt-3 grid grid-cols-2 gap-3 pt-3 border-t">
-                      <div className="text-center">
-                        <div className="text-[12px] font-semibold text-[var(--portal-primary)]">
-                          Kathmandu
-                        </div>
-                        <div className="text-[14px] font-bold text-slate-800">
-                          12,400
-                        </div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-[12px] font-semibold text-[var(--portal-primary)]">
-                          Lalitpur
-                        </div>
-                        <div className="text-[14px] font-bold text-slate-800">
-                          8,200
-                        </div>
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -945,7 +862,7 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="bg-[var(--portal-primary)] text-white mt-12">
         <div
-          className={`${shell} grid gap-8 py-10 md:grid-cols-2 lg:grid-cols-5`}
+          className={`${shell} grid gap-8 py-10 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_2fr]`}
         >
           <div>
             <h3 className="mb-3 text-[15px] font-extrabold">
@@ -1022,11 +939,11 @@ export default function LandingPage() {
           <div className="lg:border-l lg:border-white/20 lg:pl-6">
             <h3 className="mb-3 text-[15px] font-extrabold">Our Location</h3>
             {mapEmbedUrl(bundle.contact.google_map) ? (
-              <div className="overflow-hidden rounded-lg border-2 border-white/20">
+              <div className="w-full">
                 <iframe
                   src={mapEmbedUrl(bundle.contact.google_map)!}
                   width="100%"
-                  height="160"
+                  height="200"
                   style={{ border: 0 }}
                   loading="lazy"
                 />

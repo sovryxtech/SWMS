@@ -6,8 +6,8 @@ import {
   useLocation,
   Link,
 } from "react-router-dom";
+import swmsLogoIcon from "@/assets/swms-logo-icon.png";
 import {
-  Droplets,
   LogOut,
   Home,
   Search,
@@ -98,7 +98,7 @@ function Sidebar({
       >
         <div className="flex items-center gap-3 overflow-hidden">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 shadow-lg shadow-blue-600/30">
-            <Droplets className="h-5 w-5 text-white" />
+            <img src={swmsLogoIcon} alt="SWMS" className="h-8 w-8 object-contain" />
           </div>
           {!collapsed && (
             <div className="min-w-0">

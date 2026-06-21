@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Menu, Bell, Search, Droplets, Wifi, WifiOff, X } from 'lucide-react'
+import swmsLogoIcon from '@/assets/swms-logo-icon.png'
+import { Menu, Bell, Search, Wifi, WifiOff, X } from 'lucide-react'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { useAppSelector } from '@/hooks'
 import { getUnsyncedCount } from '@/mocks/meterReaderStore'
@@ -31,7 +32,7 @@ export function MobileHeader({ onMenuClick, title = 'SWMS' }: MobileHeaderProps)
             </button>
             <div className="flex items-center gap-2">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600">
-                <Droplets className="h-5 w-5 text-white" />
+                <img src={swmsLogoIcon} alt="SWMS" className="h-7 w-7 object-contain" />
               </div>
               <div className="hidden sm:block">
                 <h1 className="text-sm font-bold text-slate-900">{title}</h1>

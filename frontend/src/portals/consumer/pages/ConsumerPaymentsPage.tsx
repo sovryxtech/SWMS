@@ -14,6 +14,12 @@ import {
   Eye,
 } from "lucide-react";
 
+const PROVIDER_LOGOS: Record<string, string> = {
+  esewa: "https://upload.wikimedia.org/wikipedia/commons/f/ff/Esewa_logo.webp",
+  khalti: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBAxpsECJu_o2_ejAwCFXKbm8VtMkqKaHPwsO7RWmSYw&s=10",
+  connectips: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVaGdi33pq16rXnZAOY961V8e3npium9fHILLEvP-sqw&s=10",
+};
+
 const PAYMENT_METHODS = [
   { value: "esewa", label: "eSewa", color: "bg-blue-600" },
   { value: "khalti", label: "Khalti", color: "bg-purple-600" },
@@ -202,12 +208,15 @@ export default function ConsumerPaymentsPage() {
                     <button
                       key={m.value}
                       onClick={() => setMethod(m.value)}
-                      className={`rounded-xl border-2 px-3 py-2.5 text-xs font-bold transition ${
+                      className={`rounded-xl border-2 px-3 py-2.5 text-xs font-bold transition flex items-center gap-2 ${
                         method === m.value
                           ? "border-sky-500 bg-sky-50 text-sky-700"
                           : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                       }`}
                     >
+                      {PROVIDER_LOGOS[m.value] ? (
+                        <img src={PROVIDER_LOGOS[m.value]} alt={m.label} className="h-7 w-7 object-contain" />
+                      ) : null}
                       {m.label}
                     </button>
                   ))}

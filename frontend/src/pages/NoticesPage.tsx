@@ -80,7 +80,7 @@ export default function NoticesPage() {
 
       <header className="bg-white shadow-sm">
         <div className={`${shell} flex min-h-[90px] items-center gap-5 py-4`}>
-          <img src={text(org.logo_path) || swmsLogoIcon} alt={text(org.short_name, "SWMS")} className="h-[52px] w-[50px] object-contain" />
+          <img src={text(org.logo_path) || swmsLogoIcon} alt={text(org.short_name, "SWMS")} className="h-[60px] w-[58px] object-contain" />
           <div>
             <h1 className="text-[22px] font-extrabold text-[var(--portal-primary)]">{text(org.name, "Smart Water Management System")}</h1>
             <p className="text-[13px] font-bold italic text-[var(--portal-secondary)]">{text(org.tagline, "Clean Water, Healthy Life")}</p>

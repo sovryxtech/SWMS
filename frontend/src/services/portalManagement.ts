@@ -14,6 +14,7 @@ export interface PortalBundle {
   contact: PortalRecord;
   footer: PortalRecord;
   seo: PortalRecord;
+  stats: PortalRecord;
 }
 
 const LS_KEY = "swms:portal_management";
@@ -105,6 +106,12 @@ export const defaultPortalBundle: PortalBundle = {
     google_analytics_id: "",
     google_tag_manager: "",
   },
+  stats: {
+    total_consumers: 25842,
+    active_connections: 32415,
+    online_payments_pct: 98.6,
+    complaints_resolved_pct: 96.2,
+  },
 };
 
 function normalizeBundle(input?: Partial<PortalBundle>): PortalBundle {
@@ -117,6 +124,7 @@ function normalizeBundle(input?: Partial<PortalBundle>): PortalBundle {
     contact: { ...defaultPortalBundle.contact, ...(obj.contact ?? {}) },
     footer: { ...defaultPortalBundle.footer, ...(obj.footer ?? {}) },
     seo: { ...defaultPortalBundle.seo, ...(obj.seo ?? {}) },
+    stats: { ...defaultPortalBundle.stats, ...(obj.stats ?? {}) },
     notices: Array.isArray(obj.notices) ? obj.notices : defaultPortalBundle.notices,
     water_schedules: Array.isArray(obj.water_schedules) ? obj.water_schedules : defaultPortalBundle.water_schedules,
     quick_services: Array.isArray(obj.quick_services) ? obj.quick_services : defaultPortalBundle.quick_services,

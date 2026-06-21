@@ -1,5 +1,6 @@
 import { Outlet, useNavigate } from 'react-router-dom'
-import { Droplets, Users, Gauge, Receipt, CreditCard, BarChart2, ArrowLeft } from 'lucide-react'
+import swmsLogoFull from '@/assets/swms-logo-full.png'
+import { Users, Gauge, Receipt, CreditCard, BarChart2, ArrowLeft } from 'lucide-react'
 
 /*
   TARGET DESIGN (from reference image):
@@ -128,24 +129,7 @@ export function AuthLayout() {
 
           {/* ── SWMS Brand (no box, inline) ── */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 22 }}>
-            {/* Drop icon in a rounded square */}
-            <div style={{
-              width: 52,
-              height: 52,
-              borderRadius: 16,
-              background: 'linear-gradient(135deg, #2563EB 0%, #3B82F6 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-              boxShadow: '0 4px 12px rgba(37,99,235,0.25)',
-            }}>
-              <Droplets size={28} color="#FFFFFF" strokeWidth={1.8} />
-            </div>
-            <div>
-              <p style={{ fontSize: 30, fontWeight: 800, color: '#0F172A', margin: 0, lineHeight: 1 }}>SWMS</p>
-              <p style={{ fontSize: 13, color: '#64748B', margin: '3px 0 0' }}>Water Management System</p>
-            </div>
+            <img src={swmsLogoFull} alt="SWMS" style={{ height: 130, width: 'auto', objectFit: 'contain' }} />
           </div>
 
           {/* ── Description ── */}
