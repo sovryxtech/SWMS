@@ -61,7 +61,7 @@ export default function RecordPaymentPage() {
   const [receivedBy, setReceivedBy] = useState('Admin')
   const [notes, setNotes] = useState('')
   const [receiptData, setReceiptData] = useState<{ bill: BillDocumentData; receiptNumber: string } | null>(null)
-  const [selectAll, setSelectAll] = useState(false)
+  const [selectAll, setSelectAll] = useState(true)
 
   const handleSearch = async () => {
     const q = searchQuery.trim()
@@ -90,7 +90,8 @@ export default function RecordPaymentPage() {
             const outstanding = unpaid.reduce((sum, b) => sum + b.due_amount, 0)
             const latestUnpaid = unpaid[0] ?? bills[0]
             setSelectedBill(latestUnpaid)
-            setPaidAmount(String(latestUnpaid.due_amount || latestUnpaid.total_amount))
+            setSelectAll(unpaid.length > 1)
+            setPaidAmount(String(unpaid.length > 1 ? outstanding : (latestUnpaid.due_amount || latestUnpaid.total_amount)))
           }
         })
         .catch(() => { setConsumerBills([]) })
@@ -364,17 +365,24 @@ export default function RecordPaymentPage() {
                       }}
                       className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition"
                     >
-                      {selectAll ? 'Deselect All' : `Select All (${unpaidBills.length} bills)`}
+                      {selectAll ? 'Select Individual Bill' : 'Pay All Bills'}
                     </button>
                   </div>
-                  <select value={selectedBill?.id ?? ''} onChange={(e) => {
-                    const bill = unpaidBills.find(b => b.id === Number(e.target.value))
-                    setSelectedBill(bill ?? null)
-                    if (bill) {
-                      setPaidAmount(String(selectAll ? totalOutstanding : (bill.due_amount || bill.total_amount)))
+                  <select value={selectAll ? 'all' : selectedBill?.id ?? ''} onChange={(e) => {
+                    const val = e.target.value
+                    if (val === 'all') {
+                      setSelectAll(true)
+                      setSelectedBill(unpaidBills[0])
+                      setPaidAmount(String(totalOutstanding))
+                    } else {
+                      setSelectAll(false)
+                      const bill = unpaidBills.find(b => b.id === Number(val))
+                      setSelectedBill(bill ?? null)
+                      if (bill) setPaidAmount(String(bill.due_amount || bill.total_amount))
                     }
                   }}
                     className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
+                    <option value="all">All {unpaidBills.length} Bills — Rs. {totalOutstanding.toLocaleString()}</option>
                     {unpaidBills.map((b) => {
                       const days = overdueDays(b.due_date)
                       return (
