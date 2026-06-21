@@ -30,7 +30,6 @@ export interface NavItem {
 
 export const mainNav: NavItem[] = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/notifications', icon: Bell, label: 'Notifications' },
   {
     to: '/consumers',
     icon: Users,
@@ -76,10 +75,11 @@ export const mainNav: NavItem[] = [
       { to: '/reports/history', label: 'Report History', icon: ClipboardCheck },
     ],
   },
+  { to: '/notifications', icon: Bell, label: 'Notifications' },
   {
     to: '/settings',
     icon: Settings,
-    label: 'Account',
+    label: 'Settings',
     children: [
       { to: '/settings', label: 'Profile', icon: UserCog },
       { to: '/settings/billing', label: 'Billing Configuration', icon: CreditCard },
