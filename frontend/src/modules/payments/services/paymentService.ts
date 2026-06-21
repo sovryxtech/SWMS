@@ -122,7 +122,7 @@ export async function rejectPayment(id: number): Promise<Payment> {
 
 export async function fetchConsumerBills(consumerId: number): Promise<Bill[]> {
   return withCache(cacheKey("fetchConsumerBills", [consumerId]), async () => {
-    const res = await api.get(endpoints.bills.list, { params: { consumer_id: consumerId, per_page: 5 } });
+    const res = await api.get(endpoints.bills.list, { params: { consumer_id: consumerId, per_page: 50 } });
     return res.data?.data ?? [];
   })
 }

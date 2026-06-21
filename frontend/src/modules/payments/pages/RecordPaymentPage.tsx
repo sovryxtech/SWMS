@@ -78,11 +78,11 @@ export default function RecordPaymentPage() {
         .then((bills) => {
           setConsumerBills(bills)
           if (bills.length > 0) {
-            const outstanding = bills
-              .filter(b => ['unpaid', 'partial', 'overdue'].includes(b.status) && b.due_amount > 0)
-              .reduce((sum, b) => sum + b.due_amount, 0)
-            setSelectedBill(bills[0])
-            setPaidAmount(String(outstanding || bills[0].due_amount || bills[0].total_amount))
+            const unpaid = bills.filter(b => ['unpaid', 'partial', 'overdue'].includes(b.status) && b.due_amount > 0)
+            const outstanding = unpaid.reduce((sum, b) => sum + b.due_amount, 0)
+            const latestUnpaid = unpaid[0] ?? bills[0]
+            setSelectedBill(latestUnpaid)
+            setPaidAmount(String(outstanding || latestUnpaid.due_amount || latestUnpaid.total_amount))
           }
         })
         .catch(() => { setConsumerBills([]) })
@@ -111,9 +111,9 @@ export default function RecordPaymentPage() {
     setNotes('')
   }
 
-  const totalOutstanding = consumerBills
+  const unpaidBills = consumerBills
     .filter(b => ['unpaid', 'partial', 'overdue'].includes(b.status) && b.due_amount > 0)
-    .reduce((sum, b) => sum + b.due_amount, 0)
+  const totalOutstanding = unpaidBills.reduce((sum, b) => sum + b.due_amount, 0)
 
   const handleRecord = async () => {
     if (!selectedBill) {
@@ -322,16 +322,16 @@ export default function RecordPaymentPage() {
               ) : (
                 <p className="px-5 py-4 text-sm text-slate-400">No bills found for this consumer.</p>
               )}
-              {consumerBills.length > 1 && (
+              {unpaidBills.length > 1 && (
                 <div className="border-t border-slate-100 px-5 py-3">
                   <label className="mb-1.5 block text-xs font-semibold text-slate-600">Select Bill</label>
                   <select value={selectedBill?.id ?? ''} onChange={(e) => {
-                    const bill = consumerBills.find(b => b.id === Number(e.target.value))
+                    const bill = unpaidBills.find(b => b.id === Number(e.target.value))
                     setSelectedBill(bill ?? null)
                     if (bill) setPaidAmount(String(bill.due_amount || bill.total_amount))
                   }}
                     className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
-                    {consumerBills.map((b) => (
+                    {unpaidBills.map((b) => (
                       <option key={b.id} value={b.id}>{b.bill_number} — Rs. {b.due_amount.toLocaleString()}</option>
                     ))}
                   </select>
@@ -406,10 +406,10 @@ export default function RecordPaymentPage() {
               <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                 <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Payment Summary</h3>
                 <div className="space-y-2.5 text-sm">
-                  {consumerBills.length > 1 && (
+                  {unpaidBills.length > 1 && (
                     <div className="flex justify-between">
                       <span className="text-slate-400">Outstanding Bills</span>
-                      <span className="font-semibold text-slate-800">{consumerBills.length}x</span>
+                      <span className="font-semibold text-slate-800">{unpaidBills.length}x</span>
                     </div>
                   )}
                   <div className="flex justify-between">
