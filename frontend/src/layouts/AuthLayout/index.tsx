@@ -1,23 +1,31 @@
-import { Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Outlet } from 'react-router-dom'
 import { CheckCircle } from 'lucide-react'
+import { getPublicPortalBundle, defaultPortalBundle } from '@/services/portalManagement'
+import type { PortalBundle } from '@/services/portalManagement'
 
-const heroFeatures = [
-  'Consumer Services',
-  'Smart Meter Reading',
-  'Digital Billing',
-  'Revenue Collection',
-  'Complaint Management',
-]
-
-const stats = [
-  { value: '12,458+', label: 'Consumers' },
-  { value: '10,982', label: 'Connections' },
-  { value: 'Rs. 48.7M', label: 'Revenue' },
-  { value: '325', label: 'Meter Readers' },
-]
+function formatStat(value: number): string {
+  if (value >= 1_000_000) return `Rs. ${(value / 1_000_000).toFixed(1)}M`
+  if (value >= 1_000) return `${(value / 1_000).toFixed(0).replace(/\.0$/, '')}+`
+  return String(value)
+}
 
 export function AuthLayout() {
-  const navigate = useNavigate()
+  const [bundle, setBundle] = useState<PortalBundle | null>(null)
+
+  useEffect(() => {
+    getPublicPortalBundle().then(setBundle)
+  }, [])
+
+  const h = bundle?.homepage ?? defaultPortalBundle.homepage
+  const s = bundle?.stats ?? defaultPortalBundle.stats
+  const features = (bundle?.quick_services ?? defaultPortalBundle.quick_services).map((qs) => qs.service_name as string)
+  const statsData = [
+    { value: formatStat(Number(s.total_consumers ?? 0)), label: 'Consumers' },
+    { value: formatStat(Number(s.active_connections ?? 0)), label: 'Connections' },
+    { value: `${s.online_payments_pct ?? 0}%`, label: 'Online Payments' },
+    { value: `${s.complaints_resolved_pct ?? 0}%`, label: 'Resolved' },
+  ]
 
   return (
     <div style={{
@@ -85,7 +93,7 @@ export function AuthLayout() {
             lineHeight: 1.15,
             letterSpacing: '-0.02em',
           }}>
-            Smart Water Management System
+            {h.hero_title ?? 'Smart Water Management System'}
           </h1>
           <p style={{
             fontSize: 18,
@@ -93,12 +101,12 @@ export function AuthLayout() {
             margin: '0 0 32px 0',
             fontWeight: 500,
           }}>
-            Digital Water Supply Management Platform
+            {h.hero_description ?? 'Digital Water Supply Management Platform'}
           </p>
 
           {/* Feature list */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 40 }}>
-            {heroFeatures.map((f) => (
+            {features.map((f) => (
               <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <CheckCircle size={22} color="#10B981" strokeWidth={2.5} />
                 <span style={{ fontSize: 17, color: 'rgba(255,255,255,0.9)', fontWeight: 500 }}>{f}</span>
@@ -113,7 +121,7 @@ export function AuthLayout() {
             gap: 14,
             maxWidth: 600,
           }}>
-            {stats.map((s) => (
+            {statsData.map((s) => (
               <div key={s.label} style={{
                 background: 'rgba(255,255,255,0.1)',
                 backdropFilter: 'blur(8px)',
