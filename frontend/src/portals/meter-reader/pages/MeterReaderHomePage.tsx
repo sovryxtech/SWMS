@@ -83,123 +83,120 @@ export default function MeterReaderHomePage() {
         <p className="mt-0.5 text-sm text-slate-500">Here's your field dashboard overview</p>
       </div>
 
-      {/* ── Row 1: Stat Cards (left) + Quick Actions (right) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-[47.3%,1fr] gap-6">
-        {/* Left — Stat Cards in 2×2 sub-grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Link to="/meter-reader/search" className="block">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition h-full">
-              <div className="flex items-start gap-3 mb-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100">
-                  <Users className="h-5 w-5 text-blue-600" />
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Total Assigned</p>
-                  <p className="text-3xl font-extrabold text-slate-900 leading-tight">{stats.total_assigned}</p>
-                  <p className="text-[10px] text-slate-400">Consumers assigned today</p>
-                </div>
+      {/* Stat Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Link to="/meter-reader/search" className="block">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100">
+                <Users className="h-5 w-5 text-blue-600" />
               </div>
-              <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
-                View Details <ArrowRight className="h-3 w-3" />
+              <div>
+                <p className="text-xs text-slate-500">Total Assigned</p>
+                <p className="text-3xl font-extrabold text-slate-900 leading-tight">{stats.total_assigned}</p>
+                <p className="text-[10px] text-slate-400">Consumers assigned today</p>
               </div>
             </div>
-          </Link>
+            <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
+              View Details <ArrowRight className="h-3 w-3" />
+            </div>
+          </div>
+        </Link>
 
-          <Link to="/meter-reader/history" className="block">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition h-full">
-              <div className="flex items-start gap-3 mb-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100">
-                  <CheckCircle2 className="h-5 w-5 text-blue-600" />
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Completed</p>
-                  <p className="text-3xl font-extrabold text-slate-900 leading-tight">{stats.completed}</p>
-                  <p className="text-[10px] text-slate-400">Readings completed</p>
-                </div>
+        <Link to="/meter-reader/history" className="block">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100">
+                <CheckCircle2 className="h-5 w-5 text-blue-600" />
               </div>
-              <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
-                View Details <ArrowRight className="h-3 w-3" />
+              <div>
+                <p className="text-xs text-slate-500">Completed</p>
+                <p className="text-3xl font-extrabold text-slate-900 leading-tight">{stats.completed}</p>
+                <p className="text-[10px] text-slate-400">Readings completed</p>
               </div>
             </div>
-          </Link>
+            <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
+              View Details <ArrowRight className="h-3 w-3" />
+            </div>
+          </div>
+        </Link>
 
-          <Link to="/meter-reader/take-reading" className="block">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition h-full">
-              <div className="flex items-start gap-3 mb-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-100">
-                  <Clock className="h-5 w-5 text-amber-600" />
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Pending</p>
-                  <p className="text-3xl font-extrabold text-amber-500 leading-tight">{stats.pending}</p>
-                  <p className="text-[10px] text-slate-400">Readings pending</p>
-                </div>
+        <Link to="/meter-reader/take-reading" className="block">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition">
+            <div className="flex items-start gap-3 mb-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-100">
+                <Clock className="h-5 w-5 text-amber-600" />
               </div>
-              <div className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 hover:text-amber-700">
-                View Details <ArrowRight className="h-3 w-3" />
+              <div>
+                <p className="text-xs text-slate-500">Pending</p>
+                <p className="text-3xl font-extrabold text-amber-500 leading-tight">{stats.pending}</p>
+                <p className="text-[10px] text-slate-400">Readings pending</p>
               </div>
             </div>
-          </Link>
+            <div className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 hover:text-amber-700">
+              View Details <ArrowRight className="h-3 w-3" />
+            </div>
+          </div>
+        </Link>
 
-          <Link to="/meter-reader/sync" className="block">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition h-full">
-              <div className="flex items-start gap-3 mb-3">
-                <div className={`flex h-11 w-11 items-center justify-center rounded-full ${online ? 'bg-blue-100' : 'bg-red-100'}`}>
-                  {online ? <Wifi className="h-5 w-5 text-blue-600" /> : <WifiOff className="h-5 w-5 text-red-600" />}
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Sync Status</p>
-                  <p className={`text-3xl font-extrabold leading-tight ${online ? 'text-blue-600' : 'text-red-600'}`}>
-                    {online ? 'Online' : 'Offline'}
-                  </p>
-                  <p className="text-[10px] text-slate-400">
-                    {online ? 'All systems operational' : 'No internet connection'}
-                  </p>
-                </div>
+        <Link to="/meter-reader/sync" className="block">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition">
+            <div className="flex items-start gap-3 mb-3">
+              <div className={`flex h-11 w-11 items-center justify-center rounded-full ${online ? 'bg-blue-100' : 'bg-red-100'}`}>
+                {online ? <Wifi className="h-5 w-5 text-blue-600" /> : <WifiOff className="h-5 w-5 text-red-600" />}
               </div>
-              <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
-                View Sync Center <ArrowRight className="h-3 w-3" />
+              <div>
+                <p className="text-xs text-slate-500">Sync Status</p>
+                <p className={`text-3xl font-extrabold leading-tight ${online ? 'text-blue-600' : 'text-red-600'}`}>
+                  {online ? 'Online' : 'Offline'}
+                </p>
+                <p className="text-[10px] text-slate-400">
+                  {online ? 'All systems operational' : 'No internet connection'}
+                </p>
               </div>
             </div>
-          </Link>
+            <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
+              View Sync Center <ArrowRight className="h-3 w-3" />
+            </div>
+          </div>
+        </Link>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="border-b border-slate-100 px-5 py-3.5">
+          <h2 className="text-sm font-bold text-slate-900">Quick Actions</h2>
         </div>
-
-        {/* Right — Quick Actions */}
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-          <div className="border-b border-slate-100 px-5 py-3.5">
-            <h2 className="text-sm font-bold text-slate-900">Quick Actions</h2>
-          </div>
-          <div className="grid grid-cols-1 gap-px bg-slate-100 sm:grid-cols-2">
-            {[
-              { to: '/meter-reader/search', icon: Search, label: 'Search Consumer', desc: 'Find by ID, meter, name or phone', color: 'bg-blue-600' },
-              { to: '/meter-reader/take-reading', icon: Gauge, label: 'Take Reading', desc: 'Select consumer & enter reading', color: 'bg-teal-600' },
-              { to: '/meter-reader/history', icon: History, label: 'Reading History', desc: 'View past readings & consumption', color: 'bg-indigo-600' },
-              { to: '/meter-reader/sync', icon: Wifi, label: 'Sync Data', desc: 'All data synced', color: 'bg-slate-600' },
-              { to: '/meter-reader/payments', icon: CreditCard, label: 'Payments', desc: 'View collections & payments', color: 'bg-amber-600' },
-              { to: '/meter-reader/complaints', icon: AlertTriangle, label: 'Complaints', desc: 'View & register complaints', color: 'bg-red-600' },
-            ].map((a) => (
-              <Link
-                key={a.label}
-                to={a.to}
-                className="flex items-center gap-3 sm:gap-4 bg-white px-4 sm:px-5 py-4 transition hover:bg-slate-50"
-              >
-                <div className={`flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full ${a.color} shadow-sm`}>
-                  <a.icon className="h-5 w-5 text-white" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs sm:text-sm font-bold text-slate-800">{a.label}</p>
-                  <p className="text-[10px] sm:text-xs text-slate-400">{a.desc}</p>
-                </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
-              </Link>
-            ))}
-          </div>
+        <div className="grid grid-cols-1 gap-px bg-slate-100 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
+          {[
+            { to: '/meter-reader/search', icon: Search, label: 'Search Consumer', desc: 'Find by ID, meter, name or phone', color: 'bg-blue-600' },
+            { to: '/meter-reader/take-reading', icon: Gauge, label: 'Take Reading', desc: 'Select consumer & enter reading', color: 'bg-teal-600' },
+            { to: '/meter-reader/history', icon: History, label: 'Reading History', desc: 'View past readings & consumption', color: 'bg-indigo-600' },
+            { to: '/meter-reader/sync', icon: Wifi, label: 'Sync Data', desc: 'All data synced', color: 'bg-slate-600' },
+            { to: '/meter-reader/payments', icon: CreditCard, label: 'Payments', desc: 'View collections & payments', color: 'bg-amber-600' },
+            { to: '/meter-reader/complaints', icon: AlertTriangle, label: 'Complaints', desc: 'View & register complaints', color: 'bg-red-600' },
+          ].map((a) => (
+            <Link
+              key={a.label}
+              to={a.to}
+              className="flex items-center gap-3 sm:gap-4 bg-white px-4 sm:px-5 py-4 transition hover:bg-slate-50"
+            >
+              <div className={`flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full ${a.color} shadow-sm`}>
+                <a.icon className="h-5 w-5 text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs sm:text-sm font-bold text-slate-800">{a.label}</p>
+                <p className="text-[10px] sm:text-xs text-slate-400">{a.desc}</p>
+              </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
+            </Link>
+          ))}
         </div>
       </div>
 
-      {/* ── Row 2: Consumers (left) + Summary/Activities (right) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-[47.3%,1fr] gap-6">
-        {/* Left — Today's Assigned Consumers */}
+      {/* Bottom two-column */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr,360px] gap-6">
+        {/* Today's Assigned Consumers */}
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
             <div className="flex items-center gap-2">
@@ -214,7 +211,7 @@ export default function MeterReaderHomePage() {
             {consumers.length === 0 ? (
               <div className="px-5 py-8 text-center text-sm text-slate-400">No consumers assigned</div>
             ) : (
-              consumers.slice(0, 5).map((c, idx) => {
+              consumers.map((c, idx) => {
                 const abbr = initials(c.name)
                 const bg = AVATAR_COLORS[idx % AVATAR_COLORS.length]
                 return (
@@ -223,13 +220,22 @@ export default function MeterReaderHomePage() {
                       {abbr}
                     </div>
                     <div
-                      className="flex-1 min-w-0 cursor-pointer"
+                      className="flex-1 min-w-0 cursor-pointer hidden sm:block"
                       onClick={() => navigate(`/meter-reader/consumer/${encodeURIComponent(c.consumer_code)}`)}
                     >
                       <p className="text-sm font-bold text-slate-900">{c.name}</p>
                       <p className="text-[11px] font-mono text-slate-500">
                         {c.consumer_code} &nbsp;·&nbsp; {c.meter_number ?? 'No meter'}
                       </p>
+                      <p className="text-xs text-slate-400">{c.address}</p>
+                    </div>
+                    <div
+                      className="flex-1 min-w-0 cursor-pointer sm:hidden"
+                      onClick={() => navigate(`/meter-reader/consumer/${encodeURIComponent(c.consumer_code)}`)}
+                    >
+                      <p className="text-sm font-bold text-slate-900">{c.name}</p>
+                      <p className="text-[11px] font-mono text-slate-500">{c.consumer_code}</p>
+                      <p className="text-xs text-slate-400">{c.address}</p>
                     </div>
                     {c.reading_taken ? (
                       <span className="inline-flex items-center gap-1 rounded-lg bg-green-100 px-3 py-1.5 text-[11px] font-bold text-green-700 shrink-0">
@@ -238,12 +244,14 @@ export default function MeterReaderHomePage() {
                     ) : (
                       <Link
                         to={`/meter-reader/reading/${encodeURIComponent(c.consumer_code)}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition active:scale-[0.97] shrink-0"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 sm:px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition active:scale-[0.97] shrink-0"
                       >
                         <Gauge className="h-3.5 w-3.5" />
-                        Take
+                        <span className="hidden sm:inline">Take Reading</span>
+                        <span className="sm:hidden">Take</span>
                       </Link>
                     )}
+                    <ChevronRight className="h-4 w-4 text-slate-300 hidden sm:block" />
                   </div>
                 )
               })
@@ -251,7 +259,7 @@ export default function MeterReaderHomePage() {
           </div>
         </div>
 
-        {/* Right — Summary + Recent Activities */}
+        {/* Right column */}
         <div className="space-y-5">
           {/* Today's Summary */}
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
@@ -289,7 +297,7 @@ export default function MeterReaderHomePage() {
               {activities.length === 0 ? (
                 <div className="px-5 py-8 text-center text-sm text-slate-400">No recent activities</div>
               ) : (
-                activities.slice(0, 4).map((a, i) => {
+                activities.map((a, i) => {
                   const iconNode = ICON_MAP[a.icon] ?? <RefreshCw className="h-4 w-4 text-slate-500" />
                   const bg = BG_MAP[a.icon] ?? 'bg-slate-100'
                   return (
