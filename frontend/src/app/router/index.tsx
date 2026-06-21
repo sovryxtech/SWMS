@@ -7,6 +7,8 @@ import { MeterReaderLayout } from "@/portals/meter-reader/layout/MeterReaderLayo
 import { ADMIN_ROLES, METER_READER_ROLES, CONSUMER_ROLES } from "@/utils/roles";
 
 import LandingPage from "@/pages/LandingPage";
+import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
+import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import AdminLoginPage from "@/portals/admin/pages/AdminLoginPage";
 import DashboardPage from "@/modules/dashboard/pages/DashboardPage";
 import ConsumersPage from "@/modules/consumers/pages/ConsumersPage";
@@ -39,6 +41,7 @@ import { ReportsLayout } from "@/modules/reports/components/ReportsLayout";
 import ReportsDashboardPage from "@/modules/reports/pages/ReportsDashboardPage";
 import ReportGeneratorPage from "@/modules/reports/pages/ReportGeneratorPage";
 import ReportHistoryPage from "@/modules/reports/pages/ReportHistoryPage";
+import NotificationsPage from "@/pages/notifications/NotificationsPage";
 import SettingsPage from "@/modules/settings/pages/SettingsPage";
 import GisPage from "@/modules/gis/pages/GisPage";
 import GISNetworkPage from "@/modules/gis/pages/GISNetworkPage";
@@ -93,6 +96,8 @@ export function AppRouter() {
         {/* Admin auth */}
         <Route element={<AuthLayout />}>
           <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
         </Route>
 
         {/* Consumer auth */}
@@ -278,6 +283,7 @@ export function AppRouter() {
           <Route path="/consumers/:id/edit" element={<AddConsumerPage />} />
           <Route path="/add-consumer" element={<AddConsumerPage />} />
           <Route path="/add-meter" element={<Navigate to="/meter-reading/add" replace />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/billing" element={<BillingPage />} />
           <Route path="/billing/generate" element={<GenerateBillPage />} />
           <Route path="/billing/:id" element={<BillViewPage />} />

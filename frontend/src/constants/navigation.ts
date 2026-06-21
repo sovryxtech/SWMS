@@ -30,6 +30,7 @@ export interface NavItem {
 
 export const mainNav: NavItem[] = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/notifications', icon: Bell, label: 'Notifications' },
   {
     to: '/consumers',
     icon: Users,

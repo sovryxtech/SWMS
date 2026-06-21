@@ -5,6 +5,16 @@ export const endpoints = {
     logout: "/auth/logout",
     profile: "/auth/profile",
     updateProfile: "/auth/profile",
+    forgotPassword: "/auth/forgot-password",
+    resetPassword: "/auth/reset-password",
+    verifyResetToken: "/auth/verify-reset-token",
+  },
+  notifications: {
+    list: "/notifications",
+    unreadCount: "/notifications/unread-count",
+    markRead: (id: number) => `/notifications/${id}/read`,
+    markAllRead: "/notifications/mark-all-read",
+    destroy: (id: number) => `/notifications/${id}`,
   },
   citizen: {
     lookup: "/citizen/lookup",

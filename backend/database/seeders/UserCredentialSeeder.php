@@ -12,22 +12,22 @@ class UserCredentialSeeder extends Seeder
     {
         $users = [
             [
-                'name' => 'Super Admin',
-                'email' => 'admin@swms.com',
+                'name' => 'Admin User',
+                'email' => 'hellogoog94@gmail.com',
                 'phone' => '9800000000',
                 'password' => 'password',
                 'role' => 'super_admin',
             ],
             [
                 'name' => 'Meter Reader',
-                'email' => 'reader@swms.com',
+                'email' => 'sitalmahato00@gmail.com',
                 'phone' => '9800000002',
                 'password' => 'password',
                 'role' => 'meter_reader',
             ],
             [
                 'name' => 'Consumer User',
-                'email' => 'consumer@swms.com',
+                'email' => 'itstudentsital@gmail.com',
                 'phone' => '9851234567',
                 'password' => 'password',
                 'role' => 'citizen',

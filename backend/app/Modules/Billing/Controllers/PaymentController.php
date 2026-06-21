@@ -3,10 +3,15 @@
 namespace App\Modules\Billing\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Notification\NotificationController;
+use App\Mail\PaymentConfirmationMail;
+use App\Mail\PaymentVerificationMail;
 use App\Modules\Billing\Models\Bill;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Billing\Resources\PaymentResource;
+use App\Modules\Consumer\Models\Consumer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class PaymentController extends Controller
@@ -124,6 +129,19 @@ class PaymentController extends Controller
 
         $payment->load(['consumer', 'bill']);
 
+        // Send notification
+        $consumer = Consumer::find($payment->consumer_id);
+        if ($consumer && $consumer->email) {
+            Mail::to($consumer->email)->queue(new PaymentConfirmationMail($payment));
+        }
+        NotificationController::sendToConsumer(
+            $payment->consumer_id,
+            'payment_confirmed',
+            'Payment Confirmed',
+            "Payment of Rs. {$payment->amount} for bill {$payment->bill->bill_number} has been received. Receipt: {$payment->receipt_number}.",
+            ['payment_id' => $payment->id, 'receipt_number' => $payment->receipt_number, 'amount' => $payment->amount]
+        );
+
         return response()->json([
             'data' => new PaymentResource($payment),
             'message' => 'Payment processed successfully',
@@ -143,8 +161,23 @@ class PaymentController extends Controller
             'paid_at' => $totalPaid >= $bill->total_amount ? now() : null,
         ]);
 
+        $payment->load(['consumer', 'bill']);
+
+        // Send verification notification
+        $consumer = Consumer::find($payment->consumer_id);
+        if ($consumer && $consumer->email) {
+            Mail::to($consumer->email)->queue(new PaymentVerificationMail($payment, 'verified'));
+        }
+        NotificationController::sendToConsumer(
+            $payment->consumer_id,
+            'payment_verified',
+            'Payment Verified',
+            "Your payment of Rs. {$payment->amount} has been verified successfully.",
+            ['payment_id' => $payment->id, 'status' => 'verified', 'amount' => $payment->amount]
+        );
+
         return response()->json([
-            'data' => new PaymentResource($payment->load(['consumer', 'bill'])),
+            'data' => new PaymentResource($payment),
             'message' => 'Payment verified successfully',
         ]);
     }
@@ -153,8 +186,23 @@ class PaymentController extends Controller
     {
         $payment->update(['payment_status' => 'rejected']);
 
+        $payment->load(['consumer', 'bill']);
+
+        // Send rejection notification
+        $consumer = Consumer::find($payment->consumer_id);
+        if ($consumer && $consumer->email) {
+            Mail::to($consumer->email)->queue(new PaymentVerificationMail($payment, 'rejected'));
+        }
+        NotificationController::sendToConsumer(
+            $payment->consumer_id,
+            'payment_rejected',
+            'Payment Rejected',
+            "Your payment of Rs. {$payment->amount} has been rejected. Please contact the office.",
+            ['payment_id' => $payment->id, 'status' => 'rejected', 'amount' => $payment->amount]
+        );
+
         return response()->json([
-            'data' => new PaymentResource($payment->load(['consumer', 'bill'])),
+            'data' => new PaymentResource($payment),
             'message' => 'Payment rejected',
         ]);
     }

@@ -18,11 +18,16 @@ use App\Modules\Report\Controllers\ReportController;
 use App\Modules\Report\Controllers\ReportManageController;
 use App\Modules\Settings\Controllers\SettingsController;
 use App\Modules\Settings\Controllers\OrganizationWebsiteController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Notification\NotificationController;
 
 // Public routes
 Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
     Route::post('register', [AuthController::class, 'register']);
+    Route::post('forgot-password', [ForgotPasswordController::class, 'sendResetLink']);
+    Route::post('reset-password', [ForgotPasswordController::class, 'resetPassword']);
+    Route::post('verify-reset-token', [ForgotPasswordController::class, 'verifyToken']);
 });
 
 // Citizen portal (public with consumer_code-based access)
@@ -41,6 +46,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('profile', [AuthController::class, 'profile']);
         Route::post('logout', [AuthController::class, 'logout']);
         Route::put('profile', [AuthController::class, 'updateProfile']);
+    });
+
+    // Notifications
+    Route::prefix('notifications')->group(function () {
+        Route::get('/', [NotificationController::class, 'index']);
+        Route::get('unread-count', [NotificationController::class, 'unreadCount']);
+        Route::post('mark-all-read', [NotificationController::class, 'markAllAsRead']);
+        Route::post('{notification}/read', [NotificationController::class, 'markAsRead'])->whereNumber('notification');
+        Route::delete('{notification}', [NotificationController::class, 'destroy'])->whereNumber('notification');
     });
 
     // Dashboard

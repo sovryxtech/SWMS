@@ -330,7 +330,7 @@ export function PortalLoginForm({
               Remember Me
             </label>
             <Link
-              to="#"
+              to="/forgot-password"
               style={{
                 fontSize: 14,
                 fontWeight: 600,

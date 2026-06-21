@@ -10,7 +10,10 @@ use App\Modules\Billing\Resources\BillResource;
 use App\Modules\Consumer\Models\Consumer;
 use App\Modules\MeterReading\Models\Meter;
 use App\Modules\MeterReading\Models\MeterReading;
+use App\Mail\BillGeneratedMail;
+use App\Http\Controllers\Notification\NotificationController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class BillController extends Controller
@@ -101,6 +104,18 @@ class BillController extends Controller
         ]);
 
         $bill->load('consumer');
+
+        // Send notification
+        if ($bill->consumer->email) {
+            Mail::to($bill->consumer->email)->queue(new BillGeneratedMail($bill));
+        }
+        NotificationController::sendToConsumer(
+            $bill->consumer_id,
+            'bill_generated',
+            'New Bill Generated',
+            "Bill {$bill->bill_number} of Rs. {$bill->total_amount} has been generated. Due date: {$bill->due_date->format('M d, Y')}.",
+            ['bill_id' => $bill->id, 'bill_number' => $bill->bill_number, 'amount' => $bill->total_amount]
+        );
 
         return $this->success(
             new BillResource($bill),

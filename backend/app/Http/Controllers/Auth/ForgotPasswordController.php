@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Mail\ForgotPasswordMail;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+
+class ForgotPasswordController extends Controller
+{
+    public function sendResetLink(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => 'required|email|exists:users,email',
+        ]);
+
+        $user = User::where('email', $validated['email'])->first();
+
+        $token = Str::random(64);
+
+        DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $user->email],
+            ['email' => $user->email, 'token' => Hash::make($token), 'created_at' => now()],
+        );
+
+        Mail::to($user->email)->send(new ForgotPasswordMail($user, $token));
+
+        return $this->success(null, 'Password reset link has been sent to your email');
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => 'required|email|exists:users,email',
+            'token' => 'required|string',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        $record = DB::table('password_reset_tokens')
+            ->where('email', $validated['email'])
+            ->first();
+
+        if (!$record || !Hash::check($validated['token'], $record->token)) {
+            return $this->error('Invalid or expired reset token', 400);
+        }
+
+        if (now()->diffInMinutes($record->created_at) > 60) {
+            DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
+            return $this->error('Reset token has expired', 400);
+        }
+
+        $user = User::where('email', $validated['email'])->first();
+        $user->update(['password' => Hash::make($validated['password'])]);
+
+        DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
+
+        return $this->success(null, 'Password has been reset successfully');
+    }
+
+    public function verifyToken(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => 'required|email|exists:users,email',
+            'token' => 'required|string',
+        ]);
+
+        $record = DB::table('password_reset_tokens')
+            ->where('email', $validated['email'])
+            ->first();
+
+        if (!$record || !Hash::check($validated['token'], $record->token)) {
+            return $this->error('Invalid or expired reset token', 400);
+        }
+
+        if (now()->diffInMinutes($record->created_at) > 60) {
+            DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
+            return $this->error('Reset token has expired', 400);
+        }
+
+        return $this->success(null, 'Token is valid');
+    }
+}

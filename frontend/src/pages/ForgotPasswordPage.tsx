@@ -1,0 +1,203 @@
+import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { Mail, ArrowLeft, CheckCircle2 } from "lucide-react";
+import api from "@/api/client";
+import { endpoints } from "@/services/endpoints";
+
+export default function ForgotPasswordPage() {
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      const res = await api.post(endpoints.auth.forgotPassword, { email });
+      if (res.data?.success) {
+        setSent(true);
+      } else {
+        setError(res.data?.message || "Failed to send reset link");
+      }
+    } catch (err: any) {
+      setError(err?.response?.data?.message || err?.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const labelStyle: React.CSSProperties = {
+    display: "block",
+    fontSize: 13,
+    fontWeight: 600,
+    color: "#374151",
+    marginBottom: 6,
+  };
+  const inputStyle: React.CSSProperties = {
+    width: "100%",
+    height: 46,
+    border: "1px solid #D1D5DB",
+    borderRadius: 10,
+    paddingLeft: 44,
+    paddingRight: 16,
+    fontSize: 14,
+    color: "#111827",
+    background: "#FFFFFF",
+    outline: "none",
+    boxSizing: "border-box",
+    fontFamily: "inherit",
+    transition: "border-color 0.15s, box-shadow 0.15s",
+  };
+  const iconWrap: React.CSSProperties = {
+    position: "absolute",
+    left: 14,
+    top: "50%",
+    transform: "translateY(-50%)",
+    color: "#9CA3AF",
+    display: "flex",
+    alignItems: "center",
+    pointerEvents: "none",
+  };
+
+  if (sent) {
+    return (
+      <div style={{ width: "100%", maxWidth: 500, textAlign: "center" }}>
+        <div style={{
+          background: "#FFFFFF",
+          borderRadius: 16,
+          border: "1px solid #E5E7EB",
+          boxShadow: "0 4px 24px rgba(0,0,0,0.07)",
+          padding: "48px 40px",
+        }}>
+          <CheckCircle2 size={56} color="#059669" style={{ marginBottom: 16 }} />
+          <h1 style={{ fontSize: 24, fontWeight: 800, color: "#111827", margin: "0 0 8px" }}>
+            Check Your Email
+          </h1>
+          <p style={{ fontSize: 14, color: "#64748B", lineHeight: 1.6, margin: "0 0 20px" }}>
+            We've sent a password reset link to <strong>{email}</strong>. Please check your inbox and follow the instructions.
+          </p>
+          <Link
+            to="/admin/login"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              fontSize: 14,
+              fontWeight: 600,
+              color: "#2563EB",
+              textDecoration: "none",
+            }}
+          >
+            <ArrowLeft size={16} /> Back to Login
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ width: "100%", maxWidth: 500 }}>
+      <div style={{
+        background: "#FFFFFF",
+        borderRadius: 16,
+        border: "1px solid #E5E7EB",
+        boxShadow: "0 4px 24px rgba(0,0,0,0.07)",
+        padding: "28px 40px 24px",
+      }}>
+        <div style={{ textAlign: "center", marginBottom: 20 }}>
+          <h1 style={{ fontSize: 24, fontWeight: 800, color: "#111827", margin: "0 0 4px" }}>
+            Forgot Password?
+          </h1>
+          <p style={{ fontSize: 14, color: "#9CA3AF", margin: 0 }}>
+            Enter your email and we'll send you a reset link
+          </p>
+        </div>
+
+        {error && (
+          <div style={{
+            background: "#FEF2F2",
+            border: "1px solid #FECACA",
+            borderRadius: 8,
+            padding: "10px 14px",
+            fontSize: 13,
+            color: "#B91C1C",
+            marginBottom: 16,
+          }}>
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit}>
+          <div style={{ marginBottom: 16 }}>
+            <label style={labelStyle}>Email Address</label>
+            <div style={{ position: "relative" }}>
+              <span style={iconWrap}>
+                <Mail size={16} />
+              </span>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email"
+                style={inputStyle}
+                onFocus={(e) => {
+                  e.target.style.borderColor = "#2563EB";
+                  e.target.style.boxShadow = "0 0 0 3px rgba(37,99,235,0.1)";
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = "#D1D5DB";
+                  e.target.style.boxShadow = "none";
+                }}
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            style={{
+              width: "100%",
+              height: 48,
+              borderRadius: 10,
+              border: "none",
+              background: loading ? "#93C5FD" : "#2563EB",
+              color: "#FFFFFF",
+              fontSize: 15,
+              fontWeight: 700,
+              cursor: loading ? "not-allowed" : "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 10,
+              fontFamily: "inherit",
+              transition: "background 0.15s",
+              marginBottom: 16,
+            }}
+          >
+            {loading ? "Sending..." : "Send Reset Link"}
+          </button>
+
+          <div style={{ textAlign: "center" }}>
+            <Link
+              to="/admin/login"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: 14,
+                fontWeight: 600,
+                color: "#2563EB",
+                textDecoration: "none",
+              }}
+            >
+              <ArrowLeft size={16} /> Back to Login
+            </Link>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

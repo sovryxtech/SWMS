@@ -3,11 +3,15 @@
 namespace App\Modules\Inventory\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Notification\NotificationController;
+use App\Mail\LowStockAlertMail;
+use App\Models\User;
 use App\Modules\Inventory\Models\InventoryItem;
 use App\Modules\Inventory\Models\InventoryTransaction;
 use App\Modules\Inventory\Resources\InventoryItemResource;
 use App\Modules\Inventory\Resources\InventoryTransactionResource;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class InventoryController extends Controller
@@ -206,6 +210,20 @@ class InventoryController extends Controller
             $item->increment('quantity', $quantity);
             $item->update(['unit_price' => $unitCost]);
 
+            // Check low stock after stock-in
+            if ($item->fresh()->isLowStock()) {
+                $admins = User::whereIn('role', ['super_admin', 'admin'])->get();
+                foreach ($admins as $admin) {
+                    NotificationController::sendToUser(
+                        $admin->id,
+                        'low_stock',
+                        "Low Stock Alert: {$item->name}",
+                        "Item {$item->name} ({$item->item_code}) is still low on stock. Current: {$item->quantity} {$item->unit}, Min: {$item->min_quantity} {$item->unit}.",
+                        ['item_id' => $item->id, 'item_code' => $item->item_code, 'quantity' => $item->quantity, 'min_quantity' => $item->min_quantity]
+                    );
+                }
+            }
+
             $transaction->load(['inventoryItem', 'performedBy']);
             $transactions[] = new InventoryTransactionResource($transaction);
         }
@@ -261,6 +279,21 @@ class InventoryController extends Controller
             ]);
 
             $item->decrement('quantity', $quantity);
+
+            // Check low stock after stock-out
+            if ($item->isLowStock()) {
+                $admins = User::whereIn('role', ['super_admin', 'admin'])->get();
+                foreach ($admins as $admin) {
+                    Mail::to($admin->email)->queue(new LowStockAlertMail($item->fresh()));
+                    NotificationController::sendToUser(
+                        $admin->id,
+                        'low_stock',
+                        "Low Stock Alert: {$item->name}",
+                        "Item {$item->name} ({$item->item_code}) is low on stock. Current: {$item->quantity} {$item->unit}, Min: {$item->min_quantity} {$item->unit}.",
+                        ['item_id' => $item->id, 'item_code' => $item->item_code, 'quantity' => $item->quantity, 'min_quantity' => $item->min_quantity]
+                    );
+                }
+            }
 
             $transaction->load(['inventoryItem', 'performedBy']);
             $transactions[] = new InventoryTransactionResource($transaction);

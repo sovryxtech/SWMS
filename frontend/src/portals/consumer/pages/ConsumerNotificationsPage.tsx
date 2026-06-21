@@ -1,105 +1,100 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Bell, Receipt, AlertTriangle, Droplets, CheckCircle2, Wrench, X } from 'lucide-react'
-import { getMockBills, getMockComplaints } from '@/mocks/mockData'
-import type { Bill, Complaint } from '@/types'
+import api from '@/api/client'
+import { endpoints } from '@/services/endpoints'
 
-interface Notification {
+interface NotificationItem {
   id: number
-  type: 'bill' | 'payment' | 'complaint' | 'supply' | 'maintenance'
-  title: string
+  type: string
+  subject: string
   message: string
-  time: string
-  read: boolean
-  link?: string
-}
-
-function buildNotifications(bills: Bill[], complaints: Complaint[]): Notification[] {
-  const notifs: Notification[] = []
-
-  bills.filter(b => ['unpaid', 'partial', 'overdue'].includes(b.status)).forEach((b, i) => {
-    notifs.push({
-      id: 1000 + i,
-      type: 'bill',
-      title: 'New Bill Generated',
-      message: `Your bill ${b.bill_number} of Rs. ${b.total_amount.toLocaleString()} is due on ${b.due_date}.`,
-      time: b.created_at.slice(0, 10),
-      read: false,
-      link: '/consumer/bills',
-    })
-  })
-
-  bills.filter(b => b.status === 'paid').slice(0, 2).forEach((b, i) => {
-    notifs.push({
-      id: 2000 + i,
-      type: 'payment',
-      title: 'Payment Received',
-      message: `Payment of Rs. ${b.paid_amount.toLocaleString()} for ${b.bill_number} has been recorded.`,
-      time: b.paid_at?.slice(0, 10) ?? 'Recently',
-      read: true,
-      link: '/consumer/payments',
-    })
-  })
-
-  complaints.forEach((c, i) => {
-    notifs.push({
-      id: 3000 + i,
-      type: 'complaint',
-      title: 'Complaint Updated',
-      message: `Your ticket ${c.ticket_number} status is now: ${c.status.replace('_', ' ')}.`,
-      time: c.created_at.slice(0, 10),
-      read: c.status === 'resolved',
-      link: `/consumer/complaints/${c.id}`,
-    })
-  })
-
-  notifs.push({
-    id: 9001,
-    type: 'supply',
-    title: 'Water Supply Notice',
-    message: 'Scheduled maintenance on June 18, 2026 from 8AM–2PM. Water supply will be interrupted in your area.',
-    time: '2026-06-15',
-    read: false,
-  })
-
-  return notifs.sort((a, b) => (a.read === b.read ? 0 : a.read ? 1 : -1))
+  created_at: string
+  is_read: boolean
+  data?: Record<string, any>
 }
 
 const TYPE_ICON: Record<string, { icon: React.ReactNode; bg: string }> = {
-  bill:        { icon: <Receipt className="h-5 w-5 text-amber-600" />,       bg: 'bg-amber-100' },
-  payment:     { icon: <CheckCircle2 className="h-5 w-5 text-blue-600" />, bg: 'bg-blue-100' },
-  complaint:   { icon: <AlertTriangle className="h-5 w-5 text-rose-600" />,   bg: 'bg-rose-100' },
-  supply:      { icon: <Droplets className="h-5 w-5 text-sky-600" />,         bg: 'bg-sky-100' },
-  maintenance: { icon: <Wrench className="h-5 w-5 text-violet-600" />,        bg: 'bg-violet-100' },
+  bill_generated: { icon: <Receipt className="h-5 w-5 text-amber-600" />, bg: 'bg-amber-100' },
+  bill:           { icon: <Receipt className="h-5 w-5 text-amber-600" />, bg: 'bg-amber-100' },
+  payment_confirmed: { icon: <CheckCircle2 className="h-5 w-5 text-blue-600" />, bg: 'bg-blue-100' },
+  payment_verified:  { icon: <CheckCircle2 className="h-5 w-5 text-emerald-600" />, bg: 'bg-emerald-100' },
+  payment_rejected:  { icon: <AlertTriangle className="h-5 w-5 text-rose-600" />, bg: 'bg-rose-100' },
+  payment:       { icon: <CheckCircle2 className="h-5 w-5 text-blue-600" />, bg: 'bg-blue-100' },
+  complaint:     { icon: <AlertTriangle className="h-5 w-5 text-rose-600" />, bg: 'bg-rose-100' },
+  supply:        { icon: <Droplets className="h-5 w-5 text-sky-600" />, bg: 'bg-sky-100' },
+  maintenance:   { icon: <Wrench className="h-5 w-5 text-violet-600" />, bg: 'bg-violet-100' },
+  low_stock:     { icon: <AlertTriangle className="h-5 w-5 text-orange-600" />, bg: 'bg-orange-100' },
+}
+
+function getNotifType(type: string): string {
+  if (type in TYPE_ICON) return type
+  if (type.startsWith('bill')) return 'bill'
+  if (type.startsWith('payment')) return 'payment'
+  if (type.startsWith('complaint')) return 'complaint'
+  return 'supply'
 }
 
 export default function ConsumerNotificationsPage() {
-  const bills = getMockBills()
-  const complaints = getMockComplaints()
-  const [notifs, setNotifs] = useState<Notification[]>(() => buildNotifications(bills, complaints))
+  const [notifs, setNotifs] = useState<NotificationItem[]>([])
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
+  const [loading, setLoading] = useState(true)
 
-  const unreadCount = notifs.filter((n) => !n.read).length
+  const fetchNotifs = async () => {
+    try {
+      const res = await api.get(endpoints.notifications.list, {
+        params: { per_page: 50 },
+      })
+      if (res.data?.success) {
+        setNotifs(res.data.data)
+      }
+    } catch {
+      // silent
+    } finally {
+      setLoading(false)
+    }
+  }
 
-  const markAllRead = () => setNotifs((ns) => ns.map((n) => ({ ...n, read: true })))
-  const dismiss = (id: number) => setNotifs((ns) => ns.filter((n) => n.id !== id))
-  const markRead = (id: number) => setNotifs((ns) => ns.map((n) => n.id === id ? { ...n, read: true } : n))
+  useEffect(() => { fetchNotifs() }, [])
 
-  const filtered = filter === 'all' ? notifs : notifs.filter((n) => !n.read)
+  const unreadCount = notifs.filter((n) => !n.is_read).length
+
+  const markAllRead = async () => {
+    try {
+      await api.post(endpoints.notifications.markAllRead)
+      setNotifs((ns) => ns.map((n) => ({ ...n, is_read: true })))
+    } catch { /* silent */ }
+  }
+
+  const dismiss = async (id: number) => {
+    try {
+      await api.delete(endpoints.notifications.destroy(id))
+      setNotifs((ns) => ns.filter((n) => n.id !== id))
+    } catch { /* silent */ }
+  }
+
+  const markRead = async (id: number) => {
+    try {
+      await api.post(endpoints.notifications.markRead(id))
+      setNotifs((ns) => ns.map((n) => n.id === id ? { ...n, is_read: true } : n))
+    } catch { /* silent */ }
+  }
+
+  const filtered = filter === 'all' ? notifs : notifs.filter((n) => !n.is_read)
 
   const sharedClassName = (read: boolean) =>
     `flex items-start gap-4 px-5 py-4 transition group ${!read ? 'bg-sky-50/40 hover:bg-sky-50' : 'hover:bg-slate-50'}`
 
-  const notifInner = (n: Notification, cfg: { icon: React.ReactNode; bg: string }) => (
+  const notifInner = (n: NotificationItem, cfg: { icon: React.ReactNode; bg: string }) => (
     <>
       <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${cfg.bg}`}>
         {cfg.icon}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
-          <p className={`text-sm font-bold ${!n.read ? 'text-slate-900' : 'text-slate-700'}`}>
-            {n.title}
-            {!n.read && <span className="ml-2 inline-flex h-2 w-2 rounded-full bg-sky-600 align-middle" />}
+          <p className={`text-sm font-bold ${!n.is_read ? 'text-slate-900' : 'text-slate-700'}`}>
+            {n.subject}
+            {!n.is_read && <span className="ml-2 inline-flex h-2 w-2 rounded-full bg-sky-600 align-middle" />}
           </p>
           <button
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); dismiss(n.id) }}
@@ -109,10 +104,18 @@ export default function ConsumerNotificationsPage() {
           </button>
         </div>
         <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{n.message}</p>
-        <p className="text-[10px] text-slate-400 mt-1">{n.time}</p>
+        <p className="text-[10px] text-slate-400 mt-1">{new Date(n.created_at).toLocaleDateString()}</p>
       </div>
     </>
   )
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-200 border-t-sky-600" />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-5">
@@ -146,21 +149,13 @@ export default function ConsumerNotificationsPage() {
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="divide-y divide-slate-100">
           {filtered.map((n) => {
-            const cfg = TYPE_ICON[n.type] ?? TYPE_ICON.supply
-            return n.link ? (
-              <Link
-                key={n.id}
-                to={n.link}
-                onClick={() => markRead(n.id)}
-                className={sharedClassName(n.read)}
-              >
-                {notifInner(n, cfg)}
-              </Link>
-            ) : (
+            const typeKey = getNotifType(n.type)
+            const cfg = TYPE_ICON[typeKey] ?? TYPE_ICON.supply
+            return (
               <div
                 key={n.id}
                 onClick={() => markRead(n.id)}
-                className={sharedClassName(n.read)}
+                className={sharedClassName(n.is_read)}
               >
                 {notifInner(n, cfg)}
               </div>
