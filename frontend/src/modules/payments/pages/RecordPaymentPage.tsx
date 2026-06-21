@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Search, User, CheckCircle2, Receipt, Calendar, Clock, Wallet, Printer, FileText, ArrowRight, Loader2 } from 'lucide-react'
+import { ArrowLeft, Search, User, CheckCircle2, Receipt, Calendar, Clock, Wallet, Printer, FileText, ArrowRight, Loader2, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui'
 import { StatusBadge } from '@/components/shared'
 import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared/UnifiedBillDocument'
@@ -8,6 +8,11 @@ import { processPayment, searchConsumers, fetchConsumerBills } from '../services
 import type { Consumer, Bill } from '@/types'
 
 const PAYMENT_METHODS = ['Cash', 'eSewa', 'Khalti', 'Fonepay', 'Bank Transfer', 'Cheque']
+
+function overdueDays(dueDate: string): number {
+  const diff = new Date().getTime() - new Date(dueDate).getTime()
+  return Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)))
+}
 
 function popupPrint(elementId: string) {
   const el = document.getElementById(elementId)
@@ -56,6 +61,7 @@ export default function RecordPaymentPage() {
   const [receivedBy, setReceivedBy] = useState('Admin')
   const [notes, setNotes] = useState('')
   const [receiptData, setReceiptData] = useState<{ bill: BillDocumentData; receiptNumber: string } | null>(null)
+  const [selectAll, setSelectAll] = useState(false)
 
   const handleSearch = async () => {
     const q = searchQuery.trim()
@@ -111,6 +117,7 @@ export default function RecordPaymentPage() {
     setReferenceNumber('')
     setReceivedBy('Admin')
     setNotes('')
+    setSelectAll(false)
   }
 
   const unpaidBills = consumerBills
@@ -315,29 +322,73 @@ export default function RecordPaymentPage() {
                     ['Bill Number', selectedBill.bill_number],
                     ['Billing Month', new Date(selectedBill.billing_period_end).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })],
                     ['Consumption', `${selectedBill.consumption} KL`],
+                    ['Due Date', new Date(selectedBill.due_date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })],
                   ].map(([l, v]) => (
                     <div key={String(l)} className="flex items-center justify-between py-2.5">
                       <span className="text-slate-500">{l}</span>
                       <span className="font-semibold text-slate-800">{v}</span>
                     </div>
                   ))}
+                  {(selectedBill.penalty > 0 || overdueDays(selectedBill.due_date) > 0) && (
+                    <div className="flex items-center justify-between py-2.5">
+                      <span className="flex items-center gap-1 text-amber-600">
+                        <AlertTriangle className="h-3 w-3" />
+                        Penalty
+                      </span>
+                      <span className="font-semibold text-amber-600">
+                        Rs. {selectedBill.penalty} ({overdueDays(selectedBill.due_date)} days overdue)
+                      </span>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <p className="px-5 py-4 text-sm text-slate-400">No bills found for this consumer.</p>
               )}
               {unpaidBills.length > 1 && (
-                <div className="border-t border-slate-100 px-5 py-3">
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">Select Bill</label>
+                <div className="border-t border-slate-100 px-5 py-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-slate-600">Select Bill</label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (selectAll) {
+                          setSelectAll(false)
+                          const first = unpaidBills[0]
+                          setSelectedBill(first)
+                          setPaidAmount(String(first.due_amount || first.total_amount))
+                        } else {
+                          setSelectAll(true)
+                          setSelectedBill(unpaidBills[0])
+                          setPaidAmount(String(totalOutstanding))
+                        }
+                      }}
+                      className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition"
+                    >
+                      {selectAll ? 'Deselect All' : `Select All (${unpaidBills.length} bills)`}
+                    </button>
+                  </div>
                   <select value={selectedBill?.id ?? ''} onChange={(e) => {
                     const bill = unpaidBills.find(b => b.id === Number(e.target.value))
                     setSelectedBill(bill ?? null)
-                    if (bill) setPaidAmount(String(bill.due_amount || bill.total_amount))
+                    if (bill) {
+                      setPaidAmount(String(selectAll ? totalOutstanding : (bill.due_amount || bill.total_amount)))
+                    }
                   }}
                     className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
-                    {unpaidBills.map((b) => (
-                      <option key={b.id} value={b.id}>{b.bill_number} — Rs. {b.due_amount.toLocaleString()}</option>
-                    ))}
+                    {unpaidBills.map((b) => {
+                      const days = overdueDays(b.due_date)
+                      return (
+                        <option key={b.id} value={b.id}>
+                          {b.bill_number} — Rs. {(b.due_amount).toLocaleString()}{b.penalty > 0 ? ` (+ Rs.${b.penalty} penalty)` : ''}{days > 0 ? ` (${days}d overdue)` : ''}
+                        </option>
+                      )
+                    })}
                   </select>
+                  {selectAll && (
+                    <p className="text-xs text-slate-500">
+                      Paying Rs. {totalOutstanding.toLocaleString()} for all {unpaidBills.length} bills.
+                    </p>
+                  )}
                 </div>
               )}
             </div>
