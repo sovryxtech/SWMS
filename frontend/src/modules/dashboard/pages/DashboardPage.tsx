@@ -135,7 +135,22 @@ export default function DashboardPage() {
     { label: "Meter Readings",        value: formatNumber(summary?.meter_readings_count ?? 0), icon: Droplets,    variant: "purple" as const, status: "Recorded"     },
   ];
 
-  const chartData = monthlyRevenue.map((r) => ({ month: r.month, revenue: r.total }));
+  const chartData = (() => {
+    if (monthlyRevenue.length === 0) return [];
+    const months = monthlyRevenue.map((r) => r.month);
+    const min = months.reduce((a, b) => (a < b ? a : b));
+    const max = months.reduce((a, b) => (a > b ? a : b));
+    const data: { month: string; revenue: number }[] = [];
+    let cur = min;
+    while (cur <= max) {
+      const found = monthlyRevenue.find((r) => r.month === cur);
+      data.push({ month: cur, revenue: found ? found.total : 0 });
+      const [y, m] = cur.split('-').map(Number);
+      const d = new Date(y, m, 1);
+      cur = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+    return data;
+  })();
   const billRows  = billsState.items.map((b) => ({
     id:       b.bill_number ?? String(b.id),
     consumer: b.consumer?.name ?? b.consumer_name ?? "—",

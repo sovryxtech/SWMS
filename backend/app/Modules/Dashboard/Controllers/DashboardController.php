@@ -145,11 +145,11 @@ class DashboardController extends Controller
         $paymentsQuery = Payment::query();
 
         if ($from) {
-            $billsQuery->where('created_at', '>=', $from);
+            $billsQuery->where('billing_period_end', '>=', $from->startOfMonth());
             $paymentsQuery->where('payment_date', '>=', $from);
         }
         if ($to) {
-            $billsQuery->where('created_at', '<=', $to);
+            $billsQuery->where('billing_period_end', '<=', $to->endOfMonth());
             $paymentsQuery->where('payment_date', '<=', $to);
         }
 
@@ -157,7 +157,7 @@ class DashboardController extends Controller
         $totalCollected = (float) $paymentsQuery->sum('amount');
 
         $efficiency = $totalBilled > 0
-            ? round(($totalCollected / $totalBilled) * 100, 2)
+            ? min(100, round(($totalCollected / $totalBilled) * 100, 2))
             : 0;
 
         // Breakdown for collection summary pie
