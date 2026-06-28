@@ -26,7 +26,7 @@ import {
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { logout } from "@/store/authSlice";
 import { cn } from "@/lib/utils";
-import { getMockBills, getMockComplaints } from "@/mocks/mockData";
+import { fetchConsumerNotifications, type ConsumerNotification } from "../services/consumerApi";
 import { ConsumerBottomNav } from "../components/ConsumerBottomNav";
 import { ConsumerMobileHeader } from "../components/ConsumerMobileHeader";
 
@@ -197,6 +197,17 @@ function Sidebar({
   );
 }
 
+const NOTIF_ICONS: Record<string, string> = {
+  bill_generated: "💰",
+  payment_confirmed: "💳",
+  payment_verified: "✅",
+  payment_rejected: "❌",
+  payment_info_requested: "📋",
+  complaint: "⚠️",
+  complaint_status: "📢",
+  system: "🔔",
+};
+
 function Header({
   sidebarOpen,
   onToggleSidebar,
@@ -208,21 +219,28 @@ function Header({
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<ConsumerNotification[]>([]);
   const profileRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const user = useAppSelector((s) => s.auth.user);
   const { pathname } = useLocation();
 
-  const bills = getMockBills();
-  const openBills = bills.filter((b) =>
-    ["unpaid", "partial", "overdue"].includes(b.status),
-  );
-  const complaints = getMockComplaints();
-  const openComplaints = complaints.filter(
-    (c) => !["closed", "resolved"].includes(c.status),
-  );
-  const notifCount = openBills.length + openComplaints.length;
+  const loadNotifications = () => {
+    fetchConsumerNotifications(5).then(setNotifications).catch(() => {});
+  };
+
+  useEffect(() => {
+    loadNotifications();
+  }, []);
+
+  useEffect(() => {
+    if (notifOpen) loadNotifications();
+  }, [notifOpen]);
+
+  const unread = notifications.filter((n) => !n.is_read);
+  const notifCount = unread.length;
 
   const pageTitle =
     pageTitles[pathname] ??
@@ -239,6 +257,17 @@ function Header({
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, [profileOpen]);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    function onDown(e: MouseEvent) {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [notifOpen]);
 
   const handleLogout = async () => {
     await dispatch(logout());
@@ -279,7 +308,7 @@ function Header({
       {/* Right */}
       <div className="flex items-center gap-2">
         {/* Bell */}
-        <div className="relative">
+        <div className="relative" ref={notifRef}>
           <button
             type="button"
             onClick={() => {
@@ -296,57 +325,38 @@ function Header({
             )}
           </button>
           {notifOpen && (
-            <div className="absolute right-0 top-full z-40 mt-2 w-[300px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+            <div className="absolute right-0 top-full z-40 mt-2 w-[320px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
               <div className="border-b border-slate-100 px-4 py-3">
                 <p className="text-sm font-semibold text-slate-900">
                   Notifications
                 </p>
-                <p className="text-xs text-slate-500">{notifCount} alert(s)</p>
+                <p className="text-xs text-slate-500">
+                  {notifCount > 0 ? `${notifCount} unread` : 'No new alerts'}
+                </p>
               </div>
-              <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
-                {openBills.map((b) => (
+              <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                {notifications.length > 0 ? notifications.map((n) => (
                   <Link
-                    key={b.id}
-                    to="/consumer/bills"
+                    key={n.id}
+                    to="/consumer/notifications"
                     onClick={() => setNotifOpen(false)}
-                    className="flex items-start gap-3 px-4 py-3 hover:bg-slate-50"
+                    className={`flex items-start gap-3 px-4 py-3 transition hover:bg-slate-50 ${!n.is_read ? 'bg-blue-50/40' : ''}`}
                   >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-600">
-                      ₹
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs">
+                      {NOTIF_ICONS[n.type] ?? "🔔"}
                     </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">
-                        Bill Due: Rs. {b.due_amount.toLocaleString()}
+                    <div className="min-w-0">
+                      <p className={`text-sm ${!n.is_read ? 'font-bold' : 'font-semibold'} text-slate-800 truncate`}>
+                        {n.title}
                       </p>
-                      <p className="text-xs text-slate-500">
-                        Due by {b.due_date}
+                      <p className="text-xs text-slate-500 line-clamp-2">
+                        {n.message}
                       </p>
                     </div>
                   </Link>
-                ))}
-                {openComplaints.map((c) => (
-                  <Link
-                    key={c.id}
-                    to={`/consumer/complaints/${c.id}`}
-                    onClick={() => setNotifOpen(false)}
-                    className="flex items-start gap-3 px-4 py-3 hover:bg-slate-50"
-                  >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-100 text-xs font-bold text-rose-600">
-                      !
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">
-                        {c.subject}
-                      </p>
-                      <p className="text-xs text-slate-500 capitalize">
-                        {c.status.replace("_", " ")}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
-                {notifCount === 0 && (
-                  <div className="px-4 py-6 text-center text-sm text-slate-500">
-                    No new notifications ✅
+                )) : (
+                  <div className="px-4 py-8 text-center text-sm text-slate-500">
+                    No notifications
                   </div>
                 )}
               </div>
@@ -479,7 +489,7 @@ export function ConsumerPortalLayout() {
 
       {/* Main Content */}
       <main className="min-h-screen pt-[140px] pb-20 md:pt-[64px] md:pb-8 transition-all duration-300 md:ml-[72px] lg:ml-[220px] bg-slate-50 print:ml-0 print:pt-0 print:pb-0 print:min-h-0 print:bg-white">
-        <div className="px-4 py-4 sm:px-6 md:px-8">
+        <div className="px-4 py-4 sm:px-8 md:px-10">
           <Outlet />
         </div>
       </main>

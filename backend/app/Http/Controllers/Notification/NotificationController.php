@@ -15,7 +15,15 @@ class NotificationController extends Controller
         $query = Notification::query();
 
         if ($request->user()) {
-            $query->forUser($request->user()->id);
+            $query->where(function ($q) use ($request) {
+                $q->where('user_id', $request->user()->id);
+
+                // Also fetch notifications for the consumer profile linked to this user
+                $consumer = Consumer::where('email', $request->user()->email)->first();
+                if ($consumer) {
+                    $q->orWhere('consumer_id', $consumer->id);
+                }
+            });
         }
 
         if ($request->filled('consumer_id')) {
@@ -44,7 +52,15 @@ class NotificationController extends Controller
 
     public function markAllAsRead(Request $request)
     {
-        Notification::forUser($request->user()->id)->unread()->update([
+        $consumer = Consumer::where('email', $request->user()->email)->first();
+        $consumerId = $consumer?->id;
+
+        Notification::where(function ($q) use ($request, $consumerId) {
+            $q->where('user_id', $request->user()->id);
+            if ($consumerId) {
+                $q->orWhere('consumer_id', $consumerId);
+            }
+        })->unread()->update([
             'is_read' => true,
             'read_at' => now(),
         ]);
@@ -54,7 +70,15 @@ class NotificationController extends Controller
 
     public function unreadCount(Request $request)
     {
-        $count = Notification::forUser($request->user()->id)->unread()->count();
+        $consumer = Consumer::where('email', $request->user()->email)->first();
+        $consumerId = $consumer?->id;
+
+        $count = Notification::where(function ($q) use ($request, $consumerId) {
+            $q->where('user_id', $request->user()->id);
+            if ($consumerId) {
+                $q->orWhere('consumer_id', $consumerId);
+            }
+        })->unread()->count();
 
         return $this->success(['count' => $count]);
     }

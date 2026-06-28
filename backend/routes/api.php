@@ -58,6 +58,18 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('{notification}', [NotificationController::class, 'destroy'])->whereNumber('notification');
     });
 
+    // Citizen dashboard (authenticated)
+    Route::get('citizen/dashboard', [CitizenPortalController::class, 'dashboard']);
+    Route::get('citizen/connection', [CitizenPortalController::class, 'getConnection']);
+    Route::get('citizen/bills', [CitizenPortalController::class, 'getMyBills']);
+    Route::get('citizen/bills/{id}', [CitizenPortalController::class, 'getMyBill']);
+    Route::get('citizen/payments', [CitizenPortalController::class, 'getMyPayments']);
+    Route::post('citizen/payments', [CitizenPortalController::class, 'recordPayment']);
+    Route::get('citizen/complaints', [CitizenPortalController::class, 'getMyComplaints']);
+    Route::get('citizen/complaints/{id}', [CitizenPortalController::class, 'getMyComplaint']);
+    Route::post('citizen/complaints', [CitizenPortalController::class, 'fileComplaint']);
+    Route::put('citizen/profile', [CitizenPortalController::class, 'updateProfile']);
+
     // Dashboard
     Route::get('dashboard/summary', [DashboardController::class, 'summary']);
     Route::get('dashboard/monthly-revenue', [DashboardController::class, 'monthlyRevenue']);
@@ -84,6 +96,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('payments/process', [PaymentController::class, 'process']);
     Route::patch('payments/{payment}/verify', [PaymentController::class, 'verify']);
     Route::patch('payments/{payment}/reject', [PaymentController::class, 'reject']);
+    Route::patch('payments/{payment}/request-info', [PaymentController::class, 'requestInfo']);
 
     // Meters
     Route::get('meters/stats', [MetersController::class, 'stats']);

@@ -211,28 +211,77 @@ class PaymentController extends Controller
         ]);
     }
 
-    public function reject(Payment $payment)
+    public function reject(Request $request, Payment $payment)
     {
-        $payment->update(['payment_status' => 'rejected']);
+        $remarks = $request->input('notes');
+
+        $payment->update([
+            'payment_status' => 'rejected',
+            'notes' => $remarks,
+        ]);
+
+        // Recalculate bill amounts (exclude this rejected payment)
+        $bill = $payment->bill;
+        $totalPaid = $bill->payments()->where('payment_status', 'verified')->sum('amount');
+        $bill->update([
+            'paid_amount' => $totalPaid,
+            'due_amount' => $bill->total_amount - $totalPaid,
+            'status' => $totalPaid > 0 ? 'partial' : 'unpaid',
+            'paid_at' => null,
+        ]);
 
         $payment->load(['consumer', 'bill']);
 
         // Send rejection notification
         $consumer = Consumer::find($payment->consumer_id);
         if ($consumer && $consumer->email) {
-            Mail::to($consumer->email)->queue(new PaymentVerificationMail($payment, 'rejected'));
+            Mail::to($consumer->email)->queue(new PaymentVerificationMail($payment, 'rejected', $remarks));
         }
+        $message = "Your payment of Rs. {$payment->amount} has been rejected.";
+        if ($remarks) {
+            $message .= " Reason: {$remarks}";
+        }
+        $message .= " Please contact the office.";
         NotificationController::sendToConsumer(
             $payment->consumer_id,
             'payment_rejected',
             'Payment Rejected',
-            "Your payment of Rs. {$payment->amount} has been rejected. Please contact the office.",
-            ['payment_id' => $payment->id, 'status' => 'rejected', 'amount' => $payment->amount]
+            $message,
+            ['payment_id' => $payment->id, 'status' => 'rejected', 'amount' => $payment->amount, 'remarks' => $remarks]
         );
 
         return response()->json([
             'data' => new PaymentResource($payment),
             'message' => 'Payment rejected',
+        ]);
+    }
+
+    public function requestInfo(Request $request, Payment $payment)
+    {
+        $request->validate(['notes' => 'required|string']);
+
+        $payment->update([
+            'payment_status' => 'info_requested',
+            'notes' => $request->input('notes'),
+        ]);
+
+        $payment->load(['consumer', 'bill']);
+
+        $consumer = Consumer::find($payment->consumer_id);
+        if ($consumer && $consumer->email) {
+            Mail::to($consumer->email)->queue(new PaymentVerificationMail($payment, 'info_requested', $request->input('notes')));
+        }
+        NotificationController::sendToConsumer(
+            $payment->consumer_id,
+            'payment_info_requested',
+            'Additional Information Required',
+            "Additional information is required for your payment of Rs. {$payment->amount}. Details: {$request->input('notes')}",
+            ['payment_id' => $payment->id, 'status' => 'info_requested', 'amount' => $payment->amount, 'remarks' => $request->input('notes')]
+        );
+
+        return response()->json([
+            'data' => new PaymentResource($payment),
+            'message' => 'Additional information requested from consumer',
         ]);
     }
 }

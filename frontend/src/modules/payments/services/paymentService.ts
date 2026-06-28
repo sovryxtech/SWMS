@@ -113,10 +113,17 @@ export async function verifyPayment(id: number): Promise<Payment> {
   return res.data?.data ?? res.data;
 }
 
-export async function rejectPayment(id: number): Promise<Payment> {
+export async function requestInfoPayment(id: number, notes: string): Promise<Payment> {
   clearCache("fetchPayments")
   clearCache("fetchPaymentStats")
-  const res = await api.patch(endpoints.payments.reject(id));
+  const res = await api.patch(endpoints.payments.requestInfo(id), { notes });
+  return res.data?.data ?? res.data;
+}
+
+export async function rejectPayment(id: number, notes?: string): Promise<Payment> {
+  clearCache("fetchPayments")
+  clearCache("fetchPaymentStats")
+  const res = await api.patch(endpoints.payments.reject(id), { notes });
   return res.data?.data ?? res.data;
 }
 

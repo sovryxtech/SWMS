@@ -66,6 +66,7 @@ export function Header({
   const [notifs, setNotifs] = useState<NotificationItem[]>([]);
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
   const dispatch = useAppDispatch();
   const user = useAppSelector((s) => s.auth.user);
   const { pathname } = useLocation();
@@ -114,6 +115,17 @@ export function Header({
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, [profileOpen]);
+
+  useEffect(() => {
+    if (!showNotifications) return;
+    function onDown(e: MouseEvent) {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setShowNotifications(false);
+      }
+    }
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [showNotifications]);
 
   const handleLogout = async () => {
     await dispatch(logout());
@@ -166,7 +178,7 @@ export function Header({
       {/* Right: bell + profile */}
       <div className="flex items-center gap-2">
         {/* Notification bell */}
-        <div className="relative">
+        <div className="relative" ref={notifRef}>
           <button
             type="button"
             onClick={() => setShowNotifications((s) => !s)}

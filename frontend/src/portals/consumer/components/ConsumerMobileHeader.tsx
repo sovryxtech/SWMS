@@ -1,9 +1,20 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import swmsLogoIcon from '@/assets/swms-logo-icon.png'
 import { Menu, Bell, X } from 'lucide-react'
 import { useAppSelector } from '@/hooks'
-import { getMockBills, getMockComplaints } from '@/mocks/mockData'
+import { fetchConsumerNotifications, type ConsumerNotification } from '../services/consumerApi'
+
+const NOTIF_ICONS: Record<string, string> = {
+  bill_generated: "💰",
+  payment_confirmed: "💳",
+  payment_verified: "✅",
+  payment_rejected: "❌",
+  payment_info_requested: "📋",
+  complaint: "⚠️",
+  complaint_status: "📢",
+  system: "🔔",
+}
 
 interface ConsumerMobileHeaderProps {
   onMenuClick: () => void
@@ -13,12 +24,20 @@ interface ConsumerMobileHeaderProps {
 export function ConsumerMobileHeader({ onMenuClick }: ConsumerMobileHeaderProps) {
   const user = useAppSelector((s) => s.auth.user)
   const [showNotif, setShowNotif] = useState(false)
+  const [notifications, setNotifications] = useState<ConsumerNotification[]>([])
 
-  const bills = getMockBills()
-  const openBills = bills.filter((b) => ['unpaid', 'partial', 'overdue'].includes(b.status))
-  const complaints = getMockComplaints()
-  const openComplaints = complaints.filter((c) => !['closed', 'resolved'].includes(c.status))
-  const notifCount = openBills.length + openComplaints.length
+  useEffect(() => {
+    fetchConsumerNotifications(5).then(setNotifications).catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    if (showNotif) {
+      fetchConsumerNotifications(5).then(setNotifications).catch(() => {})
+    }
+  }, [showNotif])
+
+  const unread = notifications.filter((n) => !n.is_read)
+  const notifCount = unread.length
 
   const greeting = (() => {
     const h = new Date().getHours()
@@ -84,26 +103,16 @@ export function ConsumerMobileHeader({ onMenuClick }: ConsumerMobileHeaderProps)
               </button>
             </div>
             <div className="max-h-96 overflow-y-auto divide-y divide-slate-100">
-              {openBills.map((b) => (
-                <Link key={b.id} to="/consumer/bills" onClick={() => setShowNotif(false)} className="flex items-start gap-3 px-4 py-3 hover:bg-slate-50">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-600">₹</div>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-800">Bill Due: Rs. {b.due_amount.toLocaleString()}</p>
-                    <p className="text-xs text-slate-500">Due by {b.due_date}</p>
+              {notifications.length > 0 ? notifications.map((n) => (
+                <Link key={n.id} to="/consumer/notifications" onClick={() => setShowNotif(false)} className={`flex items-start gap-3 px-4 py-3 hover:bg-slate-50 ${!n.is_read ? 'bg-blue-50/40' : ''}`}>
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs">{NOTIF_ICONS[n.type] ?? "🔔"}</div>
+                  <div className="min-w-0">
+                    <p className={`text-sm ${!n.is_read ? 'font-bold' : 'font-semibold'} text-slate-800 truncate`}>{n.title}</p>
+                    <p className="text-xs text-slate-500 line-clamp-2">{n.message}</p>
                   </div>
                 </Link>
-              ))}
-              {openComplaints.map((c) => (
-                <Link key={c.id} to={`/consumer/complaints/${c.id}`} onClick={() => setShowNotif(false)} className="flex items-start gap-3 px-4 py-3 hover:bg-slate-50">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-100 text-xs font-bold text-rose-600">!</div>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-800">{c.subject}</p>
-                    <p className="text-xs text-slate-500 capitalize">{c.status.replace('_', ' ')}</p>
-                  </div>
-                </Link>
-              ))}
-              {notifCount === 0 && (
-                <div className="px-4 py-8 text-center text-sm text-slate-500">No new notifications ✅</div>
+              )) : (
+                <div className="px-4 py-8 text-center text-sm text-slate-500">No notifications</div>
               )}
             </div>
             <div className="border-t border-slate-100 bg-slate-50 px-4 py-2.5">

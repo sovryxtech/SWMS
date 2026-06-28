@@ -16,13 +16,16 @@ class PaymentVerificationMail extends Mailable
     public function __construct(
         public Payment $payment,
         public string $status,
+        public ?string $remarks = null,
     ) {}
 
     public function envelope(): Envelope
     {
-        $subject = $this->status === 'verified'
-            ? 'Payment Verified Successfully - SWMS'
-            : 'Payment Rejected - SWMS';
+        $subject = match($this->status) {
+            'verified' => 'Payment Verified Successfully - SWMS',
+            'info_requested' => 'Additional Information Required - SWMS',
+            default => 'Payment Rejected - SWMS',
+        };
 
         return new Envelope(subject: $subject);
     }

@@ -13,7 +13,7 @@ import {
 } from '@/components/admin'
 import { Button } from '@/components/ui'
 import { Avatar, StatCard, StatusBadge } from '@/components/shared'
-import { fetchPayments, fetchPaymentStats, verifyPayment, rejectPayment, type PaymentStats } from '../services/paymentService'
+import { fetchPayments, fetchPaymentStats, verifyPayment, rejectPayment, requestInfoPayment, type PaymentStats } from '../services/paymentService'
 import type { Payment } from '@/types'
 
 interface PaymentRecord {
@@ -71,6 +71,10 @@ export default function PaymentsPage() {
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [drawerRecord, setDrawerRecord] = useState<PaymentRecord | null>(null)
   const [processingId, setProcessingId] = useState<number | null>(null)
+  const [rejectModal, setRejectModal] = useState<{ id: number; paymentId: string } | { bulk: number[] } | null>(null)
+  const [rejectNotes, setRejectNotes] = useState('')
+  const [infoModal, setInfoModal] = useState<{ id: number; paymentId: string } | null>(null)
+  const [infoNotes, setInfoNotes] = useState('')
   const [payments, setPayments] = useState<Payment[]>([])
   const [total, setTotal] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -156,11 +160,8 @@ export default function PaymentsPage() {
   }
 
   const bulkReject = () => {
-    selected.forEach((id) => {
-      rejectPayment(id).catch(() => {})
-    })
-    setSelected(new Set())
-    setTimeout(loadPayments, 500)
+    setRejectNotes('')
+    setRejectModal({ bulk: Array.from(selected) })
   }
 
   const handleVerify = (id: number) => {
@@ -174,15 +175,56 @@ export default function PaymentsPage() {
       .finally(() => setProcessingId(null))
   }
 
-  const handleReject = (id: number) => {
-    setProcessingId(id)
-    rejectPayment(id)
+  const handleReject = (id: number, paymentId?: string) => {
+    setRejectNotes('')
+    setRejectModal({ id, paymentId: paymentId ?? `PAY-${String(id).padStart(3,'0')}` })
+  }
+
+  const handleRequestInfo = (id: number, paymentId: string) => {
+    setInfoNotes('')
+    setInfoModal({ id, paymentId })
+  }
+
+  const confirmRequestInfo = () => {
+    if (!infoModal) return
+    setProcessingId(infoModal.id)
+    requestInfoPayment(infoModal.id, infoNotes)
       .then(() => {
         loadPayments()
         setDrawerRecord(null)
+        setInfoModal(null)
+        setInfoNotes('')
       })
       .catch(() => {})
       .finally(() => setProcessingId(null))
+  }
+
+  const confirmReject = () => {
+    if (!rejectModal) return
+    if ('bulk' in rejectModal) {
+      const ids = rejectModal.bulk
+      setProcessingId(ids[0])
+      Promise.all(ids.map((id) => rejectPayment(id, rejectNotes || undefined)))
+        .then(() => {
+          loadPayments()
+          setSelected(new Set())
+          setRejectModal(null)
+          setRejectNotes('')
+        })
+        .catch(() => {})
+        .finally(() => setProcessingId(null))
+    } else {
+      setProcessingId(rejectModal.id)
+      rejectPayment(rejectModal.id, rejectNotes || undefined)
+        .then(() => {
+          loadPayments()
+          setDrawerRecord(null)
+          setRejectModal(null)
+          setRejectNotes('')
+        })
+        .catch(() => {})
+        .finally(() => setProcessingId(null))
+    }
   }
 
   const someSelected = selected.size > 0
@@ -327,7 +369,7 @@ export default function PaymentsPage() {
                                 {processingId === row.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
                                 Verify
                               </button>
-                              <button type="button" onClick={() => handleReject(row.id)} disabled={processingId === row.id}
+                              <button type="button" onClick={() => handleReject(row.id, row.paymentId)} disabled={processingId === row.id}
                                 className="inline-flex h-8 items-center gap-1 rounded-lg bg-rose-50 px-2.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50">
                                 <Ban className="h-3.5 w-3.5" /> Reject
                               </button>
@@ -355,20 +397,163 @@ export default function PaymentsPage() {
           onClose={() => setDrawerRecord(null)}
           onVerify={handleVerify}
           onReject={handleReject}
+          onRequestInfo={handleRequestInfo}
           processing={processingId === drawerRecord.id}
+        />
+      )}
+
+      {rejectModal && (
+        <RejectModal
+          bulk={'bulk' in rejectModal ? rejectModal.bulk.length : undefined}
+          paymentId={'bulk' in rejectModal ? undefined : rejectModal.paymentId}
+          notes={rejectNotes}
+          onNotesChange={setRejectNotes}
+          onConfirm={confirmReject}
+          onCancel={() => { setRejectModal(null); setRejectNotes('') }}
+          processing={'bulk' in rejectModal ? processingId !== null : processingId === rejectModal.id}
+        />
+      )}
+
+      {infoModal && (
+        <InfoModal
+          paymentId={infoModal.paymentId}
+          notes={infoNotes}
+          onNotesChange={setInfoNotes}
+          onConfirm={confirmRequestInfo}
+          onCancel={() => { setInfoModal(null); setInfoNotes('') }}
+          processing={processingId === infoModal.id}
         />
       )}
     </div>
   )
 }
 
+function RejectModal({
+  bulk, paymentId, notes, onNotesChange, onConfirm, onCancel, processing,
+}: {
+  bulk?: number
+  paymentId?: string
+  notes: string
+  onNotesChange: (v: string) => void
+  onConfirm: () => void
+  onCancel: () => void
+  processing: boolean
+}) {
+  return (
+    <>
+      <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm" onClick={onCancel} />
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl shadow-slate-900/20">
+          <div className="px-6 pt-6 pb-4">
+            <h3 className="text-lg font-bold text-slate-900">Reject {bulk ? `${bulk} Payments` : 'Payment'}</h3>
+            <p className="mt-1 text-sm text-slate-500">
+              {bulk
+                ? `You are about to reject ${bulk} selected payments.`
+                : `You are about to reject payment <span class="font-mono font-semibold text-slate-700">${paymentId}</span>.`
+              }
+            </p>
+          </div>
+          <div className="px-6 pb-4">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
+              Remarks <span className="text-rose-500">*</span>
+            </label>
+            <textarea
+              value={notes}
+              onChange={(e) => onNotesChange(e.target.value)}
+              placeholder="Enter reason for rejection..."
+              rows={3}
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-rose-300 focus:ring-2 focus:ring-rose-100 resize-none"
+            />
+          </div>
+          <div className="flex gap-2 border-t border-slate-100 px-6 py-4">
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={processing}
+              className="flex-1 rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={onConfirm}
+              disabled={processing || !notes.trim()}
+              className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-50"
+            >
+              {processing ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : 'Confirm Reject'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
+function InfoModal({
+  paymentId, notes, onNotesChange, onConfirm, onCancel, processing,
+}: {
+  paymentId: string
+  notes: string
+  onNotesChange: (v: string) => void
+  onConfirm: () => void
+  onCancel: () => void
+  processing: boolean
+}) {
+  return (
+    <>
+      <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm" onClick={onCancel} />
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl shadow-slate-900/20">
+          <div className="px-6 pt-6 pb-4">
+            <h3 className="text-lg font-bold text-slate-900">Request Additional Information</h3>
+            <p className="mt-1 text-sm text-slate-500">
+              Request more details for payment <span className="font-mono font-semibold text-slate-700">{paymentId}</span>.
+            </p>
+          </div>
+          <div className="px-6 pb-4">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
+              Information Needed <span className="text-amber-500">*</span>
+            </label>
+            <textarea
+              value={notes}
+              onChange={(e) => onNotesChange(e.target.value)}
+              placeholder="Describe what additional information is required..."
+              rows={3}
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-amber-300 focus:ring-2 focus:ring-amber-100 resize-none"
+            />
+          </div>
+          <div className="flex gap-2 border-t border-slate-100 px-6 py-4">
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={processing}
+              className="flex-1 rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={onConfirm}
+              disabled={processing || !notes.trim()}
+              className="flex-1 rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-amber-700 disabled:opacity-50"
+            >
+              {processing ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : 'Send Request'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
 function PaymentVerificationDrawer({
-  record, onClose, onVerify, onReject, processing,
+  record, onClose, onVerify, onReject, onRequestInfo, processing,
 }: {
   record: PaymentRecord
   onClose: () => void
   onVerify: (id: number) => void
-  onReject: (id: number) => void
+  onReject: (id: number, paymentId?: string) => void
+  onRequestInfo: (id: number, paymentId: string) => void
   processing: boolean
 }) {
   return (
@@ -479,11 +664,11 @@ function PaymentVerificationDrawer({
         <div className="border-t border-slate-200 px-5 py-4">
           {record.status === 'pending' ? (
             <div className="flex gap-2">
-              <button type="button" onClick={() => onReject(record.id)} disabled={processing}
+              <button type="button" onClick={() => onReject(record.id, record.paymentId)} disabled={processing}
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-rose-200 bg-white px-4 py-2.5 text-sm font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50">
                 <Ban className="h-4 w-4" /> Reject Payment
               </button>
-              <button type="button" disabled={processing}
+              <button type="button" onClick={() => onRequestInfo(record.id, record.paymentId)} disabled={processing}
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-amber-200 bg-white px-4 py-2.5 text-sm font-bold text-amber-700 transition hover:bg-amber-50 disabled:opacity-50">
                 <FileText className="h-4 w-4" /> Request More Info
               </button>

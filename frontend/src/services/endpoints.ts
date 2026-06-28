@@ -19,7 +19,11 @@ export const endpoints = {
   citizen: {
     lookup: "/citizen/lookup",
     bills: "/citizen/bills",
+    bill: (id: number) => `/citizen/bills/${id}`,
     complaints: "/citizen/complaints",
+    dashboard: "/citizen/dashboard",
+    connection: "/citizen/connection",
+    payments: "/citizen/payments",
   },
   dashboard: {
     summary: "/dashboard/summary",
@@ -53,6 +57,7 @@ export const endpoints = {
     process: "/payments/process",
     verify: (id: number) => `/payments/${id}/verify`,
     reject: (id: number) => `/payments/${id}/reject`,
+    requestInfo: (id: number) => `/payments/${id}/request-info`,
   },
   meters: {
     list: "/meters",
