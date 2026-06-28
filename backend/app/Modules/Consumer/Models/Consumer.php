@@ -22,8 +22,9 @@ class Consumer extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'consumer_code', 'name', 'citizenship_number', 'phone', 'email',
-        'address', 'ward_number', 'municipality', 'district', 'province',
+        'consumer_code', 'name', 'name_ne', 'citizenship_number', 'phone', 'email',
+        'father_name', 'father_name_ne',
+        'address', 'address_ne', 'ward_number', 'municipality', 'municipality_ne', 'district', 'province',
         'connection_type', 'connection_status', 'connection_date',
         'latitude', 'longitude', 'profile_photo_path', 'created_by',
         'province_id', 'district_id', 'palika_id', 'ward_no', 'ward_id', 'ward_name', 'area_name',
@@ -116,6 +117,7 @@ class Consumer extends Model
     {
         return $query->where(function ($q) use ($term) {
             $q->where('name', 'like', "%{$term}%")
+              ->orWhere('name_ne', 'like', "%{$term}%")
               ->orWhere('consumer_code', 'like', "%{$term}%")
               ->orWhere('phone', 'like', "%{$term}%");
         });

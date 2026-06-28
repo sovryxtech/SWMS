@@ -107,7 +107,7 @@ class DashboardController extends Controller
         }
 
         $revenue = Payment::select(
-            DB::raw("strftime('%Y-%m', payment_date) as month"),
+            DB::raw("DATE_FORMAT(payment_date, '%Y-%m') as month"),
             DB::raw('SUM(amount) as total'),
             DB::raw('COUNT(*) as count')
         )

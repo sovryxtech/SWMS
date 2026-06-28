@@ -15,12 +15,17 @@ class ConsumerRequest extends FormRequest
     {
         $rules = [
             'name' => 'required|string|max:200',
+            'name_ne' => 'nullable|string|max:200',
+            'father_name' => 'nullable|string|max:200',
+            'father_name_ne' => 'nullable|string|max:200',
             'citizenship_number' => 'nullable|string|max:50',
             'phone' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:100',
             'address' => 'nullable|string|max:255',
+            'address_ne' => 'nullable|string|max:255',
             'ward_number' => 'nullable|string|max:10',
             'municipality' => 'nullable|string|max:100',
+            'municipality_ne' => 'nullable|string|max:100',
             'district' => 'nullable|string|max:100',
             'province' => 'nullable|string|max:100',
             'connection_type' => 'required|string|in:domestic,commercial,industrial,institutional',

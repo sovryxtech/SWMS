@@ -23,6 +23,14 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Notification\NotificationController;
 use App\Modules\Auth\Controllers\ConsumerRegistrationController;
 
+// Locale routes
+Route::prefix('locale')->group(function () {
+    Route::post('set', [\App\Http\Controllers\Api\LocaleController::class, 'setLocale']);
+    Route::get('translations', [\App\Http\Controllers\Api\LocaleController::class, 'translations']);
+    Route::post('transliterate', [\App\Http\Controllers\Api\LocaleController::class, 'transliterate']);
+    Route::get('suggest', [\App\Http\Controllers\Api\LocaleController::class, 'suggest']);
+});
+
 // Public routes
 Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login']);

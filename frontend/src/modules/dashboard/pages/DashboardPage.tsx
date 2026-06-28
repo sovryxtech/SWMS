@@ -7,7 +7,7 @@ import {
   Clock, UserPlus, Bell,
 } from "lucide-react";
 import {
-  PieChart, Pie, Cell, ResponsiveContainer,
+  PieChart, Pie, Cell,
 } from "recharts";
 import {
   StatCard,
@@ -308,18 +308,16 @@ export default function DashboardPage() {
               /* On mobile: donut left, stats right side by side */
               <div className="flex flex-col items-center justify-center gap-4 py-4">
                 <div className="relative shrink-0" style={{ width: 150, height: 150 }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={collectionEfficiency
-                          ? [{ name: "Collected", value: collectionEfficiency.total_collected },{ name: "Outstanding", value: Math.max(0, collectionEfficiency.total_billed - collectionEfficiency.total_collected) }]
-                          : [{ name: "Empty", value: 1 }]}
-                        cx="50%" cy="50%" innerRadius={45} outerRadius={65}
-                        startAngle={90} endAngle={-270} dataKey="value" strokeWidth={0} isAnimationActive={false}>
-                        <Cell fill="#10b981" /><Cell fill="#f59e0b" />
-                      </Pie>
-                    </PieChart>
-                  </ResponsiveContainer>
+                  <PieChart width={150} height={150}>
+                    <Pie
+                      data={collectionEfficiency
+                        ? [{ name: "Collected", value: collectionEfficiency.total_collected },{ name: "Outstanding", value: Math.max(0, collectionEfficiency.total_billed - collectionEfficiency.total_collected) }]
+                        : [{ name: "Empty", value: 1 }]}
+                      cx={75} cy={75} innerRadius={45} outerRadius={65}
+                      startAngle={90} endAngle={-270} dataKey="value" strokeWidth={0} isAnimationActive={false}>
+                      <Cell fill="#10b981" /><Cell fill="#f59e0b" />
+                    </Pie>
+                  </PieChart>
                   <span className="absolute inset-0 flex items-center justify-center text-lg font-bold text-slate-800">
                     {collectionEfficiency ? `${collectionEfficiency.efficiency}%` : "—"}
                   </span>

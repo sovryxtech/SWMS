@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from "@/hooks";
 import { logout } from "@/store/authSlice";
 import api from "@/api/client";
 import { endpoints } from "@/services/endpoints";
+import { LanguageToggle } from "@/components/shared/LanguageToggle";
 
 interface NotificationItem {
   id: number;
@@ -175,8 +176,11 @@ export function Header({
         </div>
       </div>
 
-      {/* Right: bell + profile */}
+      {/* Right: lang toggle + bell + profile */}
       <div className="flex items-center gap-2">
+        {/* Language Toggle */}
+        <LanguageToggle />
+
         {/* Notification bell */}
         <div className="relative" ref={notifRef}>
           <button
