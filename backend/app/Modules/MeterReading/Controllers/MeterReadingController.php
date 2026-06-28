@@ -12,7 +12,7 @@ class MeterReadingController extends Controller
 {
     public function index(Request $request)
     {
-        $query = MeterReading::with(['consumer', 'meter', 'reader']);
+        $query = MeterReading::with(['consumer', 'meter', 'reader', 'bill']);
 
         if ($request->filled('consumer_id')) {
             $query->where('consumer_id', $request->consumer_id);
@@ -32,6 +32,10 @@ class MeterReadingController extends Controller
 
         if ($request->filled('date_to')) {
             $query->where('reading_date', '<=', $request->date_to);
+        }
+
+        if ($request->has('is_synced') && $request->is_synced !== '') {
+            $query->where('is_synced', filter_var($request->is_synced, FILTER_VALIDATE_BOOLEAN));
         }
 
         $readings = $query->orderBy('reading_date', 'desc')

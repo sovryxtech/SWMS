@@ -174,12 +174,12 @@ class MeterReaderController extends Controller
 
     public function consumers(Request $request)
     {
-        $wardNo = $this->getReaderScope($request);
+        $today = now()->format('Y-m-d');
 
         $query = Consumer::with('meters')
+            ->with(['meterReadings' => fn($q) => $q->latest()->limit(1)])
             ->withSum(['bills as outstanding_balance' => fn($q) => $q->whereIn('status', ['unpaid', 'partial', 'overdue'])], 'due_amount')
             ->active();
-        if ($wardNo) $query->where('ward_number', $wardNo);
 
         if ($request->filled('search')) {
             $query->search($request->search);
@@ -187,6 +187,27 @@ class MeterReaderController extends Controller
 
         $consumers = $query->orderBy('name')
             ->paginate($request->per_page ?? 20);
+
+        $consumers->getCollection()->transform(function ($consumer) use ($today) {
+            $latestReading = $consumer->meterReadings->first();
+            $meter = $consumer->meters->first();
+            return [
+                'id' => $consumer->id,
+                'consumer_code' => $consumer->consumer_code,
+                'name' => $consumer->name,
+                'phone' => $consumer->phone,
+                'address' => $consumer->address,
+                'ward_number' => $consumer->ward_number,
+                'meter_number' => $meter?->meter_number,
+                'meter_id' => $meter?->id,
+                'current_reading' => $latestReading?->current_reading,
+                'previous_reading' => null,
+                'consumption' => $latestReading?->consumption,
+                'last_reading_date' => $latestReading?->reading_date?->format('Y-m-d'),
+                'outstanding_balance' => (float) ($consumer->outstanding_balance ?? 0),
+                'reading_taken' => $latestReading && $latestReading->reading_date?->format('Y-m-d') === $today,
+            ];
+        });
 
         return $this->paginatedSuccess($consumers);
     }
