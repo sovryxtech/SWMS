@@ -4,6 +4,7 @@ import {
   Users, Receipt, AlertTriangle, Droplets, Wallet, DollarSign,
   ClipboardList, FilePlus, Plus, CheckCircle2, BarChart3, TrendingUp,
   Calendar, ChevronDown, ChevronLeft, ChevronRight, Eye, Download, Upload,
+  Clock, UserPlus, ShieldCheck,
 } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -18,7 +19,10 @@ import {
   fetchSummary, fetchMonthlyRevenue, fetchCollectionEfficiency,
   fetchRecentBills, hasCachedBills, getCachedBills,
 } from "../services/dashboardService";
+import api from "@/api/client";
+import { endpoints } from "@/services/endpoints";
 import type { RecentBill } from "../services/types";
+import type { Payment, Consumer } from "@/types";
 
 function formatCurrency(amount: number) { return `Rs. ${amount.toLocaleString("en-IN")}`; }
 function formatNumber(n: number) { return n.toLocaleString("en-IN"); }
@@ -76,7 +80,7 @@ function RefreshBar({ visible }: { visible: boolean }) {
 
 export default function DashboardPage() {
   const [period, setPeriod] = useState("this_month");
-  const { data, loading } = usePageData(`dashboard_${period}`, () =>
+  const { data, loading } = usePageData(`dashboard_v2_${period}`, () =>
     Promise.all([
       fetchSummary(period),
       fetchMonthlyRevenue(period),
@@ -87,9 +91,20 @@ export default function DashboardPage() {
   );
 
   const { summary = null, monthlyRevenue = [], collectionEfficiency = null } = data ?? {};
+  const [pendingPayments, setPendingPayments] = useState<Payment[]>([]);
+  const [recentConsumers, setRecentConsumers] = useState<Consumer[]>([]);
   const [periodOpen, setPeriodOpen] = useState(false);
   const periodRef = useRef<HTMLDivElement>(null);
   const [billsState, dispatchBills] = useReducer(billsReducer, period, initialBillsState);
+
+  useEffect(() => {
+    api.get(endpoints.payments.list, { params: { payment_status: 'pending', per_page: 5, page: 1 } })
+      .then(res => setPendingPayments(res.data?.data ?? []))
+      .catch(() => {});
+    api.get(endpoints.consumers.list, { params: { per_page: 5, page: 1, order: 'desc' } })
+      .then(res => setRecentConsumers(res.data?.data ?? []))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -363,34 +378,55 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* ── 3. Recent notifications ── */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-            <h2 className="text-sm font-semibold text-slate-900">Recent Notifications</h2>
-            <Link to="/reports" className="text-xs font-semibold text-blue-600 hover:text-blue-700">View All</Link>
+        {/* ── 3. Payment Verification & New Registration (stacked) ── */}
+        <div className="flex flex-col gap-3">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+              <h2 className="text-sm font-semibold text-slate-900">Payment Verification</h2>
+              <Link to="/payments" className="text-xs font-semibold text-blue-600 hover:text-blue-700">View All</Link>
+            </div>
+            <div className="divide-y divide-slate-50 px-3">
+              {pendingPayments.length > 0 ? pendingPayments.slice(0, 4).map((p) => (
+                <div key={p.id} className="flex items-center gap-2.5 py-2.5">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-500">
+                    <Clock className="h-3 w-3 text-white" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium text-slate-800 truncate">{p.consumer?.name ?? `#${p.consumer_id}`}</p>
+                    <p className="text-[10px] text-slate-400">Rs. {p.amount.toLocaleString("en-IN")} · {p.payment_method}</p>
+                  </div>
+                  <span className="shrink-0 text-[10px] font-medium text-slate-400">
+                    {new Date(p.payment_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                  </span>
+                </div>
+              )) : (
+                <p className="px-1 py-4 text-center text-xs text-slate-400">No pending verifications</p>
+              )}
+            </div>
           </div>
-          <div className="divide-y divide-slate-50 px-3">
-            {isRefreshing
-              ? Array.from({length:4}).map((_,i)=>(
-                  <div key={i} className="flex items-center gap-3 py-2.5">
-                    <Skeleton className="h-7 w-7 shrink-0 rounded-full" />
-                    <Skeleton className="h-3 flex-1" />
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+              <h2 className="text-sm font-semibold text-slate-900">New Registration</h2>
+              <Link to="/consumers" className="text-xs font-semibold text-blue-600 hover:text-blue-700">View All</Link>
+            </div>
+            <div className="divide-y divide-slate-50 px-3">
+              {recentConsumers.length > 0 ? recentConsumers.slice(0, 4).map((c) => (
+                <div key={c.id} className="flex items-center gap-2.5 py-2.5">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500">
+                    <UserPlus className="h-3 w-3 text-white" />
                   </div>
-                ))
-              : [
-                  { time:"Today", text:`Revenue collected: ${formatCurrency(summary?.total_collected ?? 0)}`, icon:TrendingUp,   iconBg:"bg-emerald-500" },
-                  { time:"Today", text:`${summary?.payments_count ?? 0} payments processed`,                  icon:CheckCircle2, iconBg:"bg-blue-500"    },
-                  { time:"Today", text:`${summary?.pending_complaints ?? 0} pending complaints`,              icon:AlertTriangle,iconBg:"bg-amber-500"   },
-                  { time:"Today", text:`${summary?.overdue_bills_count ?? 0} overdue bills need attention`,   icon:Receipt,      iconBg:"bg-rose-500"    },
-                ].map((note, i) => (
-                  <div key={i} className="flex items-center gap-2.5 py-2.5">
-                    <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${note.iconBg}`}>
-                      <note.icon className="h-3 w-3 text-white" />
-                    </div>
-                    <p className="flex-1 text-xs leading-tight text-slate-700 line-clamp-1">{note.text}</p>
-                    <span className="shrink-0 text-[10px] font-medium text-slate-400">{note.time}</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium text-slate-800 truncate">{c.name}</p>
+                    <p className="text-[10px] text-slate-400">{c.consumer_code}</p>
                   </div>
-                ))}
+                  <span className="shrink-0 text-[10px] font-medium text-slate-400">
+                    {new Date(c.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                  </span>
+                </div>
+              )) : (
+                <p className="px-1 py-4 text-center text-xs text-slate-400">No recent registrations</p>
+              )}
+            </div>
           </div>
         </div>
 
