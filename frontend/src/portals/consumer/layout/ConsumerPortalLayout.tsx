@@ -89,7 +89,7 @@ function Sidebar({
         style={{ minHeight: 64 }}
       >
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-600 shadow-lg shadow-sky-600/30">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm">
             <img src={swmsLogoIcon} alt="SWMS" className="h-8 w-8 object-contain" />
           </div>
           {!collapsed && (
@@ -123,7 +123,7 @@ function Sidebar({
                 cn(
                   "group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition duration-150",
                   isActive
-                    ? "bg-sky-600 text-white shadow-lg shadow-sky-600/20"
+                    ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
                     : "text-slate-300 hover:bg-slate-800 hover:text-white",
                 )
               }
@@ -162,7 +162,7 @@ function Sidebar({
             cn(
               "group flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition duration-150",
               isActive
-                ? "bg-sky-600 text-white"
+                ? "bg-blue-600 text-white"
                 : "text-slate-300 hover:bg-slate-800 hover:text-white",
             )
           }
@@ -270,7 +270,6 @@ function Header({
           <Menu className="h-5 w-5" />
         </button>
         <div className="flex items-center gap-2">
-          <img src={swmsLogoIcon} alt="SWMS" className="h-7 w-7 object-contain hidden sm:block" />
           <h1 className="text-base sm:text-xl font-bold text-slate-900">
             {pageTitle}
           </h1>
@@ -291,7 +290,7 @@ function Header({
           >
             <Bell className="h-4 w-4" />
             {notifCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-sky-600 text-[9px] font-bold text-white ring-2 ring-white">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-blue-600 text-[9px] font-bold text-white ring-2 ring-white">
                 {notifCount}
               </span>
             )}
@@ -355,7 +354,7 @@ function Header({
                 <Link
                   to="/consumer/notifications"
                   onClick={() => setNotifOpen(false)}
-                  className="text-xs font-semibold text-sky-600 hover:text-sky-700"
+                  className="text-xs font-semibold text-blue-600 hover:text-blue-700"
                 >
                   View all →
                 </Link>
@@ -381,7 +380,7 @@ function Header({
                 className="h-7 w-7 rounded-lg object-cover"
               />
             ) : (
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-sky-600 to-cyan-500 text-xs font-bold text-white">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-teal-500 text-xs font-bold text-white">
                 {user?.name?.charAt(0)?.toUpperCase() ?? "C"}
               </div>
             )}

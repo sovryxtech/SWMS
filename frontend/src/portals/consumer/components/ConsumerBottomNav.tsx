@@ -22,7 +22,7 @@ export function ConsumerBottomNav() {
             className={({ isActive }) =>
               cn(
                 'relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-3 py-2 transition-colors',
-                isActive ? 'text-sky-600' : 'text-slate-500 active:bg-slate-100'
+                isActive ? 'text-blue-600' : 'text-slate-500 active:bg-slate-100'
               )
             }
           >
@@ -33,7 +33,7 @@ export function ConsumerBottomNav() {
                   {item.label}
                 </span>
                 {isActive && (
-                  <div className="absolute bottom-0 left-1/2 h-1 w-12 -translate-x-1/2 rounded-full bg-sky-600" />
+                  <div className="absolute bottom-0 left-1/2 h-1 w-12 -translate-x-1/2 rounded-full bg-blue-600" />
                 )}
               </>
             )}

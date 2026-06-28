@@ -27,7 +27,7 @@ class UserCredentialSeeder extends Seeder
             ],
             [
                 'name' => 'Consumer User',
-                'email' => 'itstudentsital@gmail.com',
+                'email' => 'consumer@swms.com',
                 'phone' => '9851234567',
                 'password' => 'password',
                 'role' => 'citizen',

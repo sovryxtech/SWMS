@@ -38,7 +38,7 @@ export function ConsumerMobileHeader({ onMenuClick }: ConsumerMobileHeaderProps)
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-sm">
               <img src={swmsLogoIcon} alt="SWMS" className="h-7 w-7 object-contain" />
             </div>
           </div>
@@ -50,21 +50,21 @@ export function ConsumerMobileHeader({ onMenuClick }: ConsumerMobileHeaderProps)
             >
               <Bell className="h-5 w-5" />
               {notifCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-sky-600 text-[10px] font-bold text-white ring-2 ring-white">
+                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white ring-2 ring-white">
                   {notifCount}
                 </span>
               )}
             </button>
             <Link
               to="/consumer/profile"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-cyan-500 text-sm font-bold text-white shadow-sm"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 text-sm font-bold text-white shadow-sm"
             >
               {user?.name?.charAt(0)?.toUpperCase() ?? 'C'}
             </Link>
           </div>
         </div>
 
-        <div className="border-t border-slate-100 bg-gradient-to-r from-sky-50 to-cyan-50 px-4 py-3">
+        <div className="border-t border-slate-100 bg-gradient-to-r from-blue-50 to-teal-50 px-4 py-3">
           <p className="text-xs text-slate-600">{greeting}</p>
           <h2 className="text-lg font-bold text-slate-900">{user?.name ?? 'Consumer'} 👋</h2>
         </div>
@@ -107,7 +107,7 @@ export function ConsumerMobileHeader({ onMenuClick }: ConsumerMobileHeaderProps)
               )}
             </div>
             <div className="border-t border-slate-100 bg-slate-50 px-4 py-2.5">
-              <Link to="/consumer/notifications" onClick={() => setShowNotif(false)} className="text-xs font-semibold text-sky-600 hover:text-sky-700">
+              <Link to="/consumer/notifications" onClick={() => setShowNotif(false)} className="text-xs font-semibold text-blue-600 hover:text-blue-700">
                 View all notifications →
               </Link>
             </div>
