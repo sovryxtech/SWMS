@@ -909,8 +909,8 @@ export default function LandingPage() {
             <ul className="space-y-2 text-[12px]">
               {list(bundle.footer.quick_links)
                 .slice(0, 4)
-                .map((item) => (
-                  <li key={item} className="text-white/80 hover:text-white">
+                .map((item, i) => (
+                  <li key={i} className="text-white/80 hover:text-white">
                     › {item}
                   </li>
                 ))}
@@ -921,8 +921,8 @@ export default function LandingPage() {
             <ul className="space-y-2 text-[12px]">
               {list(bundle.footer.useful_links)
                 .slice(0, 4)
-                .map((item) => (
-                  <li key={item} className="text-white/80 hover:text-white">
+                .map((item, i) => (
+                  <li key={i} className="text-white/80 hover:text-white">
                     › {item}
                   </li>
                 ))}

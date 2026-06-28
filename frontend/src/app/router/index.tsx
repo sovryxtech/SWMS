@@ -64,6 +64,7 @@ import ConsumerProfilePage from "@/portals/consumer/pages/ConsumerProfilePage";
 import ConsumerConnectionPage from "@/portals/consumer/pages/ConsumerConnectionPage";
 import ConsumerNotificationsPage from "@/portals/consumer/pages/ConsumerNotificationsPage";
 import ConsumerSettingsPage from "@/portals/consumer/pages/ConsumerSettingsPage";
+import ConsumerEditProfilePage from "@/portals/consumer/pages/ConsumerEditProfilePage";
 
 import ConsumerBillViewPage from "@/portals/consumer/pages/ConsumerBillViewPage";
 
@@ -181,6 +182,7 @@ export function AppRouter() {
             element={<ConsumerNotificationsPage />}
           />
           <Route path="/consumer/settings" element={<ConsumerSettingsPage />} />
+          <Route path="/consumer/edit-profile" element={<ConsumerEditProfilePage />} />
           <Route
             path="/consumer"
             element={<Navigate to="/consumer/dashboard" replace />}

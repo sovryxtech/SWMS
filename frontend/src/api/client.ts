@@ -31,7 +31,15 @@ api.interceptors.response.use(
       sessionStorage.removeItem("token");
       sessionStorage.removeItem("user");
       if (!window.location.pathname.includes("/login")) {
-        window.location.href = "/admin/login";
+        // Redirect to the appropriate portal login page based on the current path
+        const path = window.location.pathname;
+        if (path.startsWith("/consumer")) {
+          window.location.href = "/consumer/login";
+        } else if (path.startsWith("/meter-reader")) {
+          window.location.href = "/meter-reader/login";
+        } else {
+          window.location.href = "/admin/login";
+        }
       }
     }
     return Promise.reject(error);

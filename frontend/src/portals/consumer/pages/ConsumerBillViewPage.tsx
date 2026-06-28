@@ -1,16 +1,18 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { Printer, Download, Share2, ArrowLeft, CreditCard } from "lucide-react";
+import { Printer, Download, Share2, ArrowLeft, CreditCard, Loader2, AlertTriangle } from "lucide-react";
 import {
   UnifiedBillDocument,
   type BillDocumentData,
 } from "@/components/shared";
-import { getMockBills, getMockPayments, MOCK_CONSUMER } from "@/mocks/mockData";
+import { MOCK_CONSUMER } from "@/mocks/mockData";
 import QrPanel from "@/components/payments/QrPanel";
 import { getLocalSetting } from "@/services/settings";
+import { useQuery } from "@/hooks";
+import { fetchMyBill, type CitizenBill } from "../services/consumerApi";
+import { useAppSelector } from "@/hooks";
 
 const METER_NUMBER = "MTR-00852";
 const METER_SIZE = "15mm";
-const MIN_CHARGE = 50;
 const OFFICE_NAME = "Water Supply Office";
 
 function fmtDate(d?: string | null): string {
@@ -52,18 +54,29 @@ function fmtTime(d?: string | null): string {
 export default function ConsumerBillViewPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const bills = getMockBills();
-  const payments = getMockPayments();
-  const bill = bills.find((b) => b.id === Number(id));
+  const user = useAppSelector((s) => s.auth.user);
 
-  if (!bill) {
+  const { data: bill, loading, error } = useQuery<CitizenBill>(
+    `consumer-bill-${id}`,
+    () => fetchMyBill(Number(id)),
+    { ttl: 60_000, enabled: !!id },
+  );
+
+  if (loading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white py-16 text-center shadow-sm">
+      <div className="flex items-center justify-center py-24">
+        <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+        <span className="ml-3 text-sm text-slate-500">Loading bill…</span>
+      </div>
+    );
+  }
+
+  if (error || !bill) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white py-16 text-center shadow-sm">
+        <AlertTriangle className="h-8 w-8 text-rose-400" />
         <p className="text-sm text-slate-500">Bill not found.</p>
-        <Link
-          to="/consumer/bills"
-          className="mt-2 inline-block text-sm font-semibold text-sky-600 hover:underline"
-        >
+        <Link to="/consumer/bills" className="text-sm font-semibold text-blue-600 hover:underline">
           ← Back to Bills
         </Link>
       </div>
@@ -71,7 +84,6 @@ export default function ConsumerBillViewPage() {
   }
 
   const isPaid = bill.status === "paid";
-  const payment = isPaid ? payments.find((p) => p.bill_id === bill.id) : null;
 
   // Read tax percent and billing defaults from local settings (fallbacks applied)
   const billingDefaults = (getLocalSetting("billing.defaults") as any) ?? {};
@@ -79,39 +91,40 @@ export default function ConsumerBillViewPage() {
     typeof billingDefaults.minimum_charge === "number"
       ? billingDefaults.minimum_charge
       : 50;
-  const taxesSetting = (getLocalSetting("billing.taxes") as any) ?? {
-    percent: 0,
-  };
-  const taxPercent =
-    typeof taxesSetting.percent === "number" ? taxesSetting.percent : 0;
 
-  const vatAmt = Math.round(
-    (bill.usage_charge + bill.service_charge + minCharge) * (taxPercent / 100),
-  );
+  // Use tax_amount from the API if present, otherwise fall back to settings
+  const vatAmt = bill.tax_amount > 0
+    ? bill.tax_amount
+    : (() => {
+        const taxesSetting = (getLocalSetting("billing.taxes") as any) ?? { percent: 0 };
+        const taxPercent = typeof taxesSetting.percent === "number" ? taxesSetting.percent : 0;
+        return Math.round((bill.usage_charge + bill.service_charge + minCharge) * (taxPercent / 100));
+      })();
 
   /* Determine doc type */
   const docType = isPaid ? "payment_receipt" : "water_bill";
 
+  // Consumer info: use authenticated user's name as a fallback
+  const consumerName = user?.name ?? MOCK_CONSUMER.name;
+
   const docData: BillDocumentData = {
     docType,
     officeName: OFFICE_NAME,
-    municipalityName: MOCK_CONSUMER.municipality ?? "Sample Municipality",
+    municipalityName: "Municipality",
 
     billNumber: bill.bill_number,
-    receiptNumber: payment?.receipt_number,
+    receiptNumber: isPaid ? `RCT-${bill.id}` : undefined,
 
     billDate: bill.created_at?.slice(0, 10),
     dueDate: bill.due_date,
-    receiptDate: payment?.payment_date,
+    receiptDate: isPaid ? bill.paid_at?.slice(0, 10) ?? undefined : undefined,
     receiptTime: fmtTime(bill.paid_at),
 
-    consumerId: MOCK_CONSUMER.consumer_code,
-    consumerName: MOCK_CONSUMER.name,
-    address: MOCK_CONSUMER.address ?? "",
-    mobile: MOCK_CONSUMER.phone ?? "",
-    ward: MOCK_CONSUMER.ward_number
-      ? `Ward ${MOCK_CONSUMER.ward_number}`
-      : undefined,
+    consumerId: "—",
+    consumerName,
+    address: "",
+    mobile: user?.phone ?? "",
+    ward: undefined,
 
     meterNumber: METER_NUMBER,
     meterSize: METER_SIZE,
@@ -121,7 +134,7 @@ export default function ConsumerBillViewPage() {
     consumedUnits: bill.consumption,
     meterStatus: "NORMAL",
 
-    minimumCharge: MIN_CHARGE,
+    minimumCharge: minCharge,
     consumptionCharge: bill.usage_charge,
     serviceCharge: bill.service_charge,
     vatTax: vatAmt,
@@ -138,15 +151,13 @@ export default function ConsumerBillViewPage() {
           ? "PARTIAL"
           : "UNPAID",
 
-    paymentMethod: payment?.payment_method,
-    amountPaid: payment?.amount,
+    paymentMethod: bill.payment_method ?? undefined,
+    amountPaid: bill.paid_amount > 0 ? bill.paid_amount : undefined,
     dueAmount: bill.due_amount,
-    advanceAmount: payment
-      ? Math.max(0, (payment.amount ?? 0) - bill.total_amount)
-      : 0,
+    advanceAmount: 0,
     collectedBy: "Consumer (Online)",
-    transactionId: payment?.transaction_id ?? undefined,
-    collectionDate: fmtDate(payment?.payment_date),
+    transactionId: undefined,
+    collectionDate: fmtDate(bill.paid_at),
     collectionTime: fmtTime(bill.paid_at),
   };
 
@@ -247,7 +258,7 @@ export default function ConsumerBillViewPage() {
         {!isPaid ? (
           <div className="flex items-center gap-4">
             <div>
-              <QrPanel amount={bill.due_amount} size="sm" />
+              <QrPanel amount={bill.due_amount} size="md" />
             </div>
             <div className="flex gap-3">
               <Link

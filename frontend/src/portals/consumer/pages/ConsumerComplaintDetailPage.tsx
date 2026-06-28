@@ -1,235 +1,212 @@
-import { useParams, Link } from "react-router-dom";
-import { getMockComplaints } from "@/mocks/mockData";
+import { Link, useParams } from "react-router-dom";
 import {
-  CheckCircle2,
-  AlertTriangle,
-  X,
-  ArrowLeft,
-  MessageSquare,
+  ArrowLeft, CheckCircle2, Clock, XCircle, Wrench,
+  MessageSquare, Loader2, AlertTriangle, Tag, Calendar,
+  User, FileText,
 } from "lucide-react";
+import { useQuery } from "@/hooks";
+import { fetchMyComplaint, type CitizenComplaint } from "../services/consumerApi";
 
-const STATUS_CONFIG: Record<string, { label: string; badgeClass: string }> = {
-  pending: { label: "Open", badgeClass: "bg-amber-100 text-amber-700" },
-  in_progress: {
-    label: "In Progress",
-    badgeClass: "bg-blue-100 text-blue-700",
-  },
-  resolved: {
-    label: "Resolved",
-    badgeClass: "bg-blue-100 text-blue-700",
-  },
-  closed: { label: "Closed", badgeClass: "bg-slate-100 text-slate-600" },
-  rejected: { label: "Rejected", badgeClass: "bg-rose-100 text-rose-700" },
+// ── Status / priority config ───────────────────────────────────────────────
+
+interface StatusMeta { label: string; icon: React.ElementType; badge: string; iconColor: string; bg: string }
+const STATUS_META: Record<string, StatusMeta> = {
+  pending:     { label: "Open",        icon: Clock,        badge: "bg-amber-100 text-amber-700",     iconColor: "text-amber-500",   bg: "bg-amber-50"   },
+  in_progress: { label: "In Progress", icon: Wrench,       badge: "bg-blue-100 text-blue-700",       iconColor: "text-blue-500",    bg: "bg-blue-50"    },
+  resolved:    { label: "Resolved",    icon: CheckCircle2, badge: "bg-emerald-100 text-emerald-700", iconColor: "text-emerald-500", bg: "bg-emerald-50" },
+  closed:      { label: "Closed",      icon: CheckCircle2, badge: "bg-slate-100 text-slate-600",     iconColor: "text-slate-400",   bg: "bg-slate-50"   },
+  rejected:    { label: "Rejected",    icon: XCircle,      badge: "bg-rose-100 text-rose-700",       iconColor: "text-rose-500",    bg: "bg-rose-50"    },
 };
 
-const PRIORITY_CONFIG: Record<string, string> = {
-  high: "bg-rose-100 text-rose-700",
+const PRIORITY_BADGE: Record<string, string> = {
+  high:   "bg-rose-100 text-rose-700",
   medium: "bg-amber-100 text-amber-700",
-  low: "bg-blue-100 text-blue-700",
+  low:    "bg-slate-100 text-slate-600",
 };
 
-const TIMELINE_STEPS = [
-  {
-    key: "pending",
-    label: "Complaint Registered",
-    sub: "Waiting for assignment",
-    icon: MessageSquare,
-  },
-  {
-    key: "in_progress",
-    label: "Assigned to Technician",
-    sub: "Under investigation",
-    icon: AlertTriangle,
-  },
-  {
-    key: "resolved",
-    label: "Issue Fixed",
-    sub: "Completed",
-    icon: CheckCircle2,
-  },
-  { key: "closed", label: "Ticket Closed", sub: "Archived", icon: X },
+// Timeline steps
+const STEPS = [
+  { key: "pending",     label: "Submitted",         sub: "Your complaint has been received" },
+  { key: "in_progress", label: "Under Investigation", sub: "Assigned to our team"           },
+  { key: "resolved",    label: "Resolved",           sub: "Issue has been fixed"            },
+  { key: "closed",      label: "Ticket Closed",      sub: "Archived"                        },
+];
+const REJECTED_STEPS = [
+  { key: "pending",  label: "Submitted", sub: "Your complaint was received"     },
+  { key: "rejected", label: "Rejected",  sub: "Invalid or duplicate submission" },
 ];
 
-const REJECTED_STEPS = [
-  {
-    key: "pending",
-    label: "Complaint Registered",
-    sub: "Submitted",
-    icon: MessageSquare,
-  },
-  {
-    key: "rejected",
-    label: "Request Rejected",
-    sub: "Invalid or duplicate",
-    icon: X,
-  },
-];
+// ── Component ──────────────────────────────────────────────────────────────
 
 export default function ConsumerComplaintDetailPage() {
   const { id } = useParams();
-  const complaint = getMockComplaints().find((c) => c.id === Number(id));
 
-  if (!complaint) {
+  const { data: complaint, loading, error } = useQuery<CitizenComplaint>(
+    `consumer-complaint-${id}`,
+    () => fetchMyComplaint(Number(id)),
+    { ttl: 60_000, enabled: !!id },
+  );
+
+  if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <MessageSquare className="mb-4 h-12 w-12 text-slate-200" />
-        <p className="text-sm font-semibold text-slate-500">
-          Complaint not found.
-        </p>
-        <Link
-          to="/consumer/complaints"
-          className="mt-3 text-sm font-semibold text-sky-600 hover:text-sky-700"
-        >
-          ← Back to complaints
+      <div className="flex items-center justify-center py-24">
+        <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+        <span className="ml-3 text-sm text-slate-500">Loading complaint…</span>
+      </div>
+    );
+  }
+
+  if (error || !complaint) {
+    return (
+      <div className="flex flex-col items-center gap-3 py-20 text-center">
+        <MessageSquare className="h-12 w-12 text-slate-200" />
+        <p className="text-sm text-slate-500">Complaint not found.</p>
+        <Link to="/consumer/complaints" className="text-sm font-semibold text-blue-600 hover:underline">
+          ← Back to Complaints
         </Link>
       </div>
     );
   }
 
-  const cfg = STATUS_CONFIG[complaint.status] ?? STATUS_CONFIG.pending;
-  const steps =
-    complaint.status === "rejected" ? REJECTED_STEPS : TIMELINE_STEPS;
+  const meta  = STATUS_META[complaint.status] ?? STATUS_META.pending;
+  const Icon  = meta.icon;
+  const steps = complaint.status === "rejected" ? REJECTED_STEPS : STEPS;
+  const ORDER = ["pending", "in_progress", "resolved", "closed", "rejected"];
   const currentIdx = steps.findIndex((s) => s.key === complaint.status);
 
   return (
-    <div className="space-y-5">
-      <Link
-        to="/consumer/complaints"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-600 hover:text-sky-700"
-      >
+    <div className="space-y-5 max-w-3xl">
+      {/* Back */}
+      <Link to="/consumer/complaints"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700">
         <ArrowLeft className="h-4 w-4" /> Back to Complaints
       </Link>
 
-      {/* Main detail card */}
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-xs text-sky-700 font-bold">
-              {complaint.ticket_number}
-            </span>
-            <span
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold ${cfg.badgeClass}`}
-            >
-              {cfg.label}
-            </span>
+      {/* Header card */}
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className={`flex items-center gap-4 border-b px-5 py-4 ${meta.bg}`}>
+          <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm`}>
+            <Icon className={`h-6 w-6 ${meta.iconColor}`} />
           </div>
-          <span
-            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize ${PRIORITY_CONFIG[complaint.priority] ?? PRIORITY_CONFIG.low}`}
-          >
-            {complaint.priority} priority
-          </span>
-        </div>
-        <div className="p-5 space-y-4">
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">
-              {complaint.subject}
-            </h1>
-            <p className="mt-1 text-sm text-slate-500 capitalize">
-              Category: {complaint.category?.replace("_", " ")}
-            </p>
-          </div>
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1">
-              Description
-            </p>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              {complaint.description}
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {[
-              { label: "Filed On", value: complaint.created_at.slice(0, 10) },
-              {
-                label: "Assigned To",
-                value: complaint.assigned_to
-                  ? `Employee #${complaint.assigned_to}`
-                  : "Unassigned",
-              },
-              {
-                label: "Resolved On",
-                value: complaint.resolved_at
-                  ? complaint.resolved_at.slice(0, 10)
-                  : "—",
-              },
-            ].map((row) => (
-              <div key={row.label}>
-                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-0.5">
-                  {row.label}
-                </p>
-                <p className="text-sm font-semibold text-slate-800">
-                  {row.value}
-                </p>
-              </div>
-            ))}
-          </div>
-          {complaint.resolution_notes && (
-            <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-blue-700 mb-1">
-                Resolution Notes
-              </p>
-              <p className="text-sm text-blue-900 leading-relaxed">
-                {complaint.resolution_notes}
-              </p>
+          <div className="flex-1 min-w-0">
+            <h1 className="text-lg font-extrabold text-slate-900 truncate">{complaint.subject}</h1>
+            <div className="flex flex-wrap items-center gap-2 mt-1">
+              <span className="font-mono text-xs font-bold text-blue-600">{complaint.ticket_number}</span>
+              <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold ${meta.badge}`}>{meta.label}</span>
+              <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize ${PRIORITY_BADGE[complaint.priority] ?? PRIORITY_BADGE.low}`}>
+                {complaint.priority} priority
+              </span>
             </div>
-          )}
+          </div>
+        </div>
+
+        {/* Detail grid */}
+        <div className="grid grid-cols-2 gap-0 divide-x divide-y divide-slate-100 sm:grid-cols-4">
+          {[
+            { icon: Calendar, label: "Filed On",    value: complaint.created_at ?? "—"    },
+            { icon: Tag,      label: "Category",    value: (complaint.category ?? "general").replace(/_/g, " ") },
+            { icon: User,     label: "Assigned To", value: complaint.assigned_to ? `Staff #${complaint.assigned_to}` : "Unassigned" },
+            { icon: Calendar, label: "Resolved On", value: complaint.resolved_at ?? "—"  },
+          ].map((row) => (
+            <div key={row.label} className="px-5 py-4">
+              <div className="flex items-center gap-1.5 mb-1">
+                <row.icon className="h-3.5 w-3.5 text-slate-400" />
+                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{row.label}</p>
+              </div>
+              <p className="text-sm font-semibold text-slate-800 capitalize">{row.value}</p>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Status Timeline */}
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-          <h2 className="text-sm font-bold text-slate-800">
-            Complaint Status Timeline
-          </h2>
+      {/* Description */}
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-5 py-3.5">
+          <FileText className="h-4 w-4 text-slate-400" />
+          <h2 className="text-sm font-bold text-slate-800">Description</h2>
         </div>
-        <div className="p-5">
-          <div className="relative">
-            {/* Connector line */}
-            <div className="absolute left-5 top-5 bottom-5 w-0.5 bg-slate-200" />
-            <div className="space-y-6">
-              {steps.map((step, i) => {
-                const done = i <= currentIdx;
-                const active = i === currentIdx;
-                return (
-                  <div
-                    key={step.key}
-                    className="relative flex items-start gap-4 pl-0"
-                  >
-                    <div
-                      className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
-                        done
-                          ? active
-                            ? "border-sky-600 bg-sky-600 text-white shadow-md shadow-sky-600/20"
-                            : "border-sky-600 bg-sky-50 text-sky-600"
-                          : "border-slate-200 bg-white text-slate-400"
-                      }`}
-                    >
-                      <step.icon className="h-4 w-4" />
-                    </div>
-                    <div className="pt-1 min-w-0">
-                      <p
-                        className={`text-sm font-bold ${done ? "text-slate-900" : "text-slate-400"}`}
-                      >
-                        {step.label}
-                      </p>
-                      <p
-                        className={`text-xs ${done ? "text-slate-500" : "text-slate-300"}`}
-                      >
-                        {step.sub}
-                      </p>
-                    </div>
-                    {active && (
-                      <span className="ml-auto shrink-0 rounded-full bg-sky-100 px-2.5 py-0.5 text-[10px] font-bold text-sky-700">
-                        Current
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+        <div className="px-5 py-4">
+          <p className="text-sm text-slate-700 leading-relaxed">{complaint.description}</p>
         </div>
       </div>
+
+      {/* Resolution notes */}
+      {complaint.resolution_notes && (
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 shadow-sm overflow-hidden">
+          <div className="flex items-center gap-2 border-b border-emerald-100 px-5 py-3.5">
+            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            <h2 className="text-sm font-bold text-emerald-800">Resolution Notes</h2>
+          </div>
+          <div className="px-5 py-4">
+            <p className="text-sm text-emerald-900 leading-relaxed">{complaint.resolution_notes}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Status Timeline */}
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="border-b border-slate-100 bg-slate-50 px-5 py-3.5">
+          <h2 className="text-sm font-bold text-slate-800">Status Timeline</h2>
+        </div>
+        <div className="p-5">
+          <ol className="relative space-y-0">
+            {steps.map((step, i) => {
+              const done   = i <= currentIdx;
+              const active = i === currentIdx;
+              const isLast = i === steps.length - 1;
+              const StepIcon = done
+                ? (step.key === "rejected" ? XCircle : step.key === "resolved" || step.key === "closed" ? CheckCircle2 : (i < currentIdx ? CheckCircle2 : Clock))
+                : Clock;
+
+              return (
+                <li key={step.key} className="flex gap-4">
+                  {/* Connector column */}
+                  <div className="flex flex-col items-center">
+                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
+                      active
+                        ? "border-blue-600 bg-blue-600 text-white shadow-md shadow-blue-200"
+                        : done
+                        ? "border-emerald-500 bg-emerald-50 text-emerald-600"
+                        : "border-slate-200 bg-white text-slate-300"
+                    }`}>
+                      <StepIcon className="h-4 w-4" />
+                    </div>
+                    {!isLast && (
+                      <div className={`mt-1 w-0.5 flex-1 ${done && !active ? "bg-emerald-400" : "bg-slate-200"}`}
+                        style={{ minHeight: 28 }} />
+                    )}
+                  </div>
+                  {/* Content */}
+                  <div className={`pb-6 pt-1 min-w-0 flex-1 ${isLast ? "pb-0" : ""}`}>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className={`text-sm font-bold ${done ? "text-slate-900" : "text-slate-400"}`}>
+                        {step.label}
+                      </p>
+                      {active && (
+                        <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700">Current</span>
+                      )}
+                    </div>
+                    <p className={`text-xs mt-0.5 ${done ? "text-slate-500" : "text-slate-300"}`}>{step.sub}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </div>
+
+      {/* Rejection alert */}
+      {complaint.status === "rejected" && (
+        <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4">
+          <XCircle className="h-5 w-5 shrink-0 text-rose-500 mt-0.5" />
+          <div>
+            <p className="text-sm font-bold text-rose-800">Complaint Rejected</p>
+            <p className="text-xs text-rose-700 mt-0.5">
+              This complaint was rejected. Please contact our support office if you believe this is an error.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
