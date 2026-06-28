@@ -20,7 +20,6 @@ import {
   X,
   ChevronRight,
   Settings,
-  HelpCircle,
   Plug,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/hooks";
@@ -43,7 +42,6 @@ const nav = [
   { to: "/consumer/complaints", icon: AlertTriangle, label: "Complaints" },
   { to: "/consumer/notifications", icon: Bell, label: "Notifications" },
   { to: "/consumer/settings", icon: Settings, label: "Settings" },
-  { to: "/consumer/help", icon: HelpCircle, label: "Help & Support" },
 ];
 
 const pageTitles: Record<string, string> = {
@@ -55,7 +53,6 @@ const pageTitles: Record<string, string> = {
   "/consumer/notifications": "Notifications",
   "/consumer/profile": "My Profile",
   "/consumer/settings": "Settings",
-  "/consumer/help": "Help & Support",
 };
 
 function Sidebar({
