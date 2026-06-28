@@ -13,7 +13,7 @@ return new class extends Migration
     {
         foreach ($this->tables as $table) {
             Schema::table($table, function (Blueprint $t) {
-                $t->foreignId('ward_id')->nullable()->constrained('wards')->nullOnDelete();
+                $t->unsignedBigInteger('ward_id')->nullable();
                 $t->string('ward_name', 50)->nullable()->after('ward_id');
             });
         }
@@ -23,7 +23,6 @@ return new class extends Migration
     {
         foreach ($this->tables as $table) {
             Schema::table($table, function (Blueprint $t) {
-                $t->dropForeign(['ward_id']);
                 $t->dropColumn(['ward_id', 'ward_name']);
             });
         }

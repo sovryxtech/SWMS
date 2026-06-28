@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Download, Upload, X, Camera, Loader2, MapPin, User, Map, Plug, FileText, CheckCircle2 } from 'lucide-react'
+import { Download, Upload, X, Camera, Loader2, MapPin, User, Map, Plug, FileText, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   FormPageLayout,
   formInp,
@@ -16,14 +16,14 @@ type DocItem = { type: string; file: File }
 const docTypes = ['Citizenship', 'NID', 'Passport', 'Driver License', 'Other']
 const req = <span className="text-rose-500"> *</span>
 
-const TABS = [
+const STEPS = [
   { key: 'personal', label: 'Personal Details', icon: User },
   { key: 'address', label: 'Address & Location', icon: Map },
   { key: 'connection', label: 'Connection Info', icon: Plug },
   { key: 'documents', label: 'Documents', icon: FileText },
 ] as const
 
-type TabKey = typeof TABS[number]['key']
+type StepKey = typeof STEPS[number]['key']
 
 export default function AddConsumerPage() {
   const navigate = useNavigate()
@@ -39,7 +39,9 @@ export default function AddConsumerPage() {
   const [existingDocs, setExistingDocs] = useState<ConsumerDocument[]>([])
   const [submitting, setSubmitting] = useState(false)
   const [loading, setLoading] = useState(isEdit)
-  const [activeTab, setActiveTab] = useState<TabKey>('personal')
+  const [step, setStep] = useState<StepKey>('personal')
+
+  const stepIndex = STEPS.findIndex((s) => s.key === step)
 
   const [form, setForm] = useState({
     name: '',
@@ -129,13 +131,25 @@ export default function AddConsumerPage() {
     if (photoInputRef.current) photoInputRef.current.value = ''
   }
 
+  const canNext = (): boolean => {
+    if (step === 'personal') return !!form.name && !!form.phone
+    if (step === 'address') return !!form.province_id && !!form.district_id && !!form.palika_id && !!form.ward_id
+    if (step === 'connection') return !!form.connection_type && !!form.connection_date
+    return true
+  }
+
+  const goNext = () => {
+    const nextIndex = stepIndex + 1
+    if (nextIndex < STEPS.length) setStep(STEPS[nextIndex].key)
+  }
+
+  const goPrev = () => {
+    const prevIndex = stepIndex - 1
+    if (prevIndex >= 0) setStep(STEPS[prevIndex].key)
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!form.name || !form.phone || !form.province_id || !form.district_id || !form.palika_id || !form.ward_id || !form.connection_type || !form.connection_date) {
-      alert('Please complete all required fields before submitting.')
-      return
-    }
-
     setSubmitting(true)
     try {
       const payload: Record<string, unknown> = {
@@ -185,33 +199,45 @@ export default function AddConsumerPage() {
   return (
     <FormPageLayout
       title={isEdit ? 'Edit Consumer' : 'Register New Consumer'}
-      description={isEdit ? 'Update consumer information across multiple sections.' : 'Complete the consumer registration using the tabs below.'}
+      description={isEdit ? 'Update consumer information across sections.' : 'Complete the registration step by step.'}
       backTo="/consumers"
       maxWidth="6xl"
       success={{ show: showSuccess, message: isEdit ? 'Consumer updated successfully' : 'Consumer registered successfully', tone: 'emerald' }}
     >
       <form onSubmit={handleSubmit}>
-        {/* Tabs */}
-        <div className="flex gap-1 rounded-xl bg-slate-100 p-1 mb-6 overflow-x-auto">
-          {TABS.map(({ key, label, icon: Icon }) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setActiveTab(key)}
-              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold whitespace-nowrap transition ${
-                activeTab === key
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-            </button>
-          ))}
+        {/* Step indicator */}
+        <div className="flex items-center gap-2 mb-6">
+          {STEPS.map(({ key, label, icon: Icon }, idx) => {
+            const isActive = key === step
+            const isDone = stepIndex > idx
+            return (
+              <React.Fragment key={key}>
+                {idx > 0 && (
+                  <div className={`h-px flex-1 ${isDone || stepIndex >= idx ? 'bg-blue-500' : 'bg-slate-200'}`} />
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (idx <= stepIndex + 1) setStep(key)
+                  }}
+                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold whitespace-nowrap transition ${
+                    isActive
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : isDone
+                        ? 'bg-blue-50 text-blue-700'
+                        : 'bg-slate-100 text-slate-400 cursor-default'
+                  }`}
+                >
+                  {isDone ? <CheckCircle2 className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
+                  <span className="hidden sm:inline">{label}</span>
+                </button>
+              </React.Fragment>
+            )
+          })}
         </div>
 
-        {/* Tab: Personal Details */}
-        {activeTab === 'personal' && (
+        {/* Personal Details */}
+        {step === 'personal' && (
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
               <h2 className="text-sm font-bold text-slate-800">Personal Details</h2>
@@ -270,8 +296,8 @@ export default function AddConsumerPage() {
           </div>
         )}
 
-        {/* Tab: Address & Location */}
-        {activeTab === 'address' && (
+        {/* Address & Location */}
+        {step === 'address' && (
           <div className="space-y-5">
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
               <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
@@ -294,18 +320,19 @@ export default function AddConsumerPage() {
                 </div>
               </div>
             </div>
-
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
               <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
                 <h2 className="text-sm font-bold text-slate-800">Map Location</h2>
-                <p className="text-xs text-slate-500">Set the consumer's location on the map</p>
+                <p className="text-xs text-slate-500">Drop a pin to set the consumer's location</p>
               </div>
               <div className="p-5">
-                <LocationPicker
-                  latitude={form.latitude}
-                  longitude={form.longitude}
-                  onChange={(lat, lng) => setForm((prev) => ({ ...prev, latitude: lat, longitude: lng }))}
-                />
+                <div className="h-[400px] w-full rounded-xl overflow-hidden border border-slate-200">
+                  <LocationPicker
+                    latitude={form.latitude}
+                    longitude={form.longitude}
+                    onChange={(lat, lng) => setForm((prev) => ({ ...prev, latitude: lat, longitude: lng }))}
+                  />
+                </div>
                 <div className="mt-3 flex gap-4 text-xs text-slate-500">
                   <span className="flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5 text-blue-500" />
@@ -321,8 +348,8 @@ export default function AddConsumerPage() {
           </div>
         )}
 
-        {/* Tab: Connection Info */}
-        {activeTab === 'connection' && (
+        {/* Connection Info */}
+        {step === 'connection' && (
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
               <h2 className="text-sm font-bold text-slate-800">Connection Information</h2>
@@ -349,8 +376,8 @@ export default function AddConsumerPage() {
           </div>
         )}
 
-        {/* Tab: Documents */}
-        {activeTab === 'documents' && (
+        {/* Documents */}
+        {step === 'documents' && (
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
               <h2 className="text-sm font-bold text-slate-800">Upload Documents</h2>
@@ -426,34 +453,37 @@ export default function AddConsumerPage() {
           </div>
         )}
 
-        {/* Navigation & Submit */}
+        {/* Navigation */}
         <div className="flex items-center justify-between mt-6">
-          <div className="flex gap-2">
-            {TABS.map(({ key, label }) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setActiveTab(key)}
-                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                  activeTab === key
-                    ? 'bg-blue-100 text-blue-700'
-                    : 'text-slate-500 hover:bg-slate-100'
-                }`}
-              >
-                {activeTab === key && <CheckCircle2 className="h-3.5 w-3.5" />}
-                {label}
-              </button>
-            ))}
+          <button
+            type="button"
+            onClick={stepIndex === 0 ? () => navigate('/consumers') : goPrev}
+            className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition inline-flex items-center gap-1.5"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            {stepIndex === 0 ? 'Cancel' : 'Previous'}
+          </button>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-slate-400 font-medium">
+              Step {stepIndex + 1} of {STEPS.length}
+            </span>
           </div>
-          <div className="flex gap-2.5">
-            <button type="button" onClick={() => navigate('/consumers')} className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
-              Cancel
+          {stepIndex < STEPS.length - 1 ? (
+            <button
+              type="button"
+              onClick={goNext}
+              disabled={!canNext()}
+              className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-40 inline-flex items-center gap-1.5"
+            >
+              Next
+              <ChevronRight className="h-4 w-4" />
             </button>
+          ) : (
             <button type="submit" disabled={submitting} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-50 inline-flex items-center gap-2">
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {isEdit ? 'Update Consumer' : 'Register Consumer'}
             </button>
-          </div>
+          )}
         </div>
       </form>
     </FormPageLayout>

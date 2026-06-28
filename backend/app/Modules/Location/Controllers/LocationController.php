@@ -3,54 +3,45 @@
 namespace App\Modules\Location\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Location\Models\Province;
-use App\Modules\Location\Models\District;
-use App\Modules\Location\Models\Palika;
-use App\Modules\Location\Models\Ward;
+use App\Modules\Location\Services\LocationHelper;
 use Illuminate\Http\Request;
 
 class LocationController extends Controller
 {
     public function provinces()
     {
-        return $this->success(Province::orderBy('name')->get(['id', 'name', 'code']));
+        return $this->success(app(LocationHelper::class)->getProvinces());
     }
 
     public function districts(Request $request)
     {
-        $query = District::orderBy('name');
-        if ($request->filled('province_id')) {
-            $query->where('province_id', $request->province_id);
-        }
-        return $this->success($query->get(['id', 'province_id', 'name', 'code']));
+        return $this->success(
+            app(LocationHelper::class)->getDistricts(
+                $request->filled('province_id') ? (int) $request->province_id : null
+            )
+        );
     }
 
     public function palikas(Request $request)
     {
-        $query = Palika::orderBy('name');
-        if ($request->filled('district_id')) {
-            $query->where('district_id', $request->district_id);
-        }
-        return $this->success($query->get(['id', 'district_id', 'name', 'type', 'code']));
+        return $this->success(
+            app(LocationHelper::class)->getPalikas(
+                $request->filled('district_id') ? (int) $request->district_id : null
+            )
+        );
     }
 
     public function wards(Request $request)
     {
-        $query = Ward::orderBy('ward_number');
-        if ($request->filled('palika_id')) {
-            $query->where('palika_id', $request->palika_id);
-        }
-        return $this->success($query->get(['id', 'palika_id', 'ward_number', 'name']));
+        return $this->success(
+            app(LocationHelper::class)->getWards(
+                $request->filled('palika_id') ? (int) $request->palika_id : null
+            )
+        );
     }
 
     public function all()
     {
-        $provinces = Province::with(['districts' => function ($q) {
-            $q->with(['palikas' => function ($q) {
-                $q->with('wards');
-            }]);
-        }])->orderBy('name')->get();
-
-        return $this->success($provinces);
+        return $this->success(app(LocationHelper::class)->getAll());
     }
 }

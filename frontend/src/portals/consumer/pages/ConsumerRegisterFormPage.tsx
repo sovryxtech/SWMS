@@ -1,131 +1,490 @@
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
-import { useAppDispatch, useAppSelector } from '@/hooks'
-import { register, clearError, getRedirectPath } from '@/store/authSlice'
-import { Button, Card, CardContent, CardHeader, Input } from '@/components/ui'
+import { useState, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, User, MapPin, Plug, FileText, CheckCircle2, ChevronRight, Loader2, Droplets, Camera, Download, Upload, X } from 'lucide-react'
+import { LocationFields } from '@/components/shared'
+import LocationPicker from '@/components/map/LocationPicker'
+import api from '@/api/client'
+import { endpoints } from '@/services/endpoints'
+import type { ConsumerDocument } from '@/types'
+
+type DocItem = { type: string; file: File }
+
+const docTypes = ['Citizenship', 'NID', 'Passport', 'Driver License', 'Other']
+const STEPS = [
+  { label: 'Personal Details', icon: User },
+  { label: 'Address & Location', icon: MapPin },
+  { label: 'Connection Info', icon: Plug },
+  { label: 'Documents', icon: FileText },
+]
 
 export default function ConsumerRegisterFormPage() {
-  const dispatch = useAppDispatch()
   const navigate = useNavigate()
-  const { loading, error } = useAppSelector((s) => s.auth)
+  const photoInputRef = useRef<HTMLInputElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const [step, setStep] = useState(0)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
+  const [submitted, setSubmitted] = useState(false)
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
+  const [photoFile, setPhotoFile] = useState<File | null>(null)
+  const [selectedDocType, setSelectedDocType] = useState('')
+  const [documents, setDocuments] = useState<DocItem[]>([])
+  const [existingDocs] = useState<ConsumerDocument[]>([])
 
   const [form, setForm] = useState({
     name: '',
-    email: '',
     phone: '',
-    password: '',
-    password_confirmation: '',
+    email: '',
+
+    citizenship_number: '',
+    province_id: null as number | null,
+    district_id: null as number | null,
+    palika_id: null as number | null,
+    ward_id: null as number | null,
+    area_name: '',
     address: '',
-    ward_number: '',
-    municipality: '',
-    district: '',
+    connection_type: '',
+    connection_date: '',
+    latitude: null as number | null,
+    longitude: null as number | null,
   })
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault()
-    dispatch(clearError())
-    const result = await dispatch(register(form))
-    if (register.fulfilled.match(result)) {
-      navigate(getRedirectPath(result.payload.user.role), { replace: true })
+  const s = (key: string) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      setForm((prev) => ({ ...prev, [key]: e.target.value }))
+
+  const handleLocationChange = (vals: {
+    province_id: number | null
+    district_id: number | null
+    palika_id: number | null
+    ward_id: number | null
+    area_name?: string | null
+  }) => {
+    setForm((prev) => ({ ...prev, ...vals, area_name: vals.area_name ?? '' }))
+  }
+
+  const handleSubmit = async () => {
+    setSubmitError('')
+    setSubmitting(true)
+    try {
+      const consumerData = form
+      const payload: Record<string, unknown> = {
+        ...consumerData,
+        connection_status: 'pending',
+      }
+      const hasFiles = photoFile || documents.length > 0
+      if (hasFiles) {
+        const fd = new FormData()
+        for (const [k, v] of Object.entries(payload)) {
+          if (v !== null && v !== undefined) fd.append(k, String(v))
+        }
+        if (photoFile) fd.append('profile_photo', photoFile)
+        documents.forEach((doc, idx) => {
+          fd.append(`documents[${idx}]`, doc.file)
+          fd.append(`document_types[${idx}]`, doc.type)
+        })
+        await api.post(endpoints.registerConsumer, fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+      } else {
+        await api.post(endpoints.registerConsumer, payload)
+      }
+      setSubmitted(true)
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Registration failed. Please try again.'
+      setSubmitError(msg)
     }
+    setSubmitting(false)
   }
 
-  const handleChange = (key: keyof typeof form, value: string) => {
-    setForm((prev) => ({ ...prev, [key]: value }))
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      setPhotoFile(file)
+      const reader = new FileReader()
+      reader.onloadend = () => setPhotoPreview(reader.result as string)
+      reader.readAsDataURL(file)
+    }
+    e.currentTarget.value = ''
   }
 
-  const field = (key: keyof typeof form, label: string) => (
-    <Input
-      key={key}
-      id={key}
-      label={label}
-      type={key.includes('password') ? 'password' : key === 'email' ? 'email' : 'text'}
-      required
-      value={form[key]}
-      onChange={(e) => handleChange(key, e.target.value)}
-    />
-  )
+  const removePhoto = () => {
+    setPhotoPreview(null)
+    setPhotoFile(null)
+    if (photoInputRef.current) photoInputRef.current.value = ''
+  }
+
+  const handleDocUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!selectedDocType) {
+      alert('Please select a document type first')
+      e.currentTarget.value = ''
+      return
+    }
+    const files = Array.from(e.target.files ?? []).map((f) => ({ type: selectedDocType, file: f }))
+    setDocuments((prev) => [...prev, ...files])
+    e.currentTarget.value = ''
+  }
+
+  const removeDoc = (index: number) => setDocuments((prev) => prev.filter((_, idx) => idx !== index))
+
+  const canNext = () => {
+    if (step === 0) return !!(form.name && form.phone && form.email)
+    if (step === 1) return !!(form.province_id && form.district_id && form.palika_id && form.ward_id && form.address)
+    if (step === 2) return !!(form.connection_type && form.connection_date)
+    return true
+  }
+
+  const inpClass = "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none bg-white font-inherit box-border focus:border-blue-500 transition-colors"
+  const lblClass = "text-xs font-semibold text-slate-700 block mb-1"
+  const req = <span className="text-rose-500"> *</span>
 
   return (
-    <div className="w-full max-w-3xl">
-      <Card className="border-none bg-transparent shadow-none">
-        <CardContent className="space-y-8 p-0">
-          <div className="flex flex-col gap-4 rounded-3xl bg-white p-8 shadow-lg">
-            <Link
-              to="/consumer/register"
-              className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-900"
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      {/* Top bar */}
+      <div className="w-full h-14 bg-blue-600 flex-shrink-0 flex items-center justify-between px-4 sm:px-6">
+        <button
+          onClick={() => navigate('/consumer/register')}
+          className="flex items-center gap-2 bg-none border-none text-white text-sm font-semibold cursor-pointer font-inherit"
+        >
+          <ArrowLeft size={16} />
+          Registration
+        </button>
+        <div className="flex items-center gap-2.5">
+          <div className="w-px h-7 bg-white/25" />
+          <div className="w-8 h-8 rounded-xl bg-white/18 flex items-center justify-center">
+            <Droplets size={18} className="text-white" />
+          </div>
+          <span className="text-white text-xs font-semibold">SWMS</span>
+        </div>
+      </div>
+
+      {/* Step indicator */}
+      <div className="flex items-center justify-center gap-2 sm:gap-3 px-4 pt-6 pb-2 overflow-x-auto">
+        {STEPS.map(({ label, icon: Icon }, idx) => {
+          const isActive = idx === step
+          const isDone = step > idx
+          return (
+            <div key={label} className="flex items-center gap-2 sm:gap-3 shrink-0">
+              {idx > 0 && (
+                <div className={`w-6 sm:w-10 h-0.5 rounded-sm ${isDone || step >= idx ? 'bg-blue-600' : 'bg-slate-200'}`} />
+              )}
+              <div
+                className={`inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${
+                  isActive
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : isDone
+                      ? 'bg-blue-50 text-blue-600'
+                      : 'bg-slate-100 text-slate-400'
+                }`}
+              >
+                {isDone ? <CheckCircle2 size={14} className="shrink-0 sm:hidden" /> : null}
+                {isDone ? <CheckCircle2 size={16} className="shrink-0 hidden sm:block" /> : <Icon size={14} className="shrink-0 sm:hidden" />}
+                {isDone ? null : <Icon size={16} className="shrink-0 hidden sm:block" />}
+                <span className="hidden sm:inline">{label}</span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Form content */}
+      <div className="flex-1 w-full px-4 sm:px-6 py-6 sm:py-8 box-border">
+        <form noValidate onKeyDown={(e) => { if (e.key === 'Enter' && step < 3) e.preventDefault(); }} className="flex flex-col gap-5 max-w-2xl mx-auto">
+          {submitError && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              {submitError}
+            </div>
+          )}
+
+          {submitted && (
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <div className="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center mb-6">
+                <CheckCircle2 size={40} className="text-emerald-600" />
+              </div>
+              <h2 className="text-2xl font-bold text-slate-900 mb-2">Registration Submitted!</h2>
+              <p className="text-slate-500 max-w-md mb-8">
+                Your registration has been received and is pending admin verification. 
+                You will be notified once your account is approved.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate('/consumer/login')}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 transition-colors cursor-pointer border-none font-inherit"
+              >
+                Go to Login
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          )}
+
+          {!submitted && (<>
+          {/* Step 1: Personal Details */}
+          {step === 0 && (
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div className="px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
+                <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">Step 1 of 4</p>
+                <h2 className="text-lg font-bold text-slate-900 mt-1.5">Personal Details</h2>
+              </div>
+              <div className="p-4 sm:p-6 flex flex-col gap-5">
+                <div className="flex flex-col sm:flex-row gap-5 items-start">
+                  <div className="flex flex-row sm:flex-col items-center gap-3 sm:gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => photoInputRef.current?.click()}
+                      className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex items-center justify-center cursor-pointer overflow-hidden hover:border-blue-500 transition-colors shrink-0"
+                    >
+                      <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
+                      {photoPreview ? (
+                        <img src={photoPreview} alt="" className="w-full h-full object-cover" />
+                      ) : (
+                        <Camera size={22} className="text-slate-400" />
+                      )}
+                    </button>
+                    {photoPreview && (
+                      <button type="button" onClick={removePhoto} className="text-xs font-semibold text-rose-500 flex items-center gap-1 bg-none border-none cursor-pointer">
+                        <X size={12} /> Remove
+                      </button>
+                    )}
+                    <span className="text-[11px] text-slate-400 font-medium">Photo</span>
+                  </div>
+                  <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="sm:col-span-2">
+                      <label className={lblClass}>Full Name{req}</label>
+                      <input required value={form.name} onChange={s('name')} placeholder="Enter full name" className={inpClass} />
+                    </div>
+                    <div>
+                      <label className={lblClass}>Phone Number{req}</label>
+                      <input required value={form.phone} onChange={s('phone')} placeholder="Enter phone number" className={inpClass} />
+                    </div>
+                    <div>
+                      <label className={lblClass}>Email Address{req}</label>
+                      <input required type="email" value={form.email} onChange={s('email')} placeholder="Enter email address" className={inpClass} />
+                    </div>
+                    <div>
+                      <label className={lblClass}>Citizenship / ID Number</label>
+                      <input value={form.citizenship_number} onChange={s('citizenship_number')} placeholder="Enter ID number" className={inpClass} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Address & Location */}
+          {step === 1 && (
+            <div className="flex flex-col gap-5">
+              <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                <div className="px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
+                  <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">Step 2 of 4</p>
+                  <h2 className="text-lg font-bold text-slate-900 mt-1.5">Address Details</h2>
+                </div>
+                <div className="p-4 sm:p-6">
+                  <LocationFields
+                    provinceId={form.province_id}
+                    districtId={form.district_id}
+                    palikaId={form.palika_id}
+                    wardId={form.ward_id}
+                    areaName={form.area_name}
+                    onChange={handleLocationChange}
+                    showArea={true}
+                  />
+                  <div className="mt-4">
+                    <label className={lblClass}>Street Address{req}</label>
+                    <input required value={form.address} onChange={s('address')} placeholder="Enter street address" className={inpClass} />
+                  </div>
+                </div>
+              </div>
+              <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                <div className="px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
+                  <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">Map Location</p>
+                  <h2 className="text-lg font-bold text-slate-900 mt-1.5">Set your location</h2>
+                </div>
+                <div className="p-4 sm:p-6">
+                  <div className="h-64 sm:h-[350px] rounded-xl overflow-hidden border border-slate-200">
+                    <LocationPicker
+                      latitude={form.latitude}
+                      longitude={form.longitude}
+                      onChange={(lat, lng) => setForm((prev) => ({ ...prev, latitude: lat, longitude: lng }))}
+                    />
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-400">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin size={14} className="text-blue-500" />
+                      Lat: {form.latitude?.toFixed(6) ?? '—'}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin size={14} className="text-blue-500" />
+                      Lng: {form.longitude?.toFixed(6) ?? '—'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: Connection Info */}
+          {step === 2 && (
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div className="px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
+                <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">Step 3 of 4</p>
+                <h2 className="text-lg font-bold text-slate-900 mt-1.5">Connection Information</h2>
+              </div>
+              <div className="p-4 sm:p-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className={lblClass}>Connection Type{req}</label>
+                    <select required value={form.connection_type} onChange={s('connection_type')} className={`${inpClass} cursor-pointer`}>
+                      <option value="">Select connection type</option>
+                      <option value="domestic">Domestic</option>
+                      <option value="commercial">Commercial</option>
+                      <option value="institutional">Institutional</option>
+                      <option value="industrial">Industrial</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className={lblClass}>Connection Date{req}</label>
+                    <input type="date" required value={form.connection_date} onChange={s('connection_date')} className={inpClass} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 4: Documents */}
+          {step === 3 && (
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div className="px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
+                <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">Step 4 of 4</p>
+                <h2 className="text-lg font-bold text-slate-900 mt-1.5">Upload Documents</h2>
+              </div>
+              <div className="p-4 sm:p-6 space-y-4">
+                {existingDocs.length > 0 && (
+                  <div>
+                    <p className="mb-2 text-xs font-semibold text-slate-500">Existing Documents</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {existingDocs.map((doc) => (
+                        <a
+                          key={doc.id}
+                          href={doc.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 p-3 transition hover:bg-slate-100"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <Download className="h-4 w-4 shrink-0 text-sky-500" />
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-slate-800 capitalize">{doc.document_type}</p>
+                              <p className="truncate text-xs text-slate-400">{doc.original_name}</p>
+                            </div>
+                          </div>
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">View</span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div>
+                  <label className={lblClass}>Add New Document</label>
+                  <select value={selectedDocType} onChange={(e) => setSelectedDocType(e.target.value)} className={`${inpClass} cursor-pointer`}>
+                    <option value="">Select document type</option>
+                    {docTypes.map((type) => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 cursor-pointer hover:border-blue-500 transition-colors text-left"
+                >
+                  <input ref={fileInputRef} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" className="hidden" onChange={handleDocUpload} />
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+                      <Upload size={18} className="text-blue-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-slate-900">Click to upload or drag files here</p>
+                      <p className="text-xs text-slate-500 mt-0.5">PDF, JPG, PNG, DOC. Max 5MB per file.</p>
+                    </div>
+                  </div>
+                  {documents.length > 0 && (
+                    <div className="mt-4 flex flex-col gap-2.5">
+                      {documents.map((document, index) => (
+                        <div key={index} className="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3.5 py-2.5">
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-slate-900 truncate">{document.file.name}</p>
+                            <p className="text-[11px] text-slate-500 mt-0.5">{document.type}</p>
+                          </div>
+                          <button type="button" onClick={() => removeDoc(index)} className="ml-3 flex items-center gap-1 text-xs font-semibold text-rose-500 bg-none border-none cursor-pointer shrink-0">
+                            <X size={14} /> Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Navigation */}
+          <div className="flex items-center justify-between py-4">
+            <button
+              type="button"
+              onClick={() => step === 0 ? navigate('/consumer/register') : setStep(step - 1)}
+              className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer font-inherit"
             >
               <ArrowLeft size={16} />
-              Back to registration type
-            </Link>
-
-            <div className="space-y-2">
-              <h1 className="text-3xl font-bold text-slate-900">Consumer registration</h1>
-              <p className="max-w-2xl text-sm text-slate-500">
-                Enter consumer details in the separate sections below.
-              </p>
-            </div>
-
-            {error && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                {error}
-              </div>
+              <span className="hidden sm:inline">{step === 0 ? 'Back' : 'Previous'}</span>
+              <span className="sm:hidden">{step === 0 ? 'Back' : 'Prev'}</span>
+            </button>
+            <span className="text-xs text-slate-400 font-medium">
+              Step {step + 1} of {STEPS.length}
+            </span>
+            {step < STEPS.length - 1 ? (
+              <button
+                type="button"
+                onClick={() => setStep(step + 1)}
+                disabled={!canNext()}
+                className={`inline-flex items-center gap-1.5 px-4 sm:px-6 py-2.5 rounded-xl border-none text-sm font-bold text-white transition-colors font-inherit ${
+                  canNext() ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-slate-300 cursor-default'
+                }`}
+              >
+                <span className="hidden sm:inline">Next</span>
+                <span className="sm:hidden">Next</span>
+                <ArrowRight size={16} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={submitting || !canNext()}
+                className={`inline-flex items-center gap-1.5 px-4 sm:px-6 py-2.5 rounded-xl border-none text-sm font-bold text-white transition-colors font-inherit ${
+                  canNext() ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-slate-300 cursor-default'
+                }`}
+              >
+                {submitting ? <Loader2 size={16} className="animate-spin" /> : null}
+                Submit for Verification
+                <ChevronRight size={16} />
+              </button>
             )}
-
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <Card className="overflow-hidden rounded-3xl border border-slate-200 bg-slate-50">
-                <CardHeader className="bg-white px-6 py-4">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-                      Consumer details
-                    </p>
-                    <h2 className="mt-2 text-lg font-semibold text-slate-900">Personal information</h2>
-                  </div>
-                </CardHeader>
-                <CardContent className="grid gap-4 px-6 py-5 sm:grid-cols-2">
-                  {field('name', 'Full Name')}
-                  {field('phone', 'Phone Number')}
-                  {field('email', 'Email Address')}
-                  {field('password', 'Password')}
-                  {field('password_confirmation', 'Confirm Password')}
-                </CardContent>
-              </Card>
-
-              <Card className="overflow-hidden rounded-3xl border border-slate-200 bg-slate-50">
-                <CardHeader className="bg-white px-6 py-4">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-                      Connection details
-                    </p>
-                    <h2 className="mt-2 text-lg font-semibold text-slate-900">Address details</h2>
-                  </div>
-                </CardHeader>
-                <CardContent className="grid gap-4 px-6 py-5 sm:grid-cols-2">
-                  {field('district', 'District')}
-                  {field('municipality', 'Municipality')}
-                  {field('ward_number', 'Ward Number')}
-                  {field('address', 'Street Address')}
-                </CardContent>
-              </Card>
-
-              <Button type="submit" variant="primary" size="lg" className="w-full" loading={loading}>
-                Register
-              </Button>
-            </form>
-
-            <p className="text-center text-sm text-slate-500">
-              Already registered?{' '}
-              <Link to="/consumer/login" className="font-semibold text-blue-600 hover:text-blue-700">
-                Sign in
-              </Link>
-            </p>
           </div>
-        </CardContent>
-      </Card>
 
-      <div className="mt-8 text-center text-xs text-slate-400">
-        © 2026 Sovryxtech Company. All rights reserved.
+          <p className="text-center text-sm text-slate-400 m-0">
+            Already registered?{' '}
+            <button
+              type="button"
+              onClick={() => navigate('/consumer/login')}
+              className="bg-none border-none text-blue-600 font-semibold cursor-pointer text-sm font-inherit hover:text-blue-700"
+            >
+              Sign in
+            </button>
+          </p>
+          </>)}
+        </form>
+      </div>
+
+      <div className="text-center text-[11px] text-slate-300 px-6 py-4 flex-shrink-0">
+        &copy; 2026 Sovryxtech Company. All rights reserved.
       </div>
     </div>
   )

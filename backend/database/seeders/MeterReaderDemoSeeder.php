@@ -72,7 +72,7 @@ class MeterReaderDemoSeeder extends Seeder
         );
 
         // 5. Employee record for meter reader
-        $readerUser = User::where('email', 'sitalmahato00@gmail.com')->first();
+        $readerUser = User::where('email', 'hellogoog94@gmail.com')->first();
         if (!$readerUser) {
             $this->command->warn('Meter reader user not found. Run UserCredentialSeeder first.');
             return;

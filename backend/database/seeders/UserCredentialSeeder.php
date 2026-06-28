@@ -14,22 +14,22 @@ class UserCredentialSeeder extends Seeder
         $users = [
             [
                 'name' => 'Admin User',
-                'email' => 'hellogoog94@gmail.com',
+                'email' => 'sitalmahato077@gmail.com',
                 'phone' => '9800000000',
                 'password' => 'password',
                 'role' => 'super_admin',
             ],
             [
                 'name' => 'Meter Reader',
-                'email' => 'sitalmahato00@gmail.com',
-                'phone' => '9800000002',
+                'email' => 'hellogoog94@gmail.com',
+                'phone' => '9800000001',
                 'password' => 'password',
                 'role' => 'meter_reader',
             ],
             [
                 'name' => 'Consumer User',
-                'email' => 'consumer@swms.com',
-                'phone' => '9851234567',
+                'email' => 'sitalmahato00@gmail.com',
+                'phone' => '9800000002',
                 'password' => 'password',
                 'role' => 'citizen',
             ],
@@ -48,15 +48,14 @@ class UserCredentialSeeder extends Seeder
             );
         }
 
-        // Ensure the demo citizen account has a matching consumer profile
-        // so the citizen portal dashboard and connection endpoints resolve correctly.
         $adminUser = User::where('role', 'super_admin')->first();
 
+        // Consumer profile for sitalmahato00@gmail.com
         Consumer::updateOrCreate(
-            ['email' => 'consumer@swms.com'],
+            ['email' => 'sitalmahato00@gmail.com'],
             [
                 'name'              => 'Consumer User',
-                'phone'             => '9851234567',
+                'phone'             => '9800000002',
                 'address'           => 'Demo Address, Ward 5',
                 'ward_number'       => '5',
                 'municipality'      => 'Demo Municipality',

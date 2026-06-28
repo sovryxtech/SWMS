@@ -12,7 +12,7 @@ class InventorySeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::where('email', 'hellogoog94@gmail.com')->first();
+        $admin = User::where('email', 'sitalmahato077@gmail.com')->first();
         if (! $admin) {
             $this->command->warn('Admin user not found. Run DatabaseSeeder first.');
             return;

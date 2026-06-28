@@ -80,11 +80,11 @@ class InventoryController extends Controller
             'supplier' => 'nullable|string|max:200',
             'stock_location' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'province_id' => 'nullable|exists:provinces,id',
-            'district_id' => 'nullable|exists:districts,id',
-            'palika_id' => 'nullable|exists:palikas,id',
+            'province_id' => 'nullable|integer|min:1',
+            'district_id' => 'nullable|integer|min:1',
+            'palika_id' => 'nullable|integer|min:1',
             'ward_no' => 'nullable|integer|min:1|max:99',
-            'ward_id' => 'nullable|exists:wards,id',
+            'ward_id' => 'nullable|integer|min:1',
         ]);
 
         $validated['item_code'] = 'INV-' . strtoupper(Str::random(8));
@@ -117,11 +117,11 @@ class InventoryController extends Controller
             'supplier' => 'nullable|string|max:200',
             'stock_location' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'province_id' => 'nullable|exists:provinces,id',
-            'district_id' => 'nullable|exists:districts,id',
-            'palika_id' => 'nullable|exists:palikas,id',
+            'province_id' => 'nullable|integer|min:1',
+            'district_id' => 'nullable|integer|min:1',
+            'palika_id' => 'nullable|integer|min:1',
             'ward_no' => 'nullable|integer|min:1|max:99',
-            'ward_id' => 'nullable|exists:wards,id',
+            'ward_id' => 'nullable|integer|min:1',
         ]);
 
         $inventoryItem->update($validated);

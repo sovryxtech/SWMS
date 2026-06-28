@@ -111,13 +111,13 @@ export function AppRouter() {
         <Route element={<AuthLayout />}>
           <Route path="/consumer/login" element={<ConsumerLoginPage />} />
           <Route path="/consumer/register" element={<ConsumerRegisterPage />} />
-          <Route
-            path="/consumer/register/form"
-            element={<ConsumerRegisterFormPage />}
-          />
         </Route>
 
         {/* Consumer registration flows (full-page, outside AuthLayout) */}
+        <Route
+          path="/consumer/register/form"
+          element={<ConsumerRegisterFormPage />}
+        />
         <Route
           path="/consumer/register/already"
           element={<AlreadyRegisteredFlow />}

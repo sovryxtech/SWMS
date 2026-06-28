@@ -77,11 +77,11 @@ class MetersController extends Controller
             'installation_date' => 'nullable|date',
             'status' => 'sometimes|string|in:active,inactive,under_maintenance',
             'location_description' => 'nullable|string|max:255',
-            'province_id' => 'nullable|exists:provinces,id',
-            'district_id' => 'nullable|exists:districts,id',
-            'palika_id' => 'nullable|exists:palikas,id',
+            'province_id' => 'nullable|integer|min:1',
+            'district_id' => 'nullable|integer|min:1',
+            'palika_id' => 'nullable|integer|min:1',
             'ward_no' => 'nullable|integer|min:1|max:99',
-            'ward_id' => 'nullable|exists:wards,id',
+            'ward_id' => 'nullable|integer|min:1',
         ]);
 
         if (!isset($validated['current_reading'])) {
@@ -104,11 +104,11 @@ class MetersController extends Controller
             'installation_date' => 'nullable|date',
             'status' => 'sometimes|string|in:active,inactive,under_maintenance',
             'location_description' => 'nullable|string|max:255',
-            'province_id' => 'nullable|exists:provinces,id',
-            'district_id' => 'nullable|exists:districts,id',
-            'palika_id' => 'nullable|exists:palikas,id',
+            'province_id' => 'nullable|integer|min:1',
+            'district_id' => 'nullable|integer|min:1',
+            'palika_id' => 'nullable|integer|min:1',
             'ward_no' => 'nullable|integer|min:1|max:99',
-            'ward_id' => 'nullable|exists:wards,id',
+            'ward_id' => 'nullable|integer|min:1',
         ]);
 
         $meter->update($validated);

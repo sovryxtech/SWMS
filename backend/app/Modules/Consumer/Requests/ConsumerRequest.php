@@ -29,11 +29,11 @@ class ConsumerRequest extends FormRequest
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
             'profile_photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
-            'province_id' => 'nullable|exists:provinces,id',
-            'district_id' => 'nullable|exists:districts,id',
-            'palika_id' => 'nullable|exists:palikas,id',
+            'province_id' => 'nullable|integer|min:1',
+            'district_id' => 'nullable|integer|min:1',
+            'palika_id' => 'nullable|integer|min:1',
             'ward_no' => 'nullable|integer|min:1|max:99',
-            'ward_id' => 'nullable|exists:wards,id',
+            'ward_id' => 'nullable|integer|min:1',
             'area_name' => 'nullable|string|max:100',
         ];
 

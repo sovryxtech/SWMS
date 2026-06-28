@@ -122,6 +122,7 @@ export const endpoints = {
     item: (id: number) => `/settings/${id}`,
     byKey: (key: string) => `/settings/key/${key}`,
   },
+  registerConsumer: "/register-consumer",
   portal: {
     public: "/portal/public",
     management: "/portal-management",

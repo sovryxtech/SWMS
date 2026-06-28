@@ -8,6 +8,7 @@ interface StatCardProps {
   status?: string
   variant?: 'blue' | 'cyan' | 'emerald' | 'amber' | 'rose' | 'purple' | 'violet' | 'orange'
   className?: string
+  href?: string
 }
 
 const variants = {
@@ -68,14 +69,18 @@ export function StatCard({
   status,
   variant = 'blue',
   className,
+  href,
 }: StatCardProps) {
   const colors = variants[variant]
+  const Tag = href ? 'a' : 'div'
 
   return (
-    <div
+    <Tag
+      href={href}
       className={cn(
         'flex items-center gap-3 rounded-xl border-l-4 border-y border-r border-slate-200 bg-white p-3 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md',
         colors.border,
+        href && 'cursor-pointer',
         className
       )}
     >
@@ -96,6 +101,6 @@ export function StatCard({
           </span>
         )}
       </div>
-    </div>
+    </Tag>
   )
 }

@@ -21,6 +21,7 @@ use App\Modules\Settings\Controllers\SettingsController;
 use App\Modules\Settings\Controllers\OrganizationWebsiteController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Notification\NotificationController;
+use App\Modules\Auth\Controllers\ConsumerRegistrationController;
 
 // Public routes
 Route::prefix('auth')->group(function () {
@@ -37,6 +38,8 @@ Route::prefix('citizen')->group(function () {
     Route::post('bills', [CitizenPortalController::class, 'getBills']);
     Route::post('complaints', [CitizenPortalController::class, 'submitComplaint']);
 });
+
+Route::post('register-consumer', [ConsumerRegistrationController::class, 'register']);
 
 Route::get('portal/public', [OrganizationWebsiteController::class, 'publicBundle']);
 

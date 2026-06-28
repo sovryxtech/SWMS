@@ -9,9 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('consumers', function (Blueprint $table) {
-            $table->foreignId('province_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('district_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('palika_id')->nullable()->constrained()->nullOnDelete();
+            $table->unsignedBigInteger('province_id')->nullable();
+            $table->unsignedBigInteger('district_id')->nullable();
+            $table->unsignedBigInteger('palika_id')->nullable();
             $table->unsignedTinyInteger('ward_no')->nullable()->after('palika_id');
             $table->string('area_name', 100)->nullable()->after('ward_no');
         });
@@ -20,9 +20,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('consumers', function (Blueprint $table) {
-            $table->dropForeign(['province_id']);
-            $table->dropForeign(['district_id']);
-            $table->dropForeign(['palika_id']);
             $table->dropColumn(['province_id', 'district_id', 'palika_id', 'ward_no', 'area_name']);
         });
     }

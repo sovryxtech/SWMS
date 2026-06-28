@@ -23,11 +23,11 @@ return new class extends Migration
             $table->text('description')->nullable();
 
             // location fields
-            $table->foreignId('province_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('district_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('palika_id')->nullable()->constrained()->nullOnDelete();
+            $table->unsignedBigInteger('province_id')->nullable();
+            $table->unsignedBigInteger('district_id')->nullable();
+            $table->unsignedBigInteger('palika_id')->nullable();
             $table->unsignedTinyInteger('ward_no')->nullable();
-            $table->foreignId('ward_id')->nullable()->constrained('wards')->nullOnDelete();
+            $table->unsignedBigInteger('ward_id')->nullable();
             $table->string('ward_name', 50)->nullable();
 
             $table->timestamps();

@@ -3,10 +3,16 @@
 namespace App\Modules\Consumer\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Mail\SetPasswordMail;
+use App\Models\User;
 use App\Modules\Consumer\Models\Consumer;
 use App\Modules\Consumer\Requests\ConsumerRequest;
 use App\Modules\Consumer\Resources\ConsumerResource;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class ConsumerController extends Controller
 {
@@ -174,6 +180,26 @@ class ConsumerController extends Controller
             'connection_status' => 'active',
             'connection_date'   => $consumer->connection_date ?? now()->toDateString(),
         ]);
+
+        $user = User::where('email', $consumer->email)->first();
+
+        if (!$user) {
+            $user = User::create([
+                'name'     => $consumer->name,
+                'email'    => $consumer->email,
+                'phone'    => $consumer->phone,
+                'password' => Hash::make(Str::random(40)),
+                'role'     => 'citizen',
+            ]);
+        }
+
+        $token = Str::random(64);
+        DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $user->email],
+            ['email' => $user->email, 'token' => Hash::make($token), 'created_at' => now()],
+        );
+
+        Mail::to($user->email)->send(new SetPasswordMail($user, $token));
 
         return $this->success(new ConsumerResource($consumer), 'Consumer verified successfully');
     }

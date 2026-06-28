@@ -25,8 +25,8 @@ return new class extends Migration
             $table->date('connection_date')->nullable();
             $table->decimal('latitude', 10, 8)->nullable();
             $table->decimal('longitude', 11, 8)->nullable();
-            $table->string('profile_photo_path', 255)->nullable()->after('longitude');
-            $table->foreignId('created_by')->constrained('users');
+            $table->string('profile_photo_path', 255)->nullable();
+            $table->foreignId('created_by')->nullable()->constrained('users');
             $table->timestamps();
             $table->softDeletes();
 

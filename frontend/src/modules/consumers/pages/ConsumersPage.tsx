@@ -1,6 +1,6 @@
 import { useState, useReducer, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ClipboardCheck, Loader2, Plus, UserCheck, UserPlus, UserX, Users } from 'lucide-react'
+import { ClipboardCheck, Loader2, Plus, UserCheck, UserPlus, UserX, Users, ShieldCheck } from 'lucide-react'
 import {
   FilterPanel,
   FilterPanelSelect,
@@ -12,7 +12,7 @@ import {
 import { Button } from '@/components/ui'
 import { Avatar, DataTable, LocationFilter, NewBadge, StatCard } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
-import { fetchConsumers, fetchConsumerStats, deleteConsumer } from '../services/consumerService'
+import { fetchConsumers, fetchConsumerStats, fetchVerificationStats, deleteConsumer } from '../services/consumerService'
 import { usePageData, clearPageCache } from '@/hooks/usePageData'
 import type { Consumer } from '@/types'
 
@@ -50,6 +50,7 @@ interface PageData {
   consumers: Consumer[]
   pagination: { total: number; last_page: number; from: number; to: number }
   stats: { total: number; active: number; inactive: number; new_this_month: number }
+  verStats: { pending: number }
 }
 
 export default function ConsumersPage() {
@@ -60,14 +61,16 @@ export default function ConsumersPage() {
 
   const cacheKey = `consumers_${search}_${status}_${type}_${location.province_id}_${location.district_id}_${location.palika_id}_${location.ward_id}_${page}`
   const fetcher = useCallback(async () => {
-    const [cRes, sRes] = await Promise.all([
+    const [cRes, sRes, vRes] = await Promise.all([
       fetchConsumers({ page, per_page: 10, search: search || undefined, connection_status: status || undefined, connection_type: type || undefined, province_id: location.province_id ?? undefined, district_id: location.district_id ?? undefined, palika_id: location.palika_id ?? undefined, ward_id: location.ward_id ?? undefined }),
       page === 1 ? fetchConsumerStats() : Promise.resolve(null),
+      page === 1 ? fetchVerificationStats() : Promise.resolve(null),
     ])
     return {
       consumers: cRes.data,
       pagination: { total: cRes.total, last_page: cRes.last_page, from: cRes.from, to: cRes.to },
       stats: sRes ?? { total: 0, active: 0, inactive: 0, new_this_month: 0 },
+      verStats: vRes ?? { pending: 0 },
     }
   }, [page, search, status, type, location])
 
@@ -76,6 +79,7 @@ export default function ConsumersPage() {
   const consumers = data?.consumers ?? []
   const pagination = data?.pagination ?? { total: 0, last_page: 1, from: 0, to: 0 }
   const stats = data?.stats ?? { total: 0, active: 0, inactive: 0, new_this_month: 0 }
+  const verStats = data?.verStats ?? { pending: 0 }
 
   const handleDelete = async (id: number, name: string) => {
     if (!window.confirm(`Delete consumer "${name}"? This action cannot be undone.`)) return
@@ -93,7 +97,7 @@ export default function ConsumersPage() {
     { label: 'Active Connections', value: stats.active.toLocaleString('en-IN'), icon: UserCheck, variant: 'emerald' as const, status: 'Connected' },
     { label: 'Inactive Connections', value: stats.inactive.toLocaleString('en-IN'), icon: UserX, variant: 'rose' as const, status: 'Disconnected' },
     { label: 'New This Month', value: stats.new_this_month.toLocaleString('en-IN'), icon: UserPlus, variant: 'cyan' as const, status: 'Added' },
-    { label: 'Pending Verification', value: '—', icon: ClipboardCheck, variant: 'amber' as const, status: 'Needs Action' },
+    { label: 'Pending Verification', value: verStats.pending.toLocaleString('en-IN'), icon: ClipboardCheck, variant: 'amber' as const, status: 'Needs Action', href: '/consumer-verification' },
     { label: 'Defaulters', value: '—', icon: UserX, variant: 'purple' as const, status: 'Critical' },
   ]
 
@@ -104,6 +108,9 @@ export default function ConsumersPage() {
         description="Connection growth, verification workload, and recent account activity."
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={() => navigate('/consumer-verification')}>
+              <ShieldCheck className="h-4 w-4" /> Verification
+            </Button>
             <Button variant="primary" size="sm" onClick={() => navigate('/add-consumer')}>
               <Plus className="h-4 w-4" /> Add Consumer
             </Button>
@@ -136,7 +143,7 @@ export default function ConsumersPage() {
               label="Status"
               value={status || 'All Status'}
               onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v === 'All Status' ? '' : v.toLowerCase() })}
-              options={['All Status', 'Active', 'Inactive', 'Suspended', 'Disconnected']}
+              options={['All Status', 'Active', 'Pending', 'Inactive', 'Suspended', 'Disconnected']}
             />
             <FilterPanelSelect
               label="Connection Type"

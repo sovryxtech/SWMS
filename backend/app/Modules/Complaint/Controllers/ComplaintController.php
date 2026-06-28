@@ -80,11 +80,11 @@ class ComplaintController extends Controller
             'description' => 'required|string',
             'category' => 'nullable|string|max:100',
             'priority' => 'nullable|string|in:low,medium,high,critical',
-            'province_id' => 'nullable|exists:provinces,id',
-            'district_id' => 'nullable|exists:districts,id',
-            'palika_id' => 'nullable|exists:palikas,id',
+            'province_id' => 'nullable|integer|min:1',
+            'district_id' => 'nullable|integer|min:1',
+            'palika_id' => 'nullable|integer|min:1',
             'ward_no' => 'nullable|integer|min:1|max:99',
-            'ward_id' => 'nullable|exists:wards,id',
+            'ward_id' => 'nullable|integer|min:1',
         ]);
 
         $complaint = Complaint::create([
@@ -121,11 +121,11 @@ class ComplaintController extends Controller
             'category'     => 'nullable|string|max:100',
             'priority'     => 'nullable|string|in:low,medium,high,critical',
             'status'       => 'nullable|string|in:pending,open,in_progress,resolved,closed',
-            'province_id'  => 'nullable|exists:provinces,id',
-            'district_id'  => 'nullable|exists:districts,id',
-            'palika_id'    => 'nullable|exists:palikas,id',
+            'province_id'  => 'nullable|integer|min:1',
+            'district_id'  => 'nullable|integer|min:1',
+            'palika_id'    => 'nullable|integer|min:1',
             'ward_no'      => 'nullable|integer|min:1|max:99',
-            'ward_id'      => 'nullable|exists:wards,id',
+            'ward_id'      => 'nullable|integer|min:1',
         ]);
 
         $complaint->update($validated);
