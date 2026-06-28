@@ -23,7 +23,6 @@ import {
   AlertTriangle,
   CheckSquare,
   Settings,
-  HelpCircle,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { logout } from "@/store/authSlice";
@@ -48,7 +47,6 @@ const nav = [
     badge: true,
   },
   { to: "/meter-reader/settings", icon: Settings, label: "Settings" },
-  { to: "/meter-reader/help", icon: HelpCircle, label: "Help & Support" },
 ];
 
 // ─── Page title map ──────────────────────────────────────────
@@ -61,7 +59,6 @@ const pageTitles: Record<string, string> = {
   "/meter-reader/tasks": "My Tasks",
   "/meter-reader/sync": "Sync Data",
   "/meter-reader/settings": "Settings",
-  "/meter-reader/help": "Help & Support",
 };
 
 // ─── Sidebar ─────────────────────────────────────────────────
@@ -98,7 +95,7 @@ function Sidebar({
         style={{ minHeight: 64 }}
       >
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 shadow-lg shadow-blue-600/30">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm">
             <img src={swmsLogoIcon} alt="SWMS" className="h-8 w-8 object-contain" />
           </div>
           {!collapsed && (

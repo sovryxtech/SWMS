@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
-  ArrowLeft, User, MapPin, Camera, Upload, AlertTriangle,
+  ArrowLeft, User, MapPin, Upload, AlertTriangle,
   CheckCircle2, X, Search, Loader2,
 } from 'lucide-react'
-import { getMeterReaderConsumers, getMeterByConsumerId } from '@/mocks/meterReaderStore'
-import { addMockComplaint } from '@/mocks/mockData'
+import { searchConsumers } from '@/modules/payments/services/paymentService'
+import { createComplaint } from '@/modules/complaints/services/complaintService'
 
 const COMPLAINT_TYPES = [
   'No Water Supply',
@@ -17,7 +17,7 @@ const COMPLAINT_TYPES = [
   'Other',
 ]
 
-const PRIORITIES = ['low', 'medium', 'high'] as const
+const PRIORITIES = ['low', 'medium', 'high', 'critical'] as const
 
 export default function MeterReaderRegisterComplaintPage() {
   const navigate = useNavigate()
@@ -31,7 +31,7 @@ export default function MeterReaderRegisterComplaintPage() {
 
   /* ─── Step 2: Complaint Information ─── */
   const [complaintType, setComplaintType] = useState('')
-  const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium')
+  const [priority, setPriority] = useState<'low' | 'medium' | 'high' | 'critical'>('medium')
   const [description, setDescription] = useState('')
   const [photo, setPhoto] = useState<File | null>(null)
   const [latitude, setLatitude] = useState('')
@@ -42,7 +42,7 @@ export default function MeterReaderRegisterComplaintPage() {
   const [saving, setSaving] = useState(false)
   const [success, setSuccess] = useState(false)
 
-  const handleSearch = () => {
+  const handleSearch = async () => {
     setError(null)
     if (!searchQuery.trim()) {
       setError('Please enter search value')
@@ -50,29 +50,34 @@ export default function MeterReaderRegisterComplaintPage() {
     }
 
     setSearching(true)
-    setTimeout(() => {
-      const all = getMeterReaderConsumers()
+    try {
+      const list = await searchConsumers(searchQuery.trim())
       let found = null
 
-      if (searchMode === 'consumer_id') {
-        found = all.find((c) => c.consumer_code.toLowerCase() === searchQuery.toLowerCase())
-      } else if (searchMode === 'meter_no') {
-        const allMeters = all.map((c) => ({ consumer: c, meter: getMeterByConsumerId(c.id) }))
-        const match = allMeters.find((m) => m.meter?.meter_number.toLowerCase() === searchQuery.toLowerCase())
-        found = match?.consumer ?? null
-      } else if (searchMode === 'mobile') {
-        found = all.find((c) => c.phone?.includes(searchQuery))
+      for (const c of list) {
+        if (searchMode === 'consumer_id' && c.consumer_code.toLowerCase() === searchQuery.toLowerCase()) {
+          found = c; break
+        }
+        if (searchMode === 'meter_no' && c.meters?.some(m => m.meter_number.toLowerCase() === searchQuery.toLowerCase())) {
+          found = c; break
+        }
+        if (searchMode === 'mobile' && c.phone?.includes(searchQuery)) {
+          found = c; break
+        }
       }
 
-      setSearching(false)
       if (found) {
         setConsumer(found)
-        setError(null)
       } else {
         setError('Consumer not found')
         setConsumer(null)
       }
-    }, 600)
+    } catch {
+      setError('Search failed. Please try again.')
+      setConsumer(null)
+    } finally {
+      setSearching(false)
+    }
   }
 
   const handleGetLocation = () => {
@@ -102,7 +107,7 @@ export default function MeterReaderRegisterComplaintPage() {
     }
   }
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     setError(null)
 
     if (!consumer) {
@@ -119,22 +124,26 @@ export default function MeterReaderRegisterComplaintPage() {
     }
 
     setSaving(true)
-    setTimeout(() => {
-      const complaint = addMockComplaint(
-        complaintType,
-        description,
-        complaintType
-      )
-      setSaving(false)
+    try {
+      await createComplaint({
+        consumer_id: consumer.id,
+        subject: complaintType,
+        description: description.trim(),
+        category: complaintType,
+        priority,
+      })
       setSuccess(true)
-
       setTimeout(() => {
         navigate('/meter-reader/complaints')
       }, 2000)
-    }, 1000)
+    } catch (err: any) {
+      setError(err?.response?.data?.message ?? err?.message ?? 'Failed to register complaint')
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const meter = consumer ? getMeterByConsumerId(consumer.id) : null
+  const meter = consumer?.meters?.[0] ?? null
 
   return (
     <div className="space-y-5">
@@ -300,7 +309,7 @@ export default function MeterReaderRegisterComplaintPage() {
                 <label className="text-xs font-semibold text-slate-700 block mb-2">
                   Priority <span className="text-red-500">*</span>
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-4 gap-2">
                   {PRIORITIES.map((p) => (
                     <label
                       key={p}

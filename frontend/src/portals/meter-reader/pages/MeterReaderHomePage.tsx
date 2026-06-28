@@ -137,9 +137,9 @@ export default function MeterReaderHomePage() {
         <Link to="/meter-reader/search" className="block">
           <StatCard
             icon={Users}
-            label="Total Assigned"
+            label="Total Consumers"
             value={stats.total_assigned}
-            status="Consumers assigned today"
+            status="Consumers assigned to you"
             variant="blue"
           />
         </Link>

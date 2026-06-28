@@ -129,6 +129,9 @@ export const endpoints = {
     dashboard: "/meter-reader/dashboard",
     consumers: "/meter-reader/consumers",
     pendingCount: "/meter-reader/pending-count",
+    tasks: "/meter-reader/tasks",
+    syncStatus: "/meter-reader/sync-status",
+    syncReadings: "/meter-reader/sync-readings",
   },
   reports: {
     dailyCollection: "/reports/daily-collection",

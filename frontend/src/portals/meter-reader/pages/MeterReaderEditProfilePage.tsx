@@ -2,41 +2,24 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ArrowLeft, User, Camera, CheckCircle2, AlertTriangle,
-  X, Phone, Mail, MapPin, Loader2, Eye, EyeOff,
+  X, Phone, Mail, Loader2, Eye, EyeOff,
 } from 'lucide-react'
-
-interface ProfileData {
-  fullName: string
-  email: string
-  phone: string
-  address: string
-  employeeId: string
-  role: string
-  ward: string
-  zone: string
-}
-
-interface PasswordData {
-  current: string
-  newPass: string
-  confirm: string
-}
+import { useAppDispatch, useAppSelector } from '@/hooks'
+import { fetchProfile } from '@/store/authSlice'
+import { updateProfile } from '@/services/settings'
 
 export default function MeterReaderEditProfilePage() {
   const navigate = useNavigate()
+  const dispatch = useAppDispatch()
+  const user = useAppSelector((s) => s.auth.user)
 
-  const [profile, setProfile] = useState<ProfileData>({
-    fullName:   'Hari Meter Reader',
-    email:      'hari@swms.com.np',
-    phone:      '9801234567',
-    address:    'Kathmandu-16, New Baneshwor',
-    employeeId: 'MR-00175',
-    role:       'Meter Reader',
-    ward:       'Ward 5',
-    zone:       'Zone 2',
+  const [profile, setProfile] = useState({
+    fullName: user?.name ?? '',
+    email: user?.email ?? '',
+    phone: user?.phone ?? '',
   })
 
-  const [passwords, setPasswords] = useState<PasswordData>({
+  const [passwords, setPasswords] = useState({
     current: '',
     newPass: '',
     confirm: '',
@@ -45,7 +28,8 @@ export default function MeterReaderEditProfilePage() {
   const [showCurrent, setShowCurrent]   = useState(false)
   const [showNew,     setShowNew]       = useState(false)
   const [showConfirm, setShowConfirm]   = useState(false)
-  const [avatar,      setAvatar]        = useState<string | null>(null)
+  const [avatarFile,  setAvatarFile]     = useState<File | null>(null)
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
   const [saving,      setSaving]        = useState(false)
   const [savingPass,  setSavingPass]    = useState(false)
   const [success,     setSuccess]       = useState<string | null>(null)
@@ -56,42 +40,70 @@ export default function MeterReaderEditProfilePage() {
     const file = e.target.files?.[0]
     if (!file) return
     if (file.size > 5 * 1024 * 1024) { setError('Photo must be less than 5MB'); return }
+    setAvatarFile(file)
     const reader = new FileReader()
-    reader.onload = () => setAvatar(reader.result as string)
+    reader.onload = () => setAvatarPreview(reader.result as string)
     reader.readAsDataURL(file)
   }
 
-  const handleSaveProfile = () => {
+  const handleSaveProfile = async () => {
     setError(null)
     if (!profile.fullName.trim()) { setError('Full name is required'); return }
     if (!profile.phone.trim())    { setError('Phone number is required'); return }
 
     setSaving(true)
-    setTimeout(() => {
-      setSaving(false)
+    try {
+      if (avatarFile) {
+        const fd = new FormData()
+        fd.append('profile_photo', avatarFile)
+        fd.append('name', profile.fullName.trim())
+        fd.append('email', profile.email.trim())
+        fd.append('phone', profile.phone.trim())
+        await updateProfile(fd)
+      } else {
+        await updateProfile({
+          name: profile.fullName.trim(),
+          email: profile.email.trim(),
+          phone: profile.phone.trim(),
+        })
+      }
+      dispatch(fetchProfile())
       setSuccess('Profile updated successfully!')
       setTimeout(() => setSuccess(null), 3000)
-    }, 1000)
+    } catch (err: any) {
+      setError(err?.response?.data?.message ?? err?.message ?? 'Failed to update profile')
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const handleSavePassword = () => {
+  const handleSavePassword = async () => {
     setError(null)
     if (!passwords.current.trim()) { setError('Current password is required'); return }
     if (passwords.newPass.length < 6) { setError('New password must be at least 6 characters'); return }
     if (passwords.newPass !== passwords.confirm) { setError('New passwords do not match'); return }
 
     setSavingPass(true)
-    setTimeout(() => {
-      setSavingPass(false)
+    try {
+      await updateProfile({
+        current_password: passwords.current,
+        password: passwords.newPass,
+        password_confirmation: passwords.confirm,
+      })
+      dispatch(fetchProfile())
       setPasswords({ current: '', newPass: '', confirm: '' })
       setSuccess('Password changed successfully!')
       setTimeout(() => setSuccess(null), 3000)
-    }, 1000)
+    } catch (err: any) {
+      setError(err?.response?.data?.message ?? err?.message ?? 'Failed to change password')
+    } finally {
+      setSavingPass(false)
+    }
   }
 
   const field = (
     label: string,
-    key: keyof ProfileData,
+    key: 'fullName' | 'email' | 'phone',
     placeholder: string,
     icon: React.ReactNode,
     disabled = false,
@@ -174,8 +186,10 @@ export default function MeterReaderEditProfilePage() {
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm p-6 flex flex-col items-center gap-4">
             <div className="relative">
               <div className="flex h-24 w-24 items-center justify-center rounded-full bg-blue-100 overflow-hidden ring-4 ring-white shadow-lg">
-                {avatar ? (
-                  <img src={avatar} alt="Profile" className="h-full w-full object-cover" />
+                {avatarPreview ? (
+                  <img src={avatarPreview} alt="Profile" className="h-full w-full object-cover" />
+                ) : (user as any)?.profile_photo ? (
+                  <img src={(user as any).profile_photo} alt="Profile" className="h-full w-full object-cover" />
                 ) : (
                   <User className="h-12 w-12 text-blue-600" />
                 )}
@@ -187,8 +201,8 @@ export default function MeterReaderEditProfilePage() {
             </div>
             <div className="text-center">
               <p className="text-base font-bold text-slate-900">{profile.fullName}</p>
-              <p className="text-sm text-slate-500">{profile.role}</p>
-              <p className="text-xs font-mono text-slate-400 mt-0.5">{profile.employeeId}</p>
+              <p className="text-sm text-slate-500 capitalize">{user?.role?.replace('_', ' ') ?? 'Meter Reader'}</p>
+              <p className="text-xs font-mono text-slate-400 mt-0.5">{user?.email ?? ''}</p>
             </div>
             <p className="text-xs text-slate-400 text-center">JPG, PNG up to 5MB</p>
           </div>
@@ -201,23 +215,8 @@ export default function MeterReaderEditProfilePage() {
               </div>
               <div className="p-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {field('Full Name *', 'fullName', 'Enter your full name', <User className="h-4 w-4" />)}
-                {field('Employee ID', 'employeeId', 'Employee ID', <User className="h-4 w-4" />, true)}
                 {field('Phone Number *', 'phone', '98XXXXXXXX', <Phone className="h-4 w-4" />)}
                 {field('Email Address', 'email', 'example@swms.com.np', <Mail className="h-4 w-4" />)}
-                <div className="sm:col-span-2">
-                  {field('Address', 'address', 'Your address', <MapPin className="h-4 w-4" />)}
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-              <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-                <h2 className="text-sm font-bold text-slate-800">Assignment Details</h2>
-              </div>
-              <div className="p-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {field('Role', 'role', 'Role', <User className="h-4 w-4" />, true)}
-                {field('Ward', 'ward', 'Assigned ward', <MapPin className="h-4 w-4" />, true)}
-                {field('Zone', 'zone', 'Assigned zone', <MapPin className="h-4 w-4" />, true)}
               </div>
             </div>
 

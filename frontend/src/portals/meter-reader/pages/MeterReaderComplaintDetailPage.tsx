@@ -1,11 +1,16 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft, User, FileText, Clock, AlertTriangle,
-  CheckCircle2, X, MessageSquare, Camera, MapPin,
-  Calendar, Tag, UserCheck, Loader2,
+  CheckCircle2, MessageSquare, Camera, MapPin,
+  UserCheck, Loader2,
 } from 'lucide-react'
-import { getMockComplaints } from '@/mocks/mockData'
+import {
+  fetchComplaints,
+  updateComplaint,
+  resolveComplaint,
+} from '@/modules/complaints/services/complaintService'
+import type { Complaint } from '@/types'
 
 const PRIORITY_COLOR: Record<string, string> = {
   high:   'bg-rose-100 text-rose-700',
@@ -16,7 +21,7 @@ const PRIORITY_COLOR: Record<string, string> = {
 const STATUS_COLOR: Record<string, string> = {
   pending:     'bg-amber-100 text-amber-700',
   in_progress: 'bg-blue-100 text-blue-700',
-  resolved:    'bg-blue-100 text-blue-700',
+  resolved:    'bg-emerald-100 text-emerald-700',
   closed:      'bg-slate-100 text-slate-600',
 }
 
@@ -34,14 +39,36 @@ export default function MeterReaderComplaintDetailPage() {
   const navigate = useNavigate()
   const { ticketNo } = useParams<{ ticketNo: string }>()
 
-  const allComplaints = getMockComplaints()
-  const complaint = allComplaints.find((c) => c.ticket_number === ticketNo)
+  const [complaint, setComplaint] = useState<Complaint | null>(null)
+  const [loading, setLoading] = useState(true)
 
   const [notes, setNotes] = useState('')
-  const [newStatus, setNewStatus] = useState<'pending' | 'in_progress' | 'resolved'>(complaint?.status as any ?? 'pending')
+  const [newStatus, setNewStatus] = useState<'pending' | 'in_progress' | 'resolved'>('pending')
   const [photo, setPhoto] = useState<File | null>(null)
   const [updating, setUpdating] = useState(false)
   const [success, setSuccess] = useState(false)
+
+  useEffect(() => {
+    if (!ticketNo) { setLoading(false); return }
+    fetchComplaints({ search: ticketNo, per_page: 1 })
+      .then((res) => {
+        const found = res.data?.find(
+          (c) => c.ticket_number.toLowerCase() === ticketNo.toLowerCase()
+        ) ?? null
+        setComplaint(found)
+        if (found) setNewStatus(found.status as any)
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false))
+  }, [ticketNo])
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[400px] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      </div>
+    )
+  }
 
   if (!complaint) {
     return (
@@ -73,20 +100,28 @@ export default function MeterReaderComplaintDetailPage() {
     }
   }
 
-  const handleUpdate = () => {
+  const handleUpdate = async () => {
     if (!notes.trim()) {
       alert('Please add resolution notes')
       return
     }
 
     setUpdating(true)
-    setTimeout(() => {
-      setUpdating(false)
+    try {
+      if (newStatus === 'resolved') {
+        await resolveComplaint(complaint.id, notes.trim())
+      } else {
+        await updateComplaint(complaint.id, { status: newStatus })
+      }
       setSuccess(true)
       setTimeout(() => {
         navigate('/meter-reader/complaints')
       }, 2000)
-    }, 1000)
+    } catch {
+      alert('Failed to update complaint')
+    } finally {
+      setUpdating(false)
+    }
   }
 
   return (
@@ -157,7 +192,7 @@ export default function MeterReaderComplaintDetailPage() {
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-500 block mb-1">Assigned To</label>
-                  <p className="text-sm font-bold text-slate-900">{complaint.assigned_to ?? 'Unassigned'}</p>
+                  <p className="text-sm font-bold text-slate-900">{complaint.assignedTo?.name ?? complaint.assigned_to ?? 'Unassigned'}</p>
                 </div>
               </div>
 
@@ -323,7 +358,9 @@ export default function MeterReaderComplaintDetailPage() {
                       <UserCheck className="h-4 w-4 text-purple-600" />
                     </div>
                     <div className="flex-1">
-                      <p className="text-sm font-semibold text-slate-900">Assigned to {complaint.assigned_to}</p>
+                      <p className="text-sm font-semibold text-slate-900">
+                        Assigned to {complaint.assignedTo?.name ?? complaint.assigned_to}
+                      </p>
                       <p className="text-xs text-slate-500">System assigned</p>
                     </div>
                   </div>
@@ -408,7 +445,7 @@ export default function MeterReaderComplaintDetailPage() {
                 Take Reading
               </button>
               <button
-                onClick={() => navigate(`/meter-reader/collect-payment/${complaint.consumer_id}`)}
+                onClick={() => navigate(`/meter-reader/collect-payment/${complaint.consumer?.consumer_code ?? complaint.consumer_id}`)}
                 className="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition text-left"
               >
                 Collect Payment

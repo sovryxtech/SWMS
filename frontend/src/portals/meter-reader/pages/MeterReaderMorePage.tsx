@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  History, CloudUpload, CheckSquare, Settings, HelpCircle,
+  History, CloudUpload, CheckSquare, Settings,
   LogOut, User, Bell, Shield, FileText, ChevronRight
 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '@/hooks'
@@ -29,7 +29,7 @@ const menuSections = [
   {
     title: 'Help & Support',
     items: [
-      { to: '/meter-reader/help', icon: HelpCircle, label: 'Help & Support', color: 'text-blue-600', bg: 'bg-blue-50' },
+
       { to: '/meter-reader/privacy', icon: Shield, label: 'Privacy Policy', color: 'text-slate-600', bg: 'bg-slate-50' },
       { to: '/meter-reader/terms', icon: FileText, label: 'Terms of Service', color: 'text-slate-600', bg: 'bg-slate-50' },
     ],

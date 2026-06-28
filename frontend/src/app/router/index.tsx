@@ -86,7 +86,7 @@ import MeterReaderRegisterComplaintPage from "@/portals/meter-reader/pages/Meter
 import MeterReaderComplaintDetailPage from "@/portals/meter-reader/pages/MeterReaderComplaintDetailPage";
 import MeterReaderTasksPage from "@/portals/meter-reader/pages/MeterReaderTasksPage";
 import MeterReaderSettingsPage from "@/portals/meter-reader/pages/MeterReaderSettingsPage";
-import MeterReaderHelpPage from "@/portals/meter-reader/pages/MeterReaderHelpPage";
+
 import MeterReaderEditProfilePage from "@/portals/meter-reader/pages/MeterReaderEditProfilePage";
 
 export function AppRouter() {
@@ -263,7 +263,7 @@ export function AppRouter() {
             path="/meter-reader/edit-profile"
             element={<MeterReaderEditProfilePage />}
           />
-          <Route path="/meter-reader/help" element={<MeterReaderHelpPage />} />
+
           <Route
             path="/meter-reader/history"
             element={<MeterReaderHistoryPage />}

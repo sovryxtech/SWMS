@@ -220,4 +220,154 @@ class MeterReaderController extends Controller
 
         return $this->success(['count' => $count]);
     }
+
+    public function tasks(Request $request)
+    {
+        $user = $request->user();
+        $wardNo = $this->getReaderScope($request);
+
+        $tasks = collect();
+
+        // 1. Assigned complaints
+        Complaint::where(function ($q) use ($user, $wardNo) {
+                $q->where('assigned_to', $user->id);
+                if ($wardNo) $q->orWhere('ward_no', $wardNo);
+            })
+            ->whereIn('status', ['pending', 'in_progress'])
+            ->with('consumer')
+            ->latest()
+            ->limit(10)
+            ->get()
+            ->each(function ($c) use ($tasks) {
+                $tasks->push([
+                    'id' => $c->ticket_number,
+                    'task_type' => 'Complaint',
+                    'consumer_code' => $c->consumer?->consumer_code ?? 'N/A',
+                    'consumer_name' => $c->consumer?->name ?? 'N/A',
+                    'priority' => $c->priority ?? 'medium',
+                    'status' => $c->status === 'in_progress' ? 'in_progress' : 'pending',
+                    'assigned_date' => $c->created_at->toISOString(),
+                    'due_date' => $c->created_at->addDays(3)->format('Y-m-d'),
+                    'description' => $c->subject . ': ' . $c->description,
+                    'address' => $c->consumer?->address,
+                    'assigned_by' => 'System',
+                ]);
+            });
+
+        // 2. Consumers needing meter reading (no reading today)
+        $today = now()->format('Y-m-d');
+        $todayReadings = MeterReading::where('reader_id', $user->id)
+            ->whereDate('reading_date', $today)
+            ->pluck('consumer_id');
+
+        Consumer::query()->active()
+            ->when($wardNo, fn($q) => $q->where('ward_number', $wardNo))
+            ->whereNotIn('id', $todayReadings)
+            ->limit(15)
+            ->get()
+            ->each(function ($c) use ($tasks, $user) {
+                $tasks->push([
+                    'id' => 'RD-' . $c->consumer_code,
+                    'task_type' => 'Meter Reading',
+                    'consumer_code' => $c->consumer_code,
+                    'consumer_name' => $c->name,
+                    'priority' => 'medium',
+                    'status' => 'pending',
+                    'assigned_date' => $user->created_at->toISOString(),
+                    'due_date' => now()->format('Y-m-d'),
+                    'description' => "Take monthly meter reading for {$c->name}",
+                    'address' => $c->address,
+                    'assigned_by' => 'System',
+                ]);
+            });
+
+        // 3. Overdue bills needing collection
+        Bill::whereIn('status', ['unpaid', 'partial', 'overdue'])
+            ->whereHas('consumer', function ($q) use ($wardNo) {
+                if ($wardNo) $q->where('ward_number', $wardNo);
+            })
+            ->with('consumer')
+            ->latest('due_date')
+            ->limit(10)
+            ->get()
+            ->each(function ($b) use ($tasks) {
+                $tasks->push([
+                    'id' => 'COL-' . $b->consumer->consumer_code,
+                    'task_type' => 'Collection Visit',
+                    'consumer_code' => $b->consumer->consumer_code,
+                    'consumer_name' => $b->consumer->name,
+                    'priority' => $b->due_amount > 5000 ? 'high' : 'medium',
+                    'status' => 'pending',
+                    'assigned_date' => $b->created_at->toISOString(),
+                    'due_date' => $b->due_date?->format('Y-m-d') ?? now()->format('Y-m-d'),
+                    'description' => "Collect outstanding payment of Rs. " . number_format($b->due_amount, 2),
+                    'address' => $b->consumer->address,
+                    'assigned_by' => 'System',
+                ]);
+            });
+
+        $tasks = $tasks->sortByDesc('assigned_date')->values();
+
+        return $this->success($tasks);
+    }
+
+    public function syncStatus(Request $request)
+    {
+        $user = $request->user();
+        $wardNo = $this->getReaderScope($request);
+
+        $pendingReadings = MeterReading::where('reader_id', $user->id)
+            ->where('is_synced', false)
+            ->count();
+
+        $lastSyncReading = MeterReading::where('reader_id', $user->id)
+            ->where('is_synced', true)
+            ->latest('synced_at')
+            ->first();
+
+        $totalReadings = MeterReading::where('reader_id', $user->id)->count();
+        $syncedReadings = MeterReading::where('reader_id', $user->id)->where('is_synced', true)->count();
+
+        $recentSyncs = MeterReading::where('reader_id', $user->id)
+            ->where('is_synced', true)
+            ->with('consumer')
+            ->latest('synced_at')
+            ->limit(10)
+            ->get()
+            ->map(fn($r) => [
+                'id' => (string) $r->id,
+                'type' => 'Reading Synced',
+                'consumer' => $r->consumer?->name ?? 'N/A',
+                'detail' => 'Reading: ' . ($r->current_reading ?? 0),
+                'time' => $r->synced_at?->format('h:i A') ?? '',
+                'synced' => true,
+            ]);
+
+        return $this->success([
+            'total' => $totalReadings,
+            'synced' => $syncedReadings,
+            'pending' => $pendingReadings,
+            'failed' => 0,
+            'pending_items' => [
+                'readings' => $pendingReadings,
+                'payments' => 0,
+                'complaints' => 0,
+            ],
+            'last_sync' => $lastSyncReading?->synced_at?->format('d-M-Y h:i A') ?? 'Never',
+            'recent_syncs' => $recentSyncs,
+        ]);
+    }
+
+    public function syncReadings(Request $request)
+    {
+        $user = $request->user();
+        $count = MeterReading::where('reader_id', $user->id)
+            ->where('is_synced', false)
+            ->update([
+                'is_synced' => true,
+                'synced_at' => now(),
+            ]);
+
+        return $this->success(['synced' => $count], "$count readings synced successfully");
+    }
 }

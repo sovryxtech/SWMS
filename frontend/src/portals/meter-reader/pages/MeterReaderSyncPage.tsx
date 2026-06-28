@@ -1,58 +1,67 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Database, CheckCircle2, Clock, XCircle, Wifi,
   WifiOff, RefreshCw, Calendar, FileText, DollarSign,
   MessageSquare, RotateCw, AlertCircle,
 } from 'lucide-react'
 import { StatCard } from '@/components/shared'
-
-interface SyncRecord {
-  id: string
-  type: 'Reading Synced' | 'Payment Synced' | 'Complaint Synced'
-  consumer: string
-  detail: string
-  time: string
-  synced: boolean
-}
-
-const MOCK_SYNC_HISTORY: SyncRecord[] = [
-  { id: '1', type: 'Reading Synced', consumer: 'Ram Sharma', detail: 'MTR-00852', time: '10:25 AM', synced: true },
-  { id: '2', type: 'Payment Synced', consumer: 'Sita Sharma', detail: 'Rs. 850', time: '10:45 AM', synced: true },
-  { id: '3', type: 'Complaint Synced', consumer: 'Bishnu Karki', detail: 'Water Leakage', time: '11:05 AM', synced: true },
-  { id: '4', type: 'Reading Synced', consumer: 'Maya Tamang', detail: 'MTR-00912', time: '11:30 AM', synced: true },
-  { id: '5', type: 'Payment Synced', consumer: 'Nabin Pradhan', detail: 'Rs. 1,500', time: '12:15 PM', synced: true },
-]
+import { fetchSyncStatus, syncReadings, type SyncStatusData } from '../services/meterReaderService'
 
 export default function MeterReaderSyncPage() {
-  const [isOnline, setIsOnline] = useState(true)
+  const [status, setStatus] = useState<SyncStatusData | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [isOnline, setIsOnline] = useState(navigator.onLine)
   const [syncing, setSyncing] = useState(false)
-  const [syncProgress, setSyncProgress] = useState(96)
-  const [lastSync] = useState('15-May-2026 12:30 PM')
 
-  const stats = {
-    total: 125,
-    synced: 120,
-    pending: 5,
-    failed: 0,
-  }
+  useEffect(() => {
+    const onLine = () => setIsOnline(true)
+    const offLine = () => setIsOnline(false)
+    window.addEventListener('online', onLine)
+    window.addEventListener('offline', offLine)
+    return () => {
+      window.removeEventListener('online', onLine)
+      window.removeEventListener('offline', offLine)
+    }
+  }, [])
 
-  const pendingItems = {
-    readings: 2,
-    payments: 1,
-    complaints: 2,
-  }
+  useEffect(() => {
+    fetchSyncStatus()
+      .then(setStatus)
+      .catch(() => {})
+      .finally(() => setLoading(false))
+  }, [])
 
-  const handleSync = () => {
+  const handleSync = async () => {
     setSyncing(true)
-    setTimeout(() => {
-      setSyncing(false)
-      setSyncProgress(100)
-    }, 3000)
+    try {
+      await syncReadings()
+      const fresh = await fetchSyncStatus()
+      setStatus(fresh)
+    } catch {}
+    setSyncing(false)
   }
 
   const handleRetryFailed = () => {
-    alert('Retrying failed syncs...')
+    if (status && status.failed > 0) {
+      handleSync()
+    }
   }
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+      </div>
+    )
+  }
+
+  const stats = status ?? {
+    total: 0, synced: 0, pending: 0, failed: 0,
+    pending_items: { readings: 0, payments: 0, complaints: 0 },
+    last_sync: 'Never', recent_syncs: [],
+  }
+
+  const syncProgress = stats.total > 0 ? Math.round((stats.synced / stats.total) * 100) : 100
 
   return (
     <div className="space-y-5">
@@ -112,10 +121,12 @@ export default function MeterReaderSyncPage() {
                   <Calendar className="h-6 w-6 text-blue-600" />
                 </div>
                 <div>
-                  <p className="text-lg font-bold text-slate-900">{lastSync}</p>
+                  <p className="text-lg font-bold text-slate-900">{stats.last_sync}</p>
                   <div className="flex items-center gap-1.5 mt-1">
                     <CheckCircle2 className="h-4 w-4 text-blue-500" />
-                    <span className="text-sm text-blue-600 font-semibold">Successfully Synced</span>
+                    <span className="text-sm text-blue-600 font-semibold">
+                      {stats.pending === 0 ? 'All Records Synced' : `${stats.synced} Records Synced`}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -136,21 +147,21 @@ export default function MeterReaderSyncPage() {
                   <FileText className="h-4 w-4 text-blue-600" />
                   <span className="text-sm font-semibold text-slate-700">Readings</span>
                 </div>
-                <span className="text-sm font-bold text-slate-900">{pendingItems.readings}</span>
+                <span className="text-sm font-bold text-slate-900">{stats.pending_items.readings}</span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <DollarSign className="h-4 w-4 text-blue-600" />
                   <span className="text-sm font-semibold text-slate-700">Payments</span>
                 </div>
-                <span className="text-sm font-bold text-slate-900">{pendingItems.payments}</span>
+                <span className="text-sm font-bold text-slate-900">{stats.pending_items.payments}</span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <MessageSquare className="h-4 w-4 text-amber-600" />
                   <span className="text-sm font-semibold text-slate-700">Complaints</span>
                 </div>
-                <span className="text-sm font-bold text-slate-900">{pendingItems.complaints}</span>
+                <span className="text-sm font-bold text-slate-900">{stats.pending_items.complaints}</span>
               </div>
               <div className="border-t border-slate-200 pt-3 flex items-center justify-between">
                 <span className="text-sm font-bold text-slate-700">Total Pending</span>
@@ -177,7 +188,7 @@ export default function MeterReaderSyncPage() {
                 />
               </div>
               <p className="text-xs text-center text-slate-500">
-                {syncing ? 'Syncing in progress...' : 'Almost done! Keep it on.'}
+                {syncing ? 'Syncing in progress...' : stats.pending === 0 ? 'All up to date!' : `${stats.pending} records pending sync`}
               </p>
             </div>
           </div>
@@ -212,7 +223,7 @@ export default function MeterReaderSyncPage() {
           Retry Failed
         </button>
         <button
-          onClick={() => window.location.reload()}
+          onClick={() => { fetchSyncStatus().then(setStatus).catch(() => {}) }}
           className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-3.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
         >
           <RefreshCw className="h-4 w-4" />
@@ -226,14 +237,17 @@ export default function MeterReaderSyncPage() {
           <h2 className="text-sm font-bold text-slate-800">Recent Sync History</h2>
         </div>
         <div className="p-5 space-y-3">
-          {MOCK_SYNC_HISTORY.map((record) => (
+          {stats.recent_syncs.length === 0 && (
+            <p className="text-sm text-slate-400 text-center py-4">No sync history available</p>
+          )}
+          {stats.recent_syncs.map((record) => (
             <div key={record.id} className="flex items-center gap-3 p-3 rounded-lg bg-slate-50">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100">
                 <CheckCircle2 className="h-4 w-4 text-blue-600" />
               </div>
               <div className="flex-1">
                 <p className="text-sm font-semibold text-slate-900">{record.type}</p>
-                <p className="text-xs text-slate-500">{record.consumer} • {record.detail}</p>
+                <p className="text-xs text-slate-500">{record.consumer} &bull; {record.detail}</p>
               </div>
               <div className="text-right">
                 <p className="text-xs font-semibold text-slate-700">{record.time}</p>

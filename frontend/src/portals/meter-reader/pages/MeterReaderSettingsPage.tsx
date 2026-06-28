@@ -1,13 +1,18 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  User, Globe, Clock, Palette, Smartphone, Wifi,
+  User, Globe, Palette, Smartphone, Wifi,
   Shield, ChevronRight, Info, FileText, Lock,
   LogOut, Edit,
 } from 'lucide-react'
+import { useAppDispatch, useAppSelector } from '@/hooks'
+import { logout } from '@/store/authSlice'
 
 export default function MeterReaderSettingsPage() {
   const navigate = useNavigate()
+  const dispatch = useAppDispatch()
+  const user = useAppSelector((s) => s.auth.user)
+
   const [autoSync, setAutoSync] = useState(true)
   const [wifiOnly, setWifiOnly] = useState(false)
   const [language, setLanguage] = useState('English')
@@ -16,17 +21,13 @@ export default function MeterReaderSettingsPage() {
   const handleEditProfile = () => navigate('/meter-reader/edit-profile')
   const handleChangePassword = () => navigate('/meter-reader/edit-profile#password')
 
-  const handleLogoutAll = () => {
-    alert('Logout from All Devices clicked')
+  const handleLogoutAll = async () => {
+    await dispatch(logout())
+    navigate('/login')
   }
 
-  const handleTerms = () => {
-    alert('Terms & Conditions clicked')
-  }
-
-  const handlePrivacy = () => {
-    alert('Privacy Policy clicked')
-  }
+  const handleTerms = () => navigate('/meter-reader/terms')
+  const handlePrivacy = () => navigate('/meter-reader/privacy')
 
   return (
     <div className="space-y-5">
@@ -43,13 +44,17 @@ export default function MeterReaderSettingsPage() {
         </div>
         <div className="p-5">
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
-              <User className="h-8 w-8 text-blue-600" />
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 overflow-hidden">
+              {(user as any)?.profile_photo ? (
+                <img src={(user as any).profile_photo} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <User className="h-8 w-8 text-blue-600" />
+              )}
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-bold text-slate-900">Hari Meter Reader</h3>
-              <p className="text-sm text-slate-500">Meter Reader</p>
-              <p className="text-sm text-slate-500">MR-00175</p>
+              <h3 className="text-lg font-bold text-slate-900">{user?.name ?? 'Meter Reader'}</h3>
+              <p className="text-sm text-slate-500 capitalize">{user?.role?.replace('_', ' ') ?? 'Meter Reader'}</p>
+              <p className="text-sm text-slate-500">{user?.email ?? ''}</p>
             </div>
             <button
               onClick={handleEditProfile}
@@ -88,20 +93,6 @@ export default function MeterReaderSettingsPage() {
               <option value="Nepali">नेपाली</option>
               <option value="Hindi">हिंदी</option>
             </select>
-          </div>
-
-          {/* Date & Time */}
-          <div className="flex items-center justify-between px-5 py-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100">
-                <Clock className="h-5 w-5 text-blue-600" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-slate-900">Date & Time</p>
-                <p className="text-xs text-slate-500">App date and time settings</p>
-              </div>
-            </div>
-            <ChevronRight className="h-5 w-5 text-slate-400" />
           </div>
 
           {/* Theme */}

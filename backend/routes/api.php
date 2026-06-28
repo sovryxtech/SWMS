@@ -99,6 +99,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('dashboard', [MeterReaderController::class, 'dashboard']);
         Route::get('consumers', [MeterReaderController::class, 'consumers']);
         Route::get('pending-count', [MeterReaderController::class, 'pendingCount']);
+        Route::get('tasks', [MeterReaderController::class, 'tasks']);
+        Route::get('sync-status', [MeterReaderController::class, 'syncStatus']);
+        Route::post('sync-readings', [MeterReaderController::class, 'syncReadings']);
     });
 
     // Complaints
