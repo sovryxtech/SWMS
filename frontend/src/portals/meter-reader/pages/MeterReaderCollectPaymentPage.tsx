@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -7,27 +7,23 @@ import {
   AlertTriangle,
   Printer,
 } from "lucide-react";
-import {
-  getConsumerByCode,
-  getMeterByConsumerId,
-  getBillingInfo,
-} from "@/mocks/meterReaderStore";
-import { getMockBills, payMockBill } from "@/mocks/mockData";
 import { formatDisplayDate, formatDisplayTime } from "../utils/thermalPrint";
 import {
   UnifiedBillDocument,
   type BillDocumentData,
 } from "@/components/shared";
+import type { Consumer, Bill } from "@/types";
+import { searchConsumers, fetchConsumerBills } from "@/modules/payments/services/paymentService";
+import { processPayment } from "@/modules/payments/services/paymentService";
 
 type PayMethod =
   | "Cash"
   | "eSewa"
   | "Khalti"
+  | "Fonepay"
   | "Bank Transfer"
-  | "Card"
-  | "Other";
+  | "Cheque";
 
-/* ─── popup print helper ─────────────────────────────────── */
 function popupPrint(elementId: string) {
   const el = document.getElementById(elementId);
   if (!el) return;
@@ -57,7 +53,6 @@ function popupPrint(elementId: string) {
   }, 400);
 }
 
-/* ─── section wrapper ───────────────────────────────────────── */
 function Section({
   title,
   icon,
@@ -80,40 +75,53 @@ function Section({
   );
 }
 
-/* ═══════════════════════════════════════════════════════════ */
 export default function MeterReaderCollectPaymentPage() {
   const { code } = useParams();
   const navigate = useNavigate();
 
-  const consumer = code
-    ? getConsumerByCode(decodeURIComponent(code))
-    : undefined;
-  const meter = consumer ? getMeterByConsumerId(consumer.id) : undefined;
-  const billing = consumer ? getBillingInfo(consumer.id) : null;
+  const [consumer, setConsumer] = useState<Consumer | null>(null);
+  const [latestBill, setLatestBill] = useState<Bill | null>(null);
+  const [loadingData, setLoadingData] = useState(true);
 
-  const bills = consumer
-    ? getMockBills()
-        .filter((b) => b.consumer_id === consumer.id && b.status !== "paid")
-        .sort((a, b) => b.created_at.localeCompare(a.created_at))
-    : [];
-  const latestBill = bills[0] ?? null;
+  useEffect(() => {
+    if (!code) { setLoadingData(false); return }
+    const decoded = decodeURIComponent(code);
+    searchConsumers(decoded)
+      .then((list) => {
+        const found = list.find(
+          (c) => c.consumer_code.toLowerCase() === decoded.toLowerCase()
+        );
+        if (found) {
+          setConsumer(found);
+          return fetchConsumerBills(found.id);
+        }
+        return [];
+      })
+      .then((bills) => {
+        const unpaid = bills
+          .filter((b) => b.status !== "paid")
+          .sort((a, b) => b.created_at.localeCompare(a.created_at));
+        setLatestBill(unpaid[0] ?? null);
+      })
+      .catch(() => {})
+      .finally(() => setLoadingData(false));
+  }, [code]);
 
+  const meterNumber = consumer?.meters?.[0]?.meter_number ?? null;
   const currentBill = latestBill?.total_amount ?? 0;
   const penalty = latestBill?.penalty ?? 0;
-  const previousDue = 0;
+  const previousDue = latestBill?.due_amount ? latestBill.due_amount - currentBill : 0;
   const advanceBalance = 0;
-  const totalPayable = currentBill + previousDue;
+  const totalPayable = currentBill + Math.max(0, previousDue);
 
   const [amountStr, setAmountStr] = useState(String(totalPayable));
   const [method, setMethod] = useState<PayMethod>("Cash");
   const [txnId, setTxnId] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [receiptNo, setReceiptNo] = useState("");
-  const [receiptDocData, setReceiptDocData] = useState<BillDocumentData | null>(
-    null,
-  );
+  const [receiptDocData, setReceiptDocData] = useState<BillDocumentData | null>(null);
 
   const amountPaid = Number(amountStr) || 0;
   const remaining = Math.max(0, totalPayable - amountPaid);
@@ -121,7 +129,7 @@ export default function MeterReaderCollectPaymentPage() {
   const isPaid = amountPaid >= totalPayable && amountPaid > 0;
   const isPartial = amountPaid > 0 && amountPaid < totalPayable;
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setError(null);
     if (!latestBill) {
       setError("No pending bill found");
@@ -132,20 +140,14 @@ export default function MeterReaderCollectPaymentPage() {
       return;
     }
 
-    setLoading(true);
-    setTimeout(() => {
-      const payment = payMockBill(
-        latestBill.id,
-        amountPaid,
-        method,
-        txnId || undefined,
-      );
-      setLoading(false);
-      if (!payment) {
-        setError("Payment failed — bill not found");
-        return;
-      }
-
+    setSaving(true);
+    try {
+      const payment = await processPayment({
+        bill_id: latestBill.id,
+        amount: amountPaid,
+        payment_method: method.toLowerCase().replace(/\s+/g, "_"),
+        transaction_id: txnId || undefined,
+      });
       setReceiptNo(payment.receipt_number);
 
       const now = new Date().toISOString();
@@ -164,14 +166,12 @@ export default function MeterReaderCollectPaymentPage() {
         consumerName: consumer?.name ?? "",
         address: consumer?.address ?? "",
         mobile: consumer?.phone ?? "",
-        ward: consumer?.ward_number
-          ? `Ward ${consumer.ward_number}`
-          : undefined,
-        meterNumber: meter?.meter_number ?? "—",
+        ward: consumer?.ward_number ? `Ward ${consumer.ward_number}` : undefined,
+        meterNumber: meterNumber ?? "—",
         meterSize: "15mm",
         currentBill,
         penalty,
-        previousDue,
+        previousDue: Math.max(0, previousDue),
         advanceAdjustment: 0,
         totalPayable,
         paymentStatus: isPaid ? "PAID" : "PARTIAL",
@@ -185,12 +185,23 @@ export default function MeterReaderCollectPaymentPage() {
         collectionTime: formatDisplayTime(now),
       };
       setReceiptDocData(docData);
-
       setSuccess(true);
-    }, 600);
+    } catch (err: any) {
+      setError(err?.response?.data?.message ?? err?.message ?? "Payment failed");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  /* ── Not found ── */
+  if (loadingData) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-20 text-center shadow-sm">
+        <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+        <p className="text-sm text-slate-500">Looking up consumer...</p>
+      </div>
+    );
+  }
+
   if (!consumer) {
     return (
       <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-20 text-center shadow-sm">
@@ -208,11 +219,9 @@ export default function MeterReaderCollectPaymentPage() {
     );
   }
 
-  /* ── Success screen ── */
   if (success && receiptDocData) {
     return (
       <div className="space-y-5">
-        {/* Screen header — hidden in print */}
         <div className="flex items-center justify-between print:hidden">
           <div className="flex items-center gap-3">
             <button
@@ -246,14 +255,12 @@ export default function MeterReaderCollectPaymentPage() {
           </div>
         </div>
 
-        {/* Preview label */}
         <div className="flex items-center justify-center print:hidden">
           <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
             80mm Thermal Receipt Preview
           </span>
         </div>
 
-        {/* THE RECEIPT */}
         <div className="flex justify-center">
           <div
             id="receipt-print"
@@ -273,10 +280,8 @@ export default function MeterReaderCollectPaymentPage() {
     );
   }
 
-  /* ── Form ── */
   return (
     <div className="max-w-xl mx-auto space-y-5">
-      {/* Page header */}
       <div className="flex items-center gap-3">
         <button
           onClick={() => navigate("/meter-reader/payments")}
@@ -301,7 +306,6 @@ export default function MeterReaderCollectPaymentPage() {
         </div>
       )}
 
-      {/* Consumer information */}
       <Section
         title="Consumer Information"
         icon={<User className="h-3.5 w-3.5 text-blue-600" />}
@@ -310,7 +314,7 @@ export default function MeterReaderCollectPaymentPage() {
           {[
             ["Consumer Name", consumer.name],
             ["Consumer ID", consumer.consumer_code],
-            ["Meter No", meter?.meter_number ?? "—"],
+            ["Meter No", meterNumber ?? "—"],
             ["Mobile No", consumer.phone ?? "—"],
             ["Address", consumer.address ?? "—"],
           ].map(([l, v]) => (
@@ -324,7 +328,6 @@ export default function MeterReaderCollectPaymentPage() {
         </div>
       </Section>
 
-      {/* Bill details */}
       <Section title="Bill Details">
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
@@ -336,7 +339,7 @@ export default function MeterReaderCollectPaymentPage() {
           <div className="flex justify-between">
             <span className="text-slate-500">Previous Due</span>
             <span className="font-semibold">
-              Rs. {previousDue.toLocaleString()}.00
+              Rs. {Math.max(0, previousDue).toLocaleString()}.00
             </span>
           </div>
           <div className="flex justify-between">
@@ -354,7 +357,6 @@ export default function MeterReaderCollectPaymentPage() {
         </div>
       </Section>
 
-      {/* Payment amount */}
       <Section
         title="Payment Amount"
         icon={<CheckCircle2 className="h-3.5 w-3.5 text-blue-600" />}
@@ -377,7 +379,6 @@ export default function MeterReaderCollectPaymentPage() {
               }}
             />
           </div>
-          {/* Quick amounts */}
           <div className="flex flex-wrap gap-2">
             {[totalPayable, 500, 1000, 2000].map((v) => (
               <button
@@ -397,7 +398,6 @@ export default function MeterReaderCollectPaymentPage() {
         </div>
       </Section>
 
-      {/* Payment method */}
       <Section title="Payment Method">
         <div className="grid grid-cols-3 gap-2">
           {(
@@ -405,9 +405,9 @@ export default function MeterReaderCollectPaymentPage() {
               "Cash",
               "eSewa",
               "Khalti",
+              "Fonepay",
               "Bank Transfer",
-              "Card",
-              "Other",
+              "Cheque",
             ] as const
           ).map((m) => (
             <label
@@ -454,7 +454,6 @@ export default function MeterReaderCollectPaymentPage() {
         )}
       </Section>
 
-      {/* Auto calculation */}
       <Section title="Auto Calculation">
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
@@ -498,7 +497,6 @@ export default function MeterReaderCollectPaymentPage() {
         </div>
       </Section>
 
-      {/* Action buttons */}
       <div className="flex gap-3 pb-6">
         <button
           onClick={() => navigate("/meter-reader/payments")}
@@ -508,17 +506,17 @@ export default function MeterReaderCollectPaymentPage() {
         </button>
         <button
           onClick={handleSave}
-          disabled={loading || amountPaid <= 0}
+          disabled={saving || amountPaid <= 0}
           className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-blue-600 bg-white py-4 text-sm font-bold text-blue-700 hover:bg-blue-50 transition disabled:opacity-50 shadow-sm"
         >
-          {loading && (
+          {saving && (
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
           )}
           Save Payment
         </button>
         <button
           onClick={handleSave}
-          disabled={loading || amountPaid <= 0}
+          disabled={saving || amountPaid <= 0}
           className="flex flex-[1.5] items-center justify-center gap-2 rounded-xl bg-blue-600 py-4 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-50 shadow-sm"
         >
           <Printer className="h-4 w-4" />
