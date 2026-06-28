@@ -439,3 +439,67 @@ p { margin: 0; }
     padding: 16px;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   NEPALI / DEVANAGARI — Additional support
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Nepali-specific form input */
+.form-input--nepali {
+  font-family: 'Noto Sans Devanagari', 'Segoe UI', system-ui, sans-serif !important;
+  line-height: 1.7;
+}
+
+/* Devanagari text block utility */
+.devanagari {
+  font-family: 'Noto Sans Devanagari', 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.7;
+}
+
+/* When html lang=ne, apply Noto Sans Devanagari everywhere */
+html[lang="ne"] body {
+  font-family: 'Noto Sans Devanagari', 'Segoe UI', system-ui, sans-serif;
+}
+html[lang="ne"] h1,
+html[lang="ne"] h2,
+html[lang="ne"] h3,
+html[lang="ne"] h4,
+html[lang="ne"] h5,
+html[lang="ne"] h6,
+html[lang="ne"] p,
+html[lang="ne"] span,
+html[lang="ne"] label,
+html[lang="ne"] button,
+html[lang="ne"] a,
+html[lang="ne"] td,
+html[lang="ne"] th,
+html[lang="ne"] li {
+  font-family: 'Noto Sans Devanagari', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PRINT — Bill / Receipt with full Devanagari support
+   ═══════════════════════════════════════════════════════════════════ */
+@media print {
+  /* Override monospace receipt font with Noto Sans Devanagari for Nepali content */
+  #bill-print .np,
+  #bill-print [lang="ne"],
+  #receipt-print .np,
+  #receipt-print [lang="ne"] {
+    font-family: 'Noto Sans Devanagari', Arial Unicode MS, sans-serif !important;
+  }
+
+  /* A4 report — Devanagari friendly */
+  .report-print-area .np,
+  .report-print-area [lang="ne"],
+  .report-print-area .devanagari {
+    font-family: 'Noto Sans Devanagari', Arial Unicode MS, sans-serif !important;
+    line-height: 1.7;
+  }
+
+  /* Ensure Devanagari digits align in table columns */
+  .report-print-area td.np,
+  .report-print-area th.np {
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -6,3 +6,4 @@ export const useAppSelector = useSelector.withTypes<RootState>()
 
 export { useQuery, invalidateCache, invalidateCachePrefix } from './useQuery'
 export { useOnlineStatus } from './useOnlineStatus'
+export { useNepali } from './useNepali'

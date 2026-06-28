@@ -15,6 +15,16 @@ api.interceptors.request.use((config) => {
     // @ts-ignore
     config.headers.Authorization = `Bearer ${token}`;
   }
+
+  // Forward the active locale so the backend can localise responses
+  try {
+    const locale = localStorage.getItem("swms_locale") ?? "en";
+    config.headers["X-Locale"] = locale;
+    config.headers["Accept-Language"] = locale;
+  } catch {
+    /* ignore — localStorage may be unavailable in some contexts */
+  }
+
   return config;
 });
 
