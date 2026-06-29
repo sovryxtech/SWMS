@@ -7,6 +7,7 @@ import {
 import { MapContainer, TileLayer, Marker, Popup, Polyline, Circle, useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { useT } from '@/i18n'
 import { StatCard } from '@/components/shared'
 import { fetchMapData, createAsset, updateAsset, deleteAsset } from '../services/gisService'
 import type { Consumer, Asset } from '@/types'
@@ -33,19 +34,19 @@ const userIcon = L.divIcon({
 const toPosition = (lat: number | null, lng: number | null): [number, number] | null =>
   lat != null && lng != null ? [lat, lng] : null
 
-const gisLayers = [
-  { id: 'consumers', label: 'Consumers', checked: true, color: '#3b82f6' },
-  { id: 'pipelines', label: 'Pipelines', checked: true, color: '#06b6d4' },
-  { id: 'tanks', label: 'Tanks', checked: true, color: '#10b981' },
-  { id: 'pumps', label: 'Pump Stations', checked: true, color: '#f59e0b' },
-  { id: 'valves', label: 'Valves', checked: true, color: '#f43f5e' },
+const layerDefs = [
+  { id: 'consumers', labelKey: 'consumers', color: '#3b82f6' },
+  { id: 'pipelines', labelKey: 'pipelines', color: '#06b6d4' },
+  { id: 'tanks', labelKey: 'tanks', color: '#10b981' },
+  { id: 'pumps', labelKey: 'pumpStation', color: '#f59e0b' },
+  { id: 'valves', labelKey: 'valves', color: '#f43f5e' },
 ]
 
-const gisReports = [
-  { label: 'Infrastructure Report', icon: FileText },
-  { label: 'Ward Coverage', icon: Map },
-  { label: 'Leakage Heatmap', icon: AlertTriangle },
-  { label: 'Expansion Planning', icon: Activity },
+const gisReportDefs = [
+  { labelKey: 'infrastructureReport', icon: FileText },
+  { labelKey: 'wardCoverage', icon: Map },
+  { labelKey: 'leakageHeatmap', icon: AlertTriangle },
+  { labelKey: 'expansionPlanning', icon: Activity },
 ]
 
 function MapController({ center, zoom }: { center: [number, number]; zoom: number }) {
@@ -69,8 +70,9 @@ function isAsset(item: any): item is Asset {
 }
 
 export default function GISNetworkPage() {
+  const t = useT()
   const [selectedAsset, setSelectedAsset] = useState<any>(null)
-  const [layers, setLayers] = useState(gisLayers)
+  const [layers, setLayers] = useState(() => layerDefs.map((ld) => ({ ...ld, label: t(ld.labelKey), checked: true })))
   const [opacity, setOpacity] = useState(80)
   const [mapCenter, setMapCenter] = useState<[number, number]>([27.7172, 85.324])
   const [mapZoom, setMapZoom] = useState(14)
@@ -127,7 +129,7 @@ export default function GISNetworkPage() {
           const p: [number, number] = [pos.coords.latitude, pos.coords.longitude]
           setMapCenter(p); setMapZoom(16); setUserPosition(p)
         },
-        () => alert('Unable to retrieve your location'),
+        () => alert(t('locationUnavailable')),
       )
     }
   }
@@ -135,7 +137,7 @@ export default function GISNetworkPage() {
   const handleAssetClick = (item: any) => setSelectedAsset(item)
 
   const handleDeleteAsset = async () => {
-    if (!isAsset(selectedAsset) || !window.confirm(`Delete "${selectedAsset.name}"? This cannot be undone.`)) return
+    if (!isAsset(selectedAsset) || !window.confirm(t('deleteAssetConfirm').replace('{name}', selectedAsset.name))) return
     setDeleting(true)
     try {
       await deleteAsset(selectedAsset.id)
@@ -143,7 +145,7 @@ export default function GISNetworkPage() {
       loadData()
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { message?: string } }; message?: string }
-      alert(axiosErr.response?.data?.message ?? axiosErr.message ?? 'Failed to delete asset')
+      alert(axiosErr.response?.data?.message ?? axiosErr.message ?? t('failedToDelete'))
     }
     setDeleting(false)
   }
@@ -166,7 +168,7 @@ export default function GISNetworkPage() {
       loadData()
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { message?: string } }; message?: string }
-      alert(axiosErr.response?.data?.message ?? axiosErr.message ?? 'Failed to update asset')
+      alert(axiosErr.response?.data?.message ?? axiosErr.message ?? t('failedToUpdate'))
     }
     setSaving(false)
   }
@@ -212,7 +214,7 @@ export default function GISNetworkPage() {
       loadData()
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> } }; message?: string }
-      const msg = axiosErr.response?.data?.message ?? axiosErr.message ?? 'Failed to create asset'
+      const msg = axiosErr.response?.data?.message ?? axiosErr.message ?? t('failedToSave')
       alert(msg)
     }
     setAdding(false)
@@ -229,22 +231,22 @@ export default function GISNetworkPage() {
     <div className="space-y-6">
       {loading && (
         <div className="flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading map data...
+          <Loader2 className="h-4 w-4 animate-spin" /> {t('loadingMapData')}
         </div>
       )}
 
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Geospatial Asset Management</h1>
-        <p className="mt-1 text-sm text-slate-500">Manage and visualize water infrastructure</p>
+        <h1 className="text-2xl font-bold text-slate-900">{t('geospatialAssetManagement')}</h1>
+        <p className="mt-1 text-sm text-slate-500">{t('gisDescription')}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        <StatCard label="Consumers" value={visibleConsumers.length.toLocaleString()} icon={MapPin} variant="blue" status="Located" />
-        <StatCard label="Pipelines" value={pipelineAssets.length.toString()} icon={Activity} variant="cyan" status="Active" />
-        <StatCard label="Tanks" value={visibleTanks.length.toString()} icon={Droplets} variant="emerald" status={visibleTanks.length ? 'Operational' : 'N/A'} />
-        <StatCard label="Pump Stations" value={visiblePumps.length.toString()} icon={Settings} variant="amber" status={visiblePumps.length ? 'Running' : 'N/A'} />
-        <StatCard label="Valves" value={visibleValves.length.toString()} icon={Settings} variant="rose" status={visibleValves.length ? 'Active' : 'N/A'} />
-        <StatCard label="All Assets" value={assets.length.toString()} icon={MapPin} variant="purple" status="Total" />
+        <StatCard label={t('consumers')} value={visibleConsumers.length.toLocaleString()} icon={MapPin} variant="blue" status={t('located')} />
+        <StatCard label={t('pipelines')} value={pipelineAssets.length.toString()} icon={Activity} variant="cyan" status={t('active')} />
+        <StatCard label={t('tanks')} value={visibleTanks.length.toString()} icon={Droplets} variant="emerald" status={visibleTanks.length ? t('operational') : t('na')} />
+        <StatCard label={t('pumpStation')} value={visiblePumps.length.toString()} icon={Settings} variant="amber" status={visiblePumps.length ? t('running') : t('na')} />
+        <StatCard label={t('valves')} value={visibleValves.length.toString()} icon={Settings} variant="rose" status={visibleValves.length ? t('active') : t('na')} />
+        <StatCard label={t('allAssets')} value={assets.length.toString()} icon={MapPin} variant="purple" status={t('total')} />
       </div>
 
       <div className="flex items-center gap-3 flex-wrap">
@@ -252,28 +254,28 @@ export default function GISNetworkPage() {
           className={`inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium shadow-sm transition ${
             addMode && !pipelineMode ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-blue-600 text-white hover:bg-blue-700'}`}>
           {addMode && !pipelineMode ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-          {addMode && !pipelineMode ? 'Cancel' : 'Place Asset'}
+          {addMode && !pipelineMode ? t('cancel') : t('placeAsset')}
         </button>
         <button type="button" onClick={() => { setAddMode(!addMode); setPipelineMode(true); setPendingWaypoints([]) }}
           className={`inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium shadow-sm transition ${
             pipelineMode ? 'bg-rose-600 text-white hover:bg-rose-700' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
           {pipelineMode ? <X className="h-4 w-4" /> : <Activity className="h-4 w-4" />}
-          {pipelineMode ? 'Cancel' : 'Draw Pipeline'}
+          {pipelineMode ? t('cancel') : t('drawPipeline')}
         </button>
         <button type="button" onClick={handleLocate}
           className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">
-          <Crosshair className="h-4 w-4" /> My Location
+          <Crosshair className="h-4 w-4" /> {t('myLocation')}
         </button>
       </div>
 
       {addMode && pipelineMode && (
         <div className="rounded-xl border border-cyan-200 bg-cyan-50 px-4 py-2.5 text-xs text-cyan-700">
-          Click points on the map to draw a pipeline path. Click <strong>Finish</strong> below to save.
+          {t('drawPipelineHint')}
         </div>
       )}
       {addMode && !pipelineMode && (
         <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs text-blue-700">
-          Click anywhere on the map to place a new asset
+          {t('placeAssetHint')}
         </div>
       )}
 
@@ -281,11 +283,11 @@ export default function GISNetworkPage() {
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm text-slate-600">
-              <strong>{pendingWaypoints.length}</strong> point{pendingWaypoints.length > 1 ? 's' : ''} placed
+              {t('pointsPlaced').replace('{count}', String(pendingWaypoints.length))}
               {!pipelineMode && ` (${pendingWaypoints[0][0].toFixed(4)}, ${pendingWaypoints[0][1].toFixed(4)})`}
             </span>
             <input value={pendingName} onChange={(e) => setPendingName(e.target.value)}
-              placeholder={pipelineMode ? 'Pipeline name' : 'Asset name'} className="h-9 rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 w-48" />
+              placeholder={pipelineMode ? t('pipelineName') : t('assetName')} className="h-9 rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 w-48" />
             {!pipelineMode && (
               <>
                 <select value={pendingType} onChange={(e) => setPendingType(e.target.value)}
@@ -309,7 +311,7 @@ export default function GISNetworkPage() {
             <button type="button" onClick={handlePlaceAsset} disabled={adding || !pendingName || (pipelineMode && pendingWaypoints.length < 2)}
               className="inline-flex h-9 items-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50">
               {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              {pipelineMode ? 'Finish Pipeline' : 'Place Asset'}
+              {pipelineMode ? t('finishPipeline') : t('placeAsset')}
             </button>
             <button type="button" onClick={() => setPendingWaypoints([])}
               className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50">
@@ -322,7 +324,7 @@ export default function GISNetworkPage() {
       <div className="grid gap-6 lg:grid-cols-[280px_1fr_320px]">
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-5 py-4">
-            <h3 className="text-sm font-semibold text-slate-900">GIS Layers</h3>
+            <h3 className="text-sm font-semibold text-slate-900">{t('gisLayers')}</h3>
           </div>
           <div className="p-4">
             <div className="space-y-3">
@@ -336,7 +338,7 @@ export default function GISNetworkPage() {
               ))}
             </div>
             <div className="mt-6">
-              <label className="text-xs font-medium text-slate-700">Opacity</label>
+              <label className="text-xs font-medium text-slate-700">{t('opacity')}</label>
               <input type="range" min="0" max="100" value={opacity} onChange={(e) => setOpacity(Number(e.target.value))}
                 className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200" />
               <div className="mt-1 text-xs text-slate-500">{opacity}%</div>
@@ -434,7 +436,7 @@ export default function GISNetworkPage() {
 
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-5 py-4">
-            <h3 className="text-sm font-semibold text-slate-900">Details</h3>
+            <h3 className="text-sm font-semibold text-slate-900">{t('details')}</h3>
           </div>
           <div className="p-5">
             {selectedAsset ? (
@@ -442,14 +444,14 @@ export default function GISNetworkPage() {
                 {editing && isAsset(selectedAsset) ? (
                   /* ── Edit Form ── */
                   <div className="space-y-4">
-                    <h4 className="text-base font-semibold text-slate-900">Edit Asset</h4>
+                    <h4 className="text-base font-semibold text-slate-900">{t('editAsset')}</h4>
                     <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">Name</label>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">{t('name')}</label>
                       <input value={editName} onChange={(e) => setEditName(e.target.value)}
                         className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">Type</label>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">{t('type')}</label>
                       <select value={editType} onChange={(e) => setEditType(e.target.value)}
                         className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer">
                         <option value="Tank">Tank</option>
@@ -461,7 +463,7 @@ export default function GISNetworkPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">Status</label>
+                      <label className="block text-xs font-medium text-slate-500 mb-1">{t('status')}</label>
                       <select value={editStatus} onChange={(e) => setEditStatus(e.target.value)}
                         className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer">
                         <option value="active">Active</option>
@@ -473,11 +475,11 @@ export default function GISNetworkPage() {
                     <div className="flex gap-2">
                       <button type="button" onClick={handleEditSave} disabled={saving || !editName}
                         className="flex-1 rounded-lg bg-blue-600 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
-                        {saving ? 'Saving…' : 'Save Changes'}
+                        {saving ? t('saving') : t('saveChanges')}
                       </button>
                       <button type="button" onClick={handleEditCancel}
                         className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">
-                        Cancel
+                        {t('cancel')}
                       </button>
                     </div>
                   </div>
@@ -490,22 +492,22 @@ export default function GISNetworkPage() {
                     </div>
                     <div className="space-y-3 text-sm">
                       {(selectedAsset.type || selectedAsset.connection_type) && (
-                        <div><span className="text-slate-500">Type:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.type ?? selectedAsset.connection_type}</p></div>
+                        <div><span className="text-slate-500">{t('type')}:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.type ?? selectedAsset.connection_type}</p></div>
                       )}
-                      {selectedAsset.asset_code && <div><span className="text-slate-500">Asset Code:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.asset_code}</p></div>}
-                      {selectedAsset.consumer_code && <div><span className="text-slate-500">Consumer Code:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.consumer_code}</p></div>}
-                      {selectedAsset.description && <div><span className="text-slate-500">Description:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.description}</p></div>}
-                      {selectedAsset.location && <div><span className="text-slate-500">Location:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.location}</p></div>}
-                      {selectedAsset.address && <div><span className="text-slate-500">Address:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.address}</p></div>}
-                      {selectedAsset.ward_number && <div><span className="text-slate-500">Ward:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.ward_number}</p></div>}
-                      {selectedAsset.manufacturer && <div><span className="text-slate-500">Manufacturer:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.manufacturer}</p></div>}
-                      {selectedAsset.model && <div><span className="text-slate-500">Model:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.model}</p></div>}
-                      {selectedAsset.installation_date && <div><span className="text-slate-500">Installed:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.installation_date}</p></div>}
+                      {selectedAsset.asset_code && <div><span className="text-slate-500">{t('assetCode')}:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.asset_code}</p></div>}
+                      {selectedAsset.consumer_code && <div><span className="text-slate-500">{t('consumerCode')}:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.consumer_code}</p></div>}
+                      {selectedAsset.description && <div><span className="text-slate-500">{t('description')}:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.description}</p></div>}
+                      {selectedAsset.location && <div><span className="text-slate-500">{t('location')}:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.location}</p></div>}
+                      {selectedAsset.address && <div><span className="text-slate-500">{t('address')}:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.address}</p></div>}
+                      {selectedAsset.ward_number && <div><span className="text-slate-500">{t('ward')}:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.ward_number}</p></div>}
+                      {selectedAsset.manufacturer && <div><span className="text-slate-500">{t('manufacturer')}:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.manufacturer}</p></div>}
+                      {selectedAsset.model && <div><span className="text-slate-500">{t('model')}:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.model}</p></div>}
+                      {selectedAsset.installation_date && <div><span className="text-slate-500">{t('installed')}:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.installation_date}</p></div>}
                       {selectedAsset.coordinates && selectedAsset.coordinates.length > 0 && (
-                        <div><span className="text-slate-500">Path Points:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.coordinates.length} points</p></div>
+                        <div><span className="text-slate-500">{t('pathPoints')}:</span><p className="mt-1 font-medium text-slate-900">{selectedAsset.coordinates.length} points</p></div>
                       )}
                       {selectedAsset.latitude != null && selectedAsset.longitude != null && (
-                        <div><span className="text-slate-500">Coordinates:</span><p className="mt-1 font-mono text-xs text-slate-900">{selectedAsset.latitude}, {selectedAsset.longitude}</p></div>
+                        <div><span className="text-slate-500">{t('coordinates')}:</span><p className="mt-1 font-mono text-xs text-slate-900">{selectedAsset.latitude}, {selectedAsset.longitude}</p></div>
                       )}
                     </div>
 
@@ -514,12 +516,12 @@ export default function GISNetworkPage() {
                         <>
                           <button type="button" onClick={handleEditStart}
                             className="flex w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 py-2.5 text-sm font-medium text-blue-700 transition hover:bg-blue-100">
-                            <Settings className="h-4 w-4" /> Edit Asset
+                            <Settings className="h-4 w-4" /> {t('editAsset')}
                           </button>
                           <button type="button" onClick={handleDeleteAsset} disabled={deleting}
                             className="flex w-full items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 py-2.5 text-sm font-medium text-rose-700 transition hover:bg-rose-100 disabled:opacity-50">
                             {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                            Delete Asset
+                            {t('deleteAsset')}
                           </button>
                         </>
                       )}
@@ -530,7 +532,7 @@ export default function GISNetworkPage() {
             ) : (
               <div className="py-8 text-center">
                 <MapPin className="mx-auto h-12 w-12 text-slate-300" />
-                <p className="mt-4 text-sm text-slate-500">Select an asset on the map to view details</p>
+                <p className="mt-4 text-sm text-slate-500">{t('selectAssetHint')}</p>
               </div>
             )}
           </div>
@@ -540,13 +542,13 @@ export default function GISNetworkPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-5 py-4">
-            <h3 className="text-sm font-semibold text-slate-900">GIS Reports</h3>
+            <h3 className="text-sm font-semibold text-slate-900">{t('gisReports')}</h3>
           </div>
           <div className="divide-y divide-slate-100 p-2">
-            {gisReports.map((r) => (
-              <button key={r.label} type="button" className="flex w-full items-center gap-4 rounded-lg p-3 text-left hover:bg-slate-50">
+            {gisReportDefs.map((r) => (
+              <button key={r.labelKey} type="button" className="flex w-full items-center gap-4 rounded-lg p-3 text-left hover:bg-slate-50">
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100"><r.icon className="h-5 w-5 text-blue-600" /></div>
-                <span className="flex-1 text-sm font-medium text-slate-700">{r.label}</span>
+                <span className="flex-1 text-sm font-medium text-slate-700">{t(r.labelKey)}</span>
                 <ChevronDown className="h-4 w-4 -rotate-90 text-slate-400" />
               </button>
             ))}

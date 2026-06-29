@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, User, Lock, Eye, EyeOff, UserCog, ShieldCheck, Building2, Clock3 } from "lucide-react";
+import { useT } from "@/i18n";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { login, clearError, getRedirectPath } from "@/store/authSlice";
 import { DEMO_CREDENTIALS } from "@/mocks/credentials";
@@ -8,13 +9,15 @@ import type { PortalType } from "@/mocks/mockAuth";
 import swmsLogoIcon from "@/assets/swms-logo-icon.png";
 
 const trustItems = [
-  { icon: ShieldCheck, label: "SSL Protected" },
-  { icon: Building2, label: "Government Authorized" },
-  { icon: Clock3, label: "24/7 Support" },
+  { icon: ShieldCheck, labelKey: "sslProtected" as const },
+  { icon: Building2, labelKey: "governmentAuthorized" as const },
+  { icon: Clock3, labelKey: "twentyFourSevenSupport" as const },
 ];
 
 interface PortalLoginFormProps {
   portal: PortalType;
+  title?: string;
+  subtitle?: string;
   registerLink?: string;
   defaultEmail?: string;
   defaultPassword?: string;
@@ -22,10 +25,13 @@ interface PortalLoginFormProps {
 
 export function PortalLoginForm({
   portal,
+  title,
+  subtitle,
   registerLink,
   defaultEmail = "",
   defaultPassword = "",
 }: PortalLoginFormProps) {
+  const t = useT();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { loading, error } = useAppSelector((s) => s.auth);
@@ -110,24 +116,31 @@ export function PortalLoginForm({
         >
           <img src={swmsLogoIcon} alt="SWMS Logo" className="h-14 sm:h-[64px] w-auto sm:w-[54px] object-contain" />
           <p style={{ fontSize: 12.5, fontWeight: 700, color: "#2563EB", margin: "5px 0 0", lineHeight: 1 }}>
-            Municipality
+            {t('municipality')}
           </p>
           <p style={{ fontSize: 10.5, color: "#94A3B8", margin: "2px 0 0" }}>
-            Water Supply Management
+            {t('waterSupplyManagement')}
           </p>
           <h1 style={{
-            fontSize: 24,
+            fontSize: 22,
             fontWeight: 800,
             color: "#0F172A",
             margin: "11px 0 0",
-            lineHeight: 1.1,
+            lineHeight: 1.2,
             letterSpacing: "-0.02em",
           }}>
-            Welcome Back!
+            {title ?? `${t('welcomeBack')}!`}
           </h1>
-          <p style={{ fontSize: 12, color: "#94A3B8", margin: "3px 0 0" }}>
-            Sign in to continue to your account
-          </p>
+          {subtitle && (
+            <p style={{ fontSize: 12, color: "#94A3B8", margin: "3px 0 0" }}>
+              {subtitle}
+            </p>
+          )}
+          {!subtitle && !title && (
+            <p style={{ fontSize: 12, color: "#94A3B8", margin: "3px 0 0" }}>
+              {t('pleaseLogin')}
+            </p>
+          )}
         </div>
 
         {/* ── Error ── */}
@@ -148,7 +161,7 @@ export function PortalLoginForm({
         {/* ── Form ── */}
         <form onSubmit={handleSubmit}>
           <div style={{ marginBottom: 11 }}>
-            <label style={labelStyle}>Username</label>
+            <label style={labelStyle}>{t('portalLoginUsername')}</label>
             <div style={{ position: "relative" }}>
               <span style={iconWrap}><User size={16} /></span>
               <input
@@ -156,7 +169,7 @@ export function PortalLoginForm({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your username"
+                placeholder={t('enterUsername')}
                 style={inputStyle}
                 onFocus={(e) => {
                   e.target.style.borderColor = "#2563EB";
@@ -173,7 +186,7 @@ export function PortalLoginForm({
           </div>
 
           <div style={{ marginBottom: 11 }}>
-            <label style={labelStyle}>Password</label>
+            <label style={labelStyle}>{t('password')}</label>
             <div style={{ position: "relative" }}>
               <span style={iconWrap}><Lock size={16} /></span>
               <input
@@ -181,7 +194,7 @@ export function PortalLoginForm({
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
+                placeholder={t('enterPassword')}
                 style={{ ...inputStyle, paddingRight: 36 }}
                 onFocus={(e) => {
                   e.target.style.borderColor = "#2563EB";
@@ -211,7 +224,7 @@ export function PortalLoginForm({
                   padding: 4,
                   lineHeight: 1,
                 }}
-                aria-label={showPw ? "Hide password" : "Show password"}
+                aria-label={showPw ? t('hidePassword') : t('showPassword')}
               >
                 {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -227,10 +240,10 @@ export function PortalLoginForm({
                 onChange={(e) => setRemember(e.target.checked)}
                 style={{ width: 16, height: 16, accentColor: "#2563EB", cursor: "pointer", margin: 0 }}
               />
-              Remember Me
+              {t('rememberMe')}
             </label>
             <Link to="/forgot-password" style={{ fontSize: 12, fontWeight: 600, color: "#2563EB", textDecoration: "none" }}>
-              Forgot Password?
+              {t('forgotPassword')}
             </Link>
           </div>
 
@@ -276,11 +289,11 @@ export function PortalLoginForm({
                   <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" strokeWidth="4" />
                   <path d="M4 12a8 8 0 018-8" stroke="white" strokeWidth="4" strokeLinecap="round" />
                 </svg>
-                Signing In...
+                {t('signingIn')}
               </>
             ) : (
               <>
-                Sign In
+                {t('signIn')}
                 <ArrowRight size={16} />
               </>
             )}
@@ -289,7 +302,7 @@ export function PortalLoginForm({
           {/* Divider */}
           <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "13px 0" }}>
             <div style={{ flex: 1, height: 1, background: "#E2E8F0" }} />
-            <span style={{ fontSize: 11.5, color: "#94A3B8" }}>or</span>
+            <span style={{ fontSize: 11.5, color: "#94A3B8" }}>{t('or')}</span>
             <div style={{ flex: 1, height: 1, background: "#E2E8F0" }} />
           </div>
 
@@ -327,14 +340,14 @@ export function PortalLoginForm({
             }}
           >
             <UserCog size={16} color="currentColor" />
-            Contact Administrator
+            {t('contactAdministrator')}
           </a>
 
           {registerLink && (
             <p style={{ textAlign: "center", fontSize: 11.5, color: "#94A3B8", marginTop: 11 }}>
-              New consumer?{" "}
+              {t('newConsumer')}{" "}
               <Link to={registerLink} style={{ fontWeight: 700, color: "#2563EB", textDecoration: "none" }}>
-                Register here
+                {t('registerHere')}
               </Link>
             </p>
           )}
@@ -350,9 +363,9 @@ export function PortalLoginForm({
         marginTop: 14,
       }}>
         {trustItems.map((item) => (
-          <div key={item.label} style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#64748B" }}>
+          <div key={item.labelKey} style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#64748B" }}>
             <item.icon size={14} color="#2563EB" />
-            <span>{item.label}</span>
+            <span>{t(item.labelKey)}</span>
           </div>
         ))}
       </div>
@@ -363,7 +376,7 @@ export function PortalLoginForm({
           © 2026 Sovryxtech Company. All rights reserved.
         </p>
         <p style={{ fontSize: 10.5, color: "#94A3B8", margin: 0 }}>
-          Powered by{" "}
+          {t('poweredBy')}{" "}
           <a href="#" style={{ color: "#2563EB", fontWeight: 600, textDecoration: "none" }}>
             Municipality IT Department
           </a>

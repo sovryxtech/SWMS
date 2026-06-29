@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Printer } from 'lucide-react'
+import { useT } from '@/i18n'
 import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared/UnifiedBillDocument'
 
 // ── Print helper ──────────────────────────────────────────────────────────────
@@ -68,6 +69,7 @@ function buildBill(): BillDocumentData {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function GenerateBillPage() {
+  const t = useT()
   const navigate = useNavigate()
   const bill = buildBill()
 
@@ -80,12 +82,12 @@ export default function GenerateBillPage() {
             type="button"
             onClick={() => navigate('/billing')}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-slate-700"
-            aria-label="Go back"
+            aria-label={t('goBack')}
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Water Bill</h1>
+            <h1 className="text-xl font-bold text-slate-900">{t('waterBill')}</h1>
             <p className="text-xs text-slate-400">
               {bill.consumerName} · {bill.billNumber}
             </p>

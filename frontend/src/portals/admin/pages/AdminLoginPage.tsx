@@ -1,11 +1,13 @@
+import { useT } from '@/i18n'
 import { PortalLoginForm } from '@/components/auth'
 
 export default function AdminLoginPage() {
+  const t = useT()
   return (
     <PortalLoginForm
       portal="admin"
-      title="Administration login"
-      subtitle="Utility staff console — billing, consumers, reports"
+      title={t('adminSignIn')}
+      subtitle={t('adminSignInDesc')}
     />
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { CheckCircle } from 'lucide-react'
+import { useT } from '@/i18n'
 import { getPublicPortalBundle, defaultPortalBundle } from '@/services/portalManagement'
 import type { PortalBundle } from '@/services/portalManagement'
 import swmsLogoIcon from '@/assets/swms-logo-icon.png'
@@ -12,6 +13,7 @@ function formatStat(value: number): string {
 }
 
 export function AuthLayout() {
+  const t = useT()
   const [bundle, setBundle] = useState<PortalBundle | null>(null)
 
   useEffect(() => {
@@ -22,10 +24,10 @@ export function AuthLayout() {
   const s = bundle?.stats ?? defaultPortalBundle.stats
   const features = (bundle?.quick_services ?? defaultPortalBundle.quick_services).map((qs) => qs.service_name as string)
   const statsData = [
-    { value: formatStat(Number(s.total_consumers ?? 0)), label: 'Consumers' },
-    { value: formatStat(Number(s.active_connections ?? 0)), label: 'Connections' },
-    { value: `${s.online_payments_pct ?? 0}%`, label: 'Online Payments' },
-    { value: `${s.complaints_resolved_pct ?? 0}%`, label: 'Resolved' },
+    { value: formatStat(Number(s.total_consumers ?? 0)), label: t('consumers') },
+    { value: formatStat(Number(s.active_connections ?? 0)), label: t('connections') },
+    { value: `${s.online_payments_pct ?? 0}%`, label: t('onlinePayments') },
+    { value: `${s.complaints_resolved_pct ?? 0}%`, label: t('resolved') },
   ]
 
   return (

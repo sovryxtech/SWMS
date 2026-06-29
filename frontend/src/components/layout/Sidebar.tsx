@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
+import { useT } from '@/i18n'
 import { useAppDispatch } from '@/hooks'
 import { logout } from '@/store/authSlice'
 import swmsLogoIcon from '@/assets/swms-logo-icon.png'
@@ -11,29 +12,29 @@ import {
 } from 'lucide-react'
 
 const mainNav = [
-  { to: '/consumers',     icon: Users,    label: 'Consumers' },
-  { to: '/billing',       icon: FileText, label: 'Billing & Collection' },
-  { to: '/meter-reading', icon: Gauge,    label: 'Meter Reading (POS)' },
-  { to: '/payments',      icon: Receipt,  label: 'Payments' },
-  { to: '/complaints',    icon: Bell,     label: 'Complaints' },
-  { to: '/inventory',     icon: Package,  label: 'Assets & Inventory' },
-  { to: '/gis-network',   icon: MapPin,   label: 'GIS Mapping' },
+  { to: '/consumers',     icon: Users,    labelKey: 'consumers' },
+  { to: '/billing',       icon: FileText, labelKey: 'billing' },
+  { to: '/meter-reading', icon: Gauge,    labelKey: 'meterReading' },
+  { to: '/payments',      icon: Receipt,  labelKey: 'payments' },
+  { to: '/complaints',    icon: Bell,     labelKey: 'complaints' },
+  { to: '/inventory',     icon: Package,  labelKey: 'inventory' },
+  { to: '/gis-network',   icon: MapPin,   labelKey: 'gisNetwork' },
 ]
 
 const reportSubItems = [
-  { to: '/reports', label: 'Dashboard' },
-  { to: '/reports/history', label: 'Report History' },
+  { to: '/reports', labelKey: 'dashboard' },
+  { to: '/reports/history', labelKey: 'reportHistory' },
 ]
 
 const settingsSubItems = [
-  { to: '/settings', label: 'Profile' },
-  { to: '/settings/billing', label: 'Billing Configuration' },
-  { to: '/settings/organization-website', label: 'Organization & Website Management' },
+  { to: '/settings', labelKey: 'profile' },
+  { to: '/settings/billing', labelKey: 'billingConfiguration' },
+  { to: '/settings/organization-website', labelKey: 'organizationWebsite' },
 ]
 
 const managementNav = [
-  { to: '/employees',       icon: UserCog,   label: 'Employees' },
-  { to: '/user-management', icon: UserCheck, label: 'User Management' },
+  { to: '/employees',       icon: UserCog,   labelKey: 'employees' },
+  { to: '/user-management', icon: UserCheck, labelKey: 'users' },
 ]
 
 interface SidebarProps {
@@ -42,6 +43,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
+  const t = useT()
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -73,16 +75,16 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <img src={swmsLogoIcon} alt="SWMS" style={{ width: 28, height: 28, objectFit: 'contain' }} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: '14px', fontWeight: 800, color: '#111827', lineHeight: 1.2 }}>SWMS</div>
-            <div style={{ fontSize: '10px', color: '#6b7280', lineHeight: 1.3 }}>Smart Water Management System</div>
-            <div style={{ fontSize: '9px', color: '#9ca3af', lineHeight: 1.2 }}>Drinking Water &amp; Sanitation</div>
+            <div style={{ fontSize: '14px', fontWeight: 800, color: '#111827', lineHeight: 1.2 }}>{t('appName')}</div>
+            <div style={{ fontSize: '10px', color: '#6b7280', lineHeight: 1.3 }}>{t('appFullName')}</div>
+            <div style={{ fontSize: '9px', color: '#9ca3af', lineHeight: 1.2 }}>{t('drinkingWaterSanitation')}</div>
           </div>
           {/* Mobile close button */}
           <button
             type="button"
             onClick={onClose}
             className="admin-sidebar-close"
-            aria-label="Close sidebar"
+            aria-label={t('closeSidebar')}
           >
             <X size={18} />
           </button>
@@ -96,7 +98,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           {({ isActive }) => (
             <>
               <LayoutDashboard size={16} style={{ flexShrink: 0, color: isActive ? '#fff' : '#1a56db' }} />
-              <span>Dashboard</span>
+              <span>{t('dashboard')}</span>
             </>
           )}
         </NavLink>
@@ -105,9 +107,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       {/* ── Scrollable nav ── */}
       <nav style={{ flex: 1, overflowY: 'auto', padding: '6px 10px 10px' }}>
 
-        <SectionLabel>MAIN</SectionLabel>
+        <SectionLabel>{t('menu')}</SectionLabel>
         {mainNav.map((item) => (
-          <SideNavLink key={item.to} to={item.to} icon={item.icon} label={item.label} onClick={handleNavClick} />
+          <SideNavLink key={item.to} to={item.to} icon={item.icon} label={t(item.labelKey)} onClick={handleNavClick} />
         ))}
 
         {/* Reports submenu */}
@@ -119,7 +121,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             style={{ width: '100%', border: 'none', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}
           >
             <BarChart3 size={15} />
-            <span style={{ flex: 1 }}>Reports &amp; Analytics</span>
+            <span style={{ flex: 1 }}>{t('reportsAnalytics')}</span>
             <ChevronDown size={13} style={{
               transform: `rotate(${reportsOpen ? 180 : 0}deg)`,
               transition: 'transform 0.2s',
@@ -134,7 +136,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                     className={`side-nav-link${active ? ' side-nav-link--active' : ''}`}
                     style={{ paddingLeft: '20px' }}
                   >
-                    <span>{item.label}</span>
+                    <span>{t(item.labelKey)}</span>
                   </NavLink>
                 )
               })}
@@ -142,9 +144,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           )}
         </div>
 
-        <SectionLabel>MANAGEMENT</SectionLabel>
+        <SectionLabel>{t('management')}</SectionLabel>
         {managementNav.map((item) => (
-          <SideNavLink key={item.to} to={item.to} icon={item.icon} label={item.label} onClick={handleNavClick} />
+          <SideNavLink key={item.to} to={item.to} icon={item.icon} label={t(item.labelKey)} onClick={handleNavClick} />
         ))}
 
         {/* Account submenu */}
@@ -159,7 +161,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             }}
           >
             <Settings size={15} />
-            <span style={{ flex: 1 }}>Account</span>
+            <span style={{ flex: 1 }}>{t('account')}</span>
             <ChevronDown
               size={13}
               style={{
@@ -177,7 +179,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                     className={`side-nav-link${active ? ' side-nav-link--active' : ''}`}
                     style={{ paddingLeft: '20px' }}
                   >
-                    <span>{item.label}</span>
+                    <span>{t(item.labelKey)}</span>
                   </NavLink>
                 )
               })}
@@ -185,7 +187,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           )}
         </div>
 
-        <SectionLabel>QUICK LINKS</SectionLabel>
+        <SectionLabel>{t('quickLinks')}</SectionLabel>
         <a
           href="/citizen-portal"
           target="_blank"
@@ -194,7 +196,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = '#eff6ff'; (e.currentTarget as HTMLElement).style.color = '#1a56db' }}
           onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; (e.currentTarget as HTMLElement).style.color = '#374151' }}>
           <Receipt size={15} style={{ color: '#6b7280', flexShrink: 0 }} />
-          <span style={{ flex: 1 }}>Citizen Portal</span>
+          <span style={{ flex: 1 }}>{t('citizenPortal')}</span>
           <ExternalLink size={12} color="#9ca3af" />
         </a>
         <button
@@ -203,7 +205,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           onMouseEnter={(e) => { e.currentTarget.style.background = '#eff6ff'; e.currentTarget.style.color = '#1a56db' }}
           onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#374151' }}>
           <HelpCircle size={15} style={{ color: '#6b7280', flexShrink: 0 }} />
-          <span style={{ flex: 1 }}>Help &amp; Support</span>
+          <span style={{ flex: 1 }}>{t('helpSupport')}</span>
         </button>
 
       </nav>
@@ -219,7 +221,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         }}
           onMouseEnter={(e) => { e.currentTarget.style.background = '#fee2e2'; e.currentTarget.style.color = '#dc2626'; e.currentTarget.style.borderColor = '#fecaca' }}
           onMouseLeave={(e) => { e.currentTarget.style.background = '#f9fafb'; e.currentTarget.style.color = '#6b7280'; e.currentTarget.style.borderColor = '#e5e7eb' }}>
-          <LogOut size={13} /> Sign Out
+          <LogOut size={13} /> {t('signOut')}
         </button>
       </div>
 

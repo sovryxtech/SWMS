@@ -13,6 +13,7 @@ import {
 import { Button, Dropdown } from '@/components/ui'
 import { DataTable, StatCard, Copyright, LocationFilter } from '@/components/shared'
 import { StatusBadge } from '@/components/shared'
+import { useT } from '@/i18n/hooks'
 import { usePageData } from '@/hooks/usePageData'
 import api from '@/services/api'
 import { endpoints } from '@/services/endpoints'
@@ -74,6 +75,7 @@ const fallbackAssets: AssetRow[] = [
 
 export default function InventoryPage() {
   const navigate = useNavigate()
+  const { t } = useT()
   const [tab, setTab] = useState<'inventory' | 'assets'>('inventory')
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All Category')
@@ -193,60 +195,60 @@ export default function InventoryPage() {
   return (
     <div className="space-y-4">
       <SectionHeader
-        title="Inventory Control"
-        description="Monitor stock levels, asset assignment, and low-stock replenishment."
+        title={t('inventory')}
+        description={t('monitorStockLevels')}
         actions={
           <>
             <Dropdown
-              label="Stock In"
+              label={t('stockIn')}
               icon={<Download className="h-4 w-4" />}
               variant="secondary"
               size="sm"
               items={[
                 {
-                  label: 'Stock In Entry',
+                  label: t('stockInEntry'),
                   icon: <Download className="h-4 w-4" />,
                   onClick: () => navigate('/add-inventory'),
                 },
               ]}
             />
             <Button variant="secondary" size="sm" onClick={() => navigate('/stock-out')}>
-              <Upload className="h-4 w-4" /> Stock Out
+              <Upload className="h-4 w-4" /> {t('stockOut')}
             </Button>
           </>
         }
       />
 
       <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
-        <StatCard label="Total Stock Items" value={totalStockItemsCount.toLocaleString()} icon={Package} variant="blue" status="In Stock" />
-        <StatCard label="Low Stock Items" value={lowStockItemsCount.toString()} icon={AlertTriangle} variant="rose" status="Critical" />
-        <StatCard label="Stock Value" value={`Rs. ${totalStockValue.toLocaleString()}`} icon={Warehouse} variant="emerald" status="Assets" />
-        <StatCard label="Issued Assets" value="28" icon={Upload} variant="purple" status="Deployed" />
-        <StatCard label="Reorder Requests" value={lowStockItemsCount.toString()} icon={TrendingDown} variant="amber" status="Pending" />
+        <StatCard label={t('totalStockItems')} value={totalStockItemsCount.toLocaleString()} icon={Package} variant="blue" status={t('inStock')} />
+        <StatCard label={t('lowStockItems')} value={lowStockItemsCount.toString()} icon={AlertTriangle} variant="rose" status={t('critical')} />
+        <StatCard label={t('stockValue')} value={`${t('currencyRs')} ${totalStockValue.toLocaleString()}`} icon={Warehouse} variant="emerald" status={t('assets')} />
+        <StatCard label={t('issuedAssets')} value="28" icon={Upload} variant="purple" status={t('deployed')} />
+        <StatCard label={t('reorderRequests')} value={lowStockItemsCount.toString()} icon={TrendingDown} variant="amber" status={t('pending')} />
       </div>
 
       <FilterPanel
-        title={tab === 'inventory' ? 'Search Inventory' : 'Search Assets'}
+        title={tab === 'inventory' ? t('searchInventory') : t('searchAssets')}
         searchValue={search}
         onSearchChange={setSearch}
-        searchPlaceholder={tab === 'inventory' ? 'Search by ID, name, supplier, location...' : 'Search by asset, tag, assignee or location...'}
+        searchPlaceholder={tab === 'inventory' ? t('searchInventoryPlaceholder') : t('searchAssetsPlaceholder')}
         onReset={resetFilters}
         filters={
           <>
             <FilterPanelSelect
-              label="Category"
+              label={t('category')}
               value={category}
               onChange={setCategory}
               options={tab === 'inventory' ? ['All Category', 'Pipe', 'Valve', 'Meter', 'Fitting', 'Consumable', 'Equipment', 'Tools', 'Office Supplies'] : ['All Category', 'Field Tool', 'Workshop', 'Device']}
             />
             <FilterPanelSelect
-              label="Status"
+              label={t('status')}
               value={status}
               onChange={setStatus}
               options={tab === 'inventory' ? ['All Status', 'Available', 'Low Stock', 'Out Of Stock'] : ['All Status', 'Available', 'Low Stock', 'Issued']}
             />
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Location</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('location')}</span>
               <LocationFilter value={location} onChange={setLocation} />
             </div>
           </>
@@ -254,8 +256,8 @@ export default function InventoryPage() {
       />
 
       <Panel
-        title={tab === 'inventory' ? 'Stock Register' : 'Asset Register'}
-        description={tab === 'inventory' ? 'Track parts, materials, meters, and consumables.' : 'Track field tools, devices, and assigned operational assets.'}
+        title={tab === 'inventory' ? t('stockRegister') : t('assetRegister')}
+        description={tab === 'inventory' ? t('trackPartsMaterials') : t('trackFieldDevices')}
         actions={
           <SegmentedTabs
             value={tab}
@@ -264,8 +266,8 @@ export default function InventoryPage() {
               resetFilters()
             }}
             items={[
-              { value: 'inventory', label: 'Inventory', icon: Package },
-              { value: 'assets', label: 'Assets', icon: Warehouse },
+              { value: 'inventory', label: t('inventory'), icon: Package },
+              { value: 'assets', label: t('assets'), icon: Warehouse },
             ]}
           />
         }
@@ -280,15 +282,15 @@ export default function InventoryPage() {
             columns={[
               { 
                 key: 'item_code', 
-                header: 'Item ID',
+                header: t('itemId'),
                 render: (row) => row.item_code || row.sku || `INV-${row.id}`
               },
-              { key: 'name', header: 'Item Name' },
-              { key: 'category', header: 'Category' },
-              { key: 'unit', header: 'Unit' },
+              { key: 'name', header: t('itemName') },
+              { key: 'category', header: t('category') },
+              { key: 'unit', header: t('unit') },
               {
                 key: 'quantity',
-                header: 'Quantity',
+                header: t('quantity'),
                 render: (row) => (
                   <span className="font-semibold text-slate-900">
                     {row.quantity}
@@ -297,25 +299,25 @@ export default function InventoryPage() {
               },
               { 
                 key: 'unit_price', 
-                header: 'Unit Cost', 
-                render: (row) => `Rs. ${Number(row.unit_price ?? row.unit_cost ?? 0).toLocaleString()}` 
+                header: t('unitCost'), 
+                render: (row) => `${t('currencyRs')} ${Number(row.unit_price ?? row.unit_cost ?? 0).toLocaleString()}` 
               },
               { 
                 key: 'total_cost', 
-                header: 'Total Cost', 
+                header: t('totalCost'), 
                 render: (row) => {
                   const qty = row.quantity ?? 0
                   const price = row.unit_price ?? row.unit_cost ?? 0
                   const total = qty * price
-                  return `Rs. ${total.toLocaleString()}`
+                  return `${t('currencyRs')} ${total.toLocaleString()}`
                 } 
               },
-              { key: 'supplier', header: 'Supplier Name', render: (row) => row.supplier ?? '-' },
-              { key: 'purchase_date', header: 'Date of Purchase', render: (row) => row.purchase_date || row.last_updated || '-' },
-              { key: 'stock_location', header: 'Stock Location', render: (row) => row.stock_location ?? '-' },
+              { key: 'supplier', header: t('supplierName'), render: (row) => row.supplier ?? '-' },
+              { key: 'purchase_date', header: t('dateOfPurchase'), render: (row) => row.purchase_date || row.last_updated || '-' },
+              { key: 'stock_location', header: t('stockLocation'), render: (row) => row.stock_location ?? '-' },
               {
                 key: 'status',
-                header: 'Stock Status',
+                header: t('stockStatus'),
                 render: (row) => {
                   const minQty = row.min_quantity ?? row.reorder_level ?? 10
                   const calculatedStatus = row.quantity === 0 ? 'out_of_stock' : (row.quantity <= minQty ? 'low_stock' : 'available')
@@ -323,10 +325,10 @@ export default function InventoryPage() {
                   return <StatusBadge status={finalStatus} />
                 },
               },
-              { key: 'remarks', header: 'Remarks', render: (row) => row.remarks || row.description || '-' },
+              { key: 'remarks', header: t('remarks'), render: (row) => row.remarks || row.description || '-' },
               {
                 key: 'action',
-                header: 'Action',
+                header: t('action'),
                 render: (row) => (
                   <RowActions
                     label={row.name}
@@ -344,27 +346,28 @@ export default function InventoryPage() {
             data={filteredAssets}
             keyField="id"
             columns={[
-              { key: 'asset_tag', header: 'Asset Tag' },
-              { key: 'name', header: 'Asset Name' },
-              { key: 'category', header: 'Category' },
-              { key: 'assigned_to', header: 'Assigned To' },
-              { key: 'location', header: 'Location' },
-              { key: 'status', header: 'Status', render: (row) => <StatusBadge status={row.status} /> },
+              { key: 'asset_tag', header: t('assetTag') },
+              { key: 'name', header: t('assetName') },
+              { key: 'category', header: t('category') },
+              { key: 'assigned_to', header: t('assignedTo') },
+              { key: 'location', header: t('location') },
+              { key: 'status', header: t('status'), render: (row) => <StatusBadge status={row.status} /> },
               {
                 key: 'action',
-                header: 'Action',
+                header: t('action'),
                 render: (row) => (
                   <RowActions
                     label={row.name}
-                    onView={() => window.alert(`View asset ${row.name}`)}
-                    onEdit={() => window.alert(`Edit asset ${row.name}`)}
-                    onDelete={() => window.confirm(`Delete asset ${row.name}?`) && window.alert('Delete action is not implemented.')}
+                    onView={() => window.alert(`${t('viewAsset')} ${row.name}`)}
+                    onEdit={() => window.alert(`${t('editAsset')} ${row.name}`)}
+                    onDelete={() => window.confirm(`${t('deleteAssetConfirm')} ${row.name}?`) && window.alert(t('deleteNotImplemented'))}
                   />
                 ),
               },
             ]}
           />
         )}
+
       </Panel>
     </div>
   )

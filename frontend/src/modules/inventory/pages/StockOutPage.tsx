@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useT } from '@/i18n'
 import { Plus, Trash2, Upload, AlertCircle, Printer, Loader2, ClipboardList } from 'lucide-react'
 import {
   FormActions, FormPageLayout, formBtnPrimary, formBtnSecondary, formGrid, formInp, formLbl,
@@ -22,6 +23,7 @@ interface LineItem {
 
 export default function StockOutPage() {
   const navigate = useNavigate()
+  const t = useT()
   const [showSuccess, setShowSuccess] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [inventory, setInventory] = useState<InventoryItem[]>([])
@@ -70,10 +72,10 @@ export default function StockOutPage() {
     const errs: string[] = []
     const items: StockOutPayload['items'] = []
     for (const l of lines) {
-      if (!l.item_id) { errs.push('Select an item for all rows'); break }
+      if (!l.item_id) { errs.push(t('requiredField')); break }
       const qty = Number(l.quantity) || 0
-      if (qty < 1) errs.push(`Invalid quantity for "${l.item_name}"`)
-      else if (qty > l.available) errs.push(`Insufficient stock for "${l.item_name}": available ${l.available}, requested ${qty}`)
+      if (qty < 1) errs.push(`${t('invalidQtyFor')} "${l.item_name}"`)
+      else if (qty > l.available) errs.push(`${t('insufficientStockFor')} "${l.item_name}": ${t('available')} ${l.available}, ${t('requested')} ${qty}`)
       else items.push({ item_id: Number(l.item_id), quantity: qty })
     }
     setStockErrors(errs)
@@ -97,7 +99,7 @@ export default function StockOutPage() {
       })
       setShowSuccess(true)
       setTimeout(() => navigate('/inventory'), 1400)
-    } catch { alert('Failed to record stock out') }
+    } catch { alert(t('operationFailed')) }
     setSubmitting(false)
   }
 
@@ -136,11 +138,11 @@ export default function StockOutPage() {
 
   return (
     <FormPageLayout
-      title="Stock Out"
-      description="Issue inventory to field staff, maintenance teams, and projects."
+      title={t('stockOut')}
+      description={t('issueInventoryDescription')}
       backTo="/inventory"
       maxWidth="6xl"
-      success={{ show: showSuccess, message: 'Stock out recorded successfully', tone: 'emerald' }}
+      success={{ show: showSuccess, message: t('recordSaved'), tone: 'emerald' }}
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
@@ -149,21 +151,21 @@ export default function StockOutPage() {
               <Upload size={16} className="text-blue-600" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Stock Out Information</h3>
-              <p className="text-[11px] text-slate-400">Department, work order, and purpose details</p>
+              <h3 className="text-sm font-bold text-slate-900">{t('stockOutInformation')}</h3>
+              <p className="text-[11px] text-slate-400">{t('departmentWorkOrderPurpose')}</p>
             </div>
           </div>
           <div className={formGrid}>
-            <div><label className={formLbl}>Requested By</label><input value={requestedBy} onChange={(e) => setRequestedBy(e.target.value)} placeholder="e.g. Prakash Bhatta" className={formInp} /></div>
-            <div><label className={formLbl}>Department</label><input value={department} onChange={(e) => setDepartment(e.target.value)} placeholder="e.g. Field Operations" className={formInp} /></div>
-            <div><label className={formLbl}>Work Order Number</label><input value={workOrder} onChange={(e) => setWorkOrder(e.target.value)} placeholder="e.g. WO-2026-0142" className={formInp} /></div>
-            <div><label className={formLbl}>Project / Purpose</label><input value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="e.g. Ward 1 pipeline repair" className={formInp} /></div>
-            <div><label className={formLbl}>Issue Date{req}</label><input type="date" value={issueDate} onChange={(e) => setIssueDate(e.target.value)} className={formInp} /></div>
-            <div><label className={formLbl}>Location</label><input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Field Site - Ward 3" className={formInp} /></div>
+            <div><label className={formLbl}>{t('requestedBy')}</label><input value={requestedBy} onChange={(e) => setRequestedBy(e.target.value)} placeholder={t('placeholderRequestedBy')} className={formInp} /></div>
+            <div><label className={formLbl}>{t('department')}</label><input value={department} onChange={(e) => setDepartment(e.target.value)} placeholder={t('placeholderDepartment')} className={formInp} /></div>
+            <div><label className={formLbl}>{t('workOrderNumber')}</label><input value={workOrder} onChange={(e) => setWorkOrder(e.target.value)} placeholder={t('placeholderWorkOrder')} className={formInp} /></div>
+            <div><label className={formLbl}>{t('purpose')}</label><input value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder={t('placeholderPurpose')} className={formInp} /></div>
+            <div><label className={formLbl}>{t('issueDate')}</label><input type="date" value={issueDate} onChange={(e) => setIssueDate(e.target.value)} className={formInp} /></div>
+            <div><label className={formLbl}>{t('location')}</label><input value={location} onChange={(e) => setLocation(e.target.value)} placeholder={t('placeholderFieldLocation')} className={formInp} /></div>
           </div>
           <div className="mt-4">
-            <label className={formLbl}>Remarks</label>
-            <textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Optional notes about this issue" rows={2} className={`${formInp} resize-none`} />
+            <label className={formLbl}>{t('remarks')}</label>
+            <textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder={t('placeholderRemarks')} rows={2} className={`${formInp} resize-none`} />
           </div>
         </div>
 
@@ -171,23 +173,23 @@ export default function StockOutPage() {
           <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-5 py-3">
             <div className="flex items-center gap-2">
               <ClipboardList className="h-3.5 w-3.5 text-violet-500" />
-              <span className="text-xs font-bold uppercase tracking-widest text-slate-500">Items To Be Issued</span>
+              <span className="text-xs font-bold uppercase tracking-widest text-slate-500">{t('itemsToBeIssued')}</span>
             </div>
             <button type="button" onClick={addLine} className="inline-flex h-7 items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2.5 text-xs font-semibold text-violet-700 hover:bg-violet-100">
-              <Plus className="h-3 w-3" /> Add Item
+              <Plus className="h-3 w-3" /> {t('addItem')}
             </button>
           </div>
           <div className="overflow-x-auto">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Item {req}</th>
-                  <th>Category</th>
-                  <th>Unit</th>
-                  <th>Available</th>
-                  <th>Issue Qty {req}</th>
-                  <th>Unit Cost</th>
-                  <th>Total Cost</th>
+                  <th>{t('item')} {req}</th>
+                  <th>{t('category')}</th>
+                  <th>{t('unit')}</th>
+                  <th>{t('available')}</th>
+                  <th>{t('issueQty')} {req}</th>
+                  <th>{t('unitCost')}</th>
+                  <th>{t('totalCost')}</th>
                   <th></th>
                 </tr>
               </thead>
@@ -200,7 +202,7 @@ export default function StockOutPage() {
                     <tr key={l.key}>
                       <td>
                         <select value={l.item_id} onChange={(e) => updateLine(l.key, 'item_id', e.target.value)} className={`${formInp} min-w-[180px]`} style={{ cursor: 'pointer' }}>
-                          <option value="">Select item</option>
+                          <option value="">{t('selectItem')}</option>
                           {inventory.map((i) => <option key={i.id} value={i.id}>{i.item_code} — {i.name}</option>)}
                         </select>
                       </td>
@@ -210,10 +212,10 @@ export default function StockOutPage() {
                       <td>
                         <input type="number" min="0" value={l.quantity} onChange={(e) => updateLine(l.key, 'quantity', e.target.value)}
                           className={`${formInp} w-24 text-center ${overstock ? 'border-rose-300 bg-rose-50' : ''}`} />
-                        {overstock && <p className="text-[11px] text-rose-600 mt-0.5">Exceeds available stock!</p>}
+                        {overstock && <p className="text-[11px] text-rose-600 mt-0.5">{t('exceedsStock')}</p>}
                       </td>
-                      <td className="text-sm text-slate-600">Rs. {l.unit_cost.toLocaleString()}</td>
-                      <td className="font-semibold text-slate-800">Rs. {total.toLocaleString()}</td>
+                      <td className="text-sm text-slate-600">{t('currencyRs')} {l.unit_cost.toLocaleString()}</td>
+                      <td className="font-semibold text-slate-800">{t('currencyRs')} {total.toLocaleString()}</td>
                       <td>
                         <button type="button" onClick={() => removeLine(l.key)} disabled={lines.length <= 1}
                           className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30">
@@ -238,24 +240,24 @@ export default function StockOutPage() {
           <div className="lg:col-span-2" />
           <div className="lg:sticky lg:top-5 self-start">
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Summary</h3>
+              <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">{t('summary')}</h3>
               <div className="space-y-2.5 text-sm">
-                <div className="flex justify-between"><span className="text-slate-400">Total Items</span><span className="font-semibold text-slate-800">{lines.filter(l => l.item_id).length}</span></div>
-                <div className="flex justify-between"><span className="text-slate-400">Total Issued Qty</span><span className="font-semibold text-slate-800">{lines.reduce((s, l) => s + (Number(l.quantity) || 0), 0)}</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">{t('totalItems')}</span><span className="font-semibold text-slate-800">{lines.filter(l => l.item_id).length}</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">{t('totalIssuedQty')}</span><span className="font-semibold text-slate-800">{lines.reduce((s, l) => s + (Number(l.quantity) || 0), 0)}</span></div>
                 <hr className="border-slate-100" />
-                <div className="flex justify-between"><span className="font-semibold text-slate-700">Total Cost</span><span className="font-bold text-blue-600">Rs. {subtotal.toLocaleString()}</span></div>
+                <div className="flex justify-between"><span className="font-semibold text-slate-700">{t('totalCost')}</span><span className="font-bold text-blue-600">{t('currencyRs')} {subtotal.toLocaleString()}</span></div>
               </div>
             </div>
           </div>
         </div>
 
         <FormActions>
-          <button type="button" onClick={() => navigate('/inventory')} className={formBtnSecondary}>Cancel</button>
+          <button type="button" onClick={() => navigate('/inventory')} className={formBtnSecondary}>{t('cancel')}</button>
           <button type="button" onClick={handlePrintSlip} className={formBtnSecondary}>
-            <Printer className="h-4 w-4" /> Print Issue Slip
+            <Printer className="h-4 w-4" /> {t('printIssueSlip')}
           </button>
           <button type="submit" disabled={submitting} className={formBtnPrimary}>
-            {submitting ? <><Loader2 className="inline h-4 w-4 animate-spin mr-1" />Processing...</> : <><Upload className="h-4 w-4" /> Issue Stock</>}
+            {submitting ? <><Loader2 className="inline h-4 w-4 animate-spin mr-1" />{t('processing')}</> : <><Upload className="h-4 w-4" /> {t('stockOut')}</>}
           </button>
         </FormActions>
       </form>

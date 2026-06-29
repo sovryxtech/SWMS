@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useT } from '@/i18n'
 import { Loader2 } from 'lucide-react'
 import {
   FormActions,
@@ -18,6 +19,7 @@ import type { Consumer, Meter } from '@/types'
 
 export default function MeterAddPage() {
   const navigate = useNavigate()
+  const t = useT()
   const [showSuccess, setShowSuccess] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [consumerResults, setConsumerResults] = useState<Consumer[]>([])
@@ -84,7 +86,7 @@ export default function MeterAddPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.meter_number || !form.consumer_id) {
-      alert('Please fill in meter number and select a consumer.')
+      alert(t('fillMeterAndConsumer'))
       return
     }
 
@@ -112,7 +114,7 @@ export default function MeterAddPage() {
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? 'Failed to create meter'
+          ?.message ?? t('failedToCreateMeter')
       alert(msg)
     }
     setSubmitting(false)
@@ -120,44 +122,44 @@ export default function MeterAddPage() {
 
   return (
     <FormPageLayout
-      title="Install New Meter"
-      description="Register a new water meter and assign it to a consumer."
+      title={t('installNewMeter')}
+      description={t('installNewMeterDesc')}
       backTo="/meter-reading"
       maxWidth="5xl"
       success={{
         show: showSuccess,
-        message: 'Meter created successfully',
+        message: t('meterCreated'),
         tone: 'emerald',
       }}
     >
       <form onSubmit={handleSubmit} className="space-y-5">
-        <FormSection eyebrow="Meter details" title="Meter information" accent="blue">
+        <FormSection eyebrow={t('meterDetails')} title={t('meterInformation')} accent="blue">
           <div className={formGrid}>
             <div>
-              <label className={formLbl}>Meter Number *</label>
+              <label className={formLbl}>{t('meterNumber')} *</label>
               <input
                 required
                 value={form.meter_number}
                 onChange={setField('meter_number')}
-                placeholder="e.g. MTR-2024-0001"
+                placeholder={t('placeholderMeterNumber')}
                 className={formInp}
               />
             </div>
             <div>
-              <label className={formLbl}>Meter Type *</label>
+              <label className={formLbl}>{t('meterType')} *</label>
               <select
                 required
                 value={form.meter_type}
                 onChange={setField('meter_type')}
                 className={`${formInp} cursor-pointer`}
               >
-                <option value="Water Meter 15mm">Water Meter 15mm</option>
-                <option value="Water Meter 20mm">Water Meter 20mm</option>
-                <option value="Water Meter 25mm">Water Meter 25mm</option>
+                <option value="Water Meter 15mm">{t('waterMeter15mm')}</option>
+                <option value="Water Meter 20mm">{t('waterMeter20mm')}</option>
+                <option value="Water Meter 25mm">{t('waterMeter25mm')}</option>
               </select>
             </div>
             <div>
-              <label className={formLbl}>Initial Reading</label>
+              <label className={formLbl}>{t('initialReading')}</label>
               <input
                 type="number"
                 min="0"
@@ -169,19 +171,19 @@ export default function MeterAddPage() {
               />
             </div>
             <div>
-              <label className={formLbl}>Current Reading</label>
+              <label className={formLbl}>{t('currentReading')}</label>
               <input
                 type="number"
                 min="0"
                 step="0.001"
                 value={form.current_reading}
                 onChange={setField('current_reading')}
-                placeholder="Same as initial if empty"
+                placeholder={t('sameAsInitial')}
                 className={formInp}
               />
             </div>
             <div>
-              <label className={formLbl}>Installation Date</label>
+              <label className={formLbl}>{t('installationDate')}</label>
               <input
                 type="date"
                 value={form.installation_date}
@@ -190,30 +192,30 @@ export default function MeterAddPage() {
               />
             </div>
             <div>
-              <label className={formLbl}>Status</label>
+              <label className={formLbl}>{t('status')}</label>
               <select
                 value={form.status}
                 onChange={setField('status')}
                 className={`${formInp} cursor-pointer`}
               >
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="under_maintenance">Under Maintenance</option>
+                <option value="active">{t('active')}</option>
+                <option value="inactive">{t('inactive')}</option>
+                <option value="under_maintenance">{t('underMaintenance')}</option>
               </select>
             </div>
             <div className="md:col-span-2">
-              <label className={formLbl}>Location Description</label>
+              <label className={formLbl}>{t('locationDescription')}</label>
               <input
                 value={form.location_description}
                 onChange={setField('location_description')}
-                placeholder="e.g. Behind the main building, near the gate"
+                placeholder={t('locationDescriptionPlaceholder')}
                 className={formInp}
               />
             </div>
           </div>
         </FormSection>
 
-        <FormSection eyebrow="Meter Location" title="Meter location" accent="amber">
+        <FormSection eyebrow={t('meterLocation')} title={t('meterLocation')} accent="amber">
           <div className={formGrid}>
             <div className="md:col-span-2">
               <LocationFields
@@ -222,19 +224,15 @@ export default function MeterAddPage() {
                 palikaId={form.palika_id}
                 wardId={form.ward_id}
                 onChange={handleLocationChange}
-                provinceLabel="Meter Province"
-                districtLabel="Meter District"
-                palikaLabel="Meter Palika"
-                wardLabel="Meter Ward No."
               />
             </div>
           </div>
         </FormSection>
 
-        <FormSection eyebrow="Assignment" title="Consumer assignment" accent="emerald">
+        <FormSection eyebrow={t('assignment')} title={t('consumerAssignment')} accent="emerald">
           <div className={formGrid}>
             <div className="md:col-span-2 relative">
-              <label className={formLbl}>Search Consumer *</label>
+              <label className={formLbl}>{t('searchConsumer')} *</label>
               <input
                 required
                 value={form.consumer_search}
@@ -245,7 +243,7 @@ export default function MeterAddPage() {
                     consumer_id: '',
                   }))
                 }
-                placeholder="Type consumer name or code..."
+                placeholder={t('placeholderSearchConsumer')}
                 className={formInp}
               />
               {consumerSearching && (
@@ -264,7 +262,7 @@ export default function MeterAddPage() {
                         {c.consumer_code}
                       </span>
                       <span className="ml-2 text-xs text-slate-400">
-                        {c.address ?? ''} Ward {c.ward_number ?? ''}
+                        {c.address ?? ''} {t('ward')} {c.ward_number ?? ''}
                       </span>
                     </li>
                   ))}
@@ -272,7 +270,7 @@ export default function MeterAddPage() {
               )}
               {form.consumer_id && (
                 <p className="mt-1.5 text-xs font-semibold text-emerald-600">
-                  Consumer selected
+                  {t('consumerSelected')}
                 </p>
               )}
             </div>
@@ -285,7 +283,7 @@ export default function MeterAddPage() {
             onClick={() => navigate('/meter-reading')}
             className={formBtnSecondary}
           >
-            Cancel
+            {t('cancel')}
           </button>
           <button
             type="submit"
@@ -295,7 +293,7 @@ export default function MeterAddPage() {
             {submitting ? (
               <Loader2 className="inline h-4 w-4 animate-spin mr-1" />
             ) : null}
-            Install Meter
+            {t('installMeter')}
           </button>
         </FormActions>
       </form>

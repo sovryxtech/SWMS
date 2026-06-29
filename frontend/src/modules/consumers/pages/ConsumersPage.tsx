@@ -1,6 +1,7 @@
 import { useState, useReducer, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ClipboardCheck, Loader2, Plus, UserCheck, UserPlus, UserX, Users, ShieldCheck } from 'lucide-react'
+import { useT } from '@/i18n'
 import {
   FilterPanel,
   FilterPanelSelect,
@@ -54,6 +55,7 @@ interface PageData {
 }
 
 export default function ConsumersPage() {
+  const t = useT()
   const navigate = useNavigate()
   const [filter, dispatch] = useReducer(filterReducer, { search: '', status: '', type: '', location: INITIAL_LOCATION, page: 1 })
   const { search, status, type, location, page } = filter
@@ -93,26 +95,26 @@ export default function ConsumersPage() {
   }
 
   const statCards = [
-    { label: 'Total Consumers', value: stats.total.toLocaleString('en-IN'), icon: Users, variant: 'blue' as const, status: 'Registered' },
-    { label: 'Active Connections', value: stats.active.toLocaleString('en-IN'), icon: UserCheck, variant: 'emerald' as const, status: 'Connected' },
-    { label: 'Inactive Connections', value: stats.inactive.toLocaleString('en-IN'), icon: UserX, variant: 'rose' as const, status: 'Disconnected' },
-    { label: 'New This Month', value: stats.new_this_month.toLocaleString('en-IN'), icon: UserPlus, variant: 'cyan' as const, status: 'Added' },
-    { label: 'Pending Verification', value: verStats.pending.toLocaleString('en-IN'), icon: ClipboardCheck, variant: 'amber' as const, status: 'Needs Action', href: '/consumer-verification' },
-    { label: 'Defaulters', value: '—', icon: UserX, variant: 'purple' as const, status: 'Critical' },
+    { label: t('totalConsumers'), value: stats.total.toLocaleString('en-IN'), icon: Users, variant: 'blue' as const, status: t('registered') },
+    { label: t('activeConnections'), value: stats.active.toLocaleString('en-IN'), icon: UserCheck, variant: 'emerald' as const, status: t('connected') },
+    { label: t('inactiveConnections'), value: stats.inactive.toLocaleString('en-IN'), icon: UserX, variant: 'rose' as const, status: t('disconnected') },
+    { label: t('newThisMonth'), value: stats.new_this_month.toLocaleString('en-IN'), icon: UserPlus, variant: 'cyan' as const, status: t('added') },
+    { label: t('pendingVerification'), value: verStats.pending.toLocaleString('en-IN'), icon: ClipboardCheck, variant: 'amber' as const, status: t('needsAction'), href: '/consumer-verification' },
+    { label: t('defaulters'), value: '—', icon: UserX, variant: 'purple' as const, status: t('critical') },
   ]
 
   return (
     <div className="space-y-5">
       <SectionHeader
-        title="Overview"
-        description="Connection growth, verification workload, and recent account activity."
+        title={t('overview')}
+        description={t('overviewDescription')}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" size="sm" onClick={() => navigate('/consumer-verification')}>
-              <ShieldCheck className="h-4 w-4" /> Verification
+              <ShieldCheck className="h-4 w-4" /> {t('verification')}
             </Button>
             <Button variant="primary" size="sm" onClick={() => navigate('/add-consumer')}>
-              <Plus className="h-4 w-4" /> Add Consumer
+              <Plus className="h-4 w-4" /> {t('addConsumer')}
             </Button>
           </div>
         }
@@ -132,27 +134,27 @@ export default function ConsumersPage() {
       </div>
 
       <FilterPanel
-        title="Search Consumer"
+        title={t('searchConsumer')}
         searchValue={search}
         onSearchChange={(v) => dispatch({ type: 'SET_SEARCH', payload: v })}
-        searchPlaceholder="Search by name, ID or mobile..."
+        searchPlaceholder={t('searchByNameIdMobile')}
         onReset={() => dispatch({ type: 'RESET' })}
         filters={
           <>
             <FilterPanelSelect
-              label="Status"
-              value={status || 'All Status'}
-              onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v === 'All Status' ? '' : v.toLowerCase() })}
-              options={['All Status', 'Active', 'Pending', 'Inactive', 'Suspended', 'Disconnected']}
+              label={t('status')}
+              value={status || t('allStatus')}
+              onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v === t('allStatus') ? '' : v.toLowerCase() })}
+              options={[t('allStatus'), 'Active', 'Pending', 'Inactive', 'Suspended', 'Disconnected']}
             />
             <FilterPanelSelect
-              label="Connection Type"
-              value={type || 'All Connection Type'}
-              onChange={(v) => dispatch({ type: 'SET_TYPE', payload: v === 'All Connection Type' ? '' : v.toLowerCase() })}
-              options={['All Connection Type', 'Domestic', 'Commercial', 'Industrial', 'Institutional']}
+              label={t('connectionType')}
+              value={type || t('allConnectionType')}
+              onChange={(v) => dispatch({ type: 'SET_TYPE', payload: v === t('allConnectionType') ? '' : v.toLowerCase() })}
+              options={[t('allConnectionType'), 'Domestic', 'Commercial', 'Industrial', 'Institutional']}
             />
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Location</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('location')}</span>
               <LocationFilter
                 value={location}
                 onChange={(v) => dispatch({ type: 'SET_LOCATION', payload: v })}
@@ -163,8 +165,8 @@ export default function ConsumersPage() {
       />
 
       <Panel
-        title="Consumer Directory"
-        description="Search, filter, and review water connection profiles."
+        title={t('consumerDirectory')}
+        description={t('consumerDirectoryDescription')}
         footer={
           pagination.total > 0 && (
             <TableFooter
@@ -184,10 +186,10 @@ export default function ConsumersPage() {
           data={consumers}
           keyField="id"
           columns={[
-            { key: 'consumer_code', header: 'Consumer ID' },
+            { key: 'consumer_code', header: t('consumerId') },
             {
               key: 'name',
-              header: 'Consumer Name',
+              header: t('consumerName'),
               render: (row) => (
                 <div className="flex items-center gap-3">
                   {row.profile_photo ? (
@@ -200,21 +202,21 @@ export default function ConsumersPage() {
                 </div>
               ),
             },
-            { key: 'phone', header: 'Mobile Number', render: (row) => row.phone ?? '—' },
-            { key: 'ward_number', header: 'Area', render: (row) => row.ward_number ? `Ward No. ${row.ward_number}` : '—' },
+            { key: 'phone', header: t('mobileNumber'), render: (row) => row.phone ?? '—' },
+            { key: 'ward_number', header: t('area'), render: (row) => row.ward_number ? `Ward No. ${row.ward_number}` : '—' },
             {
               key: 'connection_type',
-              header: 'Connection Type',
+              header: t('connectionType'),
               render: (row) => <span className="badge badge-blue capitalize">{row.connection_type}</span>,
             },
             {
               key: 'connection_status',
-              header: 'Status',
+              header: t('status'),
               render: (row) => <StatusBadge status={row.connection_status} />,
             },
             {
               key: 'action',
-              header: 'Action',
+              header: t('actions'),
               render: (row) => (
                 <div className="flex items-center gap-2">
                   <RowActions
@@ -233,7 +235,7 @@ export default function ConsumersPage() {
         {loading && data && (
           <div className="flex items-center justify-center gap-2 border-t border-slate-100 px-4 py-2 text-xs text-blue-600">
             <Loader2 className="h-3 w-3 animate-spin" />
-            Refreshing…
+            {t('refreshing')}
           </div>
         )}
       </Panel>

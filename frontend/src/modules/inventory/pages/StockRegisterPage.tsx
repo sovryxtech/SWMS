@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui'
 import { DataTable, StatCard, StatusBadge } from '@/components/shared'
 import { usePageData } from '@/hooks/usePageData'
+import { useT } from '@/i18n'
 import { fetchItems, fetchItemStats, fetchCategories, deleteItem, createItem, updateItem, clearCache as clearInventoryCache, type InventoryStats } from '../services/inventoryService'
 import type { InventoryItem } from '@/types'
 
@@ -40,6 +41,7 @@ const req = <span className="text-rose-500"> *</span>
 const emptyForm = (): FormState => ({ name: '', category: '', unit: '', unit_price: '', min_quantity: '10', supplier: '', stock_location: '', description: '' })
 
 export default function StockRegisterPage() {
+  const t = useT()
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
@@ -83,8 +85,8 @@ export default function StockRegisterPage() {
   })
 
   const setSearchAndReset = (v: string) => { setSearch(v); setPage(1) }
-  const setCategoryAndReset = (v: string) => { setCategory(v === 'All Category' ? '' : v); setPage(1) }
-  const setStatusAndReset = (v: string) => { setStatus(v === 'All Status' ? '' : v); setPage(1) }
+  const setCategoryAndReset = (v: string) => { setCategory(v === t('allCategories') ? '' : v); setPage(1) }
+  const setStatusAndReset = (v: string) => { setStatus(v === t('allStatus') ? '' : v); setPage(1) }
 
   const resetFilters = () => {
     setSearch('')
@@ -94,12 +96,12 @@ export default function StockRegisterPage() {
   }
 
   const handleDelete = async (id: number, name: string) => {
-    if (!window.confirm(`Delete "${name}"? This cannot be undone.`)) return
+    if (!window.confirm(t('confirmDelete'))) return
     try {
       await deleteItem(id)
       refresh()
       loadStats()
-    } catch { alert('Failed to delete item') }
+    } catch { alert(t('failedToDelete')) }
   }
 
   // ── Add Item modal ─────────────────────────────────────────────────────────────
@@ -138,7 +140,7 @@ export default function StockRegisterPage() {
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]>; exception?: string } }; message?: string }
       const data = axiosErr.response?.data
-      const all = data?.errors ? Object.values(data.errors).flat().join('\n') : (data?.message ?? axiosErr.message ?? 'Failed to create item')
+      const all = data?.errors ? Object.values(data.errors).flat().join('\n') : (data?.message ?? axiosErr.message ?? t('failedToCreateItem'))
       alert(all)
     }
     setAdding(false)
@@ -177,7 +179,7 @@ export default function StockRegisterPage() {
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> } }; message?: string }
       const data = axiosErr.response?.data
-      const all = data?.errors ? Object.values(data.errors).flat().join('\n') : (data?.message ?? axiosErr.message ?? 'Failed to update item')
+      const all = data?.errors ? Object.values(data.errors).flat().join('\n') : (data?.message ?? axiosErr.message ?? t('failedToUpdate'))
       alert(all)
     }
     setEditing(false)
@@ -190,50 +192,50 @@ export default function StockRegisterPage() {
   return (
     <div className="space-y-5">
       <SectionHeader
-        title="Stock Register"
-        description="Monitor stock levels, track inventory items, and manage reorders."
+        title={t('stockRegister')}
+        description={t('monitorStockLevels')}
         actions={
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" onClick={() => { resetAddForm(); setShowAddModal(true) }}>
-              <Plus className="h-4 w-4" /> Add Item
+              <Plus className="h-4 w-4" /> {t('addItem')}
             </Button>
             <Button variant="primary" size="sm" onClick={() => navigate('/inventory/stock-in')}>
-              <Download className="h-4 w-4" /> Stock In
+              <Download className="h-4 w-4" /> {t('stockIn')}
             </Button>
             <Button variant="secondary" size="sm" onClick={() => navigate('/inventory/stock-out')}>
-              <Upload className="h-4 w-4" /> Stock Out
+              <Upload className="h-4 w-4" /> {t('stockOut')}
             </Button>
           </div>
         }
       />
 
       <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
-        <StatCard label="Total Stock Items" value={(s.total_stock_items ?? 0).toLocaleString()} icon={Package} variant="blue" status="In Stock" />
-        <StatCard label="Low Stock Items" value={(s.low_stock_items ?? 0).toString()} icon={AlertTriangle} variant="rose" status="Critical" />
-        <StatCard label="Stock Value" value={`Rs. ${(s.stock_value ?? 0).toLocaleString()}`} icon={Warehouse} variant="emerald" status="Assets" />
-        <StatCard label="Issued Assets" value={(s.issued_assets ?? 0).toString()} icon={Upload} variant="purple" status="Deployed" />
-        <StatCard label="Reorder Requests" value={(s.reorder_requests ?? 0).toString()} icon={TrendingDown} variant="amber" status="Pending" />
+        <StatCard label={t('inventory')} value={(s.total_stock_items ?? 0).toLocaleString()} icon={Package} variant="blue" status={t('inStock')} />
+        <StatCard label={t('lowStock')} value={(s.low_stock_items ?? 0).toString()} icon={AlertTriangle} variant="rose" status={t('critical')} />
+        <StatCard label={t('stockValue')} value={`${t('currencyRs')} ${(s.stock_value ?? 0).toLocaleString()}`} icon={Warehouse} variant="emerald" status={t('assets')} />
+        <StatCard label={t('issuedAssets')} value={(s.issued_assets ?? 0).toString()} icon={Upload} variant="purple" status={t('issued')} />
+        <StatCard label={t('reorderRequests')} value={(s.reorder_requests ?? 0).toString()} icon={TrendingDown} variant="amber" status={t('pending')} />
       </div>
 
       <FilterPanel
-        title="Search Inventory"
+        title={t('searchInventory')}
         searchValue={search}
         onSearchChange={setSearchAndReset}
-        searchPlaceholder="Search by item name, code, supplier, or location..."
+        searchPlaceholder={t('searchInventoryPlaceholder')}
         onReset={resetFilters}
         filters={
           <>
-            <FilterPanelSelect label="Category" value={category || 'All Category'} onChange={setCategoryAndReset}
-              options={['All Category', ...categoryOptions]} />
-            <FilterPanelSelect label="Stock Status" value={status || 'All Status'} onChange={setStatusAndReset}
-              options={['All Status', 'In Stock', 'Low Stock', 'Out Of Stock']} />
+            <FilterPanelSelect label={t('category')} value={category || t('allCategories')} onChange={setCategoryAndReset}
+              options={[t('allCategories'), ...categoryOptions]} />
+            <FilterPanelSelect label={t('stockStatus')} value={status || t('allStatus')} onChange={setStatusAndReset}
+              options={[t('allStatus'), t('inStock'), t('lowStock'), t('outOfStock')]} />
           </>
         }
       />
 
       <Panel
-        title="Stock Register"
-        description="Track parts, materials, meters, and consumables."
+        title={t('stockRegister')}
+        description={t('trackPartsMaterials')}
         footer={
           data && data.total > 0 ? (
             <TableFooter
@@ -248,17 +250,17 @@ export default function StockRegisterPage() {
           data={items}
           keyField="id"
           columns={[
-            { key: 'item_code', header: 'Item ID', render: (row) => row.item_code ?? `INV-${row.id}` },
-            { key: 'name', header: 'Item Name' },
-            { key: 'category', header: 'Category' },
-            { key: 'unit', header: 'Unit' },
-            { key: 'quantity', header: 'Available Qty', render: (row) => <span className="font-semibold text-slate-900">{row.quantity}</span> },
-            { key: 'unit_price', header: 'Unit Cost', render: (row) => `Rs. ${(row.unit_price ?? 0).toLocaleString()}` },
-            { key: 'total_cost', header: 'Total Value', render: (row) => `Rs. ${(row.total_cost ?? 0).toLocaleString()}` },
+            { key: 'item_code', header: t('itemId'), render: (row) => row.item_code ?? `INV-${row.id}` },
+            { key: 'name', header: t('itemName') },
+            { key: 'category', header: t('category') },
+            { key: 'unit', header: t('unit') },
+            { key: 'quantity', header: t('quantity'), render: (row) => <span className="font-semibold text-slate-900">{row.quantity}</span> },
+            { key: 'unit_price', header: t('unitCost'), render: (row) => `${t('currencyRs')} ${(row.unit_price ?? 0).toLocaleString()}` },
+            { key: 'total_cost', header: t('totalCost'), render: (row) => `${t('currencyRs')} ${(row.total_cost ?? 0).toLocaleString()}` },
 
-            { key: 'stock_status', header: 'Stock Status', render: (row) => <StatusBadge status={row.stock_status ?? (row.quantity <= 0 ? 'out_of_stock' : row.quantity <= (row.min_quantity ?? 0) ? 'low_stock' : 'in_stock')} /> },
+            { key: 'stock_status', header: t('stockStatus'), render: (row) => <StatusBadge status={row.stock_status ?? (row.quantity <= 0 ? 'out_of_stock' : row.quantity <= (row.min_quantity ?? 0) ? 'low_stock' : 'in_stock')} /> },
             {
-              key: 'action', header: 'Action',
+              key: 'action', header: t('actions'),
               render: (row) => (
                 <RowActions
                   label={row.name}
@@ -274,10 +276,10 @@ export default function StockRegisterPage() {
       {/* ── Add Item Modal ── */}
       {showAddModal && (
         <ModalOverlay onClose={() => setShowAddModal(false)}>
-          <ModalHeader title="Add Inventory Item" subtitle="Create a new master item for Stock In / Out" onClose={() => setShowAddModal(false)} />
+          <ModalHeader title={t('addItem')} subtitle={t('createMasterItem')} onClose={() => setShowAddModal(false)} />
           <ModalBody onSubmit={handleAddItem}>
             <ModalFields form={addForm} setForm={setAddForm} categoryOptions={categoryOptions} />
-            <ModalFooter loading={adding} label="Save Item" onCancel={() => setShowAddModal(false)} />
+            <ModalFooter loading={adding} label={t('save')} onCancel={() => setShowAddModal(false)} />
           </ModalBody>
         </ModalOverlay>
       )}
@@ -285,10 +287,10 @@ export default function StockRegisterPage() {
       {/* ── Edit Item Modal ── */}
       {showEditModal && editItem && (
         <ModalOverlay onClose={() => setShowEditModal(false)}>
-          <ModalHeader title={`Edit: ${editItem.name}`} subtitle={editItem.item_code} onClose={() => setShowEditModal(false)} />
+          <ModalHeader title={`${t('edit')}: ${editItem.name}`} subtitle={editItem.item_code} onClose={() => setShowEditModal(false)} />
           <ModalBody onSubmit={handleEditItem}>
             <ModalFields form={editForm} setForm={setEditForm} categoryOptions={categoryOptions} />
-            <ModalFooter loading={editing} label="Update Item" onCancel={() => setShowEditModal(false)} />
+            <ModalFooter loading={editing} label={t('update')} onCancel={() => setShowEditModal(false)} />
           </ModalBody>
         </ModalOverlay>
       )}
@@ -334,9 +336,10 @@ function ModalBody({ children, onSubmit }: { children: React.ReactNode; onSubmit
 }
 
 function ModalFooter({ loading, label, onCancel }: { loading: boolean; label: string; onCancel: () => void }) {
+  const t = useT()
   return (
     <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
-      <button type="button" onClick={onCancel} className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Cancel</button>
+      <button type="button" onClick={onCancel} className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">{t('cancel')}</button>
       <button type="submit" disabled={loading}
         className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} {label}
@@ -346,6 +349,7 @@ function ModalFooter({ loading, label, onCancel }: { loading: boolean; label: st
 }
 
 function ModalFields({ form, setForm, categoryOptions }: { form: FormState; setForm: (v: FormState | ((prev: FormState) => FormState)) => void; categoryOptions: string[] }) {
+  const t = useT()
   const upd = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((p) => ({ ...p, [k]: e.target.value }))
 
@@ -353,44 +357,44 @@ function ModalFields({ form, setForm, categoryOptions }: { form: FormState; setF
     <>
       <div className={formGrid}>
         <div className="md:col-span-2">
-          <label className={formLbl}>Item Name{req}</label>
-          <input required value={form.name} onChange={upd('name')} placeholder="e.g. 15mm PPR Pipe" className={formInp} />
+          <label className={formLbl}>{t('itemName')}{req}</label>
+          <input required value={form.name} onChange={upd('name')} placeholder={t('placeholderItemName')} className={formInp} />
         </div>
         <div>
-          <label className={formLbl}>Category{req}</label>
-          <input required value={form.category} onChange={upd('category')} list="cat-suggestions" placeholder="Type or pick existing..." className={formInp} />
+          <label className={formLbl}>{t('category')}{req}</label>
+          <input required value={form.category} onChange={upd('category')} list="cat-suggestions" placeholder={t('placeholderCategory')} className={formInp} />
           <datalist id="cat-suggestions">
             {categoryOptions.map((c) => <option key={c} value={c} />)}
           </datalist>
         </div>
         <div>
-          <label className={formLbl}>Unit{req}</label>
+          <label className={formLbl}>{t('unit')}{req}</label>
           <select required value={form.unit} onChange={upd('unit')} className={formInp} style={{ cursor: 'pointer' }}>
-            <option value="">Select</option>
+            <option value="">{t('select')}</option>
             {UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
           </select>
         </div>
         <div>
-          <label className={formLbl}>Unit Price (Rs.){req}</label>
-          <input required type="number" min="0" step="0.01" value={form.unit_price} onChange={upd('unit_price')} placeholder="e.g. 850" className={formInp} />
+          <label className={formLbl}>{t('unitPrice')} ({t('currencyRs')}){req}</label>
+          <input required type="number" min="0" step="0.01" value={form.unit_price} onChange={upd('unit_price')} placeholder={t('placeholderUnitPrice')} className={formInp} />
         </div>
         <div>
-          <label className={formLbl}>Min Quantity</label>
-          <input type="number" min="0" value={form.min_quantity} onChange={upd('min_quantity')} placeholder="e.g. 10" className={formInp} />
+          <label className={formLbl}>{t('minQuantity')}</label>
+          <input type="number" min="0" value={form.min_quantity} onChange={upd('min_quantity')} placeholder={t('placeholderMinQty')} className={formInp} />
         </div>
         <div>
-          <label className={formLbl}>Supplier</label>
-          <input value={form.supplier} onChange={upd('supplier')} placeholder="e.g. Nepal Pipes" className={formInp} />
+          <label className={formLbl}>{t('supplier')}</label>
+          <input value={form.supplier} onChange={upd('supplier')} placeholder={t('placeholderSupplier')} className={formInp} />
         </div>
         <div>
-          <label className={formLbl}>Stock Location (Rack/Bin)</label>
-          <input value={form.stock_location} onChange={upd('stock_location')} placeholder="e.g. Rack A-2" className={formInp} />
+          <label className={formLbl}>{t('stockLocation')}</label>
+          <input value={form.stock_location} onChange={upd('stock_location')} placeholder={t('placeholderStockLocation')} className={formInp} />
         </div>
       </div>
 
       <div>
-        <label className={formLbl}>Description / Remarks</label>
-        <textarea value={form.description} onChange={upd('description')} placeholder="Optional notes about this item" rows={2} className={`${formInp} resize-none`} />
+        <label className={formLbl}>{t('description')} / {t('remarks')}</label>
+        <textarea value={form.description} onChange={upd('description')} placeholder={t('placeholderNotes')} rows={2} className={`${formInp} resize-none`} />
       </div>
     </>
   )

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useT } from '@/i18n'
 import {
   ClipboardList, UserCheck, UserX, Banknote, Eye, CheckCircle2, Ban, X, Download,
   FileText, Loader2,
@@ -58,6 +59,7 @@ function toRecord(p: Payment): PaymentRecord {
 
 export default function PaymentsPage() {
   const navigate = useNavigate()
+  const t = useT()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
   const [methodFilter, setMethodFilter] = useState('All')
@@ -232,41 +234,41 @@ export default function PaymentsPage() {
   return (
     <div className="space-y-5">
       <SectionHeader
-        title="Payment Verification"
-        description="Review and verify incoming payment submissions"
+        title={t('paymentVerification')}
+        description={t('paymentVerification')}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="primary" size="sm" onClick={() => navigate('/payments/record')}>
-              <Banknote className="h-4 w-4" /> Record Payment
+              <Banknote className="h-4 w-4" /> {t('recordPayment')}
             </Button>
           </div>
         }
       />
 
       <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
-        <StatCard label="Pending Verification" value={stats?.pending_count ?? '—'} icon={ClipboardList} variant="amber" status="Needs Review" />
-        <StatCard label="Verified Today" value={stats?.verified_count ?? '—'} icon={UserCheck} variant="emerald" status="Approved" />
-        <StatCard label="Rejected Today" value={stats?.rejected_count ?? '—'} icon={UserX} variant="rose" status="Declined" />
-        <StatCard label="Today's Collection" value={`Rs. ${(stats?.today_collection ?? 0).toLocaleString()}`} icon={Banknote} variant="blue" status="Collected" />
+        <StatCard label={t('pendingVerification')} value={stats?.pending_count ?? '—'} icon={ClipboardList} variant="amber" status={t('needsAction')} />
+        <StatCard label={t('verified')} value={stats?.verified_count ?? '—'} icon={UserCheck} variant="emerald" status={t('approved')} />
+        <StatCard label={t('rejected')} value={stats?.rejected_count ?? '—'} icon={UserX} variant="rose" status={t('declined')} />
+        <StatCard label={t('dailyCollection')} value={`Rs. ${(stats?.today_collection ?? 0).toLocaleString()}`} icon={Banknote} variant="blue" status={t('collected')} />
       </div>
 
       <FilterPanel
-        title="Search Payments"
+        title={t('searchPayments')}
         searchValue={search}
         onSearchChange={setSearch}
-        searchPlaceholder="Search consumer, payment ID, transaction ID..."
+        searchPlaceholder={t('searchPayments')}
         onSearch={handleSearch}
         onReset={() => { setSearch(''); setStatusFilter('All'); setMethodFilter('All'); setCategoryFilter('All'); setDateFrom(''); setDateTo(''); setPage(1); setTimeout(loadPayments, 0) }}
         filters={
           <>
-            <FilterPanelSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setPage(1) }} options={['All', 'Pending', 'Verified', 'Rejected']} />
-            <FilterPanelSelect label="Payment Method" value={methodFilter} onChange={(v) => { setMethodFilter(v); setPage(1) }} options={['All', 'Cash', 'eSewa', 'Khalti', 'Fonepay', 'Bank Transfer', 'Cheque']} />
-            <FilterPanelSelect label="Wallet / Bank" value={categoryFilter} onChange={(v) => { setCategoryFilter(v); setPage(1) }} options={['All', 'Wallet', 'Bank', 'Cash']} />
-            <FilterPanelSelect label="Province" value={provinceFilter} onChange={(v) => { setProvinceFilter(v); setPage(1) }} options={['All', 'Bagmati', 'Gandaki', 'Koshi']} />
-            <FilterPanelSelect label="District" value={districtFilter} onChange={(v) => { setDistrictFilter(v); setPage(1) }} options={['All', 'Kathmandu', 'Lalitpur', 'Bhaktapur', 'Kaski']} />
-            <FilterPanelSelect label="Municipality" value={municipalityFilter} onChange={(v) => { setMunicipalityFilter(v); setPage(1) }} options={['All', 'Kathmandu MC', 'Lalitpur MC', 'Bhaktapur MC', 'Pokhara MC']} />
+            <FilterPanelSelect label={t('status')} value={statusFilter} onChange={(v) => { setStatusFilter(v); setPage(1) }} options={[t('all'), t('pending'), t('verified'), t('rejected')]} />
+            <FilterPanelSelect label={t('paymentMethod')} value={methodFilter} onChange={(v) => { setMethodFilter(v); setPage(1) }} options={[t('all'), t('paymentCash'), t('paymentEsewa'), t('paymentKhalti'), t('paymentFonepay'), t('paymentBank'), t('paymentCheque')]} />
+            <FilterPanelSelect label={t('filterByCategory')} value={categoryFilter} onChange={(v) => { setCategoryFilter(v); setPage(1) }} options={[t('all'), t('wallet'), t('bank'), t('paymentCash')]} />
+            <FilterPanelSelect label={t('province')} value={provinceFilter} onChange={(v) => { setProvinceFilter(v); setPage(1) }} options={[t('all'), 'Bagmati', 'Gandaki', 'Koshi']} />
+            <FilterPanelSelect label={t('district')} value={districtFilter} onChange={(v) => { setDistrictFilter(v); setPage(1) }} options={[t('all'), 'Kathmandu', 'Lalitpur', 'Bhaktapur', 'Kaski']} />
+            <FilterPanelSelect label={t('municipality')} value={municipalityFilter} onChange={(v) => { setMunicipalityFilter(v); setPage(1) }} options={[t('all'), 'Kathmandu MC', 'Lalitpur MC', 'Bhaktapur MC', 'Pokhara MC']} />
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Date Range</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('dateRange')}</span>
               <div className="flex items-center gap-1">
                 <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="h-9 w-[110px] sm:w-[130px] rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
                 <span className="text-xs text-slate-400 shrink-0">to</span>
@@ -279,24 +281,24 @@ export default function PaymentsPage() {
 
       {someSelected && (
         <div className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 shadow-sm">
-          <span className="text-sm font-semibold text-blue-800">{selected.size} selected</span>
+          <span className="text-sm font-semibold text-blue-800">{selected.size} {t('selected')}</span>
           <div className="ml-auto flex items-center gap-2">
             <button type="button" onClick={bulkVerify} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white transition hover:bg-emerald-700">
-              <CheckCircle2 className="h-3.5 w-3.5" /> Verify Selected
+              <CheckCircle2 className="h-3.5 w-3.5" /> {t('verify')} {t('selected')}
             </button>
             <button type="button" onClick={bulkReject} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-rose-600 px-3 text-xs font-semibold text-white transition hover:bg-rose-700">
-              <Ban className="h-3.5 w-3.5" /> Reject Selected
+              <Ban className="h-3.5 w-3.5" /> {t('reject')} {t('selected')}
             </button>
             <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">
-              <Download className="h-3.5 w-3.5" /> Export Selected
+              <Download className="h-3.5 w-3.5" /> {t('export')} {t('selected')}
             </button>
           </div>
         </div>
       )}
 
       <Panel
-        title="Payment Verification Queue"
-        description="Review payment submissions before approving"
+        title={t('paymentVerification')}
+        description={t('description')}
         footer={
           total > 0 && (
             <TableFooter
@@ -320,15 +322,15 @@ export default function PaymentsPage() {
                   <th className="w-10 px-4">
                     <input type="checkbox" checked={allSelected} onChange={toggleAll} className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
                   </th>
-                  <th>Payment ID</th>
-                  <th>Consumer</th>
-                  <th>Bill Number</th>
-                  <th>Amount</th>
-                  <th>Payment Method</th>
-                  <th>Transaction ID</th>
-                  <th>Submitted Date</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>{t('id')}</th>
+                  <th>{t('consumer')}</th>
+                  <th>{t('billNumber')}</th>
+                  <th>{t('amount')}</th>
+                  <th>{t('paymentMethod')}</th>
+                  <th>{t('transactionId')}</th>
+                  <th>{t('paymentDate')}</th>
+                  <th>{t('status')}</th>
+                  <th>{t('actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -360,18 +362,18 @@ export default function PaymentsPage() {
                         <div className="flex items-center gap-1.5">
                           <button type="button" onClick={() => setDrawerRecord(row)}
                             className="inline-flex h-8 items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">
-                            <Eye className="h-3.5 w-3.5" /> View
+                            <Eye className="h-3.5 w-3.5" /> {t('view')}
                           </button>
                           {row.status === 'pending' && (
                             <>
                               <button type="button" onClick={() => handleVerify(row.id)} disabled={processingId === row.id}
                                 className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50">
                                 {processingId === row.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-                                Verify
+                                {t('verify')}
                               </button>
                               <button type="button" onClick={() => handleReject(row.id, row.paymentId)} disabled={processingId === row.id}
                                 className="inline-flex h-8 items-center gap-1 rounded-lg bg-rose-50 px-2.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50">
-                                <Ban className="h-3.5 w-3.5" /> Reject
+                                <Ban className="h-3.5 w-3.5" /> {t('reject')}
                               </button>
                             </>
                           )}
@@ -382,7 +384,7 @@ export default function PaymentsPage() {
                 })}
                 {paginated.length === 0 && !loading && (
                   <tr>
-                    <td colSpan={10} className="py-16 text-center text-sm text-slate-500">No payment records found.</td>
+                    <td colSpan={10} className="py-16 text-center text-sm text-slate-500">{t('noPaymentRecords')}</td>
                   </tr>
                 )}
               </tbody>
@@ -445,22 +447,22 @@ function RejectModal({
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl shadow-slate-900/20">
           <div className="px-6 pt-6 pb-4">
-            <h3 className="text-lg font-bold text-slate-900">Reject {bulk ? `${bulk} Payments` : 'Payment'}</h3>
+            <h3 className="text-lg font-bold text-slate-900">{t('reject')} {bulk ? `${bulk} ${t('payments')}` : t('payment')}</h3>
             <p className="mt-1 text-sm text-slate-500">
               {bulk
-                ? `You are about to reject ${bulk} selected payments.`
-                : `You are about to reject payment <span class="font-mono font-semibold text-slate-700">${paymentId}</span>.`
+                ? `${t('reject')} ${bulk} ${t('payments')}.`
+                : `${t('reject')} <span class="font-mono font-semibold text-slate-700">${paymentId}</span>.`
               }
             </p>
           </div>
           <div className="px-6 pb-4">
             <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
-              Remarks <span className="text-rose-500">*</span>
+              {t('remarks')} <span className="text-rose-500">*</span>
             </label>
             <textarea
               value={notes}
               onChange={(e) => onNotesChange(e.target.value)}
-              placeholder="Enter reason for rejection..."
+              placeholder={t('placeholderRemark')}
               rows={3}
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-rose-300 focus:ring-2 focus:ring-rose-100 resize-none"
             />
@@ -472,7 +474,7 @@ function RejectModal({
               disabled={processing}
               className="flex-1 rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
             >
-              Cancel
+              {t('cancel')}
             </button>
             <button
               type="button"
@@ -480,7 +482,7 @@ function RejectModal({
               disabled={processing || !notes.trim()}
               className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-50"
             >
-              {processing ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : 'Confirm Reject'}
+              {processing ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : t('confirm') + ' ' + t('reject')}
             </button>
           </div>
         </div>
@@ -505,19 +507,19 @@ function InfoModal({
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl shadow-slate-900/20">
           <div className="px-6 pt-6 pb-4">
-            <h3 className="text-lg font-bold text-slate-900">Request Additional Information</h3>
+            <h3 className="text-lg font-bold text-slate-900">{t('information')}</h3>
             <p className="mt-1 text-sm text-slate-500">
-              Request more details for payment <span className="font-mono font-semibold text-slate-700">{paymentId}</span>.
+              {t('information')} <span className="font-mono font-semibold text-slate-700">{paymentId}</span>.
             </p>
           </div>
           <div className="px-6 pb-4">
             <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
-              Information Needed <span className="text-amber-500">*</span>
+              {t('information')} <span className="text-amber-500">*</span>
             </label>
             <textarea
               value={notes}
               onChange={(e) => onNotesChange(e.target.value)}
-              placeholder="Describe what additional information is required..."
+              placeholder={t('information')}
               rows={3}
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-amber-300 focus:ring-2 focus:ring-amber-100 resize-none"
             />
@@ -529,7 +531,7 @@ function InfoModal({
               disabled={processing}
               className="flex-1 rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
             >
-              Cancel
+              {t('cancel')}
             </button>
             <button
               type="button"
@@ -537,7 +539,7 @@ function InfoModal({
               disabled={processing || !notes.trim()}
               className="flex-1 rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-amber-700 disabled:opacity-50"
             >
-              {processing ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : 'Send Request'}
+              {processing ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : t('submit')}
             </button>
           </div>
         </div>
@@ -562,7 +564,7 @@ function PaymentVerificationDrawer({
       <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-lg flex-col bg-white shadow-2xl shadow-slate-900/20">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Payment Verification</h2>
+            <h2 className="text-base font-bold text-slate-900">{t('paymentVerification')}</h2>
             <p className="text-xs text-slate-500 mt-0.5">{record.paymentId} · {record.billNumber}</p>
           </div>
           <button type="button" onClick={onClose} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-700">
@@ -572,7 +574,7 @@ function PaymentVerificationDrawer({
 
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-6">
           <section>
-            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-blue-600">Consumer Information</h3>
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-blue-600">{t('consumerInfo')}</h3>
             <div className="flex items-center gap-3 mb-4">
               <Avatar name={record.consumerName} size="lg" />
               <div>
@@ -582,11 +584,11 @@ function PaymentVerificationDrawer({
             </div>
             <div className="space-y-2.5 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-400">Phone</span>
+                <span className="text-slate-400">{t('phone')}</span>
                 <span className="font-medium text-slate-800">{record.consumerPhone || '—'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Address</span>
+                <span className="text-slate-400">{t('address')}</span>
                 <span className="font-medium text-slate-800">{record.address || '—'}</span>
               </div>
             </div>
@@ -595,26 +597,26 @@ function PaymentVerificationDrawer({
           <hr className="border-slate-100" />
 
           <section>
-            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-emerald-600">Bill Information</h3>
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-emerald-600">{t('billDetails')}</h3>
             <div className="space-y-2.5 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-400">Bill Number</span>
+                <span className="text-slate-400">{t('billNumber')}</span>
                 <span className="font-mono font-medium text-slate-800">{record.billNumber || '—'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Billing Month</span>
+                <span className="text-slate-400">{t('billingMonth')}</span>
                 <span className="font-medium text-slate-800">{record.billingMonth || '—'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Consumption</span>
+                <span className="text-slate-400">{t('consumption')}</span>
                 <span className="font-medium text-slate-800">{record.consumption || '—'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Due Date</span>
+                <span className="text-slate-400">{t('dueDate')}</span>
                 <span className="font-medium text-slate-800">{record.dueDate || '—'}</span>
               </div>
               <div className="flex justify-between border-t border-slate-100 pt-2.5">
-                <span className="font-semibold text-slate-700">Total Amount</span>
+                <span className="font-semibold text-slate-700">{t('totalAmount')}</span>
                 <span className="font-bold text-slate-900">Rs. {record.amount.toLocaleString()}</span>
               </div>
             </div>
@@ -623,22 +625,22 @@ function PaymentVerificationDrawer({
           <hr className="border-slate-100" />
 
           <section>
-            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-violet-600">Payment Information</h3>
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-violet-600">{t('paymentDetails')}</h3>
             <div className="space-y-2.5 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-400">Payment Method</span>
+                <span className="text-slate-400">{t('paymentMethod')}</span>
                 <span className="badge badge-blue">{record.paymentMethod}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Transaction ID</span>
+                <span className="text-slate-400">{t('transactionId')}</span>
                 <span className="font-mono font-medium text-slate-800">{record.transactionId}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Submitted Date</span>
+                <span className="text-slate-400">{t('paymentDate')}</span>
                 <span className="font-medium text-slate-800">{record.submittedDate}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Amount</span>
+                <span className="text-slate-400">{t('amount')}</span>
                 <span className="font-bold text-slate-900">Rs. {record.amount.toLocaleString()}</span>
               </div>
             </div>
@@ -647,14 +649,14 @@ function PaymentVerificationDrawer({
           <hr className="border-slate-100" />
 
           <section>
-            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-amber-600">Payment Proof Screenshot</h3>
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-amber-600">{t('documents')}</h3>
             <div className="flex items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-8">
               <div className="text-center">
                 <FileText className="mx-auto h-10 w-10 text-slate-300" />
-                <p className="mt-2 text-sm font-medium text-slate-500">Payment Receipt</p>
+                <p className="mt-2 text-sm font-medium text-slate-500">{t('paymentReceipt')}</p>
                 <p className="text-xs text-slate-400 mt-1">{record.paymentMethod} · {record.transactionId !== '—' ? record.transactionId : 'Cash'}</p>
                 <button type="button" className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50">
-                  <Download className="h-3.5 w-3.5" /> View Receipt
+                  <Download className="h-3.5 w-3.5" /> {t('view')} {t('receipt')}
                 </button>
               </div>
             </div>
@@ -666,21 +668,21 @@ function PaymentVerificationDrawer({
             <div className="flex gap-2">
               <button type="button" onClick={() => onReject(record.id, record.paymentId)} disabled={processing}
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-rose-200 bg-white px-4 py-2.5 text-sm font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50">
-                <Ban className="h-4 w-4" /> Reject Payment
+                <Ban className="h-4 w-4" /> {t('reject')} {t('payment')}
               </button>
               <button type="button" onClick={() => onRequestInfo(record.id, record.paymentId)} disabled={processing}
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-amber-200 bg-white px-4 py-2.5 text-sm font-bold text-amber-700 transition hover:bg-amber-50 disabled:opacity-50">
-                <FileText className="h-4 w-4" /> Request More Info
+                <FileText className="h-4 w-4" /> {t('information')}
               </button>
               <button type="button" onClick={() => onVerify(record.id)} disabled={processing}
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50">
                 {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                Verify Payment
+                {t('verify')} {t('payment')}
               </button>
             </div>
           ) : (
             <button type="button" onClick={onClose} className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700">
-              Close
+              {t('close')}
             </button>
           )}
         </div>

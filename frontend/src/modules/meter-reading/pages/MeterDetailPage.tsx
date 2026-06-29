@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
+import { useT } from '@/i18n'
 import { Loader2, AlertTriangle, MapPin, Edit3, Trash2 } from 'lucide-react'
 import { StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui'
@@ -23,6 +24,7 @@ function renderDetail(label: string, value: unknown) {
 export default function MeterDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const t = useT()
   const [meter, setMeter] = useState<MeterWithConsumer | null>(null)
   const [loading, setLoading] = useState(true)
 

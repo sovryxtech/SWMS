@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { ChevronLeft, ChevronRight, Eye, Pencil, RefreshCw, Search, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n'
 
 type Tone = 'blue' | 'emerald' | 'amber' | 'rose' | 'violet' | 'cyan' | 'slate'
 
@@ -122,20 +123,21 @@ interface FilterPanelProps {
 export function FilterPanel({
   searchValue,
   onSearchChange,
-  searchPlaceholder = 'Search…',
+  searchPlaceholder,
   onSearch,
   onReset,
   filters,
   extraActions,
-  title = 'Search',
+  title,
   className,
 }: FilterPanelProps) {
+  const t = useT()
   return (
     <div className={cn('rounded-xl border border-slate-200 bg-white shadow-sm', className)}>
       {/* Panel header */}
       <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-3">
         <Search className="h-4 w-4 text-slate-400" />
-        <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
+        <h3 className="text-sm font-semibold text-slate-800">{title ?? t('search')}</h3>
       </div>
 
       {/* Filter body */}
@@ -148,7 +150,7 @@ export function FilterPanel({
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && onSearch?.()}
-            placeholder={searchPlaceholder}
+            placeholder={searchPlaceholder ?? t('searchPlaceholder')}
             className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
           />
         </div>
@@ -164,7 +166,7 @@ export function FilterPanel({
                 onClick={onSearch}
                 className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700"
               >
-                <Search className="h-3.5 w-3.5" /> Search
+                <Search className="h-3.5 w-3.5" /> {t('search')}
               </button>
             )}
             {onReset && (
@@ -173,7 +175,7 @@ export function FilterPanel({
                 onClick={onReset}
                 className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
               >
-                <RefreshCw className="h-3.5 w-3.5" /> Reset
+                <RefreshCw className="h-3.5 w-3.5" /> {t('reset')}
               </button>
             )}
             {extraActions}

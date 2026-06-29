@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useT } from '@/i18n'
 import { CalendarClock, Gauge, Plus, Repeat2, Wrench, XCircle, CheckCircle2 } from 'lucide-react'
 import {
   FilterPanel,
@@ -93,6 +94,7 @@ function filterReducer(state: FilterState, action: FilterAction): FilterState {
 
 export default function MetersPage() {
   const navigate = useNavigate()
+  const t = useT()
   const [filter, dispatch] = useReducer(filterReducer, initialFilter)
   const [meterStats, setMeterStats] = useState<MeterStats | null>(null)
 
@@ -103,12 +105,12 @@ export default function MetersPage() {
   }, [])
 
   const stats = [
-    { label: 'Total Meters',      value: meterStats ? meterStats.total.toLocaleString()             : '—', icon: Gauge,        variant: 'blue'    as const, status: 'Registered' },
-    { label: 'Active Meters',     value: meterStats ? meterStats.active.toLocaleString()            : '—', icon: CheckCircle2, variant: 'emerald' as const, status: 'Operating'  },
-    { label: 'Inactive Meters',   value: meterStats ? meterStats.inactive.toLocaleString()          : '—', icon: XCircle,      variant: 'rose'    as const, status: 'Offline'    },
-    { label: 'Under Maintenance', value: meterStats ? meterStats.under_maintenance.toLocaleString() : '—', icon: Wrench,       variant: 'purple'  as const, status: 'Servicing'  },
-    { label: 'Calibrations Due',  value: '—',                                                               icon: CalendarClock, variant: 'amber'  as const, status: 'Pending'    },
-    { label: 'Replacements Due',  value: '—',                                                               icon: Repeat2,      variant: 'cyan'    as const, status: 'Required'   },
+    { label: t('totalMeters'),      value: meterStats ? meterStats.total.toLocaleString()             : '—', icon: Gauge,        variant: 'blue'    as const, status: t('registered') },
+    { label: t('activeMeters'),     value: meterStats ? meterStats.active.toLocaleString()            : '—', icon: CheckCircle2, variant: 'emerald' as const, status: t('operating')  },
+    { label: t('inactiveMeters'),   value: meterStats ? meterStats.inactive.toLocaleString()          : '—', icon: XCircle,      variant: 'rose'    as const, status: t('offline')    },
+    { label: t('underMaintenance'), value: meterStats ? meterStats.under_maintenance.toLocaleString() : '—', icon: Wrench,       variant: 'purple'  as const, status: t('servicing')  },
+    { label: t('calibrationsDue'),  value: '—',                                                               icon: CalendarClock, variant: 'amber'  as const, status: t('pending')    },
+    { label: t('replacementsDue'),  value: '—',                                                               icon: Repeat2,      variant: 'cyan'    as const, status: t('required')   },
   ]
   const { search, status, type, location, year, page } = filter
   const { province_id, district_id, palika_id, ward_id } = location
@@ -144,12 +146,12 @@ export default function MetersPage() {
   return (
     <div className="space-y-4">
       <SectionHeader
-        title="Meter Fleet"
-        description="Track installed meters, calibration workload, and replacement planning."
+        title={t('meterFleet')}
+        description={t('meterFleetDesc')}
         actions={
           <>
             <Button variant="primary" size="sm" onClick={() => navigate('/meter-reading/add')}>
-              <Plus className="h-4 w-4" /> Add Meter
+              <Plus className="h-4 w-4" /> {t('addMeter')}
             </Button>
           </>
         }
@@ -169,18 +171,18 @@ export default function MetersPage() {
       </div>
 
       <FilterPanel
-        title="Search Meters"
+        title={t('searchMetersTitle')}
         searchValue={search}
         onSearchChange={(v) => dispatch({ type: 'SET_SEARCH', payload: v })}
-        searchPlaceholder="Search by meter ID, serial number or consumer..."
+        searchPlaceholder={t('searchMetersPlaceholder')}
         onReset={resetFilters}
         filters={
           <>
-            <FilterPanelSelect value={status} onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v })} options={['All Status', 'Active', 'Inactive', 'Under Maintenance']}              label="Status" />
-            <FilterPanelSelect value={type}   onChange={(v) => dispatch({ type: 'SET_TYPE',   payload: v })} options={['All Type', 'analog', 'digital']} label="Type"   />
-            <FilterPanelSelect value={year}   onChange={(v) => dispatch({ type: 'SET_YEAR',   payload: v })} options={['All Installation Year', '2020', '2021', '2022', '2023', '2024', '2025', '2026']} label="Install Year" />
+            <FilterPanelSelect value={status} onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v })} options={[t('allStatus'), t('active'), t('inactive'), t('underMaintenance')]}              label={t('status')} />
+            <FilterPanelSelect value={type}   onChange={(v) => dispatch({ type: 'SET_TYPE',   payload: v })} options={[t('allType'), 'analog', 'digital']} label={t('type')}   />
+            <FilterPanelSelect value={year}   onChange={(v) => dispatch({ type: 'SET_YEAR',   payload: v })} options={[t('allInstallationYear'), '2020', '2021', '2022', '2023', '2024', '2025', '2026']} label={t('installYear')} />
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Location</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('location')}</span>
               <LocationFilter value={location} onChange={(v) => dispatch({ type: 'SET_LOCATION', payload: v })} />
             </div>
           </>
@@ -188,8 +190,8 @@ export default function MetersPage() {
       />
 
       <Panel
-        title="Meter Registry"
-        description="Search meters by ID, serial number, consumer, or zone."
+        title={t('meterRegistry')}
+        description={t('meterRegistryDesc')}
         footer={
           total > 0 && (
             <TableFooter
@@ -209,10 +211,10 @@ export default function MetersPage() {
           data={rows}
           keyField="id"
           columns={[
-            { key: 'id', header: 'Meter ID' },
+            { key: 'id', header: t('meterId') },
             {
               key: 'serial',
-              header: 'Serial Number',
+              header: t('serialNumber'),
               render: (row) => (
                 <span>
                   {row.serial}
@@ -220,14 +222,14 @@ export default function MetersPage() {
                 </span>
               ),
             },
-            { key: 'consumer', header: 'Consumer Name' },
-            { key: 'type', header: 'Type' },
-            { key: 'location', header: 'Location' },
-            { key: 'installation_date', header: 'Installation Date' },
-            { key: 'status', header: 'Status', render: (row) => <StatusBadge status={row.status} /> },
+            { key: 'consumer', header: t('consumerName') },
+            { key: 'type', header: t('type') },
+            { key: 'location', header: t('location') },
+            { key: 'installation_date', header: t('installationDate') },
+            { key: 'status', header: t('status'), render: (row) => <StatusBadge status={row.status} /> },
             {
               key: 'last_reading',
-              header: 'Last Reading',
+              header: t('lastReading'),
               render: (row) => (
                 <div>
                   <p className="font-semibold text-slate-900">{row.last_reading}</p>
@@ -237,19 +239,19 @@ export default function MetersPage() {
             },
             {
               key: 'action',
-              header: 'Action',
+              header: t('action'),
               render: (row) => (
                 <RowActions
-                  label={`Meter ${row.id}`}
+                  label={`${t('meter')} ${row.id}`}
                   onView={() => navigate(`/meter-reading/${row.id.replace('MTR-', '')}`)}
                   onEdit={() => navigate(`/meter-reading/${row.id.replace('MTR-', '')}/edit`)}
                   onDelete={async () => {
-                    if (!window.confirm(`Delete meter ${row.serial}? This action cannot be undone.`)) return
+                    if (!window.confirm(t('deleteMeterConfirm', { serial: row.serial }))) return
                     try {
                       await deleteMeter(Number(row.id.replace('MTR-', '')))
                       window.location.reload()
                     } catch {
-                      window.alert('Failed to delete meter')
+                      window.alert(t('failedToDeleteMeter'))
                     }
                   }}
                 />

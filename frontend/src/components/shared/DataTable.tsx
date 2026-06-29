@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { SkeletonTableRows } from './Skeleton'
+import { useT } from '@/i18n'
 
 export interface Column<T> {
   key: string
@@ -22,10 +23,11 @@ export function DataTable<T extends object>({
   columns,
   data,
   keyField,
-  emptyMessage = 'No records found.',
+  emptyMessage,
   skeletonRows = 5,
   loading,
 }: DataTableProps<T>) {
+  const t = useT()
   const getKey = (row: T, index: number) => {
     if (typeof keyField === 'function') return keyField(row)
     return String(row[keyField] ?? index)
@@ -50,7 +52,7 @@ export function DataTable<T extends object>({
           ) : !data || !data.length ? (
             <tr>
               <td colSpan={columns.length} className="py-16 text-center text-sm text-slate-500">
-                {emptyMessage}
+                {emptyMessage ?? t('noRecords')}
               </td>
             </tr>
           ) : (

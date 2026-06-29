@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Download, FileSpreadsheet, FileText, Printer, Mail, Share2, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui'
+import { useT } from '@/i18n'
 import { downloadCSV, downloadExcel, printReport, shareReport } from '../services/exportService'
 
 interface ExportActionsProps {
@@ -10,15 +11,16 @@ interface ExportActionsProps {
 }
 
 export function ExportActions({ title, columns, rows }: ExportActionsProps) {
+  const t = useT()
   const [open, setOpen] = useState(false)
 
   const filename = title.toLowerCase().replace(/\s+/g, '-')
 
   const actions = [
-    { label: 'Export PDF', icon: FileText, action: () => printReport(title, columns, rows) },
-    { label: 'Export Excel', icon: FileSpreadsheet, action: () => downloadExcel(columns, rows, filename) },
-    { label: 'Export CSV', icon: Download, action: () => downloadCSV(`${filename}.csv`, columns, rows) },
-    { label: 'Print', icon: Printer, action: () => printReport(title, columns, rows) },
+    { label: t('exportPdf'), icon: FileText, action: () => printReport(title, columns, rows) },
+    { label: t('exportExcel'), icon: FileSpreadsheet, action: () => downloadExcel(columns, rows, filename) },
+    { label: t('exportCsv'), icon: Download, action: () => downloadCSV(`${filename}.csv`, columns, rows) },
+    { label: t('print'), icon: Printer, action: () => printReport(title, columns, rows) },
     { label: 'Share', icon: Share2, action: () => shareReport(title, columns, rows) },
   ]
 

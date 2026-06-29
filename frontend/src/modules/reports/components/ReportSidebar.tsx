@@ -1,4 +1,5 @@
 import { useLocation, Link } from 'react-router-dom'
+import { useT } from '@/i18n'
 import { useAppSelector } from '@/hooks'
 import * as Lucide from 'lucide-react'
 import { reportCategories } from '../types'
@@ -27,6 +28,7 @@ const roleAccess: Record<ReportCategory, string[]> = {
 }
 
 export function ReportSidebar({ collapsed }: { collapsed: boolean }) {
+  const t = useT()
   const { pathname } = useLocation()
   const user = useAppSelector((s) => s.auth.user)
   const userRole = user?.role ?? 'admin'
@@ -36,9 +38,9 @@ export function ReportSidebar({ collapsed }: { collapsed: boolean }) {
     : undefined
 
   const navItems = [
-    { to: '/reports', label: 'Dashboard', icon: Lucide.LayoutDashboard, exact: true },
+    { to: '/reports', label: t('dashboard'), icon: Lucide.LayoutDashboard, exact: true },
 
-    { to: '/reports/history', label: 'Report History', icon: Lucide.History },
+    { to: '/reports/history', label: t('reportHistory'), icon: Lucide.History },
   ]
 
   return (
@@ -66,7 +68,7 @@ export function ReportSidebar({ collapsed }: { collapsed: boolean }) {
       {/* Categories */}
       <div className="flex-1 overflow-y-auto px-3 py-3">
         <p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-          {collapsed ? '' : 'Report Categories'}
+          {collapsed ? '' : t('reportCategories')}
         </p>
         <div className="space-y-0.5">
           {reportCategories

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAppSelector, useAppDispatch } from '@/hooks'
 import { useNavigate } from 'react-router-dom'
 import { logout } from '@/store/authSlice'
+import { useT } from '@/i18n'
 import { Bell, Maximize2, ChevronDown, Calendar, Settings, LogOut, Menu } from 'lucide-react'
 
 interface HeaderProps {
@@ -9,6 +10,7 @@ interface HeaderProps {
 }
 
 export function Header({ onMenuClick }: HeaderProps) {
+  const t = useT()
   const user = useAppSelector((state) => state.auth.user)
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -38,7 +40,7 @@ export function Header({ onMenuClick }: HeaderProps) {
           type="button"
           onClick={onMenuClick}
           className="admin-header-hamburger"
-          aria-label="Toggle sidebar"
+          aria-label={t('toggleNavigation')}
         >
           <Menu size={20} />
         </button>

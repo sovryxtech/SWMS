@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useT } from "@/i18n";
 import { ArrowLeft, User, Printer } from "lucide-react";
 import {
   UnifiedBillDocument,
@@ -200,6 +201,7 @@ function ReceiptScreen({
 export default function CollectPaymentPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const t = useT();
 
   const consumer = mockConsumerData[id ?? "1"] ?? mockConsumerData["1"];
   const totalPayable =

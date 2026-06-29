@@ -9,6 +9,7 @@ import {
 import { LocationFields } from '@/components/shared'
 import { createConsumer, updateConsumer, fetchConsumer } from '../services/consumerService'
 import LocationPicker from '@/components/map/LocationPicker'
+import { useT } from '@/i18n'
 import type { ConsumerDocument } from '@/types'
 
 type DocItem = { type: string; file: File }
@@ -17,10 +18,10 @@ const docTypes = ['Citizenship', 'NID', 'Passport', 'Driver License', 'Other']
 const req = <span className="text-rose-500"> *</span>
 
 const STEPS = [
-  { key: 'personal', label: 'Personal Details', icon: User },
-  { key: 'address', label: 'Address & Location', icon: Map },
-  { key: 'connection', label: 'Connection Info', icon: Plug },
-  { key: 'documents', label: 'Documents', icon: FileText },
+  { key: 'personal', label: 'personalDetails', icon: User },
+  { key: 'address', label: 'addressDetails', icon: Map },
+  { key: 'connection', label: 'connectionDetails', icon: Plug },
+  { key: 'documents', label: 'documents', icon: FileText },
 ] as const
 
 type StepKey = typeof STEPS[number]['key']
@@ -29,6 +30,7 @@ export default function AddConsumerPage() {
   const navigate = useNavigate()
   const { id } = useParams()
   const isEdit = Boolean(id)
+  const t = useT()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const photoInputRef = useRef<HTMLInputElement>(null)
   const [showSuccess, setShowSuccess] = useState(false)
@@ -103,7 +105,7 @@ export default function AddConsumerPage() {
 
   const handleDocUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!selectedDocType) {
-      alert('Please select a document type first')
+      alert(t('selectDocumentType'))
       e.currentTarget.value = ''
       return
     }
@@ -182,7 +184,7 @@ export default function AddConsumerPage() {
       setShowSuccess(true)
       setTimeout(() => navigate('/consumers'), 1400)
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Failed to save consumer'
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? t('failedToSave')
       alert(msg)
     }
     setSubmitting(false)
@@ -198,11 +200,11 @@ export default function AddConsumerPage() {
 
   return (
     <FormPageLayout
-      title={isEdit ? 'Edit Consumer' : 'Register New Consumer'}
-      description={isEdit ? 'Update consumer information across sections.' : 'Complete the registration step by step.'}
+      title={isEdit ? `${t('edit')} ${t('consumer')}` : `${t('register')} ${t('newConsumer')}`}
+      description={isEdit ? t('consumerDetails') : t('completeRegistration')}
       backTo="/consumers"
       maxWidth="6xl"
-      success={{ show: showSuccess, message: isEdit ? 'Consumer updated successfully' : 'Consumer registered successfully', tone: 'emerald' }}
+      success={{ show: showSuccess, message: isEdit ? t('recordUpdated') : t('recordSaved'), tone: 'emerald' }}
     >
       <form onSubmit={handleSubmit}>
         {/* Step indicator */}
@@ -229,7 +231,7 @@ export default function AddConsumerPage() {
                   }`}
                 >
                   {isDone ? <CheckCircle2 className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
-                  <span className="hidden sm:inline">{label}</span>
+                  <span className="hidden sm:inline">{t(label)}</span>
                 </button>
               </React.Fragment>
             )
@@ -240,8 +242,8 @@ export default function AddConsumerPage() {
         {step === 'personal' && (
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-              <h2 className="text-sm font-bold text-slate-800">Personal Details</h2>
-              <p className="text-xs text-slate-500">Basic information about the consumer</p>
+              <h2 className="text-sm font-bold text-slate-800">{t('personalDetails')}</h2>
+              <p className="text-xs text-slate-500">{t('personalInfo')}</p>
             </div>
             <div className="p-5 space-y-4">
               <div className="flex flex-col sm:flex-row items-start gap-4">
@@ -257,39 +259,39 @@ export default function AddConsumerPage() {
                     ) : (
                       <div className="flex flex-col items-center gap-1.5">
                         <Camera size={24} className="text-slate-400" />
-                        <span className="text-[11px] text-slate-500 font-medium">Add Photo</span>
+                        <span className="text-[11px] text-slate-500 font-medium">{t('addPhoto')}</span>
                       </div>
                     )}
                   </button>
                   {photoPreview && (
                     <button type="button" onClick={removePhoto} className="text-xs font-semibold text-rose-500 flex items-center gap-1">
-                      <X size={14} /> Remove
+                      <X size={14} /> {t('delete')}
                     </button>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-slate-500 mb-2">Profile Photo</p>
+                  <p className="text-xs font-semibold text-slate-500 mb-2">{t('profilePhoto')}</p>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    Upload a clear profile photo for identification. Accepted formats: JPG, PNG, GIF. Max 5MB.
+                    {t('uploadDocumentsDesc')}
                   </p>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className={formLbl}>Full Name{req}</label>
-                  <input required value={form.name} onChange={set('name')} placeholder="Enter full name" className={formInp} />
+                  <label className={formLbl}>{t('fullName')}{req}</label>
+                  <input required value={form.name} onChange={set('name')} placeholder={t('placeholderEnterName')} className={formInp} />
                 </div>
                 <div>
-                  <label className={formLbl}>Mobile Number{req}</label>
-                  <input required value={form.phone} onChange={set('phone')} placeholder="Enter mobile number" className={formInp} />
+                  <label className={formLbl}>{t('mobileNumber')}{req}</label>
+                  <input required value={form.phone} onChange={set('phone')} placeholder={t('placeholderEnterPhone')} className={formInp} />
                 </div>
                 <div>
-                  <label className={formLbl}>Email Address</label>
-                  <input type="email" value={form.email} onChange={set('email')} placeholder="Enter email" className={formInp} />
+                  <label className={formLbl}>{t('emailAddress')}</label>
+                  <input type="email" value={form.email} onChange={set('email')} placeholder={t('placeholderEnterEmail')} className={formInp} />
                 </div>
                 <div>
-                  <label className={formLbl}>Citizenship / ID Number</label>
-                  <input value={form.citizenship_number} onChange={set('citizenship_number')} placeholder="Enter ID number" className={formInp} />
+                  <label className={formLbl}>{t('citizenshipNumber')}</label>
+                  <input value={form.citizenship_number} onChange={set('citizenship_number')} placeholder={t('placeholderEnterIdNumber')} className={formInp} />
                 </div>
               </div>
             </div>
@@ -301,8 +303,8 @@ export default function AddConsumerPage() {
           <div className="space-y-5">
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
               <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-                <h2 className="text-sm font-bold text-slate-800">Address Details</h2>
-                <p className="text-xs text-slate-500">Permanent address of the consumer</p>
+                <h2 className="text-sm font-bold text-slate-800">{t('addressDetails')}</h2>
+                <p className="text-xs text-slate-500">{t('addressDetails')}</p>
               </div>
               <div className="p-5">
                 <LocationFields
@@ -315,15 +317,15 @@ export default function AddConsumerPage() {
                   showArea={true}
                 />
                 <div className="mt-4">
-                  <label className={formLbl}>Street Address{req}</label>
-                  <input required value={form.address} onChange={set('address')} placeholder="Enter street address" className={formInp} />
+                  <label className={formLbl}>{t('address')}{req}</label>
+                  <input required value={form.address} onChange={set('address')} placeholder={t('placeholderEnterAddress')} className={formInp} />
                 </div>
               </div>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
               <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-                <h2 className="text-sm font-bold text-slate-800">Map Location</h2>
-                <p className="text-xs text-slate-500">Drop a pin to set the consumer's location</p>
+                <h2 className="text-sm font-bold text-slate-800">{t('locationDetails')}</h2>
+                <p className="text-xs text-slate-500">{t('locationDetails')}</p>
               </div>
               <div className="p-5">
                 <div className="h-[400px] w-full rounded-xl overflow-hidden border border-slate-200">
@@ -336,11 +338,11 @@ export default function AddConsumerPage() {
                 <div className="mt-3 flex gap-4 text-xs text-slate-500">
                   <span className="flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5 text-blue-500" />
-                    Lat: {form.latitude?.toFixed(6) ?? '—'}
+                    {t('latitude')}: {form.latitude?.toFixed(6) ?? '—'}
                   </span>
                   <span className="flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5 text-blue-500" />
-                    Lng: {form.longitude?.toFixed(6) ?? '—'}
+                    {t('longitude')}: {form.longitude?.toFixed(6) ?? '—'}
                   </span>
                 </div>
               </div>
@@ -352,23 +354,23 @@ export default function AddConsumerPage() {
         {step === 'connection' && (
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-              <h2 className="text-sm font-bold text-slate-800">Connection Information</h2>
-              <p className="text-xs text-slate-500">Service connection details</p>
+              <h2 className="text-sm font-bold text-slate-800">{t('connectionDetails')}</h2>
+              <p className="text-xs text-slate-500">{t('connectionDetails')}</p>
             </div>
             <div className="p-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className={formLbl}>Connection Type{req}</label>
+                  <label className={formLbl}>{t('connectionType')}{req}</label>
                   <select required value={form.connection_type} onChange={set('connection_type')} className={`${formInp} cursor-pointer`}>
-                    <option value="">Select connection type</option>
-                    <option value="domestic">Domestic</option>
-                    <option value="commercial">Commercial</option>
-                    <option value="institutional">Institutional</option>
-                    <option value="industrial">Industrial</option>
+                    <option value="">{t('selectOption')}</option>
+                    <option value="domestic">{t('domestic')}</option>
+                    <option value="commercial">{t('commercial')}</option>
+                    <option value="institutional">{t('institutional')}</option>
+                    <option value="industrial">{t('industrial')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className={formLbl}>Connection Date{req}</label>
+                  <label className={formLbl}>{t('connectionDate')}{req}</label>
                   <input type="date" required value={form.connection_date} onChange={set('connection_date')} className={formInp} />
                 </div>
               </div>
@@ -380,13 +382,13 @@ export default function AddConsumerPage() {
         {step === 'documents' && (
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-              <h2 className="text-sm font-bold text-slate-800">Upload Documents</h2>
-              <p className="text-xs text-slate-500">Required attachments for consumer verification</p>
+              <h2 className="text-sm font-bold text-slate-800">{t('upload')} {t('documents')}</h2>
+              <p className="text-xs text-slate-500">{t('verification')}</p>
             </div>
             <div className="p-5 space-y-4">
               {existingDocs.length > 0 && (
                 <div>
-                  <p className="mb-2 text-xs font-semibold text-slate-500">Existing Documents</p>
+                  <p className="mb-2 text-xs font-semibold text-slate-500">{t('documents')}</p>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {existingDocs.map((doc) => (
                       <a
@@ -403,16 +405,16 @@ export default function AddConsumerPage() {
                             <p className="truncate text-xs text-slate-400">{doc.original_name}</p>
                           </div>
                         </div>
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">View</span>
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">{t('view')}</span>
                       </a>
                     ))}
                   </div>
                 </div>
               )}
               <div>
-                <label className={formLbl}>Add New Document</label>
+                <label className={formLbl}>{t('addDocument')}</label>
                 <select value={selectedDocType} onChange={(e) => setSelectedDocType(e.target.value)} className={`${formInp} cursor-pointer`}>
-                  <option value="">Select document type</option>
+                  <option value="">{t('selectDocumentType')}</option>
                   {docTypes.map((type) => (
                     <option key={type} value={type}>{type}</option>
                   ))}
@@ -429,8 +431,8 @@ export default function AddConsumerPage() {
                     <Upload size={18} className="text-blue-600" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">Click to upload or drag files here</p>
-                    <p className="text-xs text-slate-500 mt-0.5">PDF, JPG, PNG, DOC. Max 5MB per file.</p>
+                    <p className="text-sm font-semibold text-slate-900">{t('clickToUpload')}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">{t('uploadDocumentsDesc')}</p>
                   </div>
                 </div>
                 {documents.length > 0 && (
@@ -442,7 +444,7 @@ export default function AddConsumerPage() {
                           <p className="text-[11px] text-slate-500 mt-0.5">{document.type}</p>
                         </div>
                         <button type="button" onClick={() => removeDoc(index)} className="ml-3 flex items-center gap-1 text-xs font-semibold text-rose-500 shrink-0">
-                          <X size={14} /> Remove
+                          <X size={14} /> {t('delete')}
                         </button>
                       </div>
                     ))}
@@ -461,11 +463,11 @@ export default function AddConsumerPage() {
             className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition inline-flex items-center gap-1.5"
           >
             <ChevronLeft className="h-4 w-4" />
-            {stepIndex === 0 ? 'Cancel' : 'Previous'}
+            {stepIndex === 0 ? t('cancel') : t('previous')}
           </button>
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-400 font-medium">
-              Step {stepIndex + 1} of {STEPS.length}
+              {t('page')} {stepIndex + 1} {t('of')} {STEPS.length}
             </span>
           </div>
           {stepIndex < STEPS.length - 1 ? (
@@ -475,13 +477,13 @@ export default function AddConsumerPage() {
               disabled={!canNext()}
               className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-40 inline-flex items-center gap-1.5"
             >
-              Next
+              {t('next')}
               <ChevronRight className="h-4 w-4" />
             </button>
           ) : (
             <button type="submit" disabled={submitting} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-50 inline-flex items-center gap-2">
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              {isEdit ? 'Update Consumer' : 'Register Consumer'}
+              {isEdit ? `${t('update')} ${t('consumer')}` : `${t('register')} ${t('consumer')}`}
             </button>
           )}
         </div>

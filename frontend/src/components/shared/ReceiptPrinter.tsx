@@ -53,7 +53,7 @@ export interface ReceiptData {
 /**
  * Builds the standardized receipt HTML
  */
-function buildReceiptHtml(data: ReceiptData): string {
+function buildReceiptHtml(data: ReceiptData, t: (key: string, replacements?: Record<string, string | number>) => string): string {
   const r = (label: string, value: string | number, bold = false) => {
     return `<div class="row${bold ? ' bold' : ''}"><span>${label}</span><span>${value}</span></div>`
   }
@@ -68,53 +68,53 @@ function buildReceiptHtml(data: ReceiptData): string {
     <div class="center bold" style="font-size:13px;">WATER SUPPLY OFFICE</div>
     <div class="center" style="font-size:10px;color:#555;">Sample Municipality</div>
     <div class="center bold" style="font-size:12px;letter-spacing:3px;margin-top:4px;">
-      ${isPaid ? 'READING & PAYMENT RECEIPT' : 'WATER BILL'}
+      ${isPaid ? t('readingPaymentReceipt') : t('waterBill')}
     </div>
     ${line()}
-    ${data.receiptNo ? r('Receipt No', data.receiptNo) : ''}
-    ${data.billNo ? r('Bill No', data.billNo) : ''}
-    ${r('Date', data.date)}
-    ${r('Time', data.time)}
+    ${data.receiptNo ? r(t('receiptNumber'), data.receiptNo) : ''}
+    ${data.billNo ? r(t('billNumber'), data.billNo) : ''}
+    ${r(t('date'), data.date)}
+    ${r(t('time'), data.time)}
     ${dash()}
-    ${r('Consumer ID', data.consumerId)}
-    ${r('Consumer Name', data.consumerName)}
-    ${r('Mobile No', data.mobile)}
-    ${r('Address', data.address)}
-    ${r('Ward', data.ward)}
+    ${r(t('consumerId'), data.consumerId)}
+    ${r(t('consumerName'), data.consumerName)}
+    ${r(t('mobileNumber'), data.mobile)}
+    ${r(t('address'), data.address)}
+    ${r(t('ward'), data.ward)}
     ${dash()}
-    ${r('Meter No', data.meterNo)}
-    ${r('Meter Size', data.meterSize)}
-    ${sec('READING DETAILS')}
-    ${r('Previous Reading', String(data.previousReading))}
-    ${r('Current Reading', String(data.currentReading))}
-    ${r('Consumed Unit', String(data.consumedUnit))}
+    ${r(t('meterNumber'), data.meterNo)}
+    ${r(t('meterSize'), data.meterSize)}
+    ${sec(t('readingDetails'))}
+    ${r(t('previousReading'), String(data.previousReading))}
+    ${r(t('currentReading'), String(data.currentReading))}
+    ${r(t('consumption'), String(data.consumedUnit))}
     ${r('Meter Status', data.meterStatus.toUpperCase())}
-    ${sec('BILL DETAILS')}
-    ${r('Minimum Charge', `Rs ${data.minimumCharge.toFixed(2)}`)}
-    ${r('Consumption Charge', `Rs ${data.consumptionCharge.toFixed(2)}`)}
-    ${r('Service Charge', `Rs ${data.serviceCharge.toFixed(2)}`)}
+    ${sec(t('billDetails'))}
+    ${r(t('minimumCharge'), `Rs ${data.minimumCharge.toFixed(2)}`)}
+    ${r(t('consumptionCharge'), `Rs ${data.consumptionCharge.toFixed(2)}`)}
+    ${r(t('serviceCharge'), `Rs ${data.serviceCharge.toFixed(2)}`)}
     ${r('VAT / Tax', `Rs ${data.vatTax.toFixed(2)}`)}
     ${dash()}
-    ${r('Current Bill', `Rs ${data.currentBill.toFixed(2)}`)}
-    ${r('Previous Due', `Rs ${data.previousDue.toFixed(2)}`)}
-    ${r('Advance Adjustment', `Rs ${(data.advanceAdjustment || 0).toFixed(2)}`)}
+    ${r(t('currentBill'), `Rs ${data.currentBill.toFixed(2)}`)}
+    ${r(t('previousDue'), `Rs ${data.previousDue.toFixed(2)}`)}
+    ${r(t('advanceAdjustment'), `Rs ${(data.advanceAdjustment || 0).toFixed(2)}`)}
     ${line()}
-    ${r('TOTAL PAYABLE', `Rs.${data.totalPayable.toFixed(2)}`, true)}
-    ${sec('PAYMENT STATUS')}
+    ${r(t('totalPayable'), `Rs.${data.totalPayable.toFixed(2)}`, true)}
+    ${sec(t('paymentStatus'))}
     <div class="center bold ${isPaid ? 'green' : 'red'} big" style="padding:4px 0">${data.paymentStatus}</div>
     ${isPaid && data.paymentMethod ? `
-      ${sec('PAYMENT DETAILS')}
-      ${r('Payment Method', data.paymentMethod)}
-      ${r('Amount Paid', `Rs.${(data.amountPaid || 0).toFixed(2)}`, true)}
-      ${r('Due Amount', `Rs.${(data.dueAmount || 0).toFixed(2)}`)}
-      ${r('Advance Amount', `Rs.${(data.advanceAmount || 0).toFixed(2)}`)}
+      ${sec(t('paymentDetails'))}
+      ${r(t('paymentMethod'), data.paymentMethod)}
+      ${r(t('amountPaid'), `Rs.${(data.amountPaid || 0).toFixed(2)}`, true)}
+      ${r(t('dueAmount'), `Rs.${(data.dueAmount || 0).toFixed(2)}`)}
+      ${r(t('advanceAmount'), `Rs.${(data.advanceAmount || 0).toFixed(2)}`)}
       ${dash()}
-      ${data.collectedBy ? r('Collected By', data.collectedBy) : ''}
-      ${data.transactionId ? r('Transaction ID', data.transactionId) : ''}
+      ${data.collectedBy ? r(t('collectedBy'), data.collectedBy) : ''}
+      ${data.transactionId ? r(t('transactionId'), data.transactionId) : ''}
     ` : ''}
     ${isUnpaid ? `
       ${dash()}
-      ${r('Due Amount', `Rs.${data.totalPayable.toFixed(2)}`)}
+      ${r(t('dueAmount'), `Rs.${data.totalPayable.toFixed(2)}`)}
       ${dash()}
       <div style="font-size:10px;text-align:center;margin-top:4px">Please pay before due date.</div>
       <div style="font-size:10px;text-align:center">Thank you for your timely payment.</div>
@@ -122,7 +122,7 @@ function buildReceiptHtml(data: ReceiptData): string {
     ${line()}
     <div class="center bold" style="font-size:14px;letter-spacing:5px;">THANK YOU</div>
     <div class="center" style="font-size:10px;color:#555;margin-top:3px;">
-      ${isPaid ? 'Please Keep This Receipt Safe' : 'Keep This Bill For Future Reference'}
+      ${isPaid ? t('keepReceiptSafe') : t('keepBillFuture')}
     </div>
   `
 }
@@ -130,14 +130,14 @@ function buildReceiptHtml(data: ReceiptData): string {
 /**
  * Opens a print preview window with the receipt
  */
-export function printReceipt(data: ReceiptData): void {
-  const html = buildReceiptHtml(data)
+export function printReceipt(data: ReceiptData, t: (key: string, replacements?: Record<string, string | number>) => string): void {
+  const html = buildReceiptHtml(data, t)
   const w = window.open('', '_blank', 'width=400,height=700')
   if (!w) return
 
   w.document.write(`<!DOCTYPE html><html><head>
     <meta charset="utf-8"/>
-    <title>${data.paymentStatus === 'PAID' ? 'Payment Receipt' : 'Water Bill'}</title>
+    <title>${data.paymentStatus === 'PAID' ? t('readingPaymentReceipt') : t('waterBill')}</title>
     <style>
       @page { size: 80mm auto; margin: 0; }
       * { margin:0; padding:0; box-sizing:border-box; }

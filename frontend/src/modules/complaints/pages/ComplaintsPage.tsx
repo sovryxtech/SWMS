@@ -11,6 +11,7 @@ import {
 } from '@/components/admin'
 import { Button } from '@/components/ui'
 import { DataTable, StatCard, StatusBadge, LocationFilter } from '@/components/shared'
+import { useT } from '@/i18n'
 import { usePageData, clearPageCache } from '@/hooks/usePageData'
 import {
   fetchComplaints, fetchComplaintStats, deleteComplaint,
@@ -33,6 +34,7 @@ const priorityColor: Record<string, string> = {
 }
 
 export default function ComplaintsPage() {
+  const t = useT()
   const navigate = useNavigate()
   const [search, setSearch]     = useState('')
   const [status, setStatus]     = useState('All Status')
@@ -111,21 +113,21 @@ export default function ComplaintsPage() {
   }
 
   const statCards = [
-    { label: 'Total Complaints', value: stats.total,       icon: Bell,         variant: 'blue'    as const, status: 'Registered'   },
-    { label: 'Open Tickets',     value: stats.open,        icon: Clock3,       variant: 'amber'   as const, status: 'Awaiting'     },
-    { label: 'In Progress',      value: stats.in_progress, icon: UserCheck,    variant: 'purple'  as const, status: 'Processing'   },
-    { label: 'Resolved',         value: stats.resolved,    icon: CheckCircle2, variant: 'emerald' as const, status: 'Done'         },
-    { label: 'Closed',           value: stats.closed,      icon: AlertTriangle,variant: 'rose'    as const, status: 'Closed'       },
+    { label: t('totalComplaints'), value: stats.total,       icon: Bell,         variant: 'blue'    as const, status: t('registered')   },
+    { label: t('openTickets'),     value: stats.open,        icon: Clock3,       variant: 'amber'   as const, status: t('awaiting')     },
+    { label: t('inProgress'),      value: stats.in_progress, icon: UserCheck,    variant: 'purple'  as const, status: t('processing')   },
+    { label: t('resolved'),        value: stats.resolved,    icon: CheckCircle2, variant: 'emerald' as const, status: t('done')         },
+    { label: t('closed'),          value: stats.closed,      icon: AlertTriangle,variant: 'rose'    as const, status: t('closed')       },
   ]
 
   return (
     <div className="space-y-4">
       <SectionHeader
-        title="Complaint Triage"
-        description="Prioritize service requests, assign field teams, and track resolution status."
+        title={t('complaintTriage')}
+        description={t('complaintTriageDescription')}
         actions={
           <Button variant="primary" size="sm" onClick={() => navigate('/add-complaint')}>
-            <Plus className="h-4 w-4" /> New Complaint
+            <Plus className="h-4 w-4" /> {t('newComplaint')}
           </Button>
         }
       />
@@ -137,18 +139,18 @@ export default function ComplaintsPage() {
       </div>
 
       <FilterPanel
-        title="Search Complaints"
+        title={t('searchComplaints')}
         searchValue={search}
         onSearchChange={(v) => { setSearch(v); setPage(1) }}
-        searchPlaceholder="Search by ticket, subject, consumer..."
+        searchPlaceholder={t('searchByTicketSubjectConsumer')}
         onReset={() => { setSearch(''); setStatus('All Status'); setPriority('All Priority'); setCategory('All Category'); setLocation({ province_id: null, district_id: null, palika_id: null, ward_id: null }); setPage(1) }}
         filters={
           <>
-            <FilterPanelSelect label="Status"   value={status}   onChange={(v) => { setStatus(v);   setPage(1) }} options={['All Status',   'Open', 'Pending', 'In Progress', 'Resolved', 'Closed']} />
-            <FilterPanelSelect label="Priority" value={priority} onChange={(v) => { setPriority(v); setPage(1) }} options={['All Priority', 'Critical', 'High', 'Medium', 'Low']} />
-            <FilterPanelSelect label="Category" value={category} onChange={(v) => { setCategory(v); setPage(1) }} options={['All Category', 'Supply', 'Meter', 'Billing', 'Leakage', 'Connection', 'Quality', 'Other']} />
+            <FilterPanelSelect label={t('status')}   value={status}   onChange={(v) => { setStatus(v);   setPage(1) }} options={['All Status',   'Open', 'Pending', 'In Progress', 'Resolved', 'Closed']} />
+            <FilterPanelSelect label={t('priority')} value={priority} onChange={(v) => { setPriority(v); setPage(1) }} options={['All Priority', 'Critical', 'High', 'Medium', 'Low']} />
+            <FilterPanelSelect label={t('category')} value={category} onChange={(v) => { setCategory(v); setPage(1) }} options={['All Category', 'Supply', 'Meter', 'Billing', 'Leakage', 'Connection', 'Quality', 'Other']} />
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Location</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('location')}</span>
               <LocationFilter value={location} onChange={(v) => { setLocation(v); setPage(1) }} />
             </div>
           </>
@@ -156,8 +158,8 @@ export default function ComplaintsPage() {
       />
 
       <Panel
-        title="Complaint Register"
-        description="Review service tickets by category, priority, status, and ward."
+        title={t('complaintRegister')}
+        description={t('complaintRegisterDesc')}
         footer={
           pagination.total > 0 && (
             <TableFooter from={from} to={to} total={pagination.total} page={pagination.current_page} pages={pagination.last_page} onPageChange={setPage} />
@@ -169,9 +171,9 @@ export default function ComplaintsPage() {
           data={complaints}
           keyField="id"
           columns={[
-            { key: 'ticket_number', header: 'Ticket No.' },
+            { key: 'ticket_number', header: t('ticketNo') },
             {
-              key: 'subject', header: 'Subject',
+              key: 'subject', header: t('subject'),
               render: (row) => (
                 <div>
                   <p className="font-medium text-slate-900">{row.subject}</p>
@@ -179,20 +181,20 @@ export default function ComplaintsPage() {
                 </div>
               ),
             },
-            { key: 'consumer', header: 'Consumer', render: (row) => row.consumer?.name ?? `ID ${row.consumer_id}` },
+            { key: 'consumer', header: t('consumer'), render: (row) => row.consumer?.name ?? `ID ${row.consumer_id}` },
             {
-              key: 'priority', header: 'Priority',
+              key: 'priority', header: t('priority'),
               render: (row) => (
                 <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${priorityColor[row.priority] ?? 'bg-slate-100 text-slate-600'}`}>
                   {row.priority}
                 </span>
               ),
             },
-            { key: 'assignedTo', header: 'Assigned To', render: (row) => row.assignedTo?.name ?? <span className="text-slate-400 text-xs">Unassigned</span> },
-            { key: 'status', header: 'Status', render: (row) => <StatusBadge status={row.status} /> },
-            { key: 'created_at', header: 'Created', render: (row) => <span className="text-xs text-slate-500">{new Date(row.created_at).toLocaleDateString()}</span> },
+            { key: 'assignedTo', header: t('assignedTo'), render: (row) => row.assignedTo?.name ?? <span className="text-slate-400 text-xs">{t('unassigned')}</span> },
+            { key: 'status', header: t('status'), render: (row) => <StatusBadge status={row.status} /> },
+            { key: 'created_at', header: t('created'), render: (row) => <span className="text-xs text-slate-500">{new Date(row.created_at).toLocaleDateString()}</span> },
             {
-              key: 'action', header: 'Action',
+              key: 'action', header: t('action'),
               render: (row) => (
                 <RowActions
                   label={row.ticket_number}
@@ -206,7 +208,7 @@ export default function ComplaintsPage() {
         />
         {loading && data && (
           <div className="flex items-center justify-center gap-2 border-t border-slate-100 px-4 py-2 text-xs text-blue-600">
-            <Loader2 className="h-3 w-3 animate-spin" /> Refreshing…
+            <Loader2 className="h-3 w-3 animate-spin" /> {t('refreshing')}
           </div>
         )}
       </Panel>
@@ -219,7 +221,7 @@ export default function ComplaintsPage() {
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
               <div>
-                <h2 className="text-base font-bold text-slate-900">Complaint Details</h2>
+                <h2 className="text-base font-bold text-slate-900">{t('complaintDetails')}</h2>
                 <p className="text-xs text-slate-500 mt-0.5">{viewRecord.ticket_number}</p>
               </div>
               <button type="button" onClick={() => setViewRecord(null)}
@@ -232,13 +234,13 @@ export default function ComplaintsPage() {
             <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5 text-sm">
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { label: 'Status',   value: <StatusBadge status={viewRecord.status} /> },
-                  { label: 'Priority', value: <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${priorityColor[viewRecord.priority] ?? ''}`}>{viewRecord.priority}</span> },
-                  { label: 'Category',    value: viewRecord.category ?? '-' },
-                  { label: 'Consumer',    value: viewRecord.consumer?.name ?? `ID ${viewRecord.consumer_id}` },
-                  { label: 'Assigned To', value: viewRecord.assignedTo?.name ?? 'Unassigned' },
-                  { label: 'Created',     value: new Date(viewRecord.created_at).toLocaleString() },
-                  ...(viewRecord.resolved_at ? [{ label: 'Resolved At', value: new Date(viewRecord.resolved_at).toLocaleString() }] : []),
+                  { label: t('status'),   value: <StatusBadge status={viewRecord.status} /> },
+                  { label: t('priority'), value: <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${priorityColor[viewRecord.priority] ?? ''}`}>{viewRecord.priority}</span> },
+                  { label: t('category'),    value: viewRecord.category ?? '-' },
+                  { label: t('consumer'),    value: viewRecord.consumer?.name ?? `ID ${viewRecord.consumer_id}` },
+                  { label: t('assignedTo'), value: viewRecord.assignedTo?.name ?? t('unassigned') },
+                  { label: t('created'),     value: new Date(viewRecord.created_at).toLocaleString() },
+                  ...(viewRecord.resolved_at ? [{ label: t('resolvedAt'), value: new Date(viewRecord.resolved_at).toLocaleString() }] : []),
                 ].map(({ label, value }) => (
                   <div key={label} className="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
                     <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">{label}</p>
@@ -248,18 +250,18 @@ export default function ComplaintsPage() {
               </div>
 
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Subject</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">{t('subject')}</p>
                 <p className="font-semibold text-slate-900">{viewRecord.subject}</p>
               </div>
 
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Description</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">{t('description')}</p>
                 <p className="text-slate-700 bg-slate-50 rounded-xl p-3 leading-relaxed">{viewRecord.description}</p>
               </div>
 
               {viewRecord.resolution_notes && (
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-500 mb-1">Resolution Notes</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-500 mb-1">{t('resolutionNotes')}</p>
                   <p className="text-slate-700 bg-emerald-50 rounded-xl p-3 leading-relaxed">{viewRecord.resolution_notes}</p>
                 </div>
               )}
@@ -267,17 +269,17 @@ export default function ComplaintsPage() {
               {/* Resolve section — only show if not yet resolved/closed */}
               {!['resolved', 'closed'].includes(viewRecord.status) && (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2">
-                  <p className="text-xs font-bold text-amber-700">Resolve Complaint</p>
+                  <p className="text-xs font-bold text-amber-700">{t('resolveComplaint')}</p>
                   <textarea
                     value={resolveNotes}
                     onChange={(e) => setResolveNotes(e.target.value)}
-                    placeholder="Enter resolution notes..."
+                    placeholder={t('enterResolutionNotes')}
                     rows={3}
                     className="block w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 resize-none"
                   />
                   <button type="button" disabled={resolving || !resolveNotes.trim()} onClick={handleResolve}
                     className="w-full rounded-lg bg-amber-500 py-2 text-sm font-bold text-white transition hover:bg-amber-600 disabled:opacity-50">
-                    {resolving ? 'Resolving…' : 'Mark as Resolved'}
+                    {resolving ? t('resolving') : t('markAsResolved')}
                   </button>
                 </div>
               )}
@@ -288,12 +290,12 @@ export default function ComplaintsPage() {
               <button type="button"
                 onClick={() => { navigate('/add-complaint', { state: { editComplaint: viewRecord } }); setViewRecord(null) }}
                 className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
-                Edit
+                {t('edit')}
               </button>
               {!['closed'].includes(viewRecord.status) && (
                 <button type="button" onClick={() => handleClose(viewRecord.id)}
                   className="flex-1 rounded-xl border border-rose-200 bg-rose-50 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 transition">
-                  Close Ticket
+                  {t('closeTicket')}
                 </button>
               )}
             </div>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Printer, Loader2 } from 'lucide-react'
+import { useT } from '@/i18n'
 import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared/UnifiedBillDocument'
 import { fetchBill } from '@/modules/billing/services/billingService'
 import type { Bill } from '@/types'
@@ -71,6 +72,7 @@ function billToDocData(bill: Bill): BillDocumentData {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function BillViewPage() {
+  const t = useT()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const [bill, setBill] = useState<Bill | null>(null)
@@ -89,7 +91,7 @@ export default function BillViewPage() {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center">
         <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
-        <p className="mt-3 text-sm text-slate-500">Loading bill...</p>
+        <p className="mt-3 text-sm text-slate-500">{t('loading')}</p>
       </div>
     )
   }
@@ -97,12 +99,12 @@ export default function BillViewPage() {
   if (!bill) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center">
-        <p className="text-lg font-bold text-slate-700">Bill not found</p>
+        <p className="text-lg font-bold text-slate-700">{t('notFound')}</p>
         <button
           onClick={() => navigate('/billing')}
           className="mt-4 text-sm font-semibold text-blue-600 hover:underline"
         >
-          ← Back to Billing
+          {t('goBack')}
         </button>
       </div>
     )
@@ -119,12 +121,12 @@ export default function BillViewPage() {
             type="button"
             onClick={() => navigate('/billing')}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-slate-700"
-            aria-label="Go back"
+            aria-label={t('goBack')}
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Payment Receipt</h1>
+            <h1 className="text-xl font-bold text-slate-900">{t('printReceipt')}</h1>
             <p className="text-xs text-slate-400">
               {bill.consumer_name} · {bill.bill_number}
             </p>

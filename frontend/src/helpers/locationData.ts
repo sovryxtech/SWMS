@@ -1,7 +1,43 @@
 import type { Province, District, Palika, Ward } from '@/types/location'
 import rawData from '@/data/nepal_locations.json'
+import { provinceNeNames, districtNeNames } from './locationNeNames'
 
 const data = rawData as Record<string, Record<string, Record<string, string[]>>>
+
+const palikaTypeNe: Record<Palika['type'], string> = {
+  municipality: 'नगरपालिका',
+  rural_municipality: 'गाउँपालिका',
+  sub_metropolitan: 'उप-महानगरपालिका',
+  metropolitan: 'महानगरपालिका',
+}
+
+const suffixPatterns = [
+  / rural municipality$/i,
+  / sub-metropolitan city$/i,
+  / sub-metropolitian city$/i,
+  / metropolitan city$/i,
+  / metropolitian city$/i,
+  / municipality$/i,
+  / sub-metropoltian city$/i,
+]
+
+function hasDevanagari(s: string): boolean {
+  return /[\u0900-\u097F]/.test(s)
+}
+
+function stripEnglishSuffix(name: string): string {
+  let base = name.trim()
+  for (const pattern of suffixPatterns) {
+    base = base.replace(pattern, '').trim()
+    if (base !== name.trim()) break
+  }
+  return base
+}
+
+function generatePalikaNameNe(name: string, type: Palika['type']): string {
+  const base = stripEnglishSuffix(name)
+  return `${base} ${palikaTypeNe[type]}`
+}
 
 function parseType(name: string): Palika['type'] {
   const lower = name.toLowerCase().trim()
@@ -23,15 +59,17 @@ const wards: Ward[] = []
 
 for (const [provinceName, districtsData] of Object.entries(data)) {
   provinceId++
-  provinces.push({ id: provinceId, name: provinceName, code: `P${provinceId}` })
+  provinces.push({ id: provinceId, name: provinceName, nameNe: provinceNeNames[provinceName], code: `P${provinceId}` })
 
   for (const [districtName, palikasData] of Object.entries(districtsData)) {
     districtId++
-    districts.push({ id: districtId, province_id: provinceId, name: districtName, code: `D${String(districtId).padStart(2, '0')}` })
+    districts.push({ id: districtId, province_id: provinceId, name: districtName, nameNe: districtNeNames[districtName], code: `D${String(districtId).padStart(2, '0')}` })
 
     for (const [palikaName, wardNumbers] of Object.entries(palikasData)) {
       palikaId++
-      palikas.push({ id: palikaId, district_id: districtId, name: palikaName.trim(), type: parseType(palikaName), code: null })
+      const trimmed = palikaName.trim()
+      const type = parseType(palikaName)
+      palikas.push({ id: palikaId, district_id: districtId, name: trimmed, nameNe: generatePalikaNameNe(trimmed, type), type, code: null })
 
       for (const wn of wardNumbers) {
         wardId++

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useT } from '@/i18n'
 import {
   Banknote, Wallet, TrendingUp, AlertTriangle, Eye, Printer, Download, X, FileText, Calendar, Loader2,
 } from 'lucide-react'
@@ -66,6 +67,7 @@ function billingMonthLabel(dateStr: string): string {
 
 export default function PaymentHistoryPage() {
   const navigate = useNavigate()
+  const t = useT()
   const [search, setSearch] = useState('')
   const [methodFilter, setMethodFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
@@ -153,56 +155,56 @@ export default function PaymentHistoryPage() {
   return (
     <div className="space-y-5">
       <SectionHeader
-        title="Payment History"
-        description="View all processed payments and download receipts"
+        title={t('paymentHistory')}
+        description={t('pastPayments')}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="primary" size="sm" onClick={() => navigate('/payments/record')}>
-              <Banknote className="h-4 w-4" /> Record Payment
+              <Banknote className="h-4 w-4" /> {t('recordPayment')}
             </Button>
           </div>
         }
       />
 
       <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
-        <StatCard label="Total Collection" value={stats ? `Rs. ${(stats.total_collection ?? 0).toLocaleString()}` : '—'} icon={Wallet} variant="blue" status="Overall" />
-        <StatCard label="Today's Collection" value={stats ? `Rs. ${(stats.today_collection ?? 0).toLocaleString()}` : '—'} icon={Banknote} variant="emerald" status="Today" />
-        <StatCard label="Monthly Collection" value={stats ? `Rs. ${(stats.monthly_collection ?? 0).toLocaleString()}` : '—'} icon={TrendingUp} variant="cyan" status="This Month" />
-        <StatCard label="Outstanding Balance" value={stats ? `Rs. ${(stats.outstanding_balance ?? 0).toLocaleString()}` : '—'} icon={AlertTriangle} variant="rose" status="Pending" />
+        <StatCard label={t('totalCollection')} value={stats ? `Rs. ${(stats.total_collection ?? 0).toLocaleString()}` : '—'} icon={Wallet} variant="blue" status={t('allTime')} />
+        <StatCard label={t('dailyCollection')} value={stats ? `Rs. ${(stats.today_collection ?? 0).toLocaleString()}` : '—'} icon={Banknote} variant="emerald" status={t('today')} />
+        <StatCard label={t('monthlyCollection')} value={stats ? `Rs. ${(stats.monthly_collection ?? 0).toLocaleString()}` : '—'} icon={TrendingUp} variant="cyan" status={t('thisMonth')} />
+        <StatCard label={t('outstandingAmount')} value={stats ? `Rs. ${(stats.outstanding_balance ?? 0).toLocaleString()}` : '—'} icon={AlertTriangle} variant="rose" status={t('pending')} />
       </div>
 
       <FilterPanel
-        title="Search Payment History"
+        title={t('paymentHistory')}
         searchValue={search}
         onSearchChange={(v) => { setSearch(v); setPage(1) }}
-        searchPlaceholder="Search by consumer name, ID, bill number, receipt..."
+        searchPlaceholder={t('searchPayments')}
         onReset={() => { setSearch(''); setMethodFilter(''); setStatusFilter(''); setDateFrom(''); setDateTo(''); setPage(1) }}
         extraActions={
           <button type="button"
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-50">
-            <Download className="h-3.5 w-3.5" /> Export Excel
+            <Download className="h-3.5 w-3.5" /> {t('exportExcel')}
           </button>
         }
         filters={
           <>
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Payment Method</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('paymentMethod')}</span>
               <select value={methodFilter} onChange={(e) => { setMethodFilter(e.target.value); setPage(1) }}
                 className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
-                <option value="">All</option>
-                {['Cash', 'eSewa', 'Khalti', 'Fonepay', 'Bank Transfer', 'Cheque'].map((o) => <option key={o} value={o}>{o}</option>)}
+                <option value="">{t('all')}</option>
+                {[t('paymentCash'), t('paymentEsewa'), t('paymentKhalti'), t('paymentFonepay'), t('paymentBank'), t('paymentCheque')].map((o) => <option key={o} value={o}>{o}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Status</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('status')}</span>
               <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}
                 className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
-                <option value="">All</option>
-                {['Verified', 'Pending', 'Rejected'].map((o) => <option key={o} value={o}>{o}</option>)}
+                <option value="">{t('all')}</option>
+                {[t('verified'), t('pending'), t('rejected')].map((o) => <option key={o} value={o}>{o}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Date Range</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('dateRange')}</span>
               <div className="flex items-center gap-1">
                 <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)}
                   className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
@@ -216,8 +218,8 @@ export default function PaymentHistoryPage() {
       />
 
       <Panel
-        title="Payment History Records"
-        description="Complete list of all processed payments"
+        title={t('paymentHistory')}
+        description={t('paymentDetails')}
         footer={
           paginator.total > 0 && (
             <TableFooter
@@ -235,24 +237,24 @@ export default function PaymentHistoryPage() {
           <table className="data-table">
             <thead>
               <tr>
-                <th>Receipt No.</th>
-                <th>Payment ID</th>
-                <th>Consumer</th>
-                <th>Consumer ID</th>
-                <th>Bill No.</th>
-                <th>Billing Month</th>
-                <th>Amount</th>
-                <th>Method</th>
-                <th>Transaction ID</th>
-                <th>Payment Date</th>
-                <th>Received By</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th>{t('receiptNumber')}</th>
+                <th>{t('id')}</th>
+                <th>{t('consumer')}</th>
+                <th>{t('consumerId')}</th>
+                <th>{t('billNumber')}</th>
+                <th>{t('billingMonth')}</th>
+                <th>{t('amount')}</th>
+                <th>{t('paymentMethod')}</th>
+                <th>{t('transactionId')}</th>
+                <th>{t('paymentDate')}</th>
+                <th>{t('collectedBy')}</th>
+                <th>{t('status')}</th>
+                <th>{t('actions')}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={13} className="py-16 text-center text-sm text-slate-500"><Loader2 className="inline h-5 w-5 animate-spin mr-2" />Loading...</td></tr>
+                <tr><td colSpan={13} className="py-16 text-center text-sm text-slate-500"><Loader2 className="inline h-5 w-5 animate-spin mr-2" />{t('loading')}</td></tr>
               ) : payments.map((row) => (
                 <tr key={row.id} className="transition hover:bg-slate-50">
                   <td><span className="font-mono text-xs font-semibold text-slate-800">{row.receipt_number}</span></td>
@@ -276,15 +278,15 @@ export default function PaymentHistoryPage() {
                     <div className="flex items-center gap-1">
                       <button type="button" onClick={() => setDrawerRecord(row)}
                         className="inline-flex h-8 items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">
-                        <Eye className="h-3.5 w-3.5" /> View
+                        <Eye className="h-3.5 w-3.5" /> {t('view')}
                       </button>
                       <button type="button" onClick={() => setPrintRecord(row)}
                         className="inline-flex h-8 items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2.5 text-xs font-semibold text-violet-700 transition hover:bg-violet-100">
-                        <Printer className="h-3.5 w-3.5" /> Print
+                        <Printer className="h-3.5 w-3.5" /> {t('print')}
                       </button>
                       <button type="button" onClick={() => setPrintRecord(row)}
                         className="inline-flex h-8 items-center gap-1 rounded-lg border border-cyan-200 bg-cyan-50 px-2.5 text-xs font-semibold text-cyan-700 transition hover:bg-cyan-100">
-                        <Download className="h-3.5 w-3.5" /> Download
+                        <Download className="h-3.5 w-3.5" /> {t('download')}
                       </button>
                     </div>
                   </td>
@@ -292,7 +294,7 @@ export default function PaymentHistoryPage() {
               ))}
               {!loading && payments.length === 0 && (
                 <tr>
-                  <td colSpan={13} className="py-16 text-center text-sm text-slate-500">No payment history found.</td>
+                  <td colSpan={13} className="py-16 text-center text-sm text-slate-500">{t('noPaymentRecords')}</td>
                 </tr>
               )}
             </tbody>

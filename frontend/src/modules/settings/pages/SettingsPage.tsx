@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, Camera, CheckCircle2, KeyRound, Loader2, Lock, Save, Server, ShieldCheck, User, X, Eye, EyeOff } from 'lucide-react'
+import { useT } from '@/i18n'
 import { Panel, SectionHeader, formInp, formLbl } from '@/components/admin'
 import { Button } from '@/components/ui'
 import { StatusBadge } from '@/components/shared'
@@ -37,9 +38,10 @@ function PreferenceToggle({
 }
 
 export default function SettingsPage() {
+  const t = useT()
   const user = useAppSelector((s) => s.auth.user)
   const dispatch = useAppDispatch()
-  const role = user?.role?.replace(/_/g, ' ') ?? 'System Administrator'
+  const role = user?.role?.replace(/_/g, ' ') ?? t('systemAdministrator')
   const photoInputRef = useRef<HTMLInputElement>(null)
 
   const [profile, setProfile] = useState({ name: user?.name ?? '', phone: user?.phone ?? '', email: user?.email ?? '' })
@@ -152,12 +154,12 @@ export default function SettingsPage() {
   return (
     <div className="space-y-5">
       <SectionHeader
-        title="System Settings"
-        description="Manage profile details, access controls, notifications, and API configuration."
+        title={t('settings')}
+        description={t('manageAccountPrefs')}
         actions={
           <Button variant="primary" size="sm" onClick={handleSave} disabled={saving}>
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            {saved ? ' Saved' : ' Save Changes'}
+            {saved ? t('recordSaved') : t('save')}
           </Button>
         }
       />

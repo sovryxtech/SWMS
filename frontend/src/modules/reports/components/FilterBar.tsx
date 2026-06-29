@@ -1,6 +1,7 @@
 import { Search, X } from 'lucide-react'
 import { formInp, formLbl } from '@/components/admin'
 import { Button } from '@/components/ui'
+import { useT } from '@/i18n'
 import type { ReportParams } from '../types'
 
 interface FilterBarProps {
@@ -11,6 +12,7 @@ interface FilterBarProps {
 }
 
 export function FilterBar({ params, onChange, onGenerate, generating }: FilterBarProps) {
+  const t = useT()
   const set = (key: keyof ReportParams) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     onChange({ ...params, [key]: e.target.value || undefined })
 
@@ -29,7 +31,7 @@ export function FilterBar({ params, onChange, onGenerate, generating }: FilterBa
         </div>
         <div>
           <label className={formLbl}>Ward</label>
-          <input type="text" value={params.ward ?? ''} onChange={set('ward')} placeholder="All wards" className={formInp} />
+          <input type="text" value={params.ward ?? ''} onChange={set('ward')}           placeholder={t('allWards')} className={formInp} />
         </div>
         <div>
           <label className={formLbl}>Status</label>
@@ -71,7 +73,7 @@ export function FilterBar({ params, onChange, onGenerate, generating }: FilterBa
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Button variant="primary" size="sm" onClick={onGenerate} disabled={generating}>
-          {generating ? 'Generating...' : 'Generate Report'}
+          {generating ? t('generating') : t('generateReport')}
         </Button>
         {(params.date_from || params.date_to || params.ward || params.status) && (
           <Button variant="secondary" size="sm" onClick={clear}>

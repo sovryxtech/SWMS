@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useT } from '@/i18n'
 import { Package, DollarSign, MapPin, ClipboardList } from 'lucide-react'
 import api from '@/services/api'
 import { endpoints } from '@/services/endpoints'
@@ -31,6 +32,7 @@ const units = ['pcs', 'mtr', 'roll', 'kg', 'set']
 
 export default function AddInventoryPage() {
   const navigate = useNavigate()
+  const t = useT()
   const [showSuccess, setShowSuccess] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   
@@ -99,7 +101,7 @@ export default function AddInventoryPage() {
     
     // Validations
     if (!form.name || !form.category || !form.unit || !form.quantity || !form.unit_price) {
-      alert('Please complete all required fields before saving.')
+      alert(t('invalidForm'))
       return
     }
 
@@ -173,11 +175,11 @@ export default function AddInventoryPage() {
 
   return (
     <FormPageLayout
-      title="Add Inventory Item"
-      description="Register new parts, materials, meters, or consumables into stock."
+      title={t('addItem')}
+      description={t('addItem')}
       backTo="/inventory"
       maxWidth="4xl"
-      success={{ show: showSuccess, message: 'Item added successfully', tone: 'emerald' }}
+      success={{ show: showSuccess, message: t('recordSaved'), tone: 'emerald' }}
     >
         <form onSubmit={handleSubmit} className="space-y-5">
           

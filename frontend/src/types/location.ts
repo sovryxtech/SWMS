@@ -1,6 +1,7 @@
 export interface Province {
   id: number
   name: string
+  nameNe?: string
   code: string
 }
 
@@ -8,6 +9,7 @@ export interface District {
   id: number
   province_id: number
   name: string
+  nameNe?: string
   code: string
 }
 
@@ -15,6 +17,7 @@ export interface Palika {
   id: number
   district_id: number
   name: string
+  nameNe?: string
   type: 'municipality' | 'rural_municipality' | 'sub_metropolitan' | 'metropolitan'
   code: string | null
 }

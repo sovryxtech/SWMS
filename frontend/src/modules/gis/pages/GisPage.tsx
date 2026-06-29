@@ -1,10 +1,12 @@
 import { MapPin } from 'lucide-react'
 import { PageHeader } from '@/components/ui'
+import { useT } from '@/i18n'
 import { usePageData } from '@/hooks/usePageData'
 import api from '@/services/api'
 import { endpoints } from '@/services/endpoints'
 
 export default function GisPage() {
+  const t = useT()
   const { data, loading } = usePageData('gis-map-data', async () => {
     const { data: res } = await api.get<{ data: unknown }>(endpoints.gis.mapData)
     return res.data
@@ -14,7 +16,7 @@ export default function GisPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="GIS Mapping" subtitle="Consumer locations and service area data" />
+      <PageHeader title={t('gisMap')} subtitle="Consumer locations and service area data" />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="card lg:col-span-2">
@@ -49,7 +51,7 @@ export default function GisPage() {
                 <p className="text-slate-500">
                   {p.latitude != null && p.longitude != null
                     ? `${p.latitude}, ${p.longitude}`
-                    : 'No coordinates'}
+                    : t('mapLocationNotSet')}
                 </p>
               </div>
             ))}

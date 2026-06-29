@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n'
 
 const maxWidthClass = {
   '4xl': 'max-w-4xl',
@@ -46,6 +47,7 @@ export function FormPageLayout({
   success,
 }: FormPageLayoutProps) {
   const navigate = useNavigate()
+  const t = useT()
   const tone = successTone[success?.tone ?? 'emerald']
 
   return (
@@ -55,7 +57,7 @@ export function FormPageLayout({
           type="button"
           onClick={() => navigate(backTo)}
           className="w-9 h-9 shrink-0 rounded-lg border border-slate-200 bg-white flex items-center justify-center cursor-pointer hover:bg-slate-50 transition duration-150"
-          aria-label="Go back"
+          aria-label={t('goBack')}
         >
           <ChevronLeft size={18} className="text-slate-600" />
         </button>

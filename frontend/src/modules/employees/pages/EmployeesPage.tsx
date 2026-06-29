@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useT } from '@/i18n'
 import { Briefcase, Plus, ShieldCheck, UserCheck, UserX, Users } from 'lucide-react'
 import {
   FilterPanel,
@@ -23,6 +24,7 @@ interface EmployeesPageData {
 
 export default function EmployeesPage() {
   const navigate = useNavigate()
+  const t = useT()
   const [search, setSearch] = useState('')
   const [role, setRole] = useState('All Roles')
   const [status, setStatus] = useState('All Status')
@@ -76,38 +78,38 @@ export default function EmployeesPage() {
   return (
     <div className="space-y-4">
       <SectionHeader
-        title="Employee Directory"
-        description="Manage staff access, role assignment, and HR records."
+        title={t('employeeDirectory')}
+        description={t('manageStaffAccess')}
         actions={
           <Link to="/employees/new">
             <Button variant="primary" size="sm">
-              <Plus className="h-4 w-4" /> Add Employee
+              <Plus className="h-4 w-4" /> {t('addEmployee')}
             </Button>
           </Link>
         }
       />
 
       <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
-        <StatCard label="Total Employees" value={(stats?.total ?? total).toString()} icon={Users} variant="blue" status="Registered" />
-        <StatCard label="Active Staff" value={(stats?.active ?? 0).toString()} icon={UserCheck} variant="emerald" status="Working" />
-        <StatCard label="Inactive Staff" value={(stats?.inactive ?? 0).toString()} icon={UserX} variant="rose" status="Inactive" />
-        <StatCard label="Field Technicians" value={(stats?.technicians ?? 0).toString()} icon={Briefcase} variant="purple" status="Field" />
-        <StatCard label="Admin Users" value={(stats?.admins ?? 0).toString()} icon={ShieldCheck} variant="amber" status="Office" />
+        <StatCard label={t('totalEmployees')} value={(stats?.total ?? total).toString()} icon={Users} variant="blue" status={t('registered')} />
+        <StatCard label={t('activeStaff')} value={(stats?.active ?? 0).toString()} icon={UserCheck} variant="emerald" status={t('working')} />
+        <StatCard label={t('inactiveStaff')} value={(stats?.inactive ?? 0).toString()} icon={UserX} variant="rose" status={t('inactive')} />
+        <StatCard label={t('fieldTechnicians')} value={(stats?.technicians ?? 0).toString()} icon={Briefcase} variant="purple" status={t('field')} />
+        <StatCard label={t('adminUsers')} value={(stats?.admins ?? 0).toString()} icon={ShieldCheck} variant="amber" status={t('office')} />
       </div>
 
       <FilterPanel
-        title="Search Employees"
+        title={t('searchEmployees')}
         searchValue={search}
         onSearchChange={handleSearchChange}
-        searchPlaceholder="Search by ID, name, department, remarks..."
+        searchPlaceholder={t('searchEmployeesPlaceholder')}
         onReset={resetFilters}
         filters={
           <>
-            <FilterPanelSelect value={role}   onChange={handleRoleChange}   options={['All Roles', 'System Administrator', 'Billing Staff', 'Accountant', 'Technician', 'Meter Reader']}                    label="Role"       />
-            <FilterPanelSelect value={dept}   onChange={handleDeptChange}   options={['All Departments', 'Administration', 'Billing', 'Finance', 'Maintenance', 'Field Reading', 'Field Operations']}  label="Department" />
-            <FilterPanelSelect value={status} onChange={handleStatusChange} options={['All Status', 'Active', 'Inactive']}                                                                                label="Status"     />
+            <FilterPanelSelect value={role}   onChange={handleRoleChange}   options={['All Roles', 'System Administrator', 'Billing Staff', 'Accountant', 'Technician', 'Meter Reader']}                    label={t('role')}       />
+            <FilterPanelSelect value={dept}   onChange={handleDeptChange}   options={['All Departments', 'Administration', 'Billing', 'Finance', 'Maintenance', 'Field Reading', 'Field Operations']}  label={t('department')} />
+            <FilterPanelSelect value={status} onChange={handleStatusChange} options={['All Status', 'Active', 'Inactive']}                                                                                label={t('status')}     />
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Location</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('location')}</span>
               <LocationFilter value={location} onChange={(val) => { setLocation(val); setPage(1) }} />
             </div>
           </>
@@ -115,8 +117,8 @@ export default function EmployeesPage() {
       />
 
       <Panel
-        title="Staff Register"
-        description="Search employees by ID, name, designation, department, or system role."
+        title={t('staffRegister')}
+        description={t('searchEmployeesDescription')}
         footer={
           total > 0 && (
             <TableFooter
@@ -138,12 +140,12 @@ export default function EmployeesPage() {
           columns={[
             {
               key: 'employee_id',
-              header: 'Employee ID',
+              header: t('employeeId'),
               render: (row) => <span className="font-semibold text-slate-800">{row.employee_id || `EMP-${row.id}`}</span>
             },
             {
               key: 'name',
-              header: 'Employee Name',
+              header: t('employeeName'),
               render: (row) => (
                 <div className="flex items-center gap-3">
                   {row.profile_photo ? (
@@ -159,16 +161,16 @@ export default function EmployeesPage() {
                 </div>
               ),
             },
-            { key: 'designation', header: 'Designation', render: (row) => row.designation ?? '-' },
-            { key: 'department', header: 'Department' },
+            { key: 'designation', header: t('designation'), render: (row) => row.designation ?? '-' },
+            { key: 'department', header: t('department') },
             {
               key: 'role',
-              header: 'Role',
+              header: t('role'),
               render: (row) => <span className="badge badge-blue capitalize">{row.role.replace(/_/g, ' ')}</span>,
             },
             { 
               key: 'employment_status', 
-              header: 'Status', 
+              header: t('status'), 
               render: (row) => {
                 const statusStr = row.employment_status || (row.is_active ? 'Permanent' : 'Inactive')
                 const active = statusStr !== 'Inactive' && statusStr !== 'Terminated'
@@ -177,23 +179,23 @@ export default function EmployeesPage() {
             },
             {
               key: 'documents_count',
-              header: 'Docs',
+              header: t('docs'),
               render: (row) => (
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${row.documents_count ? 'bg-sky-50 text-sky-700 border border-sky-100' : 'bg-slate-100 text-slate-500'}`}>
-                  {row.documents_count ? `${row.documents_count} Files` : 'No Files'}
+                  {row.documents_count ? `${row.documents_count} ${t('files')}` : t('noFiles')}
                 </span>
               )
             },
             {
               key: 'action',
-              header: 'Action',
+              header: t('action'),
               render: (row) => (
                 <RowActions
                   label={row.name}
                   onView={() => navigate(`/employees/${row.id}`)}
                   onEdit={() => navigate(`/employees/${row.id}/edit`)}
                   onDelete={() => {
-                    if (window.confirm(`Deactivate employee ${row.name}?`)) {
+                    if (window.confirm(t('deactivateEmployeeConfirm').replace('{name}', row.name))) {
                       deleteEmployee(row.id).then(() => window.location.reload())
                     }
                   }}

@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { useProvinces, useDistricts, usePalikas, useWards } from '@/hooks/useLocationData'
+import { useT, useLocale } from '@/i18n'
 
 interface Props {
   provinceId: number | null
@@ -25,9 +26,18 @@ interface Props {
 export default function LocationFields({
   provinceId, districtId, palikaId, wardId, areaName,
   onChange, showArea,
-  provinceLabel = 'Province', districtLabel = 'District',
-  palikaLabel = 'Palika', wardLabel = 'Ward No.', areaLabel = 'Area / Tole',
+  provinceLabel, districtLabel,
+  palikaLabel, wardLabel, areaLabel,
 }: Props) {
+  const t = useT()
+  const { locale } = useLocale()
+  const showNe = locale === 'ne'
+  const displayName = (item: { name: string; nameNe?: string }) => showNe && item.nameNe ? item.nameNe : item.name
+  const resProvinceLabel = provinceLabel ?? t('province')
+  const resDistrictLabel = districtLabel ?? t('district')
+  const resPalikaLabel = palikaLabel ?? t('palika')
+  const resWardLabel = wardLabel ?? t('ward')
+  const resAreaLabel = areaLabel ?? t('areaTole')
   const provinces = useProvinces()
   const districts = useDistricts(provinceId)
   const palikas   = usePalikas(districtId)
@@ -55,95 +65,79 @@ export default function LocationFields({
     onChange({ province_id: provinceId, district_id: districtId, palika_id: palikaId, ward_id: wardId, area_name: val || null })
   }, [onChange, provinceId, districtId, palikaId, wardId])
 
-  const selectedWard = wardId ? wards.find((w) => w.id === wardId || w.ward_number === wardId) : null
-
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div>
-        <label className="mb-1 block text-xs font-semibold text-slate-700">{provinceLabel}</label>
+        <label className="mb-1 block text-xs font-semibold text-slate-700">{resProvinceLabel}</label>
         <select
           value={provinceId ?? ''}
           onChange={(e) => handleProvince(e.target.value)}
           className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm transition focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100"
         >
-          <option value="">Select {provinceLabel}</option>
+          <option value="">{t('select')} {resProvinceLabel}</option>
           {provinces.map((p) => (
-            <option key={p.id} value={p.id}>{p.name}</option>
+            <option key={p.id} value={p.id}>{displayName(p)}</option>
           ))}
         </select>
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-semibold text-slate-700">{districtLabel}</label>
+        <label className="mb-1 block text-xs font-semibold text-slate-700">{resDistrictLabel}</label>
         <select
           value={districtId ?? ''}
           onChange={(e) => handleDistrict(e.target.value)}
           disabled={!provinceId}
           className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm transition focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
         >
-          <option value="">Select {districtLabel}</option>
+          <option value="">{t('select')} {resDistrictLabel}</option>
           {districts.map((d) => (
-            <option key={d.id} value={d.id}>{d.name}</option>
+            <option key={d.id} value={d.id}>{displayName(d)}</option>
           ))}
         </select>
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-semibold text-slate-700">{palikaLabel}</label>
+        <label className="mb-1 block text-xs font-semibold text-slate-700">{resPalikaLabel}</label>
         <select
           value={palikaId ?? ''}
           onChange={(e) => handlePalika(e.target.value)}
           disabled={!districtId}
           className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm transition focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
         >
-          <option value="">Select {palikaLabel}</option>
+          <option value="">{t('select')} {resPalikaLabel}</option>
           {palikas.map((p) => (
-            <option key={p.id} value={p.id}>{p.name}</option>
+            <option key={p.id} value={p.id}>{displayName(p)}</option>
           ))}
         </select>
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-semibold text-slate-700">{wardLabel}</label>
+        <label className="mb-1 block text-xs font-semibold text-slate-700">{resWardLabel}</label>
         <select
           value={wardId ?? ''}
           onChange={(e) => handleWard(e.target.value)}
           disabled={!palikaId}
           className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm transition focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
         >
-          <option value="">Select {wardLabel}</option>
+          <option value="">{t('select')} {resWardLabel}</option>
           {wards.map((w) => (
             <option key={w.id} value={w.ward_number}>{w.name}</option>
           ))}
         </select>
-        {selectedWard && (
-          <p className="mt-1 text-xs text-slate-400">
-            {selectedWard.ward_number}{getOrdinalSuffix(selectedWard.ward_number)} ward of selected palika
-          </p>
-        )}
       </div>
 
       {showArea && (
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-xs font-semibold text-slate-700">{areaLabel}</label>
+          <label className="mb-1 block text-xs font-semibold text-slate-700">{resAreaLabel}</label>
           <input
             type="text"
             value={areaName ?? ''}
             onChange={(e) => handleAreaChange(e.target.value)}
-            placeholder={`Enter ${areaLabel.toLowerCase()}`}
+            placeholder={t('enterAreaTole')}
             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm transition focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100"
           />
         </div>
       )}
     </div>
   )
-}
-
-function getOrdinalSuffix(n: number): string {
-  if (n >= 11 && n <= 13) return 'th'
-  const s = n % 10
-  if (s === 1) return 'st'
-  if (s === 2) return 'nd'
-  if (s === 3) return 'rd'
-  return 'th'
 }

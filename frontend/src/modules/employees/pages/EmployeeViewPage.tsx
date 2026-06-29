@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useT } from '@/i18n'
 import { Briefcase, Edit3, MapPin, Shield, User } from 'lucide-react'
 import { Avatar, Skeleton, StatusBadge } from '@/components/shared'
 import { fetchEmployee } from '../services/employeeService'
@@ -37,6 +38,7 @@ function StatBox({ label, value, accent }: { label: string; value: string; accen
 export default function EmployeeViewPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const t = useT()
   const [employee, setEmployee] = useState<Employee | null>(null)
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<Tab>('personal')

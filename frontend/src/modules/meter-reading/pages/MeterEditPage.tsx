@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
+import { useT } from '@/i18n'
 import {
   FormActions,
   FormPageLayout,
@@ -11,6 +12,7 @@ import {
   formInp,
   formLbl,
 } from '@/components/admin'
+import { LocationFields } from '@/components/shared'
 import { fetchMeter, updateMeter } from '../services/meterService'
 import { searchConsumers } from '@/modules/consumers/services/consumerService'
 import type { Consumer, Meter } from '@/types'
@@ -18,6 +20,7 @@ import type { Consumer, Meter } from '@/types'
 export default function MeterEditPage() {
   const navigate = useNavigate()
   const { id } = useParams()
+  const t = useT()
   const [showSuccess, setShowSuccess] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [loading, setLoading] = useState(true)

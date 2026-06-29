@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useT } from '@/i18n'
 import { ArrowLeft, Search, User, CheckCircle2, Receipt, Calendar, Clock, Wallet, Printer, FileText, ArrowRight, Loader2, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui'
 import { StatusBadge } from '@/components/shared'
@@ -49,6 +50,7 @@ function fmtDate(d: Date): string {
 
 export default function RecordPaymentPage() {
   const navigate = useNavigate()
+  const t = useT()
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedConsumer, setSelectedConsumer] = useState<Consumer | null>(null)
   const [showResults, setShowResults] = useState(false)
@@ -132,7 +134,7 @@ export default function RecordPaymentPage() {
 
   const handleRecord = async () => {
     if (!selectedBill) {
-      alert('Please select a consumer with an active bill.')
+      alert(t('selectConsumerWithBill'))
       return
     }
     setSubmitting(true)
@@ -178,7 +180,7 @@ export default function RecordPaymentPage() {
 
       setReceiptData({ bill: billDoc, receiptNumber: payment.receipt_number })
     } catch (err: any) {
-      alert(err?.response?.data?.message || 'Failed to process payment.')
+      alert(err?.response?.data?.message || t('failedToProcess'))
     }
     setSubmitting(false)
   }
@@ -201,22 +203,22 @@ export default function RecordPaymentPage() {
               <ArrowLeft className="h-4 w-4" />
             </button>
             <div>
-              <h1 className="text-xl font-bold text-slate-900">Payment Receipt</h1>
+              <h1 className="text-xl font-bold text-slate-900">{t('paymentReceipt')}</h1>
               <p className="text-xs text-slate-400">{selectedConsumer?.name} · {receiptData.receiptNumber}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <button type="button" onClick={handlePrint} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-              <Printer className="h-4 w-4" /> Print
+              <Printer className="h-4 w-4" /> {t('print')}
             </button>
             <button type="button" onClick={handleConfirmAndSave} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
-              <FileText className="h-4 w-4" /> Save & View History
+              <FileText className="h-4 w-4" /> {t('save')} & {t('view')} {t('history')}
             </button>
           </div>
         </div>
 
         <div className="text-center">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">80mm Thermal Receipt Preview</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{t('bvThermalReceipt')}</span>
         </div>
 
         <div className="flex justify-center">
@@ -227,10 +229,10 @@ export default function RecordPaymentPage() {
 
         <div className="flex items-center justify-center gap-3">
           <button type="button" onClick={handlePrint} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-            <Printer className="h-4 w-4" /> Print Receipt
+            <Printer className="h-4 w-4" /> {t('printReceipt')}
           </button>
           <button type="button" onClick={handleConfirmAndSave} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700">
-            <ArrowRight className="h-4 w-4" /> View Payment History
+            <ArrowRight className="h-4 w-4" /> {t('paymentHistory')}
           </button>
         </div>
       </div>
@@ -244,8 +246,8 @@ export default function RecordPaymentPage() {
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Record Payment</h1>
-          <p className="text-xs text-slate-400">Search consumer and process payment</p>
+          <h1 className="text-xl font-bold text-slate-900">{t('recordPayment')}</h1>
+          <p className="text-xs text-slate-400">{t('searchConsumer')} {t('and')} {t('process')} {t('payment')}</p>
         </div>
       </div>
 
@@ -254,16 +256,16 @@ export default function RecordPaymentPage() {
           {/* Consumer Search */}
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 bg-slate-50/70 px-5 py-3">
-              <p className="text-sm font-bold text-slate-800">Search Consumer</p>
+              <p className="text-sm font-bold text-slate-800">{t('searchConsumer')}</p>
             </div>
             <div className="px-5 py-4 space-y-3">
               <div className="flex items-center gap-2">
                 <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                  placeholder="Search by Consumer Name, ID, or Phone Number..."
+                  placeholder={t('searchConsumers')}
                   className="h-10 flex-1 min-w-[200px] rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
                 <button type="button" onClick={handleSearch} disabled={searching}
                   className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50">
-                  {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Search
+                  {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} {t('search')}
                 </button>
               </div>
 
@@ -282,7 +284,7 @@ export default function RecordPaymentPage() {
                       <StatusBadge status={(c.connection_status ?? 'active')} />
                     </button>
                   )) : (
-                    <p className="px-4 py-3 text-sm text-slate-400">No consumers found.</p>
+                    <p className="px-4 py-3 text-sm text-slate-400">{t('noConsumersFound')}</p>
                   )}
                 </div>
               )}
@@ -294,7 +296,7 @@ export default function RecordPaymentPage() {
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
               <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
                 <User className="h-3.5 w-3.5 text-blue-500" />
-                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Consumer Information</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{t('consumerInformation')}</span>
               </div>
               <div className="px-5 py-4 space-y-2.5 text-sm">
                 <div className="flex items-center gap-3">
@@ -305,7 +307,7 @@ export default function RecordPaymentPage() {
                   </div>
                 </div>
                 <div className="flex justify-between pt-1">
-                  <span className="text-slate-400">Phone</span>
+                  <span className="text-slate-400">{t('phone')}</span>
                   <span className="font-medium text-slate-800">{selectedConsumer.phone ?? '—'}</span>
                 </div>
               </div>
@@ -317,17 +319,17 @@ export default function RecordPaymentPage() {
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
               <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
                 <Receipt className="h-3.5 w-3.5 text-emerald-500" />
-                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Bill Information</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{t('billInformation')}</span>
               </div>
               {loadingBills ? (
                 <div className="flex items-center justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>
               ) : selectedBill ? (
                 <div className="divide-y divide-slate-50 px-5 text-sm">
                   {[
-                    ['Bill Number', selectedBill.bill_number],
-                    ['Billing Month', new Date(selectedBill.billing_period_end).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })],
-                    ['Consumption', `${selectedBill.consumption} KL`],
-                    ['Due Date', new Date(selectedBill.due_date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })],
+                    [t('billNumber'), selectedBill.bill_number],
+                    [t('billingMonth'), new Date(selectedBill.billing_period_end).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })],
+                    [t('consumption'), `${selectedBill.consumption} KL`],
+                    [t('dueDate'), new Date(selectedBill.due_date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })],
                   ].map(([l, v]) => (
                     <div key={String(l)} className="flex items-center justify-between py-2.5">
                       <span className="text-slate-500">{l}</span>
@@ -338,7 +340,7 @@ export default function RecordPaymentPage() {
                     <div className="flex items-center justify-between py-2.5">
                       <span className="flex items-center gap-1 text-amber-600">
                         <AlertTriangle className="h-3 w-3" />
-                        Penalty
+                        {t('penalty')}
                       </span>
                       <span className="font-semibold text-amber-600">
                         Rs. {selectedBill.penalty} ({overdueDays(selectedBill.due_date)} days overdue)
@@ -347,12 +349,12 @@ export default function RecordPaymentPage() {
                   )}
                 </div>
               ) : (
-                <p className="px-5 py-4 text-sm text-slate-400">No bills found for this consumer.</p>
+                <p className="px-5 py-4 text-sm text-slate-400">{t('noBillsFound')}</p>
               )}
               {unpaidBills.length > 1 && (
                 <div className="border-t border-slate-100 px-5 py-3 space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-semibold text-slate-600">Select Bill</label>
+                    <label className="text-xs font-semibold text-slate-600">{t('selectBill')}</label>
                     <button
                       type="button"
                       onClick={() => {
@@ -369,7 +371,7 @@ export default function RecordPaymentPage() {
                       }}
                       className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition"
                     >
-                      {selectAll ? 'Select Individual Bill' : 'Pay All Bills'}
+                      {selectAll ? t('selectIndividualBill') : t('payAllBills')}
                     </button>
                   </div>
                   <select value={selectAll ? 'all' : selectedBill?.id ?? ''} onChange={(e) => {
@@ -410,40 +412,40 @@ export default function RecordPaymentPage() {
           <div className={`rounded-xl border shadow-sm overflow-hidden transition ${selectedConsumer ? 'border-slate-200 bg-white' : 'border-slate-100 bg-slate-50'}`}>
             <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
               <Wallet className="h-3.5 w-3.5 text-violet-500" />
-              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Payment Form</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{t('paymentForm')}</span>
             </div>
             <div className="px-5 py-4 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">Payment Method</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">{t('paymentMethod')}</label>
                   <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} disabled={!selectedConsumer}
                     className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50">
-                    {PAYMENT_METHODS.map((m) => <option key={m}>{m}</option>)}
+                    {[t('paymentCash'), t('paymentEsewa'), t('paymentKhalti'), t('paymentFonepay'), t('paymentBank'), t('paymentCheque')].map((m) => <option key={m}>{m}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">Payment Date</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">{t('paymentDate')}</label>
                   <input type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} disabled={!selectedConsumer}
                     className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50" />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">Paid Amount (Rs.)</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">{t('paidAmount')} (Rs.)</label>
                   <input type="number" min={0} value={paidAmount} onChange={(e) => setPaidAmount(e.target.value)} disabled={!selectedConsumer}
                     className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-lg font-bold text-slate-900 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50" />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">Reference Number</label>
-                  <input type="text" value={referenceNumber} onChange={(e) => setReferenceNumber(e.target.value)} placeholder="Optional" disabled={!selectedConsumer}
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">{t('referenceNumber')}</label>
+                  <input type="text" value={referenceNumber} onChange={(e) => setReferenceNumber(e.target.value)} placeholder={t('optional')} disabled={!selectedConsumer}
                     className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50" />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">Received By</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">{t('receivedBy')}</label>
                   <input type="text" value={receivedBy} onChange={(e) => setReceivedBy(e.target.value)} disabled={!selectedConsumer}
                     className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50" />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">Notes</label>
-                  <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional notes..." disabled={!selectedConsumer}
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-600">{t('notes')}</label>
+                  <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('optionalNotes')} disabled={!selectedConsumer}
                     className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100 placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50" />
                 </div>
               </div>
@@ -453,14 +455,14 @@ export default function RecordPaymentPage() {
           {/* Actions */}
           <div className="flex items-center gap-3">
             <button type="button" onClick={handleReset} className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
-              Reset
+              {t('reset')}
             </button>
             <button type="button" onClick={() => navigate('/payments')} className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
-              Cancel
+              {t('cancel')}
             </button>
             <button type="button" onClick={handleRecord} disabled={!selectedConsumer || submitting}
               className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} Record Payment
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} {t('recordPayment')}
             </button>
           </div>
         </div>
@@ -470,40 +472,40 @@ export default function RecordPaymentPage() {
           <div className="hidden w-72 shrink-0 lg:block">
             <div className="sticky top-5 space-y-4">
               <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Payment Summary</h3>
+                <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">{t('paymentSummary')}</h3>
                 <div className="space-y-2.5 text-sm">
                   {unpaidBills.length > 1 && (
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Outstanding Bills</span>
+                      <span className="text-slate-400">{t('outstandingBills')}</span>
                       <span className="font-semibold text-slate-800">{unpaidBills.length}x</span>
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Due Amount</span>
+                    <span className="text-slate-400">{t('dueAmount')}</span>
                     <span className="font-semibold text-slate-800">Rs. {totalOutstanding.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between border-t border-slate-100 pt-2.5">
-                    <span className="font-semibold text-slate-700">Total Payable</span>
+                    <span className="font-semibold text-slate-700">{t('totalPayable')}</span>
                     <span className="font-bold text-blue-600">Rs. {totalOutstanding.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Paying</span>
+                    <span className="text-slate-400">{t('paying')}</span>
                     <span className="font-bold text-emerald-600">Rs. {Number(paidAmount || 0).toLocaleString()}</span>
                   </div>
                 </div>
               </div>
 
               <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Quick Information</h3>
+                <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">{t('quickInformation')}</h3>
                 <div className="space-y-2.5 text-sm">
                   <div className="flex items-center gap-2">
                     <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                    <span className="text-slate-500">Bill:</span>
+                    <span className="text-slate-500">{t('billNumber')}:</span>
                     <span className="font-mono text-xs font-medium text-slate-800">{selectedBill.bill_number}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Receipt className="h-3.5 w-3.5 text-slate-400" />
-                    <span className="text-slate-500">Due:</span>
+                    <span className="text-slate-500">{t('dueDate')}:</span>
                     <span className="font-medium text-slate-800">{selectedBill.due_date}</span>
                   </div>
                 </div>
@@ -516,11 +518,11 @@ export default function RecordPaymentPage() {
       {/* Mobile Bottom Bar */}
       <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white px-4 py-3 shadow-lg lg:hidden" style={{ marginLeft: 220 }}>
         <div className="flex items-center gap-3">
-          <button type="button" onClick={handleReset} className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Reset</button>
-          <button type="button" onClick={() => navigate('/payments')} className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Cancel</button>
+          <button type="button" onClick={handleReset} className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">{t('reset')}</button>
+          <button type="button" onClick={() => navigate('/payments')} className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">{t('cancel')}</button>
           <button type="button" onClick={handleRecord} disabled={!selectedConsumer || submitting}
             className="flex-1 rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
-            {submitting ? <Loader2 className="inline h-4 w-4 animate-spin mr-1" /> : <CheckCircle2 className="inline h-4 w-4 mr-1" />} Record
+            {submitting ? <Loader2 className="inline h-4 w-4 animate-spin mr-1" /> : <CheckCircle2 className="inline h-4 w-4 mr-1" />} {t('record')}
           </button>
         </div>
       </div>
