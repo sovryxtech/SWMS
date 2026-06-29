@@ -7,6 +7,8 @@ import {
 import swmsLogoIcon from "@/assets/swms-logo-icon.png";
 import { getPublicPortalBundle, type PortalBundle, type PortalRecord } from "@/services/portalManagement";
 import { useQuery } from "@/hooks/useQuery";
+import { useT } from "@/i18n";
+import { LanguageToggle } from "@/components/shared/LanguageToggle";
 
 const shell = "w-full px-6 md:px-10";
 
@@ -35,6 +37,7 @@ function Skeleton() {
 }
 
 export default function WaterSchedulePage() {
+  const t = useT() as any;
   const [search, setSearch] = useState("");
   const [groupBy, setGroupBy] = useState<"day" | "ward">("day");
 
@@ -102,8 +105,12 @@ export default function WaterSchedulePage() {
     <main className="min-h-screen bg-[#eaf4fd] text-[#061a38]" style={themeVars}>
       <div className="bg-[var(--portal-primary)] text-white">
         <div className={`${shell} flex min-h-10 items-center justify-between py-2 text-[13px]`}>
-          <Link to="/" className="flex items-center gap-2 font-bold hover:underline"><ArrowLeft className="h-4 w-4" /> Back to Home</Link>
-          <span className="font-semibold">English</span>
+          <Link to="/" className="flex items-center gap-2 font-bold hover:underline">
+            <ArrowLeft className="h-4 w-4" /> {t("backToHome")}
+          </Link>
+          <div className="text-black">
+            <LanguageToggle />
+          </div>
         </div>
       </div>
 
@@ -121,14 +128,14 @@ export default function WaterSchedulePage() {
         <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h2 className="flex items-center gap-3 text-[22px] font-extrabold text-[var(--portal-primary)]">
-              <CalendarDays className="h-6 w-6" /> Water Supply Schedule
+              <CalendarDays className="h-6 w-6" /> {t("waterSupplySchedule")}
               <span className="rounded-full bg-slate-100 px-3 py-1 text-[12px] font-bold text-slate-600">{filtered.length}</span>
             </h2>
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative w-full max-w-[200px] sm:w-[200px]">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
-                  type="text" placeholder="Search ward, area, day..." value={search}
+                  type="text" placeholder={t("searchWardAreaDay")} value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-4 text-[13px] outline-none focus:border-[var(--portal-primary)]"
                 />
@@ -138,13 +145,13 @@ export default function WaterSchedulePage() {
                   onClick={() => setGroupBy("day")}
                   className={`px-3 py-2 text-[12px] font-semibold transition ${groupBy === "day" ? "bg-[var(--portal-primary)] text-white" : "bg-white text-slate-600 hover:bg-slate-50"}`}
                 >
-                  By Day
+                  {t("byDay")}
                 </button>
                 <button
                   onClick={() => setGroupBy("ward")}
                   className={`px-3 py-2 text-[12px] font-semibold transition ${groupBy === "ward" ? "bg-[var(--portal-primary)] text-white" : "bg-white text-slate-600 hover:bg-slate-50"}`}
                 >
-                  By Ward
+                  {t("byWard")}
                 </button>
               </div>
             </div>
@@ -153,7 +160,7 @@ export default function WaterSchedulePage() {
           {filtered.length === 0 ? (
             <div className="py-16 text-center">
               <CalendarDays className="mx-auto mb-3 h-10 w-10 text-slate-300" />
-              <p className="text-[15px] font-bold text-slate-500">{search ? "No schedules match your search." : "No schedules available at this time."}</p>
+              <p className="text-[15px] font-bold text-slate-500">{search ? t("noSchedulesMatchSearch") : t("noSchedulesAvailable")}</p>
             </div>
           ) : (
             <div className="mt-6 space-y-8">
@@ -189,7 +196,7 @@ export default function WaterSchedulePage() {
                           </div>
                           <div className="flex items-center gap-2">
                             <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--portal-primary)]" />
-                            Ward: {text(s.ward)}
+                            {t("ward")}: {text(s.ward)}
                           </div>
                         </div>
                         {text(s.remarks) && (
@@ -211,29 +218,29 @@ export default function WaterSchedulePage() {
         <div className={`${shell} py-8`}>
           <div className="grid gap-7 md:grid-cols-[1.25fr_1fr_1fr_1.3fr_1.8fr]">
             <div>
-              <h3 className="mb-2 text-[16px] font-extrabold">About {text(org.short_name, "SWMS")}</h3>
+              <h3 className="mb-2 text-[16px] font-extrabold">{t("aboutShortName")} {text(org.short_name, "SWMS")}</h3>
               <p className="text-[12px] leading-relaxed">{text(bundle.footer.footer_description, text(org.description))}</p>
             </div>
             <div className="border-l border-white/35 pl-5">
-              <h3 className="mb-2 text-[16px] font-extrabold">Quick Links</h3>
+              <h3 className="mb-2 text-[16px] font-extrabold">{t("quickLinks")}</h3>
               <ul className="space-y-1 text-[12px]">{list(bundle.footer.quick_links).map((item) => <li key={item}>› {item}</li>)}</ul>
             </div>
             <div className="border-l border-white/35 pl-5">
-              <h3 className="mb-2 text-[16px] font-extrabold">Useful Links</h3>
+              <h3 className="mb-2 text-[16px] font-extrabold">{t("usefulLinks")}</h3>
               <ul className="space-y-1 text-[12px]">{list(bundle.footer.useful_links).map((item) => <li key={item}>› {item}</li>)}</ul>
             </div>
             <div className="border-l border-white/35 pl-5">
-              <h3 className="mb-2 text-[16px] font-extrabold">Contact Us</h3>
+              <h3 className="mb-2 text-[16px] font-extrabold">{t("contactUsFooter")}</h3>
               <div className="grid grid-cols-[18px_1fr] gap-x-2 gap-y-1 text-[12px]">
                 <Building2 className="h-4 w-4" /><span>{text(org.name)}</span>
                 <MapPin className="h-4 w-4" /><span>{text(org.address, locations[0])}</span>
-                <Phone className="h-4 w-4" /><span>Phone: {text(org.phone, contactNumbers[0])}</span>
-                <Mail className="h-4 w-4" /><span>Email: {text(org.email, emails[0])}</span>
+                <Phone className="h-4 w-4" /><span>{t("phoneLbl") || "Phone"}: {text(org.phone, contactNumbers[0])}</span>
+                <Mail className="h-4 w-4" /><span>{t("emailLbl") || "Email"}: {text(org.email, emails[0])}</span>
               </div>
             </div>
             <div className="border-l border-white/35 pl-5">
-              <h3 className="mb-2 text-[16px] font-extrabold">Our Location</h3>
-              <p className="text-[12px] text-white/60">Map location not set.</p>
+              <h3 className="mb-2 text-[16px] font-extrabold">{t("ourLocation")}</h3>
+              <p className="text-[12px] text-white/60">{t("mapLocationNotSet")}</p>
             </div>
           </div>
         </div>

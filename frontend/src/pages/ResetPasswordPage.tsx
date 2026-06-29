@@ -3,8 +3,10 @@ import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { Lock, Eye, EyeOff, CheckCircle2, ArrowLeft } from "lucide-react";
 import api from "@/api/client";
 import { endpoints } from "@/services/endpoints";
+import { useT } from "@/i18n";
 
 export default function ResetPasswordPage() {
+  const t = useT() as any;
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const token = searchParams.get("token") || "";
@@ -20,11 +22,11 @@ export default function ResetPasswordPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (password !== passwordConfirmation) {
-      setError("Passwords do not match");
+      setError(t("passwordsDoNotMatch"));
       return;
     }
     if (password.length < 8) {
-      setError("Password must be at least 8 characters");
+      setError(t("passwordMinEight"));
       return;
     }
     setLoading(true);
@@ -39,10 +41,10 @@ export default function ResetPasswordPage() {
       if (res.data?.success) {
         setSuccess(true);
       } else {
-        setError(res.data?.message || "Failed to reset password");
+        setError(res.data?.message || t("failedResetPassword"));
       }
     } catch (err: any) {
-      setError(err?.response?.data?.message || err?.message || "Something went wrong");
+      setError(err?.response?.data?.message || err?.message || t("somethingWentWrong"));
     } finally {
       setLoading(false);
     }
@@ -84,10 +86,10 @@ export default function ResetPasswordPage() {
           boxShadow: "0 4px 24px rgba(0,0,0,0.07)",
         }}>
           <h1 style={{ fontSize: 24, fontWeight: 800, color: "#DC2626", margin: "0 0 8px" }}>
-            Invalid Link
+            {t("invalidLink")}
           </h1>
           <p style={{ fontSize: 14, color: "#64748B", margin: "0 0 20px" }}>
-            This password reset link is invalid or has expired.
+            {t("invalidLinkDesc")}
           </p>
           <Link
             to="/admin/login"
@@ -101,7 +103,7 @@ export default function ResetPasswordPage() {
               textDecoration: "none",
             }}
           >
-            <ArrowLeft size={16} /> Back to Login
+            <ArrowLeft size={16} /> {t("backToLogin")}
           </Link>
         </div>
       </div>
@@ -119,10 +121,10 @@ export default function ResetPasswordPage() {
         }}>
           <CheckCircle2 className="w-12 h-12 sm:w-14 sm:h-14" color="#059669" style={{ marginBottom: 16 }} />
           <h1 style={{ fontSize: 24, fontWeight: 800, color: "#111827", margin: "0 0 8px" }}>
-            Password Reset!
+            {t("passwordReset")}
           </h1>
           <p style={{ fontSize: 14, color: "#64748B", lineHeight: 1.6, margin: "0 0 20px" }}>
-            Your password has been successfully reset. You can now sign in with your new password.
+            {t("passwordResetDesc")}
           </p>
           <button
             onClick={() => navigate("/admin/login")}
@@ -141,7 +143,7 @@ export default function ResetPasswordPage() {
               fontFamily: "inherit",
             }}
           >
-            Sign In Now
+            {t("signInNow")}
           </button>
         </div>
       </div>
@@ -158,10 +160,10 @@ export default function ResetPasswordPage() {
       }}>
         <div style={{ textAlign: "center", marginBottom: 20 }}>
           <h1 style={{ fontSize: 24, fontWeight: 800, color: "#111827", margin: "0 0 4px" }}>
-            Reset Password
+            {t("resetPasswordTitle")}
           </h1>
           <p style={{ fontSize: 14, color: "#9CA3AF", margin: 0 }}>
-            Enter your new password
+            {t("enterNewPassword")}
           </p>
         </div>
 
@@ -182,7 +184,7 @@ export default function ResetPasswordPage() {
         <form onSubmit={handleSubmit}>
           <div style={{ marginBottom: 12 }}>
             <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#374151", marginBottom: 6 }}>
-              New Password
+              {t("newPasswordLabel")}
             </label>
             <div style={{ position: "relative" }}>
               <span style={iconWrap}>
@@ -193,7 +195,7 @@ export default function ResetPasswordPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter new password"
+                placeholder={t("enterNewPasswordPlaceholder")}
                 style={inputStyle}
                 onFocus={(e) => {
                   e.target.style.borderColor = "#2563EB";
@@ -220,7 +222,7 @@ export default function ResetPasswordPage() {
                   alignItems: "center",
                   padding: 4,
                 }}
-                aria-label={showPw ? "Hide password" : "Show password"}
+                aria-label={showPw ? t("hidePassword") : t("showPassword")}
               >
                 {showPw ? <EyeOff size={17} /> : <Eye size={17} />}
               </button>
@@ -229,7 +231,7 @@ export default function ResetPasswordPage() {
 
           <div style={{ marginBottom: 16 }}>
             <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#374151", marginBottom: 6 }}>
-              Confirm Password
+              {t("confirmPasswordLabel")}
             </label>
             <div style={{ position: "relative" }}>
               <span style={iconWrap}>
@@ -240,7 +242,7 @@ export default function ResetPasswordPage() {
                 required
                 value={passwordConfirmation}
                 onChange={(e) => setPasswordConfirmation(e.target.value)}
-                placeholder="Confirm new password"
+                placeholder={t("confirmNewPasswordPlaceholder")}
                 style={inputStyle}
                 onFocus={(e) => {
                   e.target.style.borderColor = "#2563EB";
@@ -275,7 +277,7 @@ export default function ResetPasswordPage() {
               transition: "background 0.15s",
             }}
           >
-            {loading ? "Resetting..." : "Reset Password"}
+            {loading ? t("resettingDots") : t("resetPasswordTitle")}
           </button>
         </form>
       </div>

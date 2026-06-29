@@ -1,35 +1,23 @@
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, Users, UserPlus } from 'lucide-react'
-
-/*
-  TARGET design (registration type page):
-  • Same layout shell as login (AuthLayout)
-  • Card: white, border-radius 16px, padding 40px, border 1px #E5E7EB, same shadow
-  • Max-width ~520px to match login card
-  • Header: large icon (80px circle), "Choose Registration Type" 26px bold, subtitle 14px gray
-  • Two option cards side by side (each ~210px wide), separated by 16px gap
-    - "Already Registered" card: blue border/theme
-    - "New Consumer" card: green border/theme
-  • Option card internals: centered icon circle (64px), bold colored title, small gray desc,
-    feature list with colored checkmarks, colored button bottom
-  • Footer: "© 2026 Municipality..." + links
-*/
-
-const alreadyFeatures = [
-  'Search using Consumer ID',
-  'Search using Mobile Number',
-  'Search using Meter Number',
-  'View my existing details',
-]
-const newFeatures = [
-  'New connection registration',
-  'Fill personal & address details',
-  'Upload required documents',
-  'Submit application',
-]
+import { useT } from '@/i18n'
 
 export default function ConsumerRegisterPage() {
+  const t = useT() as any;
   const navigate = useNavigate()
+
+  const alreadyFeatures = [
+    t('searchByConsumerIdFeature'),
+    t('searchByMobileFeature'),
+    t('searchByMeterFeature'),
+    t('viewExistingDetails'),
+  ]
+  const newFeatures = [
+    t('newConnectionRegistration'),
+    t('fillPersonalAddress'),
+    t('uploadDocuments'),
+    t('submitApplication'),
+  ]
 
   return (
     <div className="w-full max-w-[520px]">
@@ -65,10 +53,10 @@ export default function ConsumerRegisterPage() {
             letterSpacing: '-0.02em',
             textAlign: 'center',
           }}>
-            Choose Registration Type
+            {t('chooseRegistrationType')}
           </h1>
           <p style={{ fontSize: 14, color: '#9CA3AF', margin: '8px 0 0', textAlign: 'center' }}>
-            Select how you want to continue
+            {t('selectHowToContinue')}
           </p>
         </div>
 
@@ -107,7 +95,7 @@ export default function ConsumerRegisterPage() {
               textAlign: 'center',
               margin: '0 0 8px',
             }}>
-              Already Registered
+              {t('alreadyRegistered')}
             </h2>
             <p style={{
               fontSize: 12.5,
@@ -116,7 +104,7 @@ export default function ConsumerRegisterPage() {
               margin: '0 0 16px',
               lineHeight: 1.5,
             }}>
-              I already have a water connection and want to continue.
+              {t('alreadyRegisteredDesc')}
             </p>
 
             <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 18px', display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -151,7 +139,7 @@ export default function ConsumerRegisterPage() {
               onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.background = '#1D4ED8')}
               onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.background = '#2563EB')}
             >
-              Continue <ArrowRight size={15} />
+              {t('continueBtn')} <ArrowRight size={15} />
             </button>
           </div>
 
@@ -187,7 +175,7 @@ export default function ConsumerRegisterPage() {
               textAlign: 'center',
               margin: '0 0 8px',
             }}>
-              New Consumer
+              {t('newConsumerTitle')}
             </h2>
             <p style={{
               fontSize: 12.5,
@@ -196,7 +184,7 @@ export default function ConsumerRegisterPage() {
               margin: '0 0 16px',
               lineHeight: 1.5,
             }}>
-              I want to register for a new water connection.
+              {t('newConsumerDesc')}
             </p>
 
             <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 18px', display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -231,7 +219,7 @@ export default function ConsumerRegisterPage() {
               onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.background = '#15803D')}
               onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.background = '#16A34A')}
             >
-              Register New <ArrowRight size={15} />
+              {t('registerNewBtn')} <ArrowRight size={15} />
             </button>
           </div>
 
@@ -244,11 +232,11 @@ export default function ConsumerRegisterPage() {
           © 2026 Sovryxtech Company. All rights reserved.
         </p>
         <p style={{ fontSize: 12, color: '#9CA3AF', margin: 0, display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <a href="#" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Privacy Policy</a>
+          <a href="#" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>{t('privacyPolicy') || 'Privacy Policy'}</a>
           <span>|</span>
-          <a href="#" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Terms of Use</a>
+          <a href="#" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>{t('termsOfUse')}</a>
           <span>|</span>
-          <a href="#" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>Contact Us</a>
+          <a href="#" style={{ color: '#2563EB', textDecoration: 'none', fontWeight: 500 }}>{t('contactUs')}</a>
         </p>
       </div>
     </div>

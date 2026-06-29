@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
+import { useT } from "@/i18n";
+import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import {
   AlertTriangle,
   Building2,
@@ -232,9 +234,27 @@ const TOP_BAR_LINKS = [
 ];
 
 export default function LandingPage() {
+  const t = useT() as any;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const firstMeta = useRef(false);
+
+  const NAV_ITEMS = [
+    { label: t('navHome'), section: "home" },
+    { label: t('navServices'), section: "services" },
+    { label: t('navNotices'), section: "notices" },
+    { label: t('navWaterSchedule'), section: "schedule" },
+    { label: t('navPayments'), section: "payments" },
+    { label: t('navDownloads'), section: "downloads" },
+    { label: t('navContact'), section: "contact" },
+  ];
+
+  const TOP_BAR_LINKS = [
+    { label: t('topBarLatestNotices'), section: "notices" },
+    { label: t('navDownloads'), section: "downloads" },
+    { label: t('navWaterSchedule'), section: "schedule" },
+    { label: t('navContact'), section: "contact" },
+  ];
 
   const { data: bundle, loading } = useQuery<PortalBundle>({
     key: "portal-bundle",
@@ -378,7 +398,9 @@ export default function LandingPage() {
               {label}
             </button>
           ))}
-          <span className="font-semibold">English ▼</span>
+          <div className="text-black">
+            <LanguageToggle />
+          </div>
         </div>
       </div>
 
@@ -462,7 +484,7 @@ export default function LandingPage() {
             to="/consumer/login"
             className="ml-auto flex h-9 w-[110px] items-center justify-center gap-2 rounded bg-red-600 text-[12px] font-bold text-white shadow hover:bg-red-700 transition"
           >
-            <LockKeyhole className="h-5 w-5" /> Login
+            <LockKeyhole className="h-5 w-5" /> {t('loginBtn')}
           </Link>
         </div>
         {mobileMenuOpen && (
@@ -547,7 +569,7 @@ export default function LandingPage() {
                       {Number(bundle.stats.total_consumers ?? 0).toLocaleString()}+
                     </div>
                     <div className="text-[12px] font-semibold text-slate-600 mt-1">
-                      Consumers Served
+                      {t('consumersServed')}
                     </div>
                   </div>
                   <div className="text-center">
@@ -555,7 +577,7 @@ export default function LandingPage() {
                       {Number(bundle.stats.active_connections ?? 0).toLocaleString()}+
                     </div>
                     <div className="text-[12px] font-semibold text-slate-600 mt-1">
-                      Water Connections
+                      {t('waterConnections')}
                     </div>
                   </div>
                   <div className="text-center">
@@ -563,7 +585,7 @@ export default function LandingPage() {
                       {Number(bundle.stats.online_payments_pct ?? 0).toFixed(1)}%
                     </div>
                     <div className="text-[12px] font-semibold text-slate-600 mt-1">
-                      Online Payments
+                      {t('onlinePayments')}
                     </div>
                   </div>
                   <div className="text-center">
@@ -571,7 +593,7 @@ export default function LandingPage() {
                       {Number(bundle.stats.complaints_resolved_pct ?? 0).toFixed(1)}%
                     </div>
                     <div className="text-[12px] font-semibold text-slate-600 mt-1">
-                      Complaints Resolved
+                      {t('complaintsResolved')}
                     </div>
                   </div>
                 </div>
@@ -586,9 +608,9 @@ export default function LandingPage() {
         {/* Quick Services */}
         <section id="services" className="scroll-mt-[100px]">
           <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-md">
-            <SectionHeader title="Quick Services" />
+            <SectionHeader title={t('quickServices')} />
             <p className="text-[14px] text-slate-600 mb-6">
-              Access our most used services with a single click
+              {t('quickServicesDesc')}
             </p>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
               {services.map((service) => {
@@ -639,14 +661,14 @@ export default function LandingPage() {
           <section id="notices" className="scroll-mt-[100px]">
             <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-md h-full">
               <SectionHeader
-                title="Important Notices"
-                action="View All Notices"
+                title={t('importantNotices')}
+                action={t('viewAllNotices')}
                 linkTo="/notices"
               />
               <div className="min-h-[250px]">
               {notices.length === 0 ? (
                 <p className="py-8 text-center text-[13px] text-slate-500">
-                  No notices available at this time.
+                  {t('noNoticesAvailable')}
                 </p>
               ) : (
                 <div className="space-y-3">
@@ -698,13 +720,13 @@ export default function LandingPage() {
           <section id="schedule" className="scroll-mt-[100px]">
             <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-md h-full">
               <SectionHeader
-                title="Water Supply Schedule"
-                action="View Full Schedule"
+                title={t('waterSupplySchedule')}
+                action={t('viewFullSchedule')}
                 linkTo="/water-schedule"
               />
               {schedules.length === 0 ? (
                 <p className="py-8 text-center text-[13px] text-slate-500">
-                  No schedules available at this time.
+                  {t('noSchedulesAvailable')}
                 </p>
               ) : (
                 <div className="space-y-3">
@@ -725,12 +747,12 @@ export default function LandingPage() {
                       </div>
                       {idx === 0 && (
                         <span className="inline-block mt-2 px-2 py-1 bg-green-500 text-white text-[10px] font-bold rounded">
-                          Ongoing
+                          {t('ongoing')}
                         </span>
                       )}
                       {idx > 0 && (
                         <span className="inline-block mt-2 px-2 py-1 bg-blue-500 text-white text-[10px] font-bold rounded">
-                          Scheduled
+                          {t('scheduled')}
                         </span>
                       )}
                     </div>
@@ -745,14 +767,14 @@ export default function LandingPage() {
         <section id="downloads" className="scroll-mt-[100px]">
           <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-md">
             <SectionHeader
-              title="Downloads"
-              action="View All Downloads"
+              title={t('downloads')}
+              action={t('viewAllDownloads')}
               linkTo="/downloads"
             />
             <div className="min-h-[180px]">
             {downloads.length === 0 ? (
               <p className="py-8 text-center text-[13px] text-slate-500">
-                No downloads available at this time.
+                {t('noDownloadsAvailable')}
               </p>
             ) : (
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
@@ -788,38 +810,38 @@ export default function LandingPage() {
         {/* Why Use This Portal */}
         <section id="benefits" className="scroll-mt-[100px]">
           <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-md">
-            <SectionHeader title="Why Use This Portal?" />
+            <SectionHeader title={t('whyUsePortal')} />
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
               {[
                 {
                   icon: CreditCard,
-                  title: "Online Payment",
-                  desc: "Pay bills securely from anywhere",
+                  title: t('benefitOnlinePayment'),
+                  desc: t('benefitOnlinePaymentDesc'),
                 },
                 {
                   icon: Clock3,
-                  title: "24/7 Access",
-                  desc: "Access services anytime, anywhere",
+                  title: t('benefit247Access'),
+                  desc: t('benefit247Desc'),
                 },
                 {
                   icon: BarChart3,
-                  title: "Accurate Billing",
-                  desc: "Get accurate and transparent bills",
+                  title: t('benefitAccurateBilling'),
+                  desc: t('benefitAccurateBillingDesc'),
                 },
                 {
                   icon: Info,
-                  title: "Transparent Info",
-                  desc: "Clear information and updates",
+                  title: t('benefitTransparentInfo'),
+                  desc: t('benefitTransparentInfoDesc'),
                 },
                 {
                   icon: Zap,
-                  title: "Digital Meter Reading",
-                  desc: "Automated and accurate readings",
+                  title: t('benefitDigitalMeter'),
+                  desc: t('benefitDigitalMeterDesc'),
                 },
                 {
                   icon: ShieldCheck,
-                  title: "Efficient Management",
-                  desc: "Better service through digital management",
+                  title: t('benefitEfficientMgmt'),
+                  desc: t('benefitEfficientMgmtDesc'),
                 },
               ].map((benefit, idx) => (
                 <div
@@ -842,13 +864,13 @@ export default function LandingPage() {
         {/* Online Payment Options */}
         <section id="payments" className="scroll-mt-[100px]">
           <div className="rounded-xl border border-slate-300 bg-white p-6 shadow-md">
-            <SectionHeader title="Online Payment Options" />
+            <SectionHeader title={t('onlinePaymentOptions')} />
             <p className="text-[14px] text-slate-600 mb-6">
-              Pay your water bills securely through trusted payment providers
+              {t('onlinePaymentSub')}
             </p>
             {providers.length === 0 ? (
               <p className="py-8 text-center text-[13px] text-slate-500">
-                No payment providers available at this time.
+                {t('noPaymentProviders')}
               </p>
             ) : (
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -867,16 +889,15 @@ export default function LandingPage() {
         <section id="contact" className="scroll-mt-[100px]">
           <div className="rounded-xl border border-slate-300 bg-gradient-to-r from-[var(--portal-primary)] to-blue-700 p-8 shadow-md text-white">
             <div className="flex flex-wrap items-center justify-center gap-3 text-center text-[13px] sm:text-[15px] font-semibold">
-              <Info className="h-6 w-6 shrink-0" /> For any queries, contact us
-              at{" "}
+              <Info className="h-6 w-6 shrink-0" /> {t('forAnyQueries')}{" "}
               <span className="font-bold">
                 {text(org.phone, contactNumbers[0])}
               </span>{" "}
-              or email{" "}
+              {t('orEmail')}{" "}
               <span className="font-bold underline">
                 {text(org.email, emails[0])}
               </span>
-              . We are here to help you.
+              . {t('weAreHereToHelp')}
             </div>
           </div>
         </section>
@@ -889,7 +910,7 @@ export default function LandingPage() {
         >
           <div>
             <h3 className="mb-3 text-[15px] font-extrabold">
-              About {text(org.short_name, "SWMS")}
+              {t('aboutShortName')} {text(org.short_name, "SWMS")}
             </h3>
             <p className="text-[12px] leading-relaxed text-white/80">
               {text(
@@ -905,7 +926,7 @@ export default function LandingPage() {
             </p>
           </div>
           <div className="lg:border-l lg:border-white/20 lg:pl-6">
-            <h3 className="mb-3 text-[15px] font-extrabold">Quick Links</h3>
+            <h3 className="mb-3 text-[15px] font-extrabold">{t('quickLinks')}</h3>
             <ul className="space-y-2 text-[12px]">
               {list(bundle.footer.quick_links)
                 .slice(0, 4)
@@ -917,7 +938,7 @@ export default function LandingPage() {
             </ul>
           </div>
           <div className="lg:border-l lg:border-white/20 lg:pl-6">
-            <h3 className="mb-3 text-[15px] font-extrabold">Useful Links</h3>
+            <h3 className="mb-3 text-[15px] font-extrabold">{t('usefulLinks')}</h3>
             <ul className="space-y-2 text-[12px]">
               {list(bundle.footer.useful_links)
                 .slice(0, 4)
@@ -929,7 +950,7 @@ export default function LandingPage() {
             </ul>
           </div>
           <div className="lg:border-l lg:border-white/20 lg:pl-6">
-            <h3 className="mb-3 text-[15px] font-extrabold">Contact Us</h3>
+            <h3 className="mb-3 text-[15px] font-extrabold">{t('contactUsFooter')}</h3>
             <div className="space-y-2 text-[12px]">
               <div className="flex items-start gap-2">
                 <Building2 className="h-4 w-4 shrink-0 mt-0.5" />
@@ -941,11 +962,11 @@ export default function LandingPage() {
               </div>
               <div className="flex items-start gap-2">
                 <Phone className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>Phone: {text(org.phone, contactNumbers[0])}</span>
+                <span>{t('phoneLbl') || 'Phone'}: {text(org.phone, contactNumbers[0])}</span>
               </div>
               <div className="flex items-start gap-2">
                 <Mail className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>Email: {text(org.email, emails[0])}</span>
+                <span>{t('emailLbl') || 'Email'}: {text(org.email, emails[0])}</span>
               </div>
             </div>
             <div className="mt-4 flex gap-3">
@@ -960,7 +981,7 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="lg:border-l lg:border-white/20 lg:pl-6">
-            <h3 className="mb-3 text-[15px] font-extrabold">Our Location</h3>
+            <h3 className="mb-3 text-[15px] font-extrabold">{t('ourLocation')}</h3>
             {mapEmbedUrl(bundle.contact.google_map) ? (
               <div className="w-full">
                 <iframe
@@ -972,7 +993,7 @@ export default function LandingPage() {
                 />
               </div>
             ) : (
-              <p className="text-[12px] text-white/60">Map location not set.</p>
+              <p className="text-[12px] text-white/60">{t('mapLocationNotSet')}</p>
             )}
           </div>
         </div>

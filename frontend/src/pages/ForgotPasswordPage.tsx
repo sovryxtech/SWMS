@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import { Mail, ArrowLeft, CheckCircle2 } from "lucide-react";
 import api from "@/api/client";
 import { endpoints } from "@/services/endpoints";
+import { useT } from "@/i18n";
 
 export default function ForgotPasswordPage() {
+  const t = useT() as any;
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -19,10 +21,10 @@ export default function ForgotPasswordPage() {
       if (res.data?.success) {
         setSent(true);
       } else {
-        setError(res.data?.message || "Failed to send reset link");
+        setError(res.data?.message || t("failedSendResetLink"));
       }
     } catch (err: any) {
-      setError(err?.response?.data?.message || err?.message || "Something went wrong");
+      setError(err?.response?.data?.message || err?.message || t("somethingWentWrong"));
     } finally {
       setLoading(false);
     }
@@ -72,10 +74,10 @@ export default function ForgotPasswordPage() {
         }}>
           <CheckCircle2 className="w-12 h-12 sm:w-14 sm:h-14" color="#059669" style={{ marginBottom: 16 }} />
           <h1 style={{ fontSize: 24, fontWeight: 800, color: "#111827", margin: "0 0 8px" }}>
-            Check Your Email
+            {t("checkYourEmail")}
           </h1>
           <p style={{ fontSize: 14, color: "#64748B", lineHeight: 1.6, margin: "0 0 20px" }}>
-            We've sent a password reset link to <strong>{email}</strong>. Please check your inbox and follow the instructions.
+            {t("checkYourEmailDesc")} <strong>{email}</strong>. {t("checkYourEmailDesc2")}
           </p>
           <Link
             to="/admin/login"
@@ -89,7 +91,7 @@ export default function ForgotPasswordPage() {
               textDecoration: "none",
             }}
           >
-            <ArrowLeft size={16} /> Back to Login
+            <ArrowLeft size={16} /> {t("backToLogin")}
           </Link>
         </div>
       </div>
@@ -106,10 +108,10 @@ export default function ForgotPasswordPage() {
       }}>
         <div style={{ textAlign: "center", marginBottom: 20 }}>
           <h1 style={{ fontSize: 24, fontWeight: 800, color: "#111827", margin: "0 0 4px" }}>
-            Forgot Password?
+            {t("forgotPasswordTitle")}
           </h1>
           <p style={{ fontSize: 14, color: "#9CA3AF", margin: 0 }}>
-            Enter your email and we'll send you a reset link
+            {t("forgotPasswordSub")}
           </p>
         </div>
 
@@ -129,7 +131,7 @@ export default function ForgotPasswordPage() {
 
         <form onSubmit={handleSubmit}>
           <div style={{ marginBottom: 16 }}>
-            <label style={labelStyle}>Email Address</label>
+            <label style={labelStyle}>{t("emailAddress")}</label>
             <div style={{ position: "relative" }}>
               <span style={iconWrap}>
                 <Mail size={16} />
@@ -139,7 +141,7 @@ export default function ForgotPasswordPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
+                placeholder={t("enterEmail") || "Enter your email"}
                 style={inputStyle}
                 onFocus={(e) => {
                   e.target.style.borderColor = "#2563EB";
@@ -175,7 +177,7 @@ export default function ForgotPasswordPage() {
               marginBottom: 16,
             }}
           >
-            {loading ? "Sending..." : "Send Reset Link"}
+            {loading ? t("sendingDots") : t("sendResetLink")}
           </button>
 
           <div style={{ textAlign: "center" }}>
@@ -191,7 +193,7 @@ export default function ForgotPasswordPage() {
                 textDecoration: "none",
               }}
             >
-              <ArrowLeft size={16} /> Back to Login
+              <ArrowLeft size={16} /> {t("backToLogin")}
             </Link>
           </div>
         </form>

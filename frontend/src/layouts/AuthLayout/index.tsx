@@ -5,6 +5,7 @@ import { useT } from '@/i18n'
 import { getPublicPortalBundle, defaultPortalBundle } from '@/services/portalManagement'
 import type { PortalBundle } from '@/services/portalManagement'
 import swmsLogoIcon from '@/assets/swms-logo-icon.png'
+import { LanguageToggle } from '@/components/shared/LanguageToggle'
 
 function formatStat(value: number): string {
   if (value >= 1_000_000) return `Rs. ${(value / 1_000_000).toFixed(1)}M`
@@ -82,6 +83,10 @@ export function AuthLayout() {
           RIGHT PANEL  40%  (full width on mobile)
       ════════════════════════════════ */}
       <main className="flex-1 w-full md:w-auto min-h-screen md:h-screen flex flex-col items-center justify-center bg-[#F0F4F8] overflow-auto relative px-4 sm:px-6 md:px-12 lg:px-16">
+        <div className="absolute top-4 right-4 z-50">
+          <LanguageToggle />
+        </div>
+
         {/* Mobile header - only visible on small screens */}
         <div className="md:hidden w-full flex items-center justify-center gap-2.5 pt-6 pb-2">
           <img src={swmsLogoIcon} alt="SWMS" className="h-8 w-auto object-contain" />

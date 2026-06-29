@@ -6,21 +6,30 @@ import LocationPicker from '@/components/map/LocationPicker'
 import api from '@/api/client'
 import { endpoints } from '@/services/endpoints'
 import type { ConsumerDocument } from '@/types'
+import { useT } from '@/i18n'
 
 type DocItem = { type: string; file: File }
 
-const docTypes = ['Citizenship', 'NID', 'Passport', 'Driver License', 'Other']
-const STEPS = [
-  { label: 'Personal Details', icon: User },
-  { label: 'Address & Location', icon: MapPin },
-  { label: 'Connection Info', icon: Plug },
-  { label: 'Documents', icon: FileText },
-]
-
 export default function ConsumerRegisterFormPage() {
+  const t = useT() as any;
   const navigate = useNavigate()
   const photoInputRef = useRef<HTMLInputElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const docTypes = [
+    t('citizenship') || 'Citizenship',
+    t('nid') || 'NID',
+    t('passport') || 'Passport',
+    t('driverLicense') || 'Driver License',
+    t('other') || 'Other'
+  ]
+  
+  const STEPS = [
+    { label: t('personalDetails') || 'Personal Details', icon: User },
+    { label: t('addressLocation') || 'Address & Location', icon: MapPin },
+    { label: t('connectionInfo') || 'Connection Info', icon: Plug },
+    { label: t('documents') || 'Documents', icon: FileText },
+  ]
 
   const [step, setStep] = useState(0)
   const [submitting, setSubmitting] = useState(false)
@@ -90,7 +99,7 @@ export default function ConsumerRegisterFormPage() {
       }
       setSubmitted(true)
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Registration failed. Please try again.'
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? t('registrationFailed') ?? 'Registration failed. Please try again.'
       setSubmitError(msg)
     }
     setSubmitting(false)
@@ -115,7 +124,7 @@ export default function ConsumerRegisterFormPage() {
 
   const handleDocUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!selectedDocType) {
-      alert('Please select a document type first')
+      alert(t('selectDocFirst') ?? 'Please select a document type first')
       e.currentTarget.value = ''
       return
     }
@@ -146,7 +155,7 @@ export default function ConsumerRegisterFormPage() {
           className="flex items-center gap-2 bg-none border-none text-white text-sm font-semibold cursor-pointer font-inherit"
         >
           <ArrowLeft size={16} />
-          Registration
+          {t('registration') || 'Registration'}
         </button>
         <div className="flex items-center gap-2.5">
           <div className="w-px h-7 bg-white/25" />
@@ -200,17 +209,16 @@ export default function ConsumerRegisterFormPage() {
               <div className="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center mb-6">
                 <CheckCircle2 size={40} className="text-emerald-600" />
               </div>
-              <h2 className="text-2xl font-bold text-slate-900 mb-2">Registration Submitted!</h2>
+              <h2 className="text-2xl font-bold text-slate-900 mb-2">{t('registrationSubmitted') || 'Registration Submitted!'}</h2>
               <p className="text-slate-500 max-w-md mb-8">
-                Your registration has been received and is pending admin verification. 
-                You will be notified once your account is approved.
+                {t('registrationSubmittedDesc') || 'Your registration has been received and is pending admin verification. You will be notified once your account is approved.'}
               </p>
               <button
                 type="button"
                 onClick={() => navigate('/consumer/login')}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 transition-colors cursor-pointer border-none font-inherit"
               >
-                Go to Login
+                {t('goToLogin') || 'Go to Login'}
                 <ArrowRight size={16} />
               </button>
             </div>
@@ -221,8 +229,8 @@ export default function ConsumerRegisterFormPage() {
           {step === 0 && (
             <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
               <div className="px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
-                <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">Step 1 of 4</p>
-                <h2 className="text-lg font-bold text-slate-900 mt-1.5">Personal Details</h2>
+                <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">{t('stepLabel1Of4') || 'Step 1 of 4'}</p>
+                <h2 className="text-lg font-bold text-slate-900 mt-1.5">{t('personalDetails') || 'Personal Details'}</h2>
               </div>
               <div className="p-4 sm:p-6 flex flex-col gap-5">
                 <div className="flex flex-col sm:flex-row gap-5 items-start">
@@ -241,27 +249,27 @@ export default function ConsumerRegisterFormPage() {
                     </button>
                     {photoPreview && (
                       <button type="button" onClick={removePhoto} className="text-xs font-semibold text-rose-500 flex items-center gap-1 bg-none border-none cursor-pointer">
-                        <X size={12} /> Remove
+                        <X size={12} /> {t('remove') || 'Remove'}
                       </button>
                     )}
-                    <span className="text-[11px] text-slate-400 font-medium">Photo</span>
+                    <span className="text-[11px] text-slate-400 font-medium">{t('photo') || 'Photo'}</span>
                   </div>
                   <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="sm:col-span-2">
-                      <label className={lblClass}>Full Name{req}</label>
-                      <input required value={form.name} onChange={s('name')} placeholder="Enter full name" className={inpClass} />
+                      <label className={lblClass}>{t('fullName') || 'Full Name'}{req}</label>
+                      <input required value={form.name} onChange={s('name')} placeholder={t('enterFullName') || "Enter full name"} className={inpClass} />
                     </div>
                     <div>
-                      <label className={lblClass}>Phone Number{req}</label>
-                      <input required value={form.phone} onChange={s('phone')} placeholder="Enter phone number" className={inpClass} />
+                      <label className={lblClass}>{t('phoneNumber') || 'Phone Number'}{req}</label>
+                      <input required value={form.phone} onChange={s('phone')} placeholder={t('enterPhoneNumber') || "Enter phone number"} className={inpClass} />
                     </div>
                     <div>
-                      <label className={lblClass}>Email Address{req}</label>
-                      <input required type="email" value={form.email} onChange={s('email')} placeholder="Enter email address" className={inpClass} />
+                      <label className={lblClass}>{t('emailAddress') || 'Email Address'}{req}</label>
+                      <input required type="email" value={form.email} onChange={s('email')} placeholder={t('enterEmailAddress') || "Enter email address"} className={inpClass} />
                     </div>
                     <div>
-                      <label className={lblClass}>Citizenship / ID Number</label>
-                      <input value={form.citizenship_number} onChange={s('citizenship_number')} placeholder="Enter ID number" className={inpClass} />
+                      <label className={lblClass}>{t('citizenshipNumber') || 'Citizenship / ID Number'}</label>
+                      <input value={form.citizenship_number} onChange={s('citizenship_number')} placeholder={t('enterIdNumber') || "Enter ID number"} className={inpClass} />
                     </div>
                   </div>
                 </div>
@@ -274,8 +282,8 @@ export default function ConsumerRegisterFormPage() {
             <div className="flex flex-col gap-5">
               <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
                 <div className="px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
-                  <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">Step 2 of 4</p>
-                  <h2 className="text-lg font-bold text-slate-900 mt-1.5">Address Details</h2>
+                  <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">{t('stepLabel2Of4') || 'Step 2 of 4'}</p>
+                  <h2 className="text-lg font-bold text-slate-900 mt-1.5">{t('addressDetails') || 'Address Details'}</h2>
                 </div>
                 <div className="p-4 sm:p-6">
                   <LocationFields
@@ -288,15 +296,15 @@ export default function ConsumerRegisterFormPage() {
                     showArea={true}
                   />
                   <div className="mt-4">
-                    <label className={lblClass}>Street Address{req}</label>
-                    <input required value={form.address} onChange={s('address')} placeholder="Enter street address" className={inpClass} />
+                    <label className={lblClass}>{t('streetAddress') || 'Street Address'}{req}</label>
+                    <input required value={form.address} onChange={s('address')} placeholder={t('enterStreetAddress') || "Enter street address"} className={inpClass} />
                   </div>
                 </div>
               </div>
               <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
                 <div className="px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
-                  <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">Map Location</p>
-                  <h2 className="text-lg font-bold text-slate-900 mt-1.5">Set your location</h2>
+                  <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">{t('mapLocation') || 'Map Location'}</p>
+                  <h2 className="text-lg font-bold text-slate-900 mt-1.5">{t('setYourLocation') || 'Set your location'}</h2>
                 </div>
                 <div className="p-4 sm:p-6">
                   <div className="h-64 sm:h-[350px] rounded-xl overflow-hidden border border-slate-200">
@@ -325,23 +333,23 @@ export default function ConsumerRegisterFormPage() {
           {step === 2 && (
             <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
               <div className="px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
-                <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">Step 3 of 4</p>
-                <h2 className="text-lg font-bold text-slate-900 mt-1.5">Connection Information</h2>
+                <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">{t('stepLabel3Of4') || 'Step 3 of 4'}</p>
+                <h2 className="text-lg font-bold text-slate-900 mt-1.5">{t('connectionDetails') || 'Connection Information'}</h2>
               </div>
               <div className="p-4 sm:p-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className={lblClass}>Connection Type{req}</label>
+                    <label className={lblClass}>{t('connectionType') || 'Connection Type'}{req}</label>
                     <select required value={form.connection_type} onChange={s('connection_type')} className={`${inpClass} cursor-pointer`}>
-                      <option value="">Select connection type</option>
-                      <option value="domestic">Domestic</option>
-                      <option value="commercial">Commercial</option>
-                      <option value="institutional">Institutional</option>
-                      <option value="industrial">Industrial</option>
+                      <option value="">{t('selectConnectionType') || 'Select connection type'}</option>
+                      <option value="domestic">{t('domestic') || 'Domestic'}</option>
+                      <option value="commercial">{t('commercial') || 'Commercial'}</option>
+                      <option value="institutional">{t('institutional') || 'Institutional'}</option>
+                      <option value="industrial">{t('industrial') || 'Industrial'}</option>
                     </select>
                   </div>
                   <div>
-                    <label className={lblClass}>Connection Date{req}</label>
+                    <label className={lblClass}>{t('connectionDate') || 'Connection Date'}{req}</label>
                     <input type="date" required value={form.connection_date} onChange={s('connection_date')} className={inpClass} />
                   </div>
                 </div>
@@ -353,13 +361,13 @@ export default function ConsumerRegisterFormPage() {
           {step === 3 && (
             <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
               <div className="px-4 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
-                <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">Step 4 of 4</p>
-                <h2 className="text-lg font-bold text-slate-900 mt-1.5">Upload Documents</h2>
+                <p className="text-[11px] font-bold tracking-[0.24em] text-slate-400 uppercase m-0">{t('stepLabel4Of4') || 'Step 4 of 4'}</p>
+                <h2 className="text-lg font-bold text-slate-900 mt-1.5">{t('uploadDocuments') || 'Upload Documents'}</h2>
               </div>
               <div className="p-4 sm:p-6 space-y-4">
                 {existingDocs.length > 0 && (
                   <div>
-                    <p className="mb-2 text-xs font-semibold text-slate-500">Existing Documents</p>
+                    <p className="mb-2 text-xs font-semibold text-slate-500">{t('existingDocuments') || 'Existing Documents'}</p>
                     <div className="grid gap-2 sm:grid-cols-2">
                       {existingDocs.map((doc) => (
                         <a
@@ -376,16 +384,16 @@ export default function ConsumerRegisterFormPage() {
                               <p className="truncate text-xs text-slate-400">{doc.original_name}</p>
                             </div>
                           </div>
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">View</span>
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">{t('view') || 'View'}</span>
                         </a>
                       ))}
                     </div>
                   </div>
                 )}
                 <div>
-                  <label className={lblClass}>Add New Document</label>
+                  <label className={lblClass}>{t('addNewDocument') || 'Add New Document'}</label>
                   <select value={selectedDocType} onChange={(e) => setSelectedDocType(e.target.value)} className={`${inpClass} cursor-pointer`}>
-                    <option value="">Select document type</option>
+                    <option value="">{t('selectDocumentType') || 'Select document type'}</option>
                     {docTypes.map((type) => (
                       <option key={type} value={type}>{type}</option>
                     ))}
@@ -402,8 +410,8 @@ export default function ConsumerRegisterFormPage() {
                       <Upload size={18} className="text-blue-600" />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">Click to upload or drag files here</p>
-                      <p className="text-xs text-slate-500 mt-0.5">PDF, JPG, PNG, DOC. Max 5MB per file.</p>
+                      <p className="text-sm font-semibold text-slate-900">{t('clickToUpload') || 'Click to upload or drag files here'}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">{t('pdfJpgPngDoc') || 'PDF, JPG, PNG, DOC. Max 5MB per file.'}</p>
                     </div>
                   </div>
                   {documents.length > 0 && (
@@ -415,7 +423,7 @@ export default function ConsumerRegisterFormPage() {
                             <p className="text-[11px] text-slate-500 mt-0.5">{document.type}</p>
                           </div>
                           <button type="button" onClick={() => removeDoc(index)} className="ml-3 flex items-center gap-1 text-xs font-semibold text-rose-500 bg-none border-none cursor-pointer shrink-0">
-                            <X size={14} /> Remove
+                            <X size={14} /> {t('remove') || 'Remove'}
                           </button>
                         </div>
                       ))}
@@ -434,11 +442,11 @@ export default function ConsumerRegisterFormPage() {
               className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer font-inherit"
             >
               <ArrowLeft size={16} />
-              <span className="hidden sm:inline">{step === 0 ? 'Back' : 'Previous'}</span>
-              <span className="sm:hidden">{step === 0 ? 'Back' : 'Prev'}</span>
+              <span className="hidden sm:inline">{step === 0 ? t('back') || 'Back' : t('previous') || 'Previous'}</span>
+              <span className="sm:hidden">{step === 0 ? t('back') || 'Back' : t('prev') || 'Prev'}</span>
             </button>
             <span className="text-xs text-slate-400 font-medium">
-              Step {step + 1} of {STEPS.length}
+              {t('stepCount', { current: step + 1, total: STEPS.length }) || `Step ${step + 1} of ${STEPS.length}`}
             </span>
             {step < STEPS.length - 1 ? (
               <button
@@ -449,8 +457,8 @@ export default function ConsumerRegisterFormPage() {
                   canNext() ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-slate-300 cursor-default'
                 }`}
               >
-                <span className="hidden sm:inline">Next</span>
-                <span className="sm:hidden">Next</span>
+                <span className="hidden sm:inline">{t('next') || 'Next'}</span>
+                <span className="sm:hidden">{t('next') || 'Next'}</span>
                 <ArrowRight size={16} />
               </button>
             ) : (
@@ -463,20 +471,20 @@ export default function ConsumerRegisterFormPage() {
                 }`}
               >
                 {submitting ? <Loader2 size={16} className="animate-spin" /> : null}
-                Submit for Verification
+                {t('submitForVerification') || 'Submit for Verification'}
                 <ChevronRight size={16} />
               </button>
             )}
           </div>
 
           <p className="text-center text-sm text-slate-400 m-0">
-            Already registered?{' '}
+            {t('alreadyRegisteredQuestion') || 'Already registered?'}{' '}
             <button
               type="button"
               onClick={() => navigate('/consumer/login')}
               className="bg-none border-none text-blue-600 font-semibold cursor-pointer text-sm font-inherit hover:text-blue-700"
             >
-              Sign in
+              {t('signIn') || 'Sign in'}
             </button>
           </p>
           </>)}
