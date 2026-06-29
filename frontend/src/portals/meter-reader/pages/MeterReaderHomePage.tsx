@@ -11,7 +11,7 @@ import {
   PieChart, Pie, Cell, ResponsiveContainer,
 } from 'recharts'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
-import { useAppSelector } from '@/hooks'
+import { useAppSelector, useT } from '@/hooks'
 import {
   StatCard,
   SkeletonStatCard,
@@ -39,19 +39,20 @@ const BG_MAP: Record<string, string> = {
   CloudUpload: 'bg-violet-100',
 }
 
-const QUICK_ACTIONS = [
-  { to: '/meter-reader/search', icon: Search, label: 'Search Consumer', desc: 'Find by ID, meter, name or phone', color: 'bg-blue-600' },
-  { to: '/meter-reader/take-reading', icon: Gauge, label: 'Take Reading', desc: 'Select consumer & enter reading', color: 'bg-teal-600' },
-  { to: '/meter-reader/history', icon: History, label: 'Reading History', desc: 'View past readings & consumption', color: 'bg-indigo-600' },
-  { to: '/meter-reader/sync', icon: Wifi, label: 'Sync Data', desc: 'All data synced', color: 'bg-slate-600' },
-  { to: '/meter-reader/payments', icon: CreditCard, label: 'Payments', desc: 'View collections & payments', color: 'bg-amber-600' },
-  { to: '/meter-reader/complaints', icon: AlertTriangle, label: 'Complaints', desc: 'View & register complaints', color: 'bg-red-600' },
-]
-
 export default function MeterReaderHomePage() {
+  const { t } = useT()
   const navigate = useNavigate()
   const online = useOnlineStatus()
   const user = useAppSelector((s) => s.auth.user)
+
+  const QUICK_ACTIONS = [
+    { to: '/meter-reader/search', icon: Search, label: 'searchConsumer', desc: 'findByIdMeterNamePhone', color: 'bg-blue-600' },
+    { to: '/meter-reader/take-reading', icon: Gauge, label: 'takeReading', desc: 'selectConsumerEnterReading', color: 'bg-teal-600' },
+    { to: '/meter-reader/history', icon: History, label: 'readingHistory', desc: 'viewPastReadings', color: 'bg-indigo-600' },
+    { to: '/meter-reader/sync', icon: Wifi, label: 'syncData', desc: 'allDataSynced', color: 'bg-slate-600' },
+    { to: '/meter-reader/payments', icon: CreditCard, label: 'payments', desc: 'viewCollectionsPayments', color: 'bg-amber-600' },
+    { to: '/meter-reader/complaints', icon: AlertTriangle, label: 'complaints', desc: 'viewRegisterComplaints', color: 'bg-red-600' },
+  ]
 
   const { data, loading, refreshing } = useQuery<DashboardData>(
     'meter-reader-dashboard',
@@ -61,12 +62,12 @@ export default function MeterReaderHomePage() {
 
   const [actionLoading, setActionLoading] = useState<string | null>(null)
 
-  const userName = user?.name ?? 'Meter Reader'
+  const userName = user?.name ?? t('meterReader')
   const greeting = (() => {
     const h = new Date().getHours()
-    if (h < 12) return 'Good morning'
-    if (h < 17) return 'Good afternoon'
-    return 'Good evening'
+    if (h < 12) return t('goodMorning')
+    if (h < 17) return t('goodAfternoon')
+    return t('goodEvening')
   })()
 
   const stats = data?.stats ?? { total_assigned: 0, completed: 0, pending: 0 }
@@ -120,16 +121,16 @@ export default function MeterReaderHomePage() {
       {refreshing && (
         <div className="flex items-center gap-2 text-xs text-slate-400">
           <Loader2 className="h-3 w-3 animate-spin" />
-          Refreshing...
+          {t('refreshing')}...
         </div>
       )}
 
       {/* Greeting */}
       <div>
         <h1 className="text-2xl font-extrabold text-slate-900">
-          Hello, {userName} 👋
+          {t('helloWithName', { name: userName })}
         </h1>
-        <p className="mt-0.5 text-sm text-slate-500">Here's your field dashboard overview</p>
+        <p className="mt-0.5 text-sm text-slate-500">{t('fieldDashboardOverview')}</p>
       </div>
 
       {/* Stat Cards using shared StatCard component */}
@@ -137,36 +138,36 @@ export default function MeterReaderHomePage() {
         <Link to="/meter-reader/search" className="block">
           <StatCard
             icon={Users}
-            label="Total Consumers"
+            label={t('totalConsumers')}
             value={stats.total_assigned}
-            status="Consumers assigned to you"
+            status={t('consumersAssignedToYou')}
             variant="blue"
           />
         </Link>
         <Link to="/meter-reader/history" className="block">
           <StatCard
             icon={CheckCircle2}
-            label="Completed"
+            label={t('completed')}
             value={stats.completed}
-            status="Readings completed"
+            status={t('readingsCompleted')}
             variant="emerald"
           />
         </Link>
         <Link to="/meter-reader/take-reading" className="block">
           <StatCard
             icon={Clock}
-            label="Pending"
+            label={t('pending')}
             value={stats.pending}
-            status="Readings pending"
+            status={t('readingsPending')}
             variant="amber"
           />
         </Link>
         <Link to="/meter-reader/sync" className="block">
           <StatCard
             icon={online ? Wifi : WifiOff}
-            label="Sync Status"
-            value={online ? 'Online' : 'Offline'}
-            status={online ? 'All systems operational' : 'No internet connection'}
+            label={t('syncStatus')}
+            value={online ? t('online') : t('offline')}
+            status={online ? t('allSystemsOperational') : t('noInternet')}
             variant={online ? 'violet' : 'rose'}
           />
         </Link>
@@ -176,7 +177,7 @@ export default function MeterReaderHomePage() {
       {stats.total_assigned > 0 && (
         <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Daily Reading Progress</span>
+            <span className="text-xs font-medium text-slate-500">{t('dailyReadingProgress')}</span>
             <span className="text-xs font-bold text-slate-700">{completionPercent}%</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
@@ -186,7 +187,7 @@ export default function MeterReaderHomePage() {
             />
           </div>
           <p className="mt-1.5 text-[10px] text-slate-400">
-            {stats.completed} of {stats.total_assigned} readings completed
+            {t('readingsOf', { completed: stats.completed, total: stats.total_assigned })}
           </p>
         </div>
       )}
@@ -198,7 +199,7 @@ export default function MeterReaderHomePage() {
           <div className="border-b border-slate-100 px-5 py-3.5">
             <div className="flex items-center gap-2">
               <FileText className="h-4 w-4 text-blue-600" />
-              <h2 className="text-sm font-bold text-slate-900">Today's Summary</h2>
+              <h2 className="text-sm font-bold text-slate-900">{t('todaysSummary')}</h2>
             </div>
           </div>
           <div className="flex items-center justify-between px-5 py-5">
@@ -207,36 +208,36 @@ export default function MeterReaderHomePage() {
               <div className="flex items-center justify-between gap-4 text-xs">
                 <span className="flex items-center gap-1.5 text-slate-500">
                   <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
-                  Resolved
+                  {t('resolved')}
                 </span>
                 <span className="font-semibold text-emerald-600">{summary.complaints_resolved}</span>
               </div>
               <div className="flex items-center justify-between gap-4 text-xs">
                 <span className="flex items-center gap-1.5 text-slate-500">
                   <span className="inline-block h-2 w-2 rounded-full bg-amber-500" />
-                  Pending
+                  {t('pending')}
                 </span>
                 <span className="font-semibold text-amber-600">{Math.max(0, summary.complaints_registered - summary.complaints_resolved)}</span>
               </div>
               <div className="flex items-center justify-between gap-4 text-xs">
                 <span className="flex items-center gap-1.5 text-slate-500">
                   <span className="inline-block h-2 w-2 rounded-full bg-slate-300" />
-                  Total
+                  {t('total')}
                 </span>
                 <span className="font-semibold text-slate-800">{summary.complaints_registered}</span>
               </div>
               <hr className="border-slate-100" />
               <div className="flex items-center justify-between gap-4 text-xs">
-                <span className="text-slate-500">Bills Generated</span>
+                <span className="text-slate-500">{t('billsGenerated')}</span>
                 <span className="font-semibold text-slate-800">{summary.bills_generated}</span>
               </div>
               <div className="flex items-center justify-between gap-4 text-xs">
-                <span className="text-slate-500">Payments Collected</span>
-                <span className="font-semibold text-emerald-600">Rs. {(summary.payments_collected ?? 0).toLocaleString()}</span>
+                <span className="text-slate-500">{t('paymentsCollected')}</span>
+                <span className="font-semibold text-emerald-600">{t('rupees', { amount: (summary.payments_collected ?? 0).toLocaleString() })}</span>
               </div>
               <div className="flex items-center justify-between gap-4 text-xs">
-                <span className="text-slate-500">Pending Collection</span>
-                <span className="font-semibold text-amber-600">Rs. {(summary.pending_collection ?? 0).toLocaleString()}</span>
+                <span className="text-slate-500">{t('pendingCollection')}</span>
+                <span className="font-semibold text-amber-600">{t('rupees', { amount: (summary.pending_collection ?? 0).toLocaleString() })}</span>
               </div>
             </div>
             {/* Large donut on right */}
@@ -281,7 +282,7 @@ export default function MeterReaderHomePage() {
         {/* Right — Quick Actions */}
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
           <div className="border-b border-slate-100 px-5 py-3.5">
-            <h2 className="text-sm font-bold text-slate-900">Quick Actions</h2>
+            <h2 className="text-sm font-bold text-slate-900">{t('quickActions')}</h2>
           </div>
           <div className="grid grid-cols-1 gap-px bg-slate-100 sm:grid-cols-2">
             {QUICK_ACTIONS.map((a) => (
@@ -299,8 +300,8 @@ export default function MeterReaderHomePage() {
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs sm:text-sm font-bold text-slate-800">{a.label}</p>
-                  <p className="text-[10px] sm:text-xs text-slate-400">{a.desc}</p>
+                  <p className="text-xs sm:text-sm font-bold text-slate-800">{t(a.label)}</p>
+                  <p className="text-[10px] sm:text-xs text-slate-400">{t(a.desc)}</p>
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
               </button>
@@ -316,12 +317,12 @@ export default function MeterReaderHomePage() {
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
             <div className="flex items-center gap-2">
               <RefreshCw className="h-4 w-4 text-purple-600" />
-              <h2 className="text-sm font-bold text-slate-900">Recent Activities</h2>
+              <h2 className="text-sm font-bold text-slate-900">{t('recentActivities')}</h2>
             </div>
           </div>
           <div className="divide-y divide-slate-50">
             {activities.length === 0 ? (
-              <div className="px-5 py-8 text-center text-sm text-slate-400">No recent activities</div>
+              <div className="px-5 py-8 text-center text-sm text-slate-400">{t('noRecentActivities')}</div>
             ) : (
               activities.slice(0, 5).map((a, i) => {
                 const iconNode = ICON_MAP[a.icon] ?? <RefreshCw className="h-4 w-4 text-slate-500" />
@@ -345,12 +346,12 @@ export default function MeterReaderHomePage() {
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
             <div className="flex items-center gap-2">
               <Bell className="h-4 w-4 text-blue-600" />
-              <h2 className="text-sm font-bold text-slate-900">Notices</h2>
+              <h2 className="text-sm font-bold text-slate-900">{t('notices')}</h2>
             </div>
           </div>
           <div className="divide-y divide-slate-50">
             {notices.length === 0 ? (
-              <div className="px-5 py-8 text-center text-sm text-slate-400">No notices</div>
+              <div className="px-5 py-8 text-center text-sm text-slate-400">{t('noNotices')}</div>
             ) : (
               notices.slice(0, 5).map((n, idx) => {
                 const noteIcon = n.type === 'alert' || n.type === 'warning'
