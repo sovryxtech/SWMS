@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Bell, Receipt, AlertTriangle, CheckCircle2, X, Package } from "lucide-react";
 import api from "@/api/client";
 import { endpoints } from "@/services/endpoints";
+import { useT } from "@/i18n";
 
 interface NotificationItem {
   id: number;
@@ -30,6 +31,7 @@ function getIcon(type: string) {
 }
 
 export default function NotificationsPage() {
+  const t = useT();
   const [notifs, setNotifs] = useState<NotificationItem[]>([]);
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [loading, setLoading] = useState(true);
@@ -81,9 +83,9 @@ export default function NotificationsPage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Notifications</h1>
+          <h1 className="text-2xl font-extrabold text-slate-900">{t('notifications')}</h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            {unreadCount > 0 ? `${unreadCount} unread` : "All caught up!"}
+            {unreadCount > 0 ? t('unreadCount', { count: unreadCount }) : t('allCaughtUp')}
           </p>
         </div>
         {unreadCount > 0 && (
@@ -91,7 +93,7 @@ export default function NotificationsPage() {
             onClick={markAllRead}
             className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
           >
-            <CheckCircle2 className="h-3.5 w-3.5" /> Mark all read
+            <CheckCircle2 className="h-3.5 w-3.5" /> {t('markAllRead')}
           </button>
         )}
       </div>
@@ -107,7 +109,7 @@ export default function NotificationsPage() {
                 : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
             }`}
           >
-            {f} {f === "unread" && unreadCount > 0 && `(${unreadCount})`}
+            {t(f)} {f === "unread" && unreadCount > 0 && `(${unreadCount})`}
           </button>
         ))}
       </div>
@@ -149,7 +151,7 @@ export default function NotificationsPage() {
           {filtered.length === 0 && (
             <div className="py-14 text-center">
               <Bell className="mx-auto mb-3 h-10 w-10 text-slate-200" />
-              <p className="text-sm font-semibold text-slate-400">No notifications</p>
+              <p className="text-sm font-semibold text-slate-400">{t('noNotifications')}</p>
             </div>
           )}
         </div>

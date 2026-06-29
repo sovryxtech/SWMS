@@ -90,7 +90,7 @@ export default function SettingsPage() {
       setSaved(true)
       setTimeout(() => setSaved(false), 2000)
     } catch {
-      alert('Failed to save settings')
+      alert(t('failedSaveSettings'))
     }
     setSaving(false)
   }
@@ -115,16 +115,16 @@ export default function SettingsPage() {
       setProfileSaving(false)
       setTimeout(() => setProfileSaved(false), 3000)
     } catch {
-      alert('Failed to update profile')
+      alert(t('failedUpdateProfile'))
       setProfileSaving(false)
     }
   }
 
   const handlePasswordSave = async () => {
     setPasswordError('')
-    if (!passwords.current.trim()) { setPasswordError('Current password is required'); return }
-    if (passwords.newPass.length < 6) { setPasswordError('New password must be at least 6 characters'); return }
-    if (passwords.newPass !== passwords.confirm) { setPasswordError('New passwords do not match'); return }
+    if (!passwords.current.trim()) { setPasswordError(t('currentPasswordRequired')); return }
+    if (passwords.newPass.length < 6) { setPasswordError(t('newPasswordMinLength')); return }
+    if (passwords.newPass !== passwords.confirm) { setPasswordError(t('passwordsDoNotMatch')); return }
     setPasswordSaving(true)
     try {
       await updateProfile({
@@ -138,7 +138,7 @@ export default function SettingsPage() {
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> } }; message?: string }
       const d = axiosErr.response?.data
-      setPasswordError(d?.errors ? Object.values(d.errors).flat().join('\n') : (d?.message ?? axiosErr.message ?? 'Failed to change password'))
+      setPasswordError(d?.errors ? Object.values(d.errors).flat().join('\n') : (d?.message ?? axiosErr.message ?? t('failedChangePassword')))
     }
     setPasswordSaving(false)
   }
@@ -167,11 +167,11 @@ export default function SettingsPage() {
 
       
       <div className="grid gap-4 xl:grid-cols-[1.4fr_0.9fr]">
-        <Panel title="Profile Details" description="Account information used across the admin portal.">
+        <Panel title={t('profileDetails')} description={t('profileDetailsDesc')}>
           {profileSaved && (
             <div className="mx-5 mt-5 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
-              Profile updated successfully
+              {t('profileUpdated')}
             </div>
           )}
           <div className="p-5 space-y-4">
@@ -191,28 +191,28 @@ export default function SettingsPage() {
                   ) : (
                     <div className="flex flex-col items-center gap-1">
                       <Camera size={20} className="text-slate-400" />
-                      <span className="text-[10px] text-slate-500 font-medium">Photo</span>
+                      <span className="text-[10px] text-slate-500 font-medium">{t('photo')}</span>
                     </div>
                   )}
                 </button>
                 {(photoPreview || user?.profile_photo) && (
                   <button type="button" onClick={() => { setPhotoFile(null); setPhotoPreview(null) }}
                     className="text-xs font-semibold text-rose-500 flex items-center gap-1">
-                    <X size={12} /> Remove
+                    <X size={12} /> {t('remove')}
                   </button>
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <label className={formLbl}>Name</label>
+                <label className={formLbl}>{t('name')}</label>
                 <input value={profile.name} onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))} className={formInp} />
-                <label className={`${formLbl} mt-3`}>Email</label>
+                <label className={`${formLbl} mt-3`}>{t('emailAddress')}</label>
                 <input type="email" value={profile.email} onChange={(e) => setProfile((p) => ({ ...p, email: e.target.value }))} className={formInp} />
-                <label className={`${formLbl} mt-3`}>Phone</label>
+                <label className={`${formLbl} mt-3`}>{t('phone')}</label>
                 <input value={profile.phone} onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))} className={formInp} />
                 <div className="mt-4">
                   <Button variant="primary" size="sm" onClick={handleProfileSave} disabled={profileSaving}>
                     {profileSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                    Update Profile
+                    {t('updateProfile')}
                   </Button>
                 </div>
               </div>
@@ -220,7 +220,7 @@ export default function SettingsPage() {
           </div>
         </Panel>
 
-        <Panel title="Access Summary" description="Current account state and security posture.">
+        <Panel title={t('accessSummary')} description={t('accessSummaryDesc')}>
           <div className="space-y-4 p-5">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-blue-600 ring-1 ring-blue-100">
@@ -234,21 +234,21 @@ export default function SettingsPage() {
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
               <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
                 <span className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" /> Account
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" /> {t('account')}
                 </span>
                 <StatusBadge status="active" />
               </div>
               <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
                 <span className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-                  <KeyRound className="h-4 w-4 text-blue-600" /> MFA
+                  <KeyRound className="h-4 w-4 text-blue-600" /> {t('mfa')}
                 </span>
                 <StatusBadge status="pending" />
               </div>
               <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
                 <span className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-                  <Lock className="h-4 w-4 text-violet-600" /> Session
+                  <Lock className="h-4 w-4 text-violet-600" /> {t('session')}
                 </span>
-                <span className="text-xs font-semibold text-slate-700">30 minutes</span>
+                <span className="text-xs font-semibold text-slate-700">{t('sessionDuration')}</span>
               </div>
             </div>
           </div>
@@ -256,24 +256,24 @@ export default function SettingsPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Notification Preferences" description="Alerts shown in the admin header and sent to staff.">
+        <Panel title={t('notificationPreferences')} description={t('notificationPreferencesDesc')}>
           <div className="px-5">
-            <PreferenceToggle label="Billing alerts" description="Generated bills, overdue balances, and payment exceptions."
+            <PreferenceToggle label={t('billingAlerts')} description={t('billingAlertsDesc')}
               checked={getSetting('notifications.billing_alerts')} onChange={(v) => toggleSetting('notifications.billing_alerts', v)} />
-            <PreferenceToggle label="Complaint escalation" description="High priority or aging complaints requiring review."
+            <PreferenceToggle label={t('complaintEscalation')} description={t('complaintEscalationDesc')}
               checked={getSetting('notifications.complaint_escalation')} onChange={(v) => toggleSetting('notifications.complaint_escalation', v)} />
-            <PreferenceToggle label="Inventory warnings" description="Low-stock and reorder threshold notifications."
+            <PreferenceToggle label={t('inventoryWarnings')} description={t('inventoryWarningsDesc')}
               checked={getSetting('notifications.inventory_warnings')} onChange={(v) => toggleSetting('notifications.inventory_warnings', v)} />
-            <PreferenceToggle label="Email summaries" description="Daily operational digest delivered to the account email."
+            <PreferenceToggle label={t('emailSummaries')} description={t('emailSummariesDesc')}
               checked={getSetting('notifications.email_summaries')} onChange={(v) => toggleSetting('notifications.email_summaries', v)} />
           </div>
         </Panel>
 
-        <Panel title="Change Password" description="Update your account password.">
+        <Panel title={t('changePassword')} description={t('changePasswordDesc')}>
           {passwordSaved && (
             <div className="mx-5 mt-5 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
-              Password changed successfully
+              {t('passwordChanged')}
             </div>
           )}
           {passwordError && (
@@ -285,14 +285,14 @@ export default function SettingsPage() {
           <div className="space-y-4 p-5">
             {/* Current Password */}
             <div>
-              <label className={formLbl}>Current Password</label>
+              <label className={formLbl}>{t('currentPassword')}</label>
               <div className="relative">
                 <input
                   type={showPw.current ? 'text' : 'password'}
                   value={passwords.current}
                   onChange={(e) => setPasswords((p) => ({ ...p, current: e.target.value }))}
                   className={`${formInp} pr-10`}
-                  placeholder="Enter current password"
+                  placeholder={t('enterCurrentPassword')}
                 />
                 <button type="button" onClick={() => setShowPw((p) => ({ ...p, current: !p.current }))}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
@@ -303,14 +303,14 @@ export default function SettingsPage() {
 
             {/* New Password */}
             <div>
-              <label className={formLbl}>New Password</label>
+              <label className={formLbl}>{t('newPassword')}</label>
               <div className="relative">
                 <input
                   type={showPw.newPass ? 'text' : 'password'}
                   value={passwords.newPass}
                   onChange={(e) => setPasswords((p) => ({ ...p, newPass: e.target.value }))}
                   className={`${formInp} pr-10`}
-                  placeholder="Enter new password"
+                  placeholder={t('enterNewPassword')}
                 />
                 <button type="button" onClick={() => setShowPw((p) => ({ ...p, newPass: !p.newPass }))}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
@@ -329,11 +329,11 @@ export default function SettingsPage() {
                     ]
                     const score = checks.filter(Boolean).length
                     const bars = [
-                      { label: 'Weak', color: 'bg-red-500', min: 0 },
-                      { label: 'Fair', color: 'bg-orange-500', min: 2 },
-                      { label: 'Good', color: 'bg-yellow-500', min: 3 },
-                      { label: 'Strong', color: 'bg-lime-500', min: 4 },
-                      { label: 'Very strong', color: 'bg-emerald-500', min: 5 },
+                      { label: t('weak'), color: 'bg-red-500', min: 0 },
+                      { label: t('fair'), color: 'bg-orange-500', min: 2 },
+                      { label: t('good'), color: 'bg-yellow-500', min: 3 },
+                      { label: t('strong'), color: 'bg-lime-500', min: 4 },
+                      { label: t('veryStrong'), color: 'bg-emerald-500', min: 5 },
                     ]
                     const bar = [...bars].reverse().find((b) => score >= b.min) ?? bars[0]
                     return (
@@ -355,14 +355,14 @@ export default function SettingsPage() {
 
             {/* Confirm New Password */}
             <div>
-              <label className={formLbl}>Confirm New Password</label>
+              <label className={formLbl}>{t('confirmNewPassword')}</label>
               <div className="relative">
                 <input
                   type={showPw.confirm ? 'text' : 'password'}
                   value={passwords.confirm}
                   onChange={(e) => setPasswords((p) => ({ ...p, confirm: e.target.value }))}
                   className={`${formInp} pr-10`}
-                  placeholder="Confirm new password"
+                  placeholder={t('confirmNewPasswordPlaceholder')}
                 />
                 <button type="button" onClick={() => setShowPw((p) => ({ ...p, confirm: !p.confirm }))}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
@@ -374,12 +374,12 @@ export default function SettingsPage() {
                   {passwords.newPass === passwords.confirm ? (
                     <>
                       <CheckCircle2 size={14} className="text-emerald-600" />
-                      <span className="text-xs font-semibold text-emerald-600">Passwords match</span>
+                      <span className="text-xs font-semibold text-emerald-600">{t('passwordsMatch')}</span>
                     </>
                   ) : (
                     <>
                       <AlertTriangle size={14} className="text-rose-500" />
-                      <span className="text-xs font-semibold text-rose-500">Passwords do not match</span>
+                      <span className="text-xs font-semibold text-rose-500">{t('passwordsDoNotMatch')}</span>
                     </>
                   )}
                 </div>
@@ -389,35 +389,35 @@ export default function SettingsPage() {
             <div className="pt-1">
               <Button variant="primary" size="sm" onClick={handlePasswordSave} disabled={passwordSaving}>
                 {passwordSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
-                Update Password
+                {t('updatePassword')}
               </Button>
             </div>
           </div>
         </Panel>
 
-        <Panel title="API Configuration" description="Development proxy and backend service status.">
+        <Panel title={t('apiConfiguration')} description={t('apiConfigurationDesc')}>
           <div className="grid gap-4 p-5 sm:grid-cols-2">
             <div className="rounded-lg bg-slate-50 p-4">
               <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <Server className="h-4 w-4 text-blue-600" /> Backend Proxy
+                <Server className="h-4 w-4 text-blue-600" /> {t('backendProxy')}
               </div>
               <code className="rounded bg-white px-2 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">/api</code>
-              <p className="mt-3 text-xs text-slate-500">Laravel service on port 8000 in development.</p>
+              <p className="mt-3 text-xs text-slate-500">{t('laravelServiceDesc')}</p>
             </div>
             <div className="rounded-lg bg-slate-50 p-4">
               <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Service Status
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" /> {t('serviceStatus')}
               </div>
               <StatusBadge status="active" />
-              <p className="mt-3 text-xs text-slate-500">Requests are routed through the Vite proxy.</p>
+              <p className="mt-3 text-xs text-slate-500">{t('viteProxyDesc')}</p>
             </div>
             <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2">
               <label>
-                <span className="mb-1.5 block text-xs font-semibold text-slate-500">Support Email</span>
+                <span className="mb-1.5 block text-xs font-semibold text-slate-500">{t('supportEmail')}</span>
                 <input className="form-input" readOnly value="support@swms.local" />
               </label>
               <label>
-                <span className="mb-1.5 block text-xs font-semibold text-slate-500">Helpdesk Phone</span>
+                <span className="mb-1.5 block text-xs font-semibold text-slate-500">{t('helpdeskPhone')}</span>
                 <input className="form-input" readOnly value="+977-9800003008" />
               </label>
             </div>

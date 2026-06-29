@@ -5,8 +5,10 @@ import { Button } from "@/components/ui";
 import { useQuery, invalidateCache } from "@/hooks";
 import { getSettingByKey, updateSettingByKey } from "@/services/settings";
 import { Save } from "lucide-react";
+import { useT } from "@/i18n";
 
 export default function BillingConfigPage() {
+  const t = useT();
 
   const { data: qrData, refetch: refetchQr } = useQuery({
     key: "settings.payment.qr",
@@ -193,7 +195,7 @@ export default function BillingConfigPage() {
 
   async function handleSave() {
     if (parsedTariffs === null) {
-      alert("Tariff rules JSON is invalid. Please fix before saving.");
+      alert(t('tariffJsonInvalid'));
       return;
     }
 
@@ -216,10 +218,10 @@ export default function BillingConfigPage() {
       refetchBillingDefaults();
       refetchPenalty();
 
-      alert("Configuration saved");
+      alert(t('configSaved'));
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      alert("Save failed: " + msg);
+      alert(t('saveFailed') + msg);
     } finally {
       setSaving(false);
     }
@@ -228,8 +230,8 @@ export default function BillingConfigPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Billing & Payment Configuration"
-        subtitle="Configure QR payment, tariff rules, taxes, and billing options"
+        title={t('billingPaymentConfig')}
+        subtitle={t('billingPaymentConfigDesc')}
         actions={
           <Button
             variant="primary"
@@ -237,14 +239,14 @@ export default function BillingConfigPage() {
             onClick={handleSave}
             loading={saving}
           >
-            <Save className="h-4 w-4" /> Save
+            <Save className="h-4 w-4" /> {t('save')}
           </Button>
         }
       />
 
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="QR Payment" description="Settings for QR-based payments">
+        <Panel title={t('qrPayment')} description={t('qrPaymentDesc')}>
           <div className="p-5 grid gap-3">
             <label className="flex items-center gap-3">
               <input
@@ -255,12 +257,12 @@ export default function BillingConfigPage() {
                 }
                 className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
               />
-              <span className="text-sm text-slate-700">Enable QR payments</span>
+              <span className="text-sm text-slate-700">{t('enableQrPayments')}</span>
             </label>
 
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold text-slate-500">
-                Provider
+                {t('provider')}
               </span>
               <input
                 className="form-input"
@@ -273,7 +275,7 @@ export default function BillingConfigPage() {
 
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold text-slate-500">
-                Merchant / Account ID
+                {t('merchantAccountId')}
               </span>
               <input
                 className="form-input"
@@ -286,14 +288,14 @@ export default function BillingConfigPage() {
 
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold text-slate-500">
-                QR Image
+                {t('qrImage')}
               </span>
 
               {qrConfig?.image ? (
                 <div className="flex items-start gap-3">
                   <img
                     src={qrConfig.image}
-                    alt="QR preview"
+                    alt={t('qrPreview')}
                     className="h-28 w-28 rounded-md object-contain border"
                   />
                   <div className="flex flex-col gap-2">
@@ -316,7 +318,7 @@ export default function BillingConfigPage() {
                         setQrConfig({ ...qrConfig, image: undefined })
                       }
                     >
-                      Remove image
+                      {t('removeImage')}
                     </button>
                   </div>
                 </div>
@@ -335,8 +337,7 @@ export default function BillingConfigPage() {
                     }}
                   />
                   <div className="text-xs text-slate-500">
-                    Upload a QR image (PNG/JPEG) or leave blank to use generated
-                    pattern
+                    {t('qrUploadHint')}
                   </div>
                 </div>
               )}
@@ -345,13 +346,13 @@ export default function BillingConfigPage() {
         </Panel>
 
         <Panel
-          title="Taxes"
-          description="Configure tax defaults applied to bills"
+          title={t('taxes')}
+          description={t('taxesDesc')}
         >
           <div className="p-5 grid gap-3">
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold text-slate-500">
-                Tax name
+                {t('taxName')}
               </span>
               <input
                 className="form-input"
@@ -362,7 +363,7 @@ export default function BillingConfigPage() {
 
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold text-slate-500">
-                Tax percent
+                {t('taxPercent')}
               </span>
               <input
                 className="form-input"
@@ -378,13 +379,13 @@ export default function BillingConfigPage() {
       </div>
 
       <Panel
-        title="Billing Defaults"
-        description="Defaults used by meter readers when generating bills (min charge, per-unit rate, service charge)"
+        title={t('billingDefaults')}
+        description={t('billingDefaultsDesc')}
       >
         <div className="p-5 grid gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1.5 block text-xs font-semibold text-slate-500">
-              Minimum Charge (Rs.)
+              {t('minimumCharge')}
             </span>
             <input
               className="form-input"
@@ -401,7 +402,7 @@ export default function BillingConfigPage() {
 
           <label className="block">
             <span className="mb-1.5 block text-xs font-semibold text-slate-500">
-              Rate per unit (Rs.)
+              {t('ratePerUnit')}
             </span>
             <input
               className="form-input"
@@ -418,7 +419,7 @@ export default function BillingConfigPage() {
 
           <label className="block">
             <span className="mb-1.5 block text-xs font-semibold text-slate-500">
-              Service Charge (Rs.)
+              {t('serviceCharge')}
             </span>
             <input
               className="form-input"
@@ -435,7 +436,7 @@ export default function BillingConfigPage() {
 
           <label className="block">
             <span className="mb-1.5 block text-xs font-semibold text-slate-500">
-              Meter Rent (optional)
+              {t('meterRentOptional')}
             </span>
             <input
               className="form-input"
@@ -453,8 +454,8 @@ export default function BillingConfigPage() {
       </Panel>
 
       <Panel
-        title="Late Penalty"
-        description="Automatically add a penalty to new bills when previous bills are overdue"
+        title={t('latePenalty')}
+        description={t('latePenaltyDesc')}
       >
         <div className="p-5 grid gap-4 sm:grid-cols-3">
           <label className="flex items-center gap-3 sm:col-span-3">
@@ -466,12 +467,12 @@ export default function BillingConfigPage() {
               }
               className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
             />
-            <span className="text-sm text-slate-700">Enable late payment penalty</span>
+            <span className="text-sm text-slate-700">{t('enableLatePenalty')}</span>
           </label>
 
           <label className="block sm:col-span-1">
             <span className="mb-1.5 block text-xs font-semibold text-slate-500">
-              Grace Period (days)
+              {t('gracePeriod')}
             </span>
             <input
               className="form-input"
@@ -486,13 +487,13 @@ export default function BillingConfigPage() {
               }
             />
             <p className="mt-1 text-[11px] text-slate-400">
-              Days after due date before penalty applies
+              {t('gracePeriodHint')}
             </p>
           </label>
 
           <label className="block sm:col-span-1">
             <span className="mb-1.5 block text-xs font-semibold text-slate-500">
-              Penalty Rate (%)
+              {t('penaltyRate')}
             </span>
             <input
               className="form-input"
@@ -508,23 +509,23 @@ export default function BillingConfigPage() {
               }
             />
             <p className="mt-1 text-[11px] text-slate-400">
-              Percentage of overdue amount charged per month
+              {t('penaltyRateHint')}
             </p>
           </label>
 
           <div className="sm:col-span-1 flex items-end pb-3">
             <p className="text-xs text-slate-500">
               {penaltyConfig?.enabled
-                ? `Penalty of ${penaltyConfig?.rate ?? 5}% applies ${(penaltyConfig?.grace_days ?? 15) > 0 ? `after ${penaltyConfig?.grace_days} days past due` : "immediately after due date"}`
-                : "Penalty is disabled"}
+                ? t('penaltyApplies', { rate: penaltyConfig?.rate ?? 5, days: penaltyConfig?.grace_days ?? 15 })
+                : t('penaltyDisabled')}
             </p>
           </div>
         </div>
       </Panel>
 
       <Panel
-        title="Tariff Rules"
-        description="Define billing tariff tiers as a JSON array (min, max, unit_rate, fixed_charge)"
+        title={t('tariffRules')}
+        description={t('tariffRulesDesc')}
       >
         <div className="p-5">
           <textarea
@@ -544,10 +545,10 @@ export default function BillingConfigPage() {
                 )
               }
             >
-              Load example
+              {t('loadExample')}
             </Button>
             <div className="text-sm text-slate-500">
-              JSON must be an array of tariff rules. Save to apply.
+              {t('tariffRulesHint')}
             </div>
           </div>
         </div>
