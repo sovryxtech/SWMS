@@ -17,6 +17,14 @@ export const MOCK_CONSUMER: Consumer = {
   connection_date: '2024-01-15',
   latitude: null,
   longitude: null,
+  profile_photo: null,
+  province_id: null,
+  district_id: null,
+  palika_id: null,
+  ward_no: null,
+  ward_id: null,
+  ward_name: null,
+  area_name: null,
   created_at: '2024-01-15T00:00:00Z',
 }
 
@@ -66,7 +74,7 @@ const STORAGE_READINGS = 'swms_mock_readings'
 const STORAGE_USERS = 'swms_mock_users'
 
 function seedBills(): Bill[] {
-  return [
+  return ([
     {
       id: 101,
       bill_number: 'BILL-2081-0456',
@@ -265,6 +273,7 @@ function seedBills(): Bill[] {
       id: 601,
       bill_number: 'BILL-2081-0901',
       consumer_id: 6,
+      meter_reading_id: null,
       billing_period_start: '2025-04-01',
       billing_period_end: '2025-04-30',
       due_date: '2025-05-15',
@@ -287,6 +296,7 @@ function seedBills(): Bill[] {
       id: 701,
       bill_number: 'BILL-2081-1001',
       consumer_id: 7,
+      meter_reading_id: null,
       billing_period_start: '2025-04-01',
       billing_period_end: '2025-04-30',
       due_date: '2025-05-15',
@@ -304,7 +314,7 @@ function seedBills(): Bill[] {
       paid_at: null,
       created_at: '2025-05-01T00:00:00Z',
     },
-  ]
+  ] as Bill[])
 }
 
 function seedPayments(): Payment[] {
@@ -382,6 +392,12 @@ function seedComplaints(): Complaint[] {
       assigned_at: '2025-05-05T00:00:00Z',
       resolved_at: null,
       resolution_notes: null,
+      province_id: null,
+      district_id: null,
+      palika_id: null,
+      ward_no: null,
+      ward_id: null,
+      ward_name: null,
       created_at: '2025-05-01T00:00:00Z',
     },
     {
@@ -397,6 +413,12 @@ function seedComplaints(): Complaint[] {
       assigned_at: null,
       resolved_at: '2025-04-20T00:00:00Z',
       resolution_notes: 'Re-read scheduled and bill adjusted.',
+      province_id: null,
+      district_id: null,
+      palika_id: null,
+      ward_no: null,
+      ward_id: null,
+      ward_name: null,
       created_at: '2025-04-15T00:00:00Z',
     },
   ]
@@ -523,6 +545,12 @@ export function addMockComplaint(subject: string, description: string, category?
     assigned_at: null,
     resolved_at: null,
     resolution_notes: null,
+    province_id: null,
+    district_id: null,
+    palika_id: null,
+    ward_no: null,
+    ward_id: null,
+    ward_name: null,
     created_at: new Date().toISOString(),
   }
   list.unshift(complaint)

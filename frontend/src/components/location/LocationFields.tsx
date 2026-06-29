@@ -121,7 +121,7 @@ export default function LocationFields({
         >
           <option value="">{t('select')} {resWardLabel}</option>
           {wards.map((w) => (
-            <option key={w.id} value={w.ward_number}>{w.name}</option>
+            <option key={w.id} value={w.ward_number}>{displayName(w)}</option>
           ))}
         </select>
       </div>

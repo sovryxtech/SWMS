@@ -1,6 +1,7 @@
 import type { Province, District, Palika, Ward } from '@/types/location'
 import rawData from '@/data/nepal_locations.json'
 import { provinceNeNames, districtNeNames } from './locationNeNames'
+import { palikaNeNames } from './palikaNeNames'
 
 const data = rawData as Record<string, Record<string, Record<string, string[]>>>
 
@@ -43,6 +44,7 @@ function parseType(name: string): Palika['type'] {
   const lower = name.toLowerCase().trim()
   if (lower.includes('metropolitan') && !lower.includes('sub')) return 'metropolitan'
   if (lower.includes('sub')) return 'sub_metropolitan'
+  if (lower.includes('rural')) return 'rural_municipality'
   if (lower.includes('municipality')) return 'municipality'
   return 'rural_municipality'
 }
@@ -69,11 +71,18 @@ for (const [provinceName, districtsData] of Object.entries(data)) {
       palikaId++
       const trimmed = palikaName.trim()
       const type = parseType(palikaName)
-      palikas.push({ id: palikaId, district_id: districtId, name: trimmed, nameNe: generatePalikaNameNe(trimmed, type), type, code: null })
+      palikas.push({
+        id: palikaId,
+        district_id: districtId,
+        name: stripEnglishSuffix(trimmed),
+        nameNe: palikaNeNames[trimmed] ?? stripEnglishSuffix(trimmed),
+        type,
+        code: null
+      })
 
       for (const wn of wardNumbers) {
         wardId++
-        wards.push({ id: wardId, palika_id: palikaId, ward_number: Number(wn), name: `Ward No. ${wn}` })
+        wards.push({ id: wardId, palika_id: palikaId, ward_number: Number(wn), name: `Ward No. ${wn}`, nameNe: `वडा नं. ${wn}` })
       }
     }
   }

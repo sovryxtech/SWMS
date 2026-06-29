@@ -6,6 +6,7 @@ export interface User {
   role: string
   is_active: boolean
   created_at: string
+  profile_photo?: string | null
 }
 
 export interface Consumer {

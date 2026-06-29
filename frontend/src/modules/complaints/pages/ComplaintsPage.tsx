@@ -146,9 +146,46 @@ export default function ComplaintsPage() {
         onReset={() => { setSearch(''); setStatus('All Status'); setPriority('All Priority'); setCategory('All Category'); setLocation({ province_id: null, district_id: null, palika_id: null, ward_id: null }); setPage(1) }}
         filters={
           <>
-            <FilterPanelSelect label={t('status')}   value={status}   onChange={(v) => { setStatus(v);   setPage(1) }} options={['All Status',   'Open', 'Pending', 'In Progress', 'Resolved', 'Closed']} />
-            <FilterPanelSelect label={t('priority')} value={priority} onChange={(v) => { setPriority(v); setPage(1) }} options={['All Priority', 'Critical', 'High', 'Medium', 'Low']} />
-            <FilterPanelSelect label={t('category')} value={category} onChange={(v) => { setCategory(v); setPage(1) }} options={['All Category', 'Supply', 'Meter', 'Billing', 'Leakage', 'Connection', 'Quality', 'Other']} />
+            <FilterPanelSelect
+              label={t('status')}
+              value={status}
+              onChange={(v) => { setStatus(v); setPage(1) }}
+              options={[
+                { value: 'All Status', label: t('allStatus') },
+                { value: 'Open', label: t('open') },
+                { value: 'Pending', label: t('pending') },
+                { value: 'In Progress', label: t('inProgress') },
+                { value: 'Resolved', label: t('resolved') },
+                { value: 'Closed', label: t('closed') },
+              ]}
+            />
+            <FilterPanelSelect
+              label={t('priority')}
+              value={priority}
+              onChange={(v) => { setPriority(v); setPage(1) }}
+              options={[
+                { value: 'All Priority', label: t('allPriority') },
+                { value: 'Critical', label: t('critical') },
+                { value: 'High', label: t('high') },
+                { value: 'Medium', label: t('medium') },
+                { value: 'Low', label: t('low') },
+              ]}
+            />
+            <FilterPanelSelect
+              label={t('category')}
+              value={category}
+              onChange={(v) => { setCategory(v); setPage(1) }}
+              options={[
+                { value: 'All Category', label: t('allCategory') },
+                { value: 'Supply', label: t('supply') },
+                { value: 'Meter', label: t('meter') },
+                { value: 'Billing', label: t('billing') },
+                { value: 'Leakage', label: t('leakage') },
+                { value: 'Connection', label: t('connection') },
+                { value: 'Quality', label: t('quality') },
+                { value: 'Other', label: t('other') },
+              ]}
+            />
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('location')}</span>
               <LocationFilter value={location} onChange={(v) => { setLocation(v); setPage(1) }} />

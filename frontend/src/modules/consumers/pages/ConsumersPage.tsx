@@ -55,7 +55,7 @@ interface PageData {
 }
 
 export default function ConsumersPage() {
-  const t = useT()
+  const t = useT() as any
   const navigate = useNavigate()
   const [filter, dispatch] = useReducer(filterReducer, { search: '', status: '', type: '', location: INITIAL_LOCATION, page: 1 })
   const { search, status, type, location, page } = filter
@@ -143,15 +143,28 @@ export default function ConsumersPage() {
           <>
             <FilterPanelSelect
               label={t('status')}
-              value={status || t('allStatus')}
-              onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v === t('allStatus') ? '' : v.toLowerCase() })}
-              options={[t('allStatus'), 'Active', 'Pending', 'Inactive', 'Suspended', 'Disconnected']}
+              value={status}
+              onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v })}
+              options={[
+                { value: '', label: t('allStatus') },
+                { value: 'active', label: t('active') },
+                { value: 'pending', label: t('pending') },
+                { value: 'inactive', label: t('inactive') },
+                { value: 'suspended', label: t('suspended') },
+                { value: 'disconnected', label: t('disconnected') },
+              ]}
             />
             <FilterPanelSelect
               label={t('connectionType')}
-              value={type || t('allConnectionType')}
-              onChange={(v) => dispatch({ type: 'SET_TYPE', payload: v === t('allConnectionType') ? '' : v.toLowerCase() })}
-              options={[t('allConnectionType'), 'Domestic', 'Commercial', 'Industrial', 'Institutional']}
+              value={type}
+              onChange={(v) => dispatch({ type: 'SET_TYPE', payload: v })}
+              options={[
+                { value: '', label: t('allConnectionType') },
+                { value: 'domestic', label: t('domestic') },
+                { value: 'commercial', label: t('commercial') },
+                { value: 'industrial', label: t('industrial') },
+                { value: 'institutional', label: t('institutional') },
+              ]}
             />
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('location')}</span>

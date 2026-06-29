@@ -178,9 +178,42 @@ export default function MetersPage() {
         onReset={resetFilters}
         filters={
           <>
-            <FilterPanelSelect value={status} onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v })} options={[t('allStatus'), t('active'), t('inactive'), t('underMaintenance')]}              label={t('status')} />
-            <FilterPanelSelect value={type}   onChange={(v) => dispatch({ type: 'SET_TYPE',   payload: v })} options={[t('allType'), 'analog', 'digital']} label={t('type')}   />
-            <FilterPanelSelect value={year}   onChange={(v) => dispatch({ type: 'SET_YEAR',   payload: v })} options={[t('allInstallationYear'), '2020', '2021', '2022', '2023', '2024', '2025', '2026']} label={t('installYear')} />
+            <FilterPanelSelect
+              label={t('status')}
+              value={status}
+              onChange={(v) => dispatch({ type: 'SET_STATUS', payload: v })}
+              options={[
+                { value: 'All Status', label: t('allStatus') },
+                { value: 'active', label: t('active') },
+                { value: 'inactive', label: t('inactive') },
+                { value: 'under_maintenance', label: t('underMaintenance') },
+              ]}
+            />
+            <FilterPanelSelect
+              label={t('type')}
+              value={type}
+              onChange={(v) => dispatch({ type: 'SET_TYPE', payload: v })}
+              options={[
+                { value: 'All Type', label: t('allType') },
+                { value: 'analog', label: t('analog') },
+                { value: 'digital', label: t('digital') },
+              ]}
+            />
+            <FilterPanelSelect
+              label={t('installYear')}
+              value={year}
+              onChange={(v) => dispatch({ type: 'SET_YEAR', payload: v })}
+              options={[
+                { value: 'All Installation Year', label: t('allInstallationYear') },
+                { value: '2020', label: '2020' },
+                { value: '2021', label: '2021' },
+                { value: '2022', label: '2022' },
+                { value: '2023', label: '2023' },
+                { value: '2024', label: '2024' },
+                { value: '2025', label: '2025' },
+                { value: '2026', label: '2026' },
+              ]}
+            />
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('location')}</span>
               <LocationFilter value={location} onChange={(v) => dispatch({ type: 'SET_LOCATION', payload: v })} />

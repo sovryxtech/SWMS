@@ -11,10 +11,12 @@ import {
 } from "lucide-react";
 import { useAppSelector } from "@/hooks";
 import { MOCK_CONSUMER, updateMockProfile } from "@/mocks/mockData";
+import { useT } from "@/i18n";
 
 const METER_NUMBER = "MTR-00852";
 
 export default function ConsumerProfilePage() {
+  const t = useT() as any;
   const navigate = useNavigate();
   const user = useAppSelector((s) => s.auth.user);
   const [saved, setSaved] = useState(false);
@@ -38,22 +40,22 @@ export default function ConsumerProfilePage() {
   };
 
   const fields: [keyof typeof form, string, string][] = [
-    ["name", "Full Name", "col-span-2"],
-    ["phone", "Phone", ""],
-    ["email", "Email", ""],
-    ["address", "Address", "col-span-2"],
-    ["ward_number", "Ward", ""],
-    ["municipality", "Municipality", ""],
-    ["district", "District", ""],
+    ["name", t("fullName"), "col-span-2"],
+    ["phone", t("phone"), ""],
+    ["email", t("email"), ""],
+    ["address", t("address"), "col-span-2"],
+    ["ward_number", t("ward"), ""],
+    ["municipality", t("municipality"), ""],
+    ["district", t("district"), ""],
   ];
 
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">My Profile</h1>
+          <h1 className="text-2xl font-extrabold text-slate-900">{t("myProfile")}</h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            Manage your personal information
+            {t("managePersonalInfo")}
           </p>
         </div>
         {!editing && (
@@ -61,7 +63,7 @@ export default function ConsumerProfilePage() {
             onClick={() => setEditing(true)}
             className="inline-flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm font-semibold text-sky-700 hover:bg-sky-100 transition"
           >
-            <Edit className="h-4 w-4" /> Edit Profile
+            <Edit className="h-4 w-4" /> {t("editProfile")}
           </button>
         )}
       </div>
@@ -70,7 +72,7 @@ export default function ConsumerProfilePage() {
         <div className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3">
           <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0" />
           <p className="text-sm font-semibold text-blue-800">
-            Profile updated successfully.
+            {t("profileUpdatedSuccess")}
           </p>
         </div>
       )}
@@ -79,7 +81,7 @@ export default function ConsumerProfilePage() {
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
           <h2 className="text-sm font-bold text-slate-800">
-            Consumer Information
+            {t("consumerInfo")}
           </h2>
         </div>
         <div className="p-5">
@@ -90,13 +92,13 @@ export default function ConsumerProfilePage() {
             <div>
               <h3 className="text-xl font-bold text-slate-900">{form.name}</h3>
               <p className="text-sm text-slate-500">
-                Consumer ID:{" "}
+                {t("consumerId")}:{" "}
                 <span className="font-mono font-semibold text-sky-700">
                   {MOCK_CONSUMER.consumer_code}
                 </span>
               </p>
               <p className="text-sm text-slate-500">
-                Account: <span className="font-medium">{user?.email}</span>
+                {t("account")}: <span className="font-medium">{user?.email}</span>
               </p>
             </div>
           </div>
@@ -104,21 +106,21 @@ export default function ConsumerProfilePage() {
           {!editing ? (
             <div className="grid gap-4 sm:grid-cols-2">
               {[
-                { icon: User, label: "Full Name", value: form.name },
-                { icon: Phone, label: "Phone", value: form.phone },
-                { icon: Mail, label: "Email", value: form.email },
-                { icon: MapPin, label: "Address", value: form.address },
-                { icon: MapPin, label: "Ward", value: form.ward_number },
+                { icon: User, label: t("fullName"), value: form.name },
+                { icon: Phone, label: t("phone"), value: form.phone },
+                { icon: Mail, label: t("email"), value: form.email },
+                { icon: MapPin, label: t("address"), value: form.address },
+                { icon: MapPin, label: t("ward"), value: form.ward_number },
                 {
                   icon: MapPin,
-                  label: "Municipality",
+                  label: t("municipality"),
                   value: form.municipality,
                 },
-                { icon: MapPin, label: "District", value: form.district },
+                { icon: MapPin, label: t("district"), value: form.district },
               ].map((row) => (
                 <div
                   key={row.label}
-                  className={row.label === "Address" ? "sm:col-span-2" : ""}
+                  className={row.label === t("address") ? "sm:col-span-2" : ""}
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <row.icon className="h-3.5 w-3.5 text-slate-400" />
@@ -155,14 +157,14 @@ export default function ConsumerProfilePage() {
                   type="submit"
                   className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-sky-700 transition shadow-sm"
                 >
-                  <CheckCircle2 className="h-4 w-4" /> Save Changes
+                  <CheckCircle2 className="h-4 w-4" /> {t("saveChanges")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditing(false)}
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
               </div>
             </form>
@@ -174,15 +176,15 @@ export default function ConsumerProfilePage() {
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
           <h2 className="text-sm font-bold text-slate-800">
-            Connection Summary
+            {t("connectionSummary")}
           </h2>
         </div>
         <div className="grid gap-0 divide-y divide-slate-100 sm:grid-cols-2 sm:divide-y-0 sm:divide-x">
           {[
-            { label: "Meter Number", value: METER_NUMBER },
-            { label: "Connection Type", value: MOCK_CONSUMER.connection_type },
-            { label: "Status", value: MOCK_CONSUMER.connection_status },
-            { label: "Connected Since", value: MOCK_CONSUMER.connection_date },
+            { label: t("meterNoCol"), value: METER_NUMBER },
+            { label: t("connectionType"), value: MOCK_CONSUMER.connection_type },
+            { label: t("statusCol"), value: t(MOCK_CONSUMER.connection_status) || MOCK_CONSUMER.connection_status },
+            { label: t("connectedSince"), value: MOCK_CONSUMER.connection_date },
           ].map((row) => (
             <div key={row.label} className="px-5 py-4">
               <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
@@ -206,7 +208,7 @@ export default function ConsumerProfilePage() {
             onClick={() => navigate("/consumer/settings")}
             className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
           >
-            <Lock className="h-4 w-4 text-slate-500" /> Change Password
+            <Lock className="h-4 w-4 text-slate-500" /> {t("changePassword")}
           </button>
         </div>
       </div>

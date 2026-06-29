@@ -11,7 +11,8 @@ import {
   PieChart, Pie, Cell, ResponsiveContainer,
 } from 'recharts'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
-import { useAppSelector, useT } from '@/hooks'
+import { useAppSelector } from '@/hooks'
+import { useT } from '@/i18n'
 import {
   StatCard,
   SkeletonStatCard,
@@ -40,7 +41,7 @@ const BG_MAP: Record<string, string> = {
 }
 
 export default function MeterReaderHomePage() {
-  const { t } = useT()
+  const t = useT() as any
   const navigate = useNavigate()
   const online = useOnlineStatus()
   const user = useAppSelector((s) => s.auth.user)

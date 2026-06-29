@@ -173,7 +173,7 @@ export default function ReportsPage() {
         const paid = items.filter((i) => i.status === 'paid').length
         const unpaid = items.filter((i) => i.status === 'unpaid' || i.status === 'pending').length
         const byMonth = items.reduce<Record<string, number>>((acc, i) => {
-          const m = i.bill_date ? i.bill_date.slice(0, 7) : 'Unknown'
+          const m = (i as any).bill_date ? (i as any).bill_date.slice(0, 7) : 'Unknown'
           acc[m] = (acc[m] || 0) + Number(i.total_amount ?? 0)
           return acc
         }, {})
@@ -225,7 +225,7 @@ export default function ReportsPage() {
   const handleExport = () => {
     const parts = current.label.toLowerCase().replace(/\s+/g, '-')
     const filename = `${parts}-report-${today()}.csv`
-    downloadCSV(filename, ['period', 'value'], chartData)
+    downloadCSV(filename, ['period', 'value'], chartData as any)
   }
 
   const dateLabel = dateFrom === dateTo ? dateFrom : `${dateFrom} – ${dateTo}`

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Download, Eye, X, Search, Calendar, Filter, Printer } from 'lucide-react'
 import { formatDisplayDate, formatDisplayTime } from '../utils/thermalPrint'
 import { printReceipt, formatReceiptDate, formatReceiptTime, type ReceiptData } from '@/components/shared/ReceiptPrinter'
+import { useT } from '@/i18n'
 
 // Mock payment history data
 const MOCK_PAYMENT_HISTORY = [
@@ -109,6 +110,7 @@ function calculateBillDetails(consumption: number, previousDue = 0) {
 /* ─── No local print functions needed - using centralized ReceiptPrinter ── */
 
 export default function MeterReaderPaymentHistoryPage() {
+  const t = useT() as any
   const [searchQuery, setSearchQuery] = useState('')
   const [dateFilter, setDateFilter] = useState('all')
 
@@ -271,7 +273,7 @@ export default function MeterReaderPaymentHistoryPage() {
                       collectedBy: 'Hari Prasad',
                       transactionId: payment.receiptNo,
                     }
-                    printReceipt(receiptData)
+                    printReceipt(receiptData, t)
                   }}
                   className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition"
                 >
@@ -313,7 +315,7 @@ export default function MeterReaderPaymentHistoryPage() {
                       collectedBy: 'Hari Prasad',
                       transactionId: payment.receiptNo,
                     }
-                    printReceipt(receiptData)
+                    printReceipt(receiptData, t)
                   }}
                   className="flex items-center justify-center gap-2 rounded-xl border-2 border-blue-600 bg-white px-4 py-2.5 text-sm font-semibold text-blue-600 hover:bg-blue-50 transition"
                 >

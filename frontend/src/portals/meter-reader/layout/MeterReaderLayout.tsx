@@ -30,35 +30,32 @@ import { cn } from "@/lib/utils";
 import { fetchPendingCount } from "../services/meterReaderService";
 import { BottomNav } from "../components/BottomNav";
 import { MobileHeader } from "../components/MobileHeader";
+import { useLocale } from "@/i18n";
+import { useT } from "@/i18n";
 
-// ─── Nav items ───────────────────────────────────────────────
-const nav = [
-  { to: "/meter-reader", icon: Home, label: "Dashboard", end: true },
-  { to: "/meter-reader/take-reading", icon: Gauge, label: "Take Reading" },
-  { to: "/meter-reader/search", icon: Search, label: "Consumer List" },
-  { to: "/meter-reader/history", icon: History, label: "Reading History" },
-  { to: "/meter-reader/payments", icon: CreditCard, label: "Payments" },
-  { to: "/meter-reader/complaints", icon: AlertTriangle, label: "Complaints" },
-  { to: "/meter-reader/tasks", icon: CheckSquare, label: "My Tasks" },
-  {
-    to: "/meter-reader/sync",
-    icon: CloudUpload,
-    label: "Sync Data",
-    badge: true,
-  },
-  { to: "/meter-reader/settings", icon: Settings, label: "Settings" },
+// ─── Static nav config (icons + routes only) ─────────────────
+const NAV_CONFIG = [
+  { to: "/meter-reader",              icon: Home,          key: "navDashboard",    end: true },
+  { to: "/meter-reader/take-reading", icon: Gauge,         key: "navTakeReading" },
+  { to: "/meter-reader/search",       icon: Search,        key: "navConsumerList" },
+  { to: "/meter-reader/history",      icon: History,       key: "navReadingHistory" },
+  { to: "/meter-reader/payments",     icon: CreditCard,    key: "navPayments" },
+  { to: "/meter-reader/complaints",   icon: AlertTriangle, key: "navComplaints" },
+  { to: "/meter-reader/tasks",        icon: CheckSquare,   key: "navMyTasks" },
+  { to: "/meter-reader/sync",         icon: CloudUpload,   key: "navSyncData",   badge: true },
+  { to: "/meter-reader/settings",     icon: Settings,      key: "navSettings" },
 ];
 
-// ─── Page title map ──────────────────────────────────────────
-const pageTitles: Record<string, string> = {
-  "/meter-reader": "Field Dashboard",
-  "/meter-reader/search": "Consumer Search",
-  "/meter-reader/history": "Reading History",
-  "/meter-reader/payments": "Payments",
-  "/meter-reader/complaints": "Complaints",
-  "/meter-reader/tasks": "My Tasks",
-  "/meter-reader/sync": "Sync Data",
-  "/meter-reader/settings": "Settings",
+// ─── Page title key map ──────────────────────────────────────
+const PAGE_TITLE_KEYS: Record<string, string> = {
+  "/meter-reader":             "fieldDashboard",
+  "/meter-reader/search":      "navConsumerList",
+  "/meter-reader/history":     "navReadingHistory",
+  "/meter-reader/payments":    "navPayments",
+  "/meter-reader/complaints":  "navComplaints",
+  "/meter-reader/tasks":       "navMyTasks",
+  "/meter-reader/sync":        "navSyncData",
+  "/meter-reader/settings":    "navSettings",
 };
 
 // ─── Sidebar ─────────────────────────────────────────────────
@@ -75,6 +72,8 @@ function Sidebar({
 }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const t = useT() as any;
+  const nav = NAV_CONFIG.map((item) => ({ ...item, label: t(item.key as any) }));
 
   const handleLogout = async () => {
     await dispatch(logout());
@@ -102,7 +101,7 @@ function Sidebar({
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-white">SWMS</p>
               <p className="truncate text-[10px] leading-tight text-slate-400">
-                Meter Reader Portal
+                {t('meterReaderPortal')}
               </p>
             </div>
           )}
@@ -183,7 +182,7 @@ function Sidebar({
           )}
         >
           <LogOut className="h-[18px] w-[18px] shrink-0" />
-          {!collapsed && <span>Logout</span>}
+          {!collapsed && <span>{t('navLogout')}</span>}
         </button>
       </div>
     </aside>
@@ -210,8 +209,10 @@ function Header({
   const navigate = useNavigate();
   const user = useAppSelector((s) => s.auth.user);
   const { pathname } = useLocation();
+  const { locale, setLocale } = useLocale();
+  const t = useT() as any;
 
-  const pageTitle = pageTitles[pathname] ?? "Meter Reader";
+  const pageTitle = t(PAGE_TITLE_KEYS[pathname] as any ?? 'meterReader');
 
   useEffect(() => {
     if (!profileOpen) return;
@@ -272,7 +273,7 @@ function Header({
           <Search className="h-4 w-4 shrink-0 text-slate-400" />
           <input
             type="search"
-            placeholder="Search consumer code, name…"
+            placeholder={t('searchConsumerCodeName')}
             className="min-w-0 flex-1 bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
             onFocus={() => navigate("/meter-reader/search")}
             readOnly
@@ -283,8 +284,19 @@ function Header({
         </div>
       </div>
 
-      {/* Right: sync badge + bell + profile */}
+      {/* Right: lang toggle + sync badge + bell + profile */}
       <div className="flex items-center gap-2">
+        {/* Language Toggle */}
+        <button
+          type="button"
+          onClick={() => setLocale(locale === 'en' ? 'ne' : 'en')}
+          title={locale === 'en' ? 'Switch to Nepali' : 'Switch to English'}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 hover:border-blue-300 hover:text-blue-700 select-none"
+        >
+          <span className="text-sm leading-none">{locale === 'en' ? '🇳🇵' : '🇬🇧'}</span>
+          <span>{locale === 'en' ? 'नेपाली' : 'EN'}</span>
+        </button>
+
         {/* Sync pending badge */}
         {pending > 0 && (
           <Link
@@ -292,7 +304,7 @@ function Header({
             className="hidden items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 sm:flex"
           >
             <CloudUpload className="h-3.5 w-3.5" />
-            {pending} pending
+            {t('pendingSync', { count: String(pending) })}
           </Link>
         )}
 
@@ -315,23 +327,23 @@ function Header({
             <div className="absolute right-0 top-full z-40 mt-2 w-[280px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-300/20">
               <div className="border-b border-slate-100 px-4 py-3">
                 <p className="text-sm font-semibold text-slate-900">
-                  Sync Status
+                  {t('syncStatus')}
                 </p>
                 <p className="text-xs text-slate-500">
-                  {pending} reading(s) awaiting upload
+                  {t('pendingReadingsUpload', { count: String(pending) })}
                 </p>
               </div>
               <div className="px-4 py-3 text-sm text-slate-600">
                 {pending === 0
-                  ? "All readings are synced."
-                  : `You have ${pending} offline reading(s) ready to sync when connected.`}
+                  ? t('allReadingsSynced')
+                  : t('pendingOfflineReadings', { count: String(pending) })}
               </div>
               <div className="border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs text-slate-500">
                 <Link
                   to="/meter-reader/sync"
                   className="font-semibold text-blue-600 hover:text-blue-700"
                 >
-                  Go to Sync →
+                  {t('goToSync')} →
                 </Link>
               </div>
             </div>
@@ -391,7 +403,8 @@ export function MeterReaderLayout() {
   const [pending, setPending] = useState(0);
 
   const { pathname } = useLocation();
-  const pageTitle = pageTitles[pathname] ?? "SWMS";
+  const tLayout = useT() as any;
+  const pageTitle = tLayout(PAGE_TITLE_KEYS[pathname] as any ?? 'appName');
 
   useEffect(() => {
     fetchPendingCount().then(setPending).catch(() => setPending(0));

@@ -6,8 +6,10 @@ import {
 } from 'lucide-react'
 import { StatCard } from '@/components/shared'
 import { fetchSyncStatus, syncReadings, type SyncStatusData } from '../services/meterReaderService'
+import { useT } from '@/i18n'
 
 export default function MeterReaderSyncPage() {
+  const t = useT() as any
   const [status, setStatus] = useState<SyncStatusData | null>(null)
   const [loading, setLoading] = useState(true)
   const [isOnline, setIsOnline] = useState(navigator.onLine)
@@ -67,16 +69,16 @@ export default function MeterReaderSyncPage() {
     <div className="space-y-5">
       {/* Page header */}
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Sync Data</h1>
-        <p className="mt-0.5 text-sm text-slate-500">Synchronize offline records with server</p>
+        <h1 className="text-2xl font-extrabold text-slate-900">{t('syncData')}</h1>
+        <p className="mt-0.5 text-sm text-slate-500">{t('syncDesc')}</p>
       </div>
 
       {/* Stats cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total Records" value={stats.total} icon={Database} variant="blue" status="All Records" />
-        <StatCard label="Synced" value={stats.synced} icon={CheckCircle2} variant="blue" status="Records Synced" />
-        <StatCard label="Pending" value={stats.pending} icon={Clock} variant="amber" status="Records Pending" />
-        <StatCard label="Failed" value={stats.failed} icon={XCircle} variant="rose" status="Failed Records" />
+        <StatCard label={t('totalRecords') || 'Total Records'} value={stats.total} icon={Database} variant="blue" status={t('allRecords') || 'All Records'} />
+        <StatCard label={t('synced')} value={stats.synced} icon={CheckCircle2} variant="blue" status={t('recordsSynced') || 'Records Synced'} />
+        <StatCard label={t('pending')} value={stats.pending} icon={Clock} variant="amber" status={t('recordsPending') || 'Records Pending'} />
+        <StatCard label={t('failed')} value={stats.failed} icon={XCircle} variant="rose" status={t('failedRecords') || 'Failed Records'} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -85,7 +87,7 @@ export default function MeterReaderSyncPage() {
           {/* Connection Status */}
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-              <h2 className="text-sm font-bold text-slate-800">Connection Status</h2>
+              <h2 className="text-sm font-bold text-slate-800">{t('connectionStatus') || 'Connection Status'}</h2>
             </div>
             <div className="p-5">
               <div className="flex items-center gap-3">
@@ -100,10 +102,10 @@ export default function MeterReaderSyncPage() {
                 </div>
                 <div>
                   <p className={`text-lg font-bold ${isOnline ? 'text-blue-600' : 'text-red-600'}`}>
-                    {isOnline ? 'Online' : 'Offline'}
+                    {isOnline ? t('online') : t('offline')}
                   </p>
                   <p className="text-sm text-slate-500">
-                    {isOnline ? 'Internet Connection Available' : 'No Internet Connection'}
+                    {isOnline ? t('allSystemsOperational') || 'Internet Connection Available' : t('noInternet') || 'No Internet Connection'}
                   </p>
                 </div>
               </div>
@@ -113,7 +115,7 @@ export default function MeterReaderSyncPage() {
           {/* Last Sync */}
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-              <h2 className="text-sm font-bold text-slate-800">Last Sync</h2>
+              <h2 className="text-sm font-bold text-slate-800">{t('lastSync') || 'Last Sync'}</h2>
             </div>
             <div className="p-5">
               <div className="flex items-center gap-3">
@@ -125,7 +127,7 @@ export default function MeterReaderSyncPage() {
                   <div className="flex items-center gap-1.5 mt-1">
                     <CheckCircle2 className="h-4 w-4 text-blue-500" />
                     <span className="text-sm text-blue-600 font-semibold">
-                      {stats.pending === 0 ? 'All Records Synced' : `${stats.synced} Records Synced`}
+                      {stats.pending === 0 ? t('allRecordsSynced') || 'All Records Synced' : `${stats.synced} ${t('recordsSynced') || 'Records Synced'}`}
                     </span>
                   </div>
                 </div>
@@ -139,32 +141,32 @@ export default function MeterReaderSyncPage() {
           {/* Pending Uploads */}
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-              <h2 className="text-sm font-bold text-slate-800">Pending Uploads</h2>
+              <h2 className="text-sm font-bold text-slate-800">{t('pendingUploads') || 'Pending Uploads'}</h2>
             </div>
             <div className="p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <FileText className="h-4 w-4 text-blue-600" />
-                  <span className="text-sm font-semibold text-slate-700">Readings</span>
+                  <span className="text-sm font-semibold text-slate-700">{t('meterReadingType') || 'Readings'}</span>
                 </div>
                 <span className="text-sm font-bold text-slate-900">{stats.pending_items.readings}</span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <DollarSign className="h-4 w-4 text-blue-600" />
-                  <span className="text-sm font-semibold text-slate-700">Payments</span>
+                  <span className="text-sm font-semibold text-slate-700">{t('payments') || 'Payments'}</span>
                 </div>
                 <span className="text-sm font-bold text-slate-900">{stats.pending_items.payments}</span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <MessageSquare className="h-4 w-4 text-amber-600" />
-                  <span className="text-sm font-semibold text-slate-700">Complaints</span>
+                  <span className="text-sm font-semibold text-slate-700">{t('complaints') || 'Complaints'}</span>
                 </div>
                 <span className="text-sm font-bold text-slate-900">{stats.pending_items.complaints}</span>
               </div>
               <div className="border-t border-slate-200 pt-3 flex items-center justify-between">
-                <span className="text-sm font-bold text-slate-700">Total Pending</span>
+                <span className="text-sm font-bold text-slate-700">{t('totalPending') || 'Total Pending'}</span>
                 <span className="text-lg font-bold text-amber-600">{stats.pending}</span>
               </div>
             </div>
@@ -174,12 +176,12 @@ export default function MeterReaderSyncPage() {
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50 flex items-center gap-2">
               <RotateCw className={`h-4 w-4 text-blue-600 ${syncing ? 'animate-spin' : ''}`} />
-              <h2 className="text-sm font-bold text-slate-800">Sync Progress</h2>
+              <h2 className="text-sm font-bold text-slate-800">{t('syncProgress')}</h2>
             </div>
             <div className="p-5">
               <div className="text-center mb-4">
                 <p className="text-3xl font-extrabold text-blue-600">{syncProgress}%</p>
-                <p className="text-sm text-slate-500">{stats.synced} / {stats.total} Records Synced</p>
+                <p className="text-sm text-slate-500">{stats.synced} / {stats.total} {t('recordsSynced') || 'Records Synced'}</p>
               </div>
               <div className="w-full bg-slate-100 rounded-full h-3 mb-4">
                 <div
@@ -188,7 +190,7 @@ export default function MeterReaderSyncPage() {
                 />
               </div>
               <p className="text-xs text-center text-slate-500">
-                {syncing ? 'Syncing in progress...' : stats.pending === 0 ? 'All up to date!' : `${stats.pending} records pending sync`}
+                {syncing ? (t('syncInProgress') || 'Syncing in progress...') : stats.pending === 0 ? (t('allUpToDate') || 'All up to date!') : `${stats.pending} ${t('recordsPendingSync') || 'records pending sync'}`}
               </p>
             </div>
           </div>
@@ -205,12 +207,12 @@ export default function MeterReaderSyncPage() {
           {syncing ? (
             <>
               <RotateCw className="h-4 w-4 animate-spin" />
-              Syncing...
+              {t('syncing') || 'Syncing...'}
             </>
           ) : (
             <>
               <RefreshCw className="h-4 w-4" />
-              Sync Now
+              {t('syncNow')}
             </>
           )}
         </button>
@@ -220,25 +222,25 @@ export default function MeterReaderSyncPage() {
           className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-red-300 bg-white py-3.5 text-sm font-bold text-red-700 hover:bg-red-50 transition disabled:opacity-50"
         >
           <RotateCw className="h-4 w-4" />
-          Retry Failed
+          {t('retryFailed')}
         </button>
         <button
           onClick={() => { fetchSyncStatus().then(setStatus).catch(() => {}) }}
           className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-3.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
         >
           <RefreshCw className="h-4 w-4" />
-          Refresh
+          {t('refresh')}
         </button>
       </div>
 
       {/* Recent Sync History */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-          <h2 className="text-sm font-bold text-slate-800">Recent Sync History</h2>
+          <h2 className="text-sm font-bold text-slate-800">{t('recentSyncHistory')}</h2>
         </div>
         <div className="p-5 space-y-3">
           {stats.recent_syncs.length === 0 && (
-            <p className="text-sm text-slate-400 text-center py-4">No sync history available</p>
+            <p className="text-sm text-slate-400 text-center py-4">{t('noSyncHistory')}</p>
           )}
           {stats.recent_syncs.map((record) => (
             <div key={record.id} className="flex items-center gap-3 p-3 rounded-lg bg-slate-50">
@@ -264,7 +266,7 @@ export default function MeterReaderSyncPage() {
           <div className="flex items-center gap-3">
             <AlertCircle className="h-5 w-5 text-blue-600 shrink-0" />
             <p className="text-sm text-blue-800">
-              <strong>Internet connection required:</strong> Please make sure you have stable internet connection for successful sync.
+              {t('internetRequired')}
             </p>
           </div>
         </div>

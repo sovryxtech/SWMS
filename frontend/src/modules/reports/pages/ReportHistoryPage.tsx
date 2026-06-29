@@ -16,7 +16,7 @@ export default function ReportHistoryPage() {
   const [total, setTotal] = useState(0)
   const [lastPage, setLastPage] = useState(1)
   const [loading, setLoading] = useState(true)
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>()
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   const load = async () => {
     setLoading(true)

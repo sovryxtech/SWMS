@@ -6,10 +6,12 @@ import {
 } from 'lucide-react'
 import { fetchConsumers } from '../services/meterReaderService'
 import type { Consumer } from '@/types'
+import { useT } from '@/i18n'
 
 type SearchMode = 'meter' | 'mobile' | 'consumer_id'
 
 function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeReading: () => void }) {
+  const t = useT() as any
   const meter = consumer.meters?.[0]
 
   const initials = consumer.name
@@ -44,7 +46,7 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
 
         {/* Mobile number */}
         <div className="hidden min-w-0 flex-1 sm:block">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Mobile Number</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{t('mobileNumber')}</p>
           <p className="mt-1 flex items-center gap-1 text-sm text-slate-700">
             <Phone className="h-3.5 w-3.5 text-slate-400" />
             {consumer.phone ?? '—'}
@@ -53,16 +55,16 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
 
         {/* Connection type */}
         <div className="hidden min-w-0 flex-1 sm:block">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Connection Type</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{t('connectionType') || 'Connection Type'}</p>
           <p className="mt-1 flex items-center gap-1 text-sm text-slate-700 capitalize">
             <Gauge className="h-3.5 w-3.5 text-slate-400" />
-            {consumer.connection_type}
+            {t(consumer.connection_type) || consumer.connection_type}
           </p>
         </div>
 
         {/* Meter number */}
         <div className="hidden min-w-0 flex-1 sm:block">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Meter Number</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{t('meterNumber') || 'Meter Number'}</p>
           <p className="mt-1 flex items-center gap-1 text-sm font-mono text-slate-700">
             <Gauge className="h-3.5 w-3.5 text-slate-400" />
             {meter?.meter_number ?? '—'}
@@ -71,7 +73,7 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
 
         {/* Meter size */}
         <div className="hidden min-w-0 flex-1 sm:block">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Meter Size</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{t('meterSize')}</p>
           <p className="mt-1 flex items-center gap-1 text-sm text-slate-700">
             <Gauge className="h-3.5 w-3.5 text-slate-400" />
             15 mm
@@ -86,12 +88,12 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6 px-4 sm:px-6 py-4">
         {/* Status */}
         <div className="flex-1 text-center sm:text-left">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Status</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{t('status')}</p>
           <span className={`mt-1 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${statusColor}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${
               consumer.connection_status === 'active' ? 'bg-blue-500' : 'bg-slate-400'
             }`} />
-            <span className="capitalize">{consumer.connection_status}</span>
+            <span className="capitalize">{t(consumer.connection_status) || consumer.connection_status}</span>
           </span>
         </div>
 
@@ -100,7 +102,7 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
           onClick={onTakeReading}
           className="w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition active:scale-[0.98]"
         >
-          Take Reading
+          {t('takeReading')}
           <span className="text-blue-200">›</span>
         </button>
       </div>
@@ -109,6 +111,7 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
 }
 
 export default function MeterReaderTakeReadingPage() {
+  const t = useT() as any
   const navigate = useNavigate()
 
   const [searchMode, setSearchMode] = useState<SearchMode>('meter')
@@ -151,14 +154,14 @@ export default function MeterReaderTakeReadingPage() {
     <div className="space-y-5">
       {/* ── Page header ── */}
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Take Reading</h1>
-        <p className="mt-0.5 text-sm text-slate-500">Search consumer and enter meter reading</p>
+        <h1 className="text-2xl font-extrabold text-slate-900">{t('takeReading')}</h1>
+        <p className="mt-0.5 text-sm text-slate-500">{t('takeReadingDesc')}</p>
       </div>
 
       {/* ── Search panel ── */}
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <p className="mb-1 text-sm font-bold text-slate-800">1. Search Consumer</p>
-        <p className="mb-4 text-xs text-slate-400">Search using any of the following</p>
+        <p className="mb-1 text-sm font-bold text-slate-800">1. {t('searchConsumer')}</p>
+        <p className="mb-4 text-xs text-slate-400">{t('searchUsingFollowing')}</p>
 
         {/* Mode toggle + input + button */}
         <div className="flex flex-col sm:flex-row flex-wrap items-stretch gap-3">
@@ -173,7 +176,7 @@ export default function MeterReaderTakeReadingPage() {
             }`}
           >
             <Gauge className="h-4 w-4" />
-            Meter ID
+            {t('meterId') || 'Meter ID'}
           </button>
 
           {/* Consumer ID tab */}
@@ -187,7 +190,7 @@ export default function MeterReaderTakeReadingPage() {
             }`}
           >
             <IdCard className="h-4 w-4" />
-            Consumer ID
+            {t('consumerId') || 'Consumer ID'}
           </button>
 
           {/* Mobile Number tab */}
@@ -201,7 +204,7 @@ export default function MeterReaderTakeReadingPage() {
             }`}
           >
             <Smartphone className="h-4 w-4" />
-            Mobile Number
+            {t('mobileNumber') || 'Mobile Number'}
           </button>
 
           {/* Input */}
@@ -211,9 +214,9 @@ export default function MeterReaderTakeReadingPage() {
               inputMode={searchMode === 'mobile' ? 'numeric' : 'text'}
               className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-4 pr-10 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition"
               placeholder={
-                searchMode === 'meter' ? 'Enter Meter ID' :
-                searchMode === 'consumer_id' ? 'Enter Consumer ID' :
-                'Enter Mobile Number'
+                searchMode === 'meter' ? t('enterMeterId') :
+                searchMode === 'consumer_id' ? t('enterConsumerId') :
+                t('enterMobileNumber')
               }
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
@@ -243,7 +246,7 @@ export default function MeterReaderTakeReadingPage() {
             ) : (
               <Search className="h-4 w-4" />
             )}
-            {loading ? 'Searching...' : 'Search'}
+            {loading ? t('searching') : t('search')}
           </button>
         </div>
 
@@ -260,11 +263,11 @@ export default function MeterReaderTakeReadingPage() {
               ) : (
                 <X className="h-4 w-4" />
               )}
-              {results.length > 0 ? 'Consumer found' : 'No consumer found'}
+              {results.length > 0 ? t('consumerFound') : t('noConsumerFound')}
             </span>
             {results.length > 0 && (
               <span className="text-xs text-blue-600 font-medium">
-                {results.length} Result{results.length > 1 ? 's' : ''}
+                {t('resultsCount', { count: results.length })}
               </span>
             )}
           </div>
@@ -273,7 +276,7 @@ export default function MeterReaderTakeReadingPage() {
           <div className="mt-4 flex items-center justify-between rounded-lg bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-500">
             <span className="flex items-center gap-2">
               <Loader2 className="h-4 w-4 animate-spin" />
-              Searching...
+              {t('searching')}
             </span>
           </div>
         )}
@@ -305,9 +308,9 @@ export default function MeterReaderTakeReadingPage() {
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
             <Search className="h-7 w-7 text-slate-400" />
           </div>
-          <p className="text-sm font-semibold text-slate-500">Search for a consumer to get started</p>
+          <p className="text-sm font-semibold text-slate-500">{t('searchConsumerGetStarted')}</p>
           <p className="mt-1 text-xs text-slate-400">
-            Enter a {searchMode === 'meter' ? 'meter ID' : searchMode === 'consumer_id' ? 'consumer ID' : 'mobile number'} above and press Search
+            {t('searchPromptDesc', { type: searchMode === 'meter' ? t('meterId') : searchMode === 'consumer_id' ? t('consumerId') : t('mobileNumber') })}
           </p>
         </div>
       )}

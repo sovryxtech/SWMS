@@ -6,16 +6,17 @@ import {
 } from "lucide-react";
 import { useQuery } from "@/hooks";
 import { fetchMyComplaint, type CitizenComplaint } from "../services/consumerApi";
+import { useT } from "@/i18n";
 
 // ── Status / priority config ───────────────────────────────────────────────
 
-interface StatusMeta { label: string; icon: React.ElementType; badge: string; iconColor: string; bg: string }
+interface StatusMeta { labelKey: string; icon: React.ElementType; badge: string; iconColor: string; bg: string }
 const STATUS_META: Record<string, StatusMeta> = {
-  pending:     { label: "Open",        icon: Clock,        badge: "bg-amber-100 text-amber-700",     iconColor: "text-amber-500",   bg: "bg-amber-50"   },
-  in_progress: { label: "In Progress", icon: Wrench,       badge: "bg-blue-100 text-blue-700",       iconColor: "text-blue-500",    bg: "bg-blue-50"    },
-  resolved:    { label: "Resolved",    icon: CheckCircle2, badge: "bg-emerald-100 text-emerald-700", iconColor: "text-emerald-500", bg: "bg-emerald-50" },
-  closed:      { label: "Closed",      icon: CheckCircle2, badge: "bg-slate-100 text-slate-600",     iconColor: "text-slate-400",   bg: "bg-slate-50"   },
-  rejected:    { label: "Rejected",    icon: XCircle,      badge: "bg-rose-100 text-rose-700",       iconColor: "text-rose-500",    bg: "bg-rose-50"    },
+  pending:     { labelKey: "openStatus",   icon: Clock,        badge: "bg-amber-100 text-amber-700",     iconColor: "text-amber-500",   bg: "bg-amber-50"   },
+  in_progress: { labelKey: "inProgress",   icon: Wrench,       badge: "bg-blue-100 text-blue-700",       iconColor: "text-blue-500",    bg: "bg-blue-50"    },
+  resolved:    { labelKey: "resolved",     icon: CheckCircle2, badge: "bg-emerald-100 text-emerald-700", iconColor: "text-emerald-500", bg: "bg-emerald-50" },
+  closed:      { labelKey: "closedStatus", icon: CheckCircle2, badge: "bg-slate-100 text-slate-600",     iconColor: "text-slate-400",   bg: "bg-slate-50"   },
+  rejected:    { labelKey: "rejected",     icon: XCircle,      badge: "bg-rose-100 text-rose-700",       iconColor: "text-rose-500",    bg: "bg-rose-50"    },
 };
 
 const PRIORITY_BADGE: Record<string, string> = {
@@ -25,20 +26,21 @@ const PRIORITY_BADGE: Record<string, string> = {
 };
 
 // Timeline steps
-const STEPS = [
-  { key: "pending",     label: "Submitted",         sub: "Your complaint has been received" },
-  { key: "in_progress", label: "Under Investigation", sub: "Assigned to our team"           },
-  { key: "resolved",    label: "Resolved",           sub: "Issue has been fixed"            },
-  { key: "closed",      label: "Ticket Closed",      sub: "Archived"                        },
+const TIMELINE_STEPS = [
+  { key: "pending",     labelKey: "timelineSubmitted",         subKey: "timelineSubmittedDesc" },
+  { key: "in_progress", labelKey: "timelineInvestigating", subKey: "timelineInvestigatingDesc" },
+  { key: "resolved",    labelKey: "timelineResolved",           subKey: "timelineResolvedDesc" },
+  { key: "closed",      labelKey: "timelineClosed",      subKey: "timelineClosedDesc" },
 ];
-const REJECTED_STEPS = [
-  { key: "pending",  label: "Submitted", sub: "Your complaint was received"     },
-  { key: "rejected", label: "Rejected",  sub: "Invalid or duplicate submission" },
+const TIMELINE_REJECTED_STEPS = [
+  { key: "pending",  labelKey: "timelineSubmitted", subKey: "timelineSubmittedDescRejected" },
+  { key: "rejected", labelKey: "timelineRejected",  subKey: "timelineRejectedDesc" },
 ];
 
 // ── Component ──────────────────────────────────────────────────────────────
 
 export default function ConsumerComplaintDetailPage() {
+  const t = useT() as any;
   const { id } = useParams();
 
   const { data: complaint, loading, error } = useQuery<CitizenComplaint>(
@@ -51,7 +53,7 @@ export default function ConsumerComplaintDetailPage() {
     return (
       <div className="flex items-center justify-center py-24">
         <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
-        <span className="ml-3 text-sm text-slate-500">Loading complaint…</span>
+        <span className="ml-3 text-sm text-slate-500">{t("loading")}</span>
       </div>
     );
   }
@@ -60,9 +62,9 @@ export default function ConsumerComplaintDetailPage() {
     return (
       <div className="flex flex-col items-center gap-3 py-20 text-center">
         <MessageSquare className="h-12 w-12 text-slate-200" />
-        <p className="text-sm text-slate-500">Complaint not found.</p>
+        <p className="text-sm text-slate-500">{t("complaintNotFound")}</p>
         <Link to="/consumer/complaints" className="text-sm font-semibold text-blue-600 hover:underline">
-          ← Back to Complaints
+          ← {t("backToComplaints")}
         </Link>
       </div>
     );
@@ -70,7 +72,7 @@ export default function ConsumerComplaintDetailPage() {
 
   const meta  = STATUS_META[complaint.status] ?? STATUS_META.pending;
   const Icon  = meta.icon;
-  const steps = complaint.status === "rejected" ? REJECTED_STEPS : STEPS;
+  const steps = complaint.status === "rejected" ? TIMELINE_REJECTED_STEPS : TIMELINE_STEPS;
   const ORDER = ["pending", "in_progress", "resolved", "closed", "rejected"];
   const currentIdx = steps.findIndex((s) => s.key === complaint.status);
 
@@ -79,7 +81,7 @@ export default function ConsumerComplaintDetailPage() {
       {/* Back */}
       <Link to="/consumer/complaints"
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700">
-        <ArrowLeft className="h-4 w-4" /> Back to Complaints
+        <ArrowLeft className="h-4 w-4" /> {t("backToComplaints")}
       </Link>
 
       {/* Header card */}
@@ -92,9 +94,9 @@ export default function ConsumerComplaintDetailPage() {
             <h1 className="text-lg font-extrabold text-slate-900 truncate">{complaint.subject}</h1>
             <div className="flex flex-wrap items-center gap-2 mt-1">
               <span className="font-mono text-xs font-bold text-blue-600">{complaint.ticket_number}</span>
-              <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold ${meta.badge}`}>{meta.label}</span>
+              <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold ${meta.badge}`}>{t(meta.labelKey) || meta.labelKey}</span>
               <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize ${PRIORITY_BADGE[complaint.priority] ?? PRIORITY_BADGE.low}`}>
-                {complaint.priority} priority
+                {t(complaint.priority + "Priority") || complaint.priority} {t("priorityLabel")}
               </span>
             </div>
           </div>
@@ -103,10 +105,10 @@ export default function ConsumerComplaintDetailPage() {
         {/* Detail grid */}
         <div className="grid grid-cols-2 gap-0 divide-x divide-y divide-slate-100 sm:grid-cols-4">
           {[
-            { icon: Calendar, label: "Filed On",    value: complaint.created_at ?? "—"    },
-            { icon: Tag,      label: "Category",    value: (complaint.category ?? "general").replace(/_/g, " ") },
-            { icon: User,     label: "Assigned To", value: complaint.assigned_to ? `Staff #${complaint.assigned_to}` : "Unassigned" },
-            { icon: Calendar, label: "Resolved On", value: complaint.resolved_at ?? "—"  },
+            { icon: Calendar, label: t("filedOn"),    value: complaint.created_at ?? "—"    },
+            { icon: Tag,      label: t("category"),    value: t((complaint.category ?? "general") === "supply" ? "noWaterSupply" : (complaint.category ?? "general") === "pressure" ? "lowPressure" : (complaint.category ?? "general") === "leakage" ? "leakage" : (complaint.category ?? "general") === "quality" ? "waterQuality" : (complaint.category ?? "general") === "billing" ? "billingIssue" : (complaint.category ?? "general") === "meter" ? "meterDamage" : "otherCategory") || (complaint.category ?? "general").replace(/_/g, " ") },
+            { icon: User,     label: t("assignedTo"), value: complaint.assigned_to ? `${t("staff") || "Staff"} #${complaint.assigned_to}` : t("unassigned") },
+            { icon: Calendar, label: t("resolvedOn"), value: complaint.resolved_at ?? "—"  },
           ].map((row) => (
             <div key={row.label} className="px-5 py-4">
               <div className="flex items-center gap-1.5 mb-1">
@@ -123,7 +125,7 @@ export default function ConsumerComplaintDetailPage() {
       <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-5 py-3.5">
           <FileText className="h-4 w-4 text-slate-400" />
-          <h2 className="text-sm font-bold text-slate-800">Description</h2>
+          <h2 className="text-sm font-bold text-slate-800">{t("description")}</h2>
         </div>
         <div className="px-5 py-4">
           <p className="text-sm text-slate-700 leading-relaxed">{complaint.description}</p>
@@ -135,7 +137,7 @@ export default function ConsumerComplaintDetailPage() {
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 shadow-sm overflow-hidden">
           <div className="flex items-center gap-2 border-b border-emerald-100 px-5 py-3.5">
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-            <h2 className="text-sm font-bold text-emerald-800">Resolution Notes</h2>
+            <h2 className="text-sm font-bold text-emerald-800">{t("resolutionNotes")}</h2>
           </div>
           <div className="px-5 py-4">
             <p className="text-sm text-emerald-900 leading-relaxed">{complaint.resolution_notes}</p>
@@ -146,7 +148,7 @@ export default function ConsumerComplaintDetailPage() {
       {/* Status Timeline */}
       <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 bg-slate-50 px-5 py-3.5">
-          <h2 className="text-sm font-bold text-slate-800">Status Timeline</h2>
+          <h2 className="text-sm font-bold text-slate-800">{t("statusTimeline")}</h2>
         </div>
         <div className="p-5">
           <ol className="relative space-y-0">
@@ -180,13 +182,13 @@ export default function ConsumerComplaintDetailPage() {
                   <div className={`pb-6 pt-1 min-w-0 flex-1 ${isLast ? "pb-0" : ""}`}>
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className={`text-sm font-bold ${done ? "text-slate-900" : "text-slate-400"}`}>
-                        {step.label}
+                        {t(step.labelKey) || step.labelKey}
                       </p>
                       {active && (
-                        <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700">Current</span>
+                        <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700">{t("current")}</span>
                       )}
                     </div>
-                    <p className={`text-xs mt-0.5 ${done ? "text-slate-500" : "text-slate-300"}`}>{step.sub}</p>
+                    <p className={`text-xs mt-0.5 ${done ? "text-slate-500" : "text-slate-300"}`}>{t(step.subKey) || step.subKey}</p>
                   </div>
                 </li>
               );
@@ -200,9 +202,9 @@ export default function ConsumerComplaintDetailPage() {
         <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4">
           <XCircle className="h-5 w-5 shrink-0 text-rose-500 mt-0.5" />
           <div>
-            <p className="text-sm font-bold text-rose-800">Complaint Rejected</p>
+            <p className="text-sm font-bold text-rose-800">{t("complaintRejected")}</p>
             <p className="text-xs text-rose-700 mt-0.5">
-              This complaint was rejected. Please contact our support office if you believe this is an error.
+              {t("complaintRejectedNote")}
             </p>
           </div>
         </div>

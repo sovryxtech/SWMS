@@ -7,8 +7,10 @@ import {
 import { useAppDispatch, useAppSelector } from '@/hooks'
 import { fetchProfile } from '@/store/authSlice'
 import { updateProfile } from '@/services/settings'
+import { useT } from '@/i18n'
 
 export default function MeterReaderEditProfilePage() {
+  const t = useT() as any
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const user = useAppSelector((s) => s.auth.user)
@@ -39,7 +41,7 @@ export default function MeterReaderEditProfilePage() {
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    if (file.size > 5 * 1024 * 1024) { setError('Photo must be less than 5MB'); return }
+    if (file.size > 5 * 1024 * 1024) { setError(t('photoSizeLimit5MB') || 'Photo must be less than 5MB'); return }
     setAvatarFile(file)
     const reader = new FileReader()
     reader.onload = () => setAvatarPreview(reader.result as string)
@@ -48,8 +50,8 @@ export default function MeterReaderEditProfilePage() {
 
   const handleSaveProfile = async () => {
     setError(null)
-    if (!profile.fullName.trim()) { setError('Full name is required'); return }
-    if (!profile.phone.trim())    { setError('Phone number is required'); return }
+    if (!profile.fullName.trim()) { setError(t('nameRequired')); return }
+    if (!profile.phone.trim())    { setError(t('phoneRequired')); return }
 
     setSaving(true)
     try {
@@ -68,10 +70,10 @@ export default function MeterReaderEditProfilePage() {
         })
       }
       dispatch(fetchProfile())
-      setSuccess('Profile updated successfully!')
+      setSuccess(t('profileUpdatedSuccess'))
       setTimeout(() => setSuccess(null), 3000)
     } catch (err: any) {
-      setError(err?.response?.data?.message ?? err?.message ?? 'Failed to update profile')
+      setError((err?.response?.data?.message ?? err?.message ?? t('failedUpdateProfile')) || 'Failed to update profile')
     } finally {
       setSaving(false)
     }
@@ -79,9 +81,9 @@ export default function MeterReaderEditProfilePage() {
 
   const handleSavePassword = async () => {
     setError(null)
-    if (!passwords.current.trim()) { setError('Current password is required'); return }
-    if (passwords.newPass.length < 6) { setError('New password must be at least 6 characters'); return }
-    if (passwords.newPass !== passwords.confirm) { setError('New passwords do not match'); return }
+    if (!passwords.current.trim()) { setError(t('currentPasswordRequired')); return }
+    if (passwords.newPass.length < 6) { setError(t('passwordLengthError')); return }
+    if (passwords.newPass !== passwords.confirm) { setError(t('passwordsDoNotMatch')); return }
 
     setSavingPass(true)
     try {
@@ -92,10 +94,10 @@ export default function MeterReaderEditProfilePage() {
       })
       dispatch(fetchProfile())
       setPasswords({ current: '', newPass: '', confirm: '' })
-      setSuccess('Password changed successfully!')
+      setSuccess(t('passwordChangedSuccess'))
       setTimeout(() => setSuccess(null), 3000)
     } catch (err: any) {
-      setError(err?.response?.data?.message ?? err?.message ?? 'Failed to change password')
+      setError((err?.response?.data?.message ?? err?.message ?? t('failedChangePassword')) || 'Failed to change password')
     } finally {
       setSavingPass(false)
     }
@@ -135,8 +137,8 @@ export default function MeterReaderEditProfilePage() {
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Edit Profile</h1>
-          <p className="mt-0.5 text-sm text-slate-500">Update your personal information</p>
+          <h1 className="text-2xl font-extrabold text-slate-900">{t('editProfile')}</h1>
+          <p className="mt-0.5 text-sm text-slate-500">{t('personalInformation')}</p>
         </div>
       </div>
 
@@ -168,7 +170,7 @@ export default function MeterReaderEditProfilePage() {
             activeTab === 'profile' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'
           }`}
         >
-          Profile Info
+          {t('profileInfo')}
         </button>
         <button
           onClick={() => setActiveTab('password')}
@@ -176,7 +178,7 @@ export default function MeterReaderEditProfilePage() {
             activeTab === 'password' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'
           }`}
         >
-          Change Password
+          {t('changePassword')}
         </button>
       </div>
 
@@ -201,7 +203,7 @@ export default function MeterReaderEditProfilePage() {
             </div>
             <div className="text-center">
               <p className="text-base font-bold text-slate-900">{profile.fullName}</p>
-              <p className="text-sm text-slate-500 capitalize">{user?.role?.replace('_', ' ') ?? 'Meter Reader'}</p>
+              <p className="text-sm text-slate-500 capitalize">{t(user?.role) || user?.role?.replace('_', ' ') || t('meterReader')}</p>
               <p className="text-xs font-mono text-slate-400 mt-0.5">{user?.email ?? ''}</p>
             </div>
             <p className="text-xs text-slate-400 text-center">JPG, PNG up to 5MB</p>
@@ -211,12 +213,12 @@ export default function MeterReaderEditProfilePage() {
           <div className="space-y-5">
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
               <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-                <h2 className="text-sm font-bold text-slate-800">Personal Information</h2>
+                <h2 className="text-sm font-bold text-slate-800">{t('personalInformation')}</h2>
               </div>
               <div className="p-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {field('Full Name *', 'fullName', 'Enter your full name', <User className="h-4 w-4" />)}
-                {field('Phone Number *', 'phone', '98XXXXXXXX', <Phone className="h-4 w-4" />)}
-                {field('Email Address', 'email', 'example@swms.com.np', <Mail className="h-4 w-4" />)}
+                {field(t('fullName') + ' *', 'fullName', t('enterFullName'), <User className="h-4 w-4" />)}
+                {field(t('mobileNumber') + ' *', 'phone', '98XXXXXXXX', <Phone className="h-4 w-4" />)}
+                {field(t('emailAddress') || 'Email Address', 'email', 'example@swms.com.np', <Mail className="h-4 w-4" />)}
               </div>
             </div>
 
@@ -225,14 +227,14 @@ export default function MeterReaderEditProfilePage() {
                 onClick={() => navigate('/meter-reader/settings')}
                 className="flex-1 rounded-xl border border-slate-300 bg-white py-3.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
               >
-                Cancel
+                {t('cancel')}
               </button>
               <button
                 onClick={handleSaveProfile}
                 disabled={saving}
                 className="flex-[2] inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-50"
               >
-                {saving ? <><Loader2 className="h-4 w-4 animate-spin" />Saving...</> : <><CheckCircle2 className="h-4 w-4" />Save Changes</>}
+                {saving ? <><Loader2 className="h-4 w-4 animate-spin" />{t('saving') || 'Saving...'}</> : <><CheckCircle2 className="h-4 w-4" />{t('saveChanges')}</>}
               </button>
             </div>
           </div>
@@ -243,14 +245,14 @@ export default function MeterReaderEditProfilePage() {
         <div className="max-w-lg">
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-              <h2 className="text-sm font-bold text-slate-800">Change Password</h2>
+              <h2 className="text-sm font-bold text-slate-800">{t('changePassword')}</h2>
             </div>
             <div className="p-5 space-y-4">
               {(
                 [
-                  { label: 'Current Password', key: 'current' as const, show: showCurrent, toggle: () => setShowCurrent(!showCurrent) },
-                  { label: 'New Password', key: 'newPass' as const, show: showNew, toggle: () => setShowNew(!showNew) },
-                  { label: 'Confirm New Password', key: 'confirm' as const, show: showConfirm, toggle: () => setShowConfirm(!showConfirm) },
+                  { label: t('currentPassword'), key: 'current' as const, show: showCurrent, toggle: () => setShowCurrent(!showCurrent) },
+                  { label: t('newPassword'), key: 'newPass' as const, show: showNew, toggle: () => setShowNew(!showNew) },
+                  { label: t('confirmNewPassword'), key: 'confirm' as const, show: showConfirm, toggle: () => setShowConfirm(!showConfirm) },
                 ]
               ).map(({ label, key, show, toggle }) => (
                 <div key={key}>
@@ -269,20 +271,20 @@ export default function MeterReaderEditProfilePage() {
                   </div>
                 </div>
               ))}
-              <p className="text-xs text-slate-500">Password must be at least 6 characters long.</p>
+              <p className="text-xs text-slate-500">{t('passwordLengthDesc')}</p>
               <div className="flex gap-3 pt-2">
                 <button
                   onClick={() => setPasswords({ current: '', newPass: '', confirm: '' })}
                   className="flex-1 rounded-xl border border-slate-300 bg-white py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
                 >
-                  Cancel
+                  {t('cancel')}
                 </button>
                 <button
                   onClick={handleSavePassword}
                   disabled={savingPass}
                   className="flex-[2] inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-50"
                 >
-                  {savingPass ? <><Loader2 className="h-4 w-4 animate-spin" />Saving...</> : <><CheckCircle2 className="h-4 w-4" />Update Password</>}
+                  {savingPass ? <><Loader2 className="h-4 w-4 animate-spin" />{t('saving') || 'Saving...'}</> : <><CheckCircle2 className="h-4 w-4" />{t('updatePassword')}</>}
                 </button>
               </div>
             </div>

@@ -11,6 +11,7 @@ import { StatCard } from '@/components/shared'
 import type { Bill, Payment } from '@/types'
 import { fetchConsumers } from '../services/meterReaderService'
 import { fetchPayments, fetchPaymentStats, fetchConsumerBills } from '@/modules/payments/services/paymentService'
+import { useT } from '@/i18n'
 
 const PAGE_SIZE = 5
 const WARDS  = ['Ward 1', 'Ward 2', 'Ward 3', 'Ward 4', 'Ward 5', 'Ward 6']
@@ -24,6 +25,7 @@ function ConsumerRow({
   bill?: Bill | null
   onCollect: (c: Record<string, any>) => void
 }) {
+  const t = useT() as any
   const meterNumber = consumer.meter_number ?? null
   const due = bill?.due_amount ?? 0
   if (!bill || due === 0) return null
@@ -47,13 +49,13 @@ function ConsumerRow({
         <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold ${
           isPaid ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-700'
         }`}>
-          {isPaid ? 'Paid' : 'Due'}
+          {isPaid ? t('paidStatus') : t('dueStatus')}
         </span>
       </td>
       <td className="px-4 py-3">
         <button onClick={() => onCollect(consumer)}
           className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white hover:bg-blue-700 transition active:scale-[0.97]">
-          Collect Payment
+          {t('collectingPayment')}
         </button>
       </td>
     </tr>
@@ -62,6 +64,7 @@ function ConsumerRow({
 
 export default function MeterReaderPaymentsPage() {
   const navigate = useNavigate()
+  const t = useT() as any
 
   const [activeTab, setActiveTab] = useState<'collect' | 'history'>('collect')
   const [consumers, setConsumers] = useState<Record<string, any>[]>([])
@@ -161,8 +164,8 @@ export default function MeterReaderPaymentsPage() {
   return (
     <div className="space-y-5">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Payments</h1>
-          <p className="mt-0.5 text-sm text-slate-500">Collect payments and view payment history.</p>
+          <h1 className="text-2xl font-extrabold text-slate-900">{t('payments')}</h1>
+          <p className="mt-0.5 text-sm text-slate-500">{t('collectPaymentAndViewHistory')}</p>
         </div>
 
         <div className="border-b border-slate-200 bg-white rounded-t-xl">
@@ -175,7 +178,7 @@ export default function MeterReaderPaymentsPage() {
                   : 'text-slate-500 hover:text-slate-700'
               }`}
             >
-              Collect Payment
+              {t('collectPaymentTab')}
               {activeTab === 'collect' && (
                 <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-full" />
               )}
@@ -190,7 +193,7 @@ export default function MeterReaderPaymentsPage() {
             >
               <span className="flex items-center gap-2">
                 <History className="h-4 w-4" />
-                Payment History
+                {t('paymentHistoryTab')}
               </span>
               {activeTab === 'history' && (
                 <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-full" />
@@ -210,72 +213,72 @@ export default function MeterReaderPaymentsPage() {
         {activeTab === 'collect' && (
         <>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Total Outstanding" value={`Rs. ${(stats.total_outstanding ?? 0).toLocaleString()}`} icon={AlertCircle} variant="rose" status="Across all consumers" />
-          <StatCard label="Bills Due Today" value={String(stats.bills_due_today ?? 0)} icon={Calendar} variant="amber" status="Consumers" />
-          <StatCard label="Collected Today" value={`Rs. ${(stats.collected_today ?? 0).toLocaleString()}`} icon={DollarSign} variant="blue" status="Total collection" />
-          <StatCard label="Advance Balances" value="Rs. 0" icon={Gem} variant="cyan" status="Total advance" />
+          <StatCard label={t('totalOutstanding')} value={`Rs. ${(stats.total_outstanding ?? 0).toLocaleString()}`} icon={AlertCircle} variant="rose" status={t('acrossAllConsumers')} />
+          <StatCard label={t('billsDueToday')} value={String(stats.bills_due_today ?? 0)} icon={Calendar} variant="amber" status={t('consumers')} />
+          <StatCard label={t('collectedToday')} value={`Rs. ${(stats.collected_today ?? 0).toLocaleString()}`} icon={DollarSign} variant="blue" status={t('totalCollection')} />
+          <StatCard label={t('advanceBalances')} value="Rs. 0" icon={Gem} variant="cyan" status={t('totalAdvance')} />
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
           <div className="border-b border-slate-100 px-5 py-3.5 flex items-center gap-2">
             <Search className="h-4 w-4 text-slate-400" />
-            <h2 className="text-sm font-bold text-slate-800">Search Consumer</h2>
+            <h2 className="text-sm font-bold text-slate-800">{t('searchConsumerHeader')}</h2>
           </div>
           <div className="p-4 sm:p-5 space-y-4">
             <input
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 transition"
-              placeholder="Search by consumer code, name, meter no, mobile..."
+              placeholder={t('searchConsumerPlaceholder')}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-end gap-3">
               <div className="w-full sm:min-w-[140px] sm:w-auto">
-                <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Ward</label>
+                <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">{t('ward')}</label>
                 <select value={ward} onChange={(e) => setWard(e.target.value)}
                   className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
-                  <option value="">All Wards</option>
+                  <option value="">{t('allWards')}</option>
                   {WARDS.map((w) => <option key={w} value={w}>{w}</option>)}
                 </select>
               </div>
               <div className="w-full sm:min-w-[140px] sm:w-auto">
-                <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Zone</label>
+                <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">{t('zone')}</label>
                 <select value={zone} onChange={(e) => setZone(e.target.value)}
                   className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
-                  <option value="">All Zones</option>
+                  <option value="">{t('allZones')}</option>
                   {ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
                 </select>
               </div>
               <div className="w-full sm:min-w-[120px] sm:w-auto">
-                <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Bill Status</label>
+                <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">{t('billStatusLabel')}</label>
                 <select value={billStatus} onChange={(e) => setBillStatus(e.target.value)}
                   className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
-                  <option value="">All</option>
-                  <option value="unpaid">Unpaid</option>
-                  <option value="partial">Partial</option>
-                  <option value="overdue">Overdue</option>
+                  <option value="">{t('allBillStatuses')}</option>
+                  <option value="unpaid">{t('unpaid')}</option>
+                  <option value="partial">{t('partial')}</option>
+                  <option value="overdue">{t('overdue')}</option>
                 </select>
               </div>
               <div className="w-full sm:min-w-[120px] sm:w-auto">
-                <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Payment Status</label>
+                <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">{t('billStatus')}</label>
                 <select value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value)}
                   className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
-                  <option value="">All</option>
-                  <option value="paid">Paid</option>
-                  <option value="due">Due</option>
+                  <option value="">{t('allPaymentStatuses')}</option>
+                  <option value="paid">{t('paidStatus')}</option>
+                  <option value="due">{t('dueStatus')}</option>
                 </select>
               </div>
               <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto sm:ml-auto">
                 <button onClick={handleSearch}
                   className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700 transition">
-                  <Search className="h-3.5 w-3.5" />Search
+                  <Search className="h-3.5 w-3.5" />{t('search')}
                 </button>
                 <button onClick={handleReset}
                   className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
-                  <RefreshCw className="h-3.5 w-3.5" />Reset
+                  <RefreshCw className="h-3.5 w-3.5" />{t('reset')}
                 </button>
                 <button className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
-                  <SlidersHorizontal className="h-3.5 w-3.5" />Advanced Filter
+                  <SlidersHorizontal className="h-3.5 w-3.5" />{t('advancedFilter')}
                 </button>
               </div>
             </div>
@@ -285,16 +288,16 @@ export default function MeterReaderPaymentsPage() {
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
           <div className="border-b border-slate-100 px-5 py-3.5 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-slate-800">Search Results</h2>
-              <p className="text-[11px] text-slate-400">Showing consumers with outstanding payments</p>
+              <h2 className="text-sm font-bold text-slate-800">{t('searchResults')}</h2>
+              <p className="text-[11px] text-slate-400">{t('showingConsumersOutstanding')}</p>
             </div>
             <div className="flex gap-2">
               <button onClick={() => setSearched((s) => !s)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
-                <RefreshCw className="h-3.5 w-3.5" />Refresh
+                <RefreshCw className="h-3.5 w-3.5" />{t('refresh')}
               </button>
               <button className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
-                <Download className="h-3.5 w-3.5" />Export
+                <Download className="h-3.5 w-3.5" />{t('export')}
               </button>
             </div>
           </div>
@@ -302,7 +305,7 @@ export default function MeterReaderPaymentsPage() {
           {loading ? (
             <div className="py-14 text-center">
               <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
-              <p className="text-sm text-slate-400">Loading consumers...</p>
+              <p className="text-sm text-slate-400">{t('loadingConsumers')}</p>
             </div>
           ) : (
           <>
@@ -310,7 +313,7 @@ export default function MeterReaderPaymentsPage() {
             <table className="w-full min-w-[900px]">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70">
-                  {['#', 'Consumer', 'Consumer ID', 'Meter No', 'Last Bill Date', 'Current Bill', 'Due Amount', 'Advance', 'Status', 'Action'].map((h) => (
+                  {['#', t('consumer'), t('consumerIdCol'), t('meterNoCol'), t('lastBillDate'), t('currentBillCol'), t('dueAmountCol'), t('advanceCol'), t('statusCol'), t('actionCol')].map((h) => (
                     <th key={h} className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wide text-slate-500">{h}</th>
                   ))}
                 </tr>
@@ -331,7 +334,7 @@ export default function MeterReaderPaymentsPage() {
                   <tr>
                     <td colSpan={10} className="py-14 text-center">
                       <Search className="mx-auto mb-3 h-10 w-10 text-slate-200" />
-                      <p className="text-sm font-semibold text-slate-400">No consumers with outstanding payments found</p>
+                      <p className="text-sm font-semibold text-slate-400">{t('noConsumersOutstanding')}</p>
                     </td>
                   </tr>
                 )}
@@ -341,7 +344,7 @@ export default function MeterReaderPaymentsPage() {
 
           <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3">
             <p className="text-xs text-slate-500">
-              Showing {filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1} to {Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length} entries
+              {t('showingEntries', { from: String(filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1), to: String(Math.min(page * PAGE_SIZE, filtered.length)), total: String(filtered.length) })}
             </p>
             <div className="flex items-center gap-1">
               <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
@@ -389,11 +392,11 @@ export default function MeterReaderPaymentsPage() {
                   💰
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold text-slate-500 truncate">Today's Collection</p>
+                  <p className="text-[11px] font-semibold text-slate-500 truncate">{t('todaysCollection')}</p>
                   <p className="text-lg font-extrabold leading-tight text-blue-600">
                     Rs. {allPayments.filter(p => p.payment_date?.startsWith(new Date().toISOString().slice(0, 10))).reduce((s, p) => s + p.amount, 0).toLocaleString()}
                   </p>
-                  <p className="text-[10px] text-slate-400">{allPayments.filter(p => p.payment_date?.startsWith(new Date().toISOString().slice(0, 10))).length} payments</p>
+                  <p className="text-[10px] text-slate-400">{allPayments.filter(p => p.payment_date?.startsWith(new Date().toISOString().slice(0, 10))).length} {t('payments')}</p>
                 </div>
               </div>
             </div>
@@ -403,9 +406,9 @@ export default function MeterReaderPaymentsPage() {
                   📊
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold text-slate-500 truncate">Total Transactions</p>
+                  <p className="text-[11px] font-semibold text-slate-500 truncate">{t('totalTransactions')}</p>
                   <p className="text-lg font-extrabold leading-tight text-blue-600">{allPayments.length}</p>
-                  <p className="text-[10px] text-slate-400">All time</p>
+                  <p className="text-[10px] text-slate-400">{t('allTime')}</p>
                 </div>
               </div>
             </div>
@@ -415,11 +418,11 @@ export default function MeterReaderPaymentsPage() {
                   🧾
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold text-slate-500 truncate">Total Collected</p>
+                  <p className="text-[11px] font-semibold text-slate-500 truncate">{t('totalCollected')}</p>
                   <p className="text-lg font-extrabold leading-tight text-purple-600">
                     Rs. {allPayments.reduce((s, p) => s + p.amount, 0).toLocaleString()}
                   </p>
-                  <p className="text-[10px] text-slate-400">All payments</p>
+                  <p className="text-[10px] text-slate-400">{t('allPayments')}</p>
                 </div>
               </div>
             </div>
@@ -428,12 +431,12 @@ export default function MeterReaderPaymentsPage() {
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 px-5 py-3.5 flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-slate-800">Recent Payment History</h2>
-                <p className="text-[11px] text-slate-400">Last {PAYMENT_HISTORY.length} payments collected</p>
+                <h2 className="text-sm font-bold text-slate-800">{t('recentPaymentHistory')}</h2>
+                <p className="text-[11px] text-slate-400">{t('lastPaymentsCollected', { count: String(PAYMENT_HISTORY.length) })}</p>
               </div>
               <div className="flex gap-2">
                 <button className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
-                  <Download className="h-3.5 w-3.5" />Export
+                  <Download className="h-3.5 w-3.5" />{t('export')}
                 </button>
               </div>
             </div>
@@ -442,7 +445,7 @@ export default function MeterReaderPaymentsPage() {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/70">
-                    {['Receipt No', 'Date & Time', 'Consumer', 'Consumer ID', 'Amount', 'Method', 'Status', 'Actions'].map((h) => (
+                    {[t('receiptNoCol'), t('dateTimeCol'), t('consumer'), t('consumerIdCol'), t('amount'), t('methodCol'), t('status'), t('actionsCol')].map((h) => (
                       <th key={h} className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wide text-slate-500">{h}</th>
                     ))}
                   </tr>
@@ -508,12 +511,12 @@ export default function MeterReaderPaymentsPage() {
                                 collectedBy: 'Hari Prasad',
                                 transactionId: payment.receiptNo,
                               }
-                              printReceipt(receiptData)
+                              printReceipt(receiptData, t as any)
                             }}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
                           >
                             <Printer className="h-3.5 w-3.5" />
-                            Print
+                            {t('print')}
                           </button>
                           <button className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
                             <Download className="h-3.5 w-3.5" />
@@ -547,11 +550,11 @@ export default function MeterReaderPaymentsPage() {
                       <p className="text-[10px] text-slate-500 font-mono">{payment.consumerId}</p>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-slate-500">Amount Paid</span>
+                      <span className="text-xs text-slate-500">{t('amountPaidLabel')}</span>
                       <span className="text-base font-extrabold text-blue-600">Rs. {payment.amount.toLocaleString()}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-slate-500">Payment Method</span>
+                      <span className="text-xs text-slate-500">{t('paymentMethodLabel')}</span>
                       <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-bold bg-blue-100 text-blue-700">
                         {payment.method}
                       </span>
@@ -590,17 +593,18 @@ export default function MeterReaderPaymentsPage() {
                           advanceAmount: 0,
                           collectedBy: 'Hari Prasad',
                           transactionId: payment.receiptNo,
+                          paymentStatus: 'PAID',
                         }
-                        printReceipt(receiptData)
+                        printReceipt(receiptData, t as any)
                       }}
                       className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
                     >
                       <Printer className="h-3.5 w-3.5" />
-                      Print Receipt
+                      {t('printReceipt')}
                     </button>
                     <button className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
                       <Download className="h-3.5 w-3.5" />
-                      Download
+                      {t('download')}
                     </button>
                   </div>
                 </div>
@@ -612,7 +616,7 @@ export default function MeterReaderPaymentsPage() {
                 to="/meter-reader/payment-history"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700 transition"
               >
-                View Complete Payment History
+              {t('viewCompleteHistory')}
                 <ChevronRight className="h-4 w-4" />
               </Link>
             </div>

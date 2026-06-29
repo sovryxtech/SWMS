@@ -36,9 +36,6 @@ import {
   DollarSign,
   UserPlus,
   Receipt,
-  Facebook,
-  Twitter,
-  Youtube,
 } from 'lucide-react'
 
 /**

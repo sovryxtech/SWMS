@@ -30,7 +30,7 @@ export interface PendingFieldReading extends FieldReadingPayload {
 }
 
 function seedConsumers(): Consumer[] {
-  return [
+  return ([
     MOCK_CONSUMER,
     {
       id: 2,
@@ -146,11 +146,11 @@ function seedConsumers(): Consumer[] {
       longitude: null,
       created_at: "2022-05-20T00:00:00Z",
     },
-  ];
+  ] as Consumer[]);
 }
 
 function seedMeters(): Meter[] {
-  return [
+  return ([
     {
       id: 1,
       meter_number: "MTR-2024-0001",
@@ -228,7 +228,7 @@ function seedMeters(): Meter[] {
       last_reading_date: "2025-04-18",
       status: "active",
     },
-  ];
+  ] as Meter[]);
 }
 
 function loadList<T>(key: string, seed: () => T[]): T[] {
@@ -358,6 +358,7 @@ export function generateBillForReading(
     id: Date.now(),
     bill_number: `BILL-${new Date().getFullYear()}-${String(bills.length + 1).padStart(4, "0")}`,
     consumer_id: payload.consumer_id,
+    meter_reading_id: null,
     billing_period_start: payload.reading_date.slice(0, 8) + "01",
     billing_period_end: payload.reading_date,
     due_date: new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10),

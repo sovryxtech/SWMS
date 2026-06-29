@@ -52,10 +52,10 @@ export function AuthLayout() {
 
         <div className="relative z-10 flex-1 flex flex-col justify-center px-8 lg:px-14 xl:px-16 py-12 text-white">
           <h1 className="text-[28px] lg:text-[34px] xl:text-[38px] font-extrabold leading-tight tracking-tight mb-1.5">
-            {h.hero_title ?? 'Smart Water Management System'}
+            {String(h.hero_title ?? 'Smart Water Management System')}
           </h1>
           <p className="text-[15px] lg:text-[16px] xl:text-[18px] text-white/70 font-medium mb-8">
-            {h.hero_description ?? 'Digital Water Supply Management Platform'}
+            {String(h.hero_description ?? 'Digital Water Supply Management Platform')}
           </p>
 
           <div className="flex flex-col gap-2.5 mb-10">

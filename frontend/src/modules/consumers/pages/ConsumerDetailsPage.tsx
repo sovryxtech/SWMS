@@ -43,7 +43,7 @@ function StatBox({ label, value, accent }: { label: string; value: string; accen
 }
 
 export default function ConsumerDetailsPage() {
-  const t = useT()
+  const t = useT() as any
   const { id } = useParams()
   const navigate = useNavigate()
   const [consumer, setConsumer] = useState<ConsumerDetail | null>(null)

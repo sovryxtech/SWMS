@@ -5,6 +5,7 @@ import { Menu, Bell, Search, Wifi, WifiOff, X } from 'lucide-react'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { useAppSelector } from '@/hooks'
 import { getUnsyncedCount } from '@/mocks/meterReaderStore'
+import { useLocale } from '@/i18n'
 
 interface MobileHeaderProps {
   onMenuClick: () => void
@@ -17,6 +18,7 @@ export function MobileHeader({ onMenuClick, title = 'SWMS' }: MobileHeaderProps)
   const user = useAppSelector((s) => s.auth.user)
   const pending = getUnsyncedCount()
   const [showNotif, setShowNotif] = useState(false)
+  const { locale, setLocale } = useLocale()
 
   return (
     <>
@@ -51,6 +53,17 @@ export function MobileHeader({ onMenuClick, title = 'SWMS' }: MobileHeaderProps)
               {online ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
               <span className="hidden sm:inline">{online ? 'Online' : 'Offline'}</span>
             </div>
+
+            {/* Language Toggle */}
+            <button
+              type="button"
+              onClick={() => setLocale(locale === 'en' ? 'ne' : 'en')}
+              title={locale === 'en' ? 'Switch to Nepali' : 'Switch to English'}
+              className="inline-flex h-10 items-center gap-1 rounded-xl bg-slate-100 px-2.5 text-xs font-bold text-slate-700 active:bg-slate-200 transition select-none"
+            >
+              <span className="text-base leading-none">{locale === 'en' ? '🇳🇵' : '🇬🇧'}</span>
+              <span className="hidden sm:inline">{locale === 'en' ? 'ने' : 'EN'}</span>
+            </button>
 
             {/* Search */}
             <button

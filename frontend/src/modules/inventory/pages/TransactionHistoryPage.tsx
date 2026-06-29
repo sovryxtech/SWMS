@@ -52,7 +52,7 @@ export default function TransactionHistoryPage() {
     setLoading(false)
   }, [search, typeFilter, dateFrom, dateTo])
 
-  const searchTimer = useRef<ReturnType<typeof setTimeout>>()
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => {
     clearTimeout(searchTimer.current)
@@ -63,7 +63,7 @@ export default function TransactionHistoryPage() {
   useEffect(() => { load(page) }, [page])
 
   const setSearchAndReset = (v: string) => { setSearch(v); setPage(1) }
-  const setTypeAndReset = (v: string) => { setTypeFilter(v === 'All Types' ? '' : v); setPage(1) }
+  const setTypeAndReset = (v: string) => { setTypeFilter(v); setPage(1) }
 
   const resetFilters = () => {
     setSearch('')
@@ -108,8 +108,17 @@ export default function TransactionHistoryPage() {
         onReset={resetFilters}
         filters={
           <>
-            <FilterPanelSelect label={t('transactionType')} value={typeFilter || 'All Types'} onChange={setTypeAndReset}
-              options={['All Types', t('stockIn'), t('stockOut'), 'Adjustment']} />
+            <FilterPanelSelect
+              label={t('transactionType')}
+              value={typeFilter}
+              onChange={setTypeAndReset}
+              options={[
+                { value: '', label: t('allTypes') },
+                { value: 'stock_in', label: t('stockIn') },
+                { value: 'stock_out', label: t('stockOut') },
+                { value: 'adjustment', label: t('adjustment') },
+              ]}
+            />
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('dateRange')}</span>
               <div className="flex items-center gap-1">
@@ -157,21 +166,21 @@ export default function TransactionHistoryPage() {
             <tbody>
               {loading ? (
                 <tr><td colSpan={12} className="py-16 text-center text-sm text-slate-500"><Loader2 className="inline h-5 w-5 animate-spin mr-2" />{t('loading')}...</td></tr>
-              ) : transactions.map((t) => (
-                <tr key={t.id} className="transition hover:bg-slate-50">
-                  <td className="text-xs text-slate-500 whitespace-nowrap">{t.created_at ? new Date(t.created_at).toLocaleString() : '-'}</td>
-                  <td>{typeBadge(t.type)}</td>
-                  <td><span className="font-mono text-xs font-medium text-slate-800">{t.transaction_number}</span></td>
-                  <td className="text-sm font-medium text-slate-900">{t.item?.name ?? `Item #${t.id}`}</td>
-                  <td className="text-sm text-slate-600">{t.item?.category ?? '-'}</td>
-                  <td className={`font-semibold ${t.type === 'stock_in' ? 'text-emerald-600' : 'text-rose-600'}`}>{t.type === 'stock_in' ? '+' : ''}{t.quantity}</td>
-                  <td className="text-sm text-slate-600">{t.item?.unit ?? '-'}</td>
-                  <td className="font-semibold text-slate-800">{t('currencyRs')} {t.total_cost.toLocaleString()}</td>
-                  <td className="text-sm text-slate-600">{t.location ?? '-'}</td>
-                  <td className="text-sm text-slate-600">{t.performed_by_name ?? '-'}</td>
-                  <td className="text-sm text-slate-500 max-w-[150px] truncate">{t.remarks ?? '-'}</td>
+              ) : transactions.map((tx) => (
+                <tr key={tx.id} className="transition hover:bg-slate-50">
+                  <td className="text-xs text-slate-500 whitespace-nowrap">{tx.created_at ? new Date(tx.created_at).toLocaleString() : '-'}</td>
+                  <td>{typeBadge(tx.type)}</td>
+                  <td><span className="font-mono text-xs font-medium text-slate-800">{tx.transaction_number}</span></td>
+                  <td className="text-sm font-medium text-slate-900">{tx.item?.name ?? `Item #${tx.id}`}</td>
+                  <td className="text-sm text-slate-600">{tx.item?.category ?? '-'}</td>
+                  <td className={`font-semibold ${tx.type === 'stock_in' ? 'text-emerald-600' : 'text-rose-600'}`}>{tx.type === 'stock_in' ? '+' : ''}{tx.quantity}</td>
+                  <td className="text-sm text-slate-600">{tx.item?.unit ?? '-'}</td>
+                  <td className="font-semibold text-slate-800">{t('currencyRs')} {tx.total_cost.toLocaleString()}</td>
+                  <td className="text-sm text-slate-600">{tx.location ?? '-'}</td>
+                  <td className="text-sm text-slate-600">{tx.performed_by_name ?? '-'}</td>
+                  <td className="text-sm text-slate-500 max-w-[150px] truncate">{tx.remarks ?? '-'}</td>
                   <td>
-                    <button type="button" onClick={() => setDrawerRecord(t)}
+                    <button type="button" onClick={() => setDrawerRecord(tx)}
                       className="inline-flex h-8 items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">
                       <Eye className="h-3.5 w-3.5" /> {t('view')}
                     </button>
@@ -238,6 +247,7 @@ function TransactionDrawer({
   onClose: () => void
   onPrint?: () => void
 }) {
+  const t = useT()
   const typeLabel = (type: string) => {
     const map: Record<string, string> = { stock_in: 'Stock In', stock_out: 'Stock Out', adjustment: 'Adjustment' }
     return map[type] ?? type

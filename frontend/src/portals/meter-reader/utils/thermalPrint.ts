@@ -166,11 +166,11 @@ export function generateEscPosBytes(text: string): Uint8Array {
 }
 
 export async function printBluetooth(data: ReceiptData, pw: '58mm' | '80mm' = '80mm'): Promise<void> {
-  if (!navigator.bluetooth) throw new Error('Bluetooth not available')
+  if (!(navigator as any).bluetooth) throw new Error('Bluetooth not available')
   const text = generateThermalText(data, pw)
   const bytes = generateEscPosBytes(text)
 
-  const device = await navigator.bluetooth.requestDevice({
+  const device = await (navigator as any).bluetooth.requestDevice({
     acceptAllDevices: true,
     optionalServices: ['00001101-0000-1000-8000-00805f9b34fb'],
   })

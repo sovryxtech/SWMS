@@ -75,7 +75,7 @@ export default function AddComplaintPage() {
   const [submitting, setSubmitting] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
   const [validationError, setValidationError] = useState('')
-  const searchTimer = useRef<ReturnType<typeof setTimeout>>()
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   // Consumer search with debounce

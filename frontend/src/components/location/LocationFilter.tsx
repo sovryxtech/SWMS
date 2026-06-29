@@ -85,7 +85,7 @@ export default function LocationFilter({ value, onChange }: Props) {
       >
         <option value="">{t('allWards')}</option>
         {wards.map((w) => (
-          <option key={w.id} value={w.id}>{w.name}</option>
+          <option key={w.id} value={w.id}>{displayName(w)}</option>
         ))}
       </select>
     </div>

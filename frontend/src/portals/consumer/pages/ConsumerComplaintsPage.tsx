@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useQuery } from "@/hooks";
 import { invalidateCache } from "@/hooks/useQuery";
+import { useT } from "@/i18n";
 import {
   fetchMyComplaints, fileComplaint,
   type CitizenComplaint,
@@ -15,32 +16,32 @@ import {
 // ── Constants ──────────────────────────────────────────────────────────────
 
 const CATEGORIES = [
-  { value: "supply",   label: "No Water Supply" },
-  { value: "pressure", label: "Low Pressure" },
-  { value: "leakage",  label: "Leakage" },
-  { value: "quality",  label: "Water Quality" },
-  { value: "billing",  label: "Billing Issue" },
-  { value: "meter",    label: "Meter Damage" },
-  { value: "general",  label: "Other" },
+  { value: "supply",   labelKey: "noWaterSupply" },
+  { value: "pressure", labelKey: "lowPressure" },
+  { value: "leakage",  labelKey: "leakage" },
+  { value: "quality",  labelKey: "waterQuality" },
+  { value: "billing",  labelKey: "billingIssue" },
+  { value: "meter",    labelKey: "meterDamage" },
+  { value: "general",  labelKey: "otherCategory" },
 ];
 
 type StatusKey = "all" | "pending" | "in_progress" | "resolved" | "rejected";
 
-const STATUS_TABS: { key: StatusKey; label: string }[] = [
-  { key: "all",         label: "All"         },
-  { key: "pending",     label: "Open"        },
-  { key: "in_progress", label: "In Progress" },
-  { key: "resolved",    label: "Resolved"    },
-  { key: "rejected",    label: "Rejected"    },
+const STATUS_TABS: { key: StatusKey; labelKey: string }[] = [
+  { key: "all",         labelKey: "all"         },
+  { key: "pending",     labelKey: "openStatus"        },
+  { key: "in_progress", labelKey: "inProgress" },
+  { key: "resolved",    labelKey: "resolved"    },
+  { key: "rejected",    labelKey: "rejected"    },
 ];
 
-interface StatusMeta { label: string; icon: React.ElementType; badge: string; iconColor: string; bg: string }
+interface StatusMeta { labelKey: string; icon: React.ElementType; badge: string; iconColor: string; bg: string }
 const STATUS_META: Record<string, StatusMeta> = {
-  pending:     { label: "Open",        icon: Clock,         badge: "bg-amber-100 text-amber-700",  iconColor: "text-amber-500",  bg: "bg-amber-50"  },
-  in_progress: { label: "In Progress", icon: Wrench,        badge: "bg-blue-100 text-blue-700",    iconColor: "text-blue-500",   bg: "bg-blue-50"   },
-  resolved:    { label: "Resolved",    icon: CheckCircle2,  badge: "bg-emerald-100 text-emerald-700", iconColor: "text-emerald-500", bg: "bg-emerald-50" },
-  closed:      { label: "Closed",      icon: CheckCircle2,  badge: "bg-slate-100 text-slate-600",  iconColor: "text-slate-400",  bg: "bg-slate-50"  },
-  rejected:    { label: "Rejected",    icon: XCircle,       badge: "bg-rose-100 text-rose-700",    iconColor: "text-rose-500",   bg: "bg-rose-50"   },
+  pending:     { labelKey: "openStatus",   icon: Clock,         badge: "bg-amber-100 text-amber-700",  iconColor: "text-amber-500",  bg: "bg-amber-50"  },
+  in_progress: { labelKey: "inProgress",   icon: Wrench,        badge: "bg-blue-100 text-blue-700",    iconColor: "text-blue-500",   bg: "bg-blue-50"   },
+  resolved:    { labelKey: "resolved",     icon: CheckCircle2,  badge: "bg-emerald-100 text-emerald-700", iconColor: "text-emerald-500", bg: "bg-emerald-50" },
+  closed:      { labelKey: "closedStatus", icon: CheckCircle2,  badge: "bg-slate-100 text-slate-600",  iconColor: "text-slate-400",  bg: "bg-slate-50"  },
+  rejected:    { labelKey: "rejected",     icon: XCircle,       badge: "bg-rose-100 text-rose-700",    iconColor: "text-rose-500",   bg: "bg-rose-50"   },
 };
 
 const PRIORITY_BADGE: Record<string, string> = {
@@ -52,6 +53,7 @@ const PRIORITY_BADGE: Record<string, string> = {
 // ── Main component ──────────────────────────────────────────────────────────
 
 export default function ConsumerComplaintsPage() {
+  const t = useT() as any;
   const navigate  = useNavigate();
   const [tab, setTab]         = useState<StatusKey>("all");
   const [showForm, setShowForm] = useState(false);
@@ -73,10 +75,10 @@ export default function ConsumerComplaintsPage() {
 
   const count = (s: string) => all.filter((c) => c.status === s).length;
   const stats = [
-    { label: "Total",       value: all.length,            color: "text-slate-800",   bg: "bg-slate-100"   },
-    { label: "Open",        value: count("pending"),       color: "text-amber-700",   bg: "bg-amber-100"   },
-    { label: "In Progress", value: count("in_progress"),   color: "text-blue-700",    bg: "bg-blue-100"    },
-    { label: "Resolved",    value: count("resolved"),      color: "text-emerald-700", bg: "bg-emerald-100" },
+    { label: t("total"),       value: all.length,            color: "text-slate-800",   bg: "bg-slate-100"   },
+    { label: t("openStatus"),        value: count("pending"),       color: "text-amber-700",   bg: "bg-amber-100"   },
+    { label: t("inProgress"), value: count("in_progress"),   color: "text-blue-700",    bg: "bg-blue-100"    },
+    { label: t("resolved"),    value: count("resolved"),      color: "text-emerald-700", bg: "bg-emerald-100" },
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -103,14 +105,14 @@ export default function ConsumerComplaintsPage() {
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Complaints</h1>
-          <p className="mt-0.5 text-sm text-slate-500">Track and manage your service complaints</p>
+          <h1 className="text-2xl font-extrabold text-slate-900">{t("complaints")}</h1>
+          <p className="mt-0.5 text-sm text-slate-500">{t("trackManageComplaints")}</p>
         </div>
         <button
           onClick={() => setShowForm((v) => !v)}
           className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700 transition shadow-sm"
         >
-          <Plus className="h-4 w-4" /> New Complaint
+          <Plus className="h-4 w-4" /> {t("newComplaint")}
         </button>
       </div>
 
@@ -128,7 +130,7 @@ export default function ConsumerComplaintsPage() {
       {showForm && (
         <div className="rounded-2xl border border-blue-200 bg-white shadow-sm overflow-hidden">
           <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-3.5">
-            <h2 className="text-sm font-bold text-slate-800">Register New Complaint</h2>
+            <h2 className="text-sm font-bold text-slate-800">{t("registerNewComplaint")}</h2>
             <button onClick={() => setShowForm(false)} className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-200 transition">
               <X className="h-4 w-4" />
             </button>
@@ -140,7 +142,7 @@ export default function ConsumerComplaintsPage() {
 
             {/* Category */}
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-2">Category</label>
+              <label className="block text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-2">{t("category")}</label>
               <div className="flex flex-wrap gap-2">
                 {CATEGORIES.map((c) => (
                   <button key={c.value} type="button" onClick={() => setCategory(c.value)}
@@ -149,7 +151,7 @@ export default function ConsumerComplaintsPage() {
                         ? "border-blue-500 bg-blue-50 text-blue-700"
                         : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                     }`}>
-                    {c.label}
+                    {t(c.labelKey) || c.labelKey}
                   </button>
                 ))}
               </div>
@@ -157,14 +159,14 @@ export default function ConsumerComplaintsPage() {
 
             {/* Priority */}
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-2">Priority</label>
+              <label className="block text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-2">{t("priority")}</label>
               <div className="flex gap-2">
                 {(["low","medium","high"] as const).map((p) => (
                   <button key={p} type="button" onClick={() => setPriority(p)}
                     className={`rounded-lg border px-4 py-1.5 text-xs font-bold capitalize transition ${
                       priority === p ? PRIORITY_BADGE[p] + " border-current" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                     }`}>
-                    {p}
+                    {t(p + "Priority") || p}
                   </button>
                 ))}
               </div>
@@ -173,31 +175,31 @@ export default function ConsumerComplaintsPage() {
             {/* Subject */}
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">
-                Subject <span className="text-rose-500">*</span>
+                {t("subject")} <span className="text-rose-500">*</span>
               </label>
               <input required value={subject} onChange={(e) => setSubject(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:bg-white transition"
-                placeholder="Brief description of the issue" />
+                placeholder={t("briefIssueDescription")} />
             </div>
 
             {/* Description */}
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">
-                Description <span className="text-rose-500">*</span>
+                {t("description")} <span className="text-rose-500">*</span>
               </label>
               <textarea required rows={4} value={desc} onChange={(e) => setDesc(e.target.value)}
                 className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:bg-white transition"
-                placeholder="Describe the issue in detail…" />
+                placeholder={t("describeIssueDetail")} />
             </div>
 
             <div className="flex gap-3">
               <button type="submit" disabled={submitting}
                 className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-60">
-                {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Submitting…</> : "Submit Complaint"}
+                {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("submitting")}</> : t("submitComplaint")}
               </button>
               <button type="button" onClick={() => setShowForm(false)}
                 className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
-                Cancel
+                {t("cancel")}
               </button>
             </div>
           </form>
@@ -207,24 +209,24 @@ export default function ConsumerComplaintsPage() {
       {/* Tickets list */}
       <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-3.5">
-          <h2 className="text-sm font-bold text-slate-800">My Tickets</h2>
+          <h2 className="text-sm font-bold text-slate-800">{t("myTickets")}</h2>
           <button onClick={() => { invalidateCache("consumer-complaints"); refetch(); }}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
-            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            <RefreshCw className="h-3.5 w-3.5" /> {t("refresh")}
           </button>
         </div>
 
         {/* Tab filter */}
         <div className="flex items-center gap-1 overflow-x-auto border-b border-slate-100 bg-white px-4 py-2.5">
-          {STATUS_TABS.map((t) => (
-            <button key={t.key} onClick={() => setTab(t.key)}
+          {STATUS_TABS.map((tItem) => (
+            <button key={tItem.key} onClick={() => setTab(tItem.key)}
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                tab === t.key ? "bg-blue-600 text-white shadow-sm" : "bg-slate-50 text-slate-600 hover:bg-slate-100"
+                tab === tItem.key ? "bg-blue-600 text-white shadow-sm" : "bg-slate-50 text-slate-600 hover:bg-slate-100"
               }`}>
-              {t.label}
-              {t.key !== "all" && (
+              {t(tItem.labelKey) || tItem.labelKey}
+              {tItem.key !== "all" && (
                 <span className="ml-1.5 rounded-full bg-white/25 px-1.5 text-[10px]">
-                  {count(t.key)}
+                  {count(tItem.key)}
                 </span>
               )}
             </button>
@@ -234,13 +236,13 @@ export default function ConsumerComplaintsPage() {
         {loading ? (
           <div className="flex items-center justify-center gap-3 py-16">
             <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
-            <span className="text-sm text-slate-500">Loading complaints…</span>
+            <span className="text-sm text-slate-500">{t("loading")}</span>
           </div>
         ) : error ? (
           <div className="flex flex-col items-center gap-2 py-14 text-center">
             <AlertTriangle className="h-8 w-8 text-rose-300" />
             <p className="text-sm text-slate-500">{error}</p>
-            <button onClick={refetch} className="text-xs font-semibold text-blue-600 hover:underline">Retry</button>
+            <button onClick={refetch} className="text-xs font-semibold text-blue-600 hover:underline">{t("retry")}</button>
           </div>
         ) : (
           <div className="divide-y divide-slate-50">
@@ -260,10 +262,10 @@ export default function ConsumerComplaintsPage() {
                     <div className="flex flex-wrap items-center gap-2 mt-0.5">
                       <span className="font-mono text-[10px] font-semibold text-blue-600">{c.ticket_number}</span>
                       <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${meta.badge}`}>
-                        {meta.label}
+                        {t(meta.labelKey) || meta.labelKey}
                       </span>
                       <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold capitalize ${PRIORITY_BADGE[c.priority] ?? PRIORITY_BADGE.low}`}>
-                        {c.priority}
+                        {t(c.priority + "Priority") || c.priority}
                       </span>
                       <span className="text-[10px] text-slate-400">{c.created_at}</span>
                     </div>
@@ -275,11 +277,13 @@ export default function ConsumerComplaintsPage() {
             {filtered.length === 0 && (
               <div className="flex flex-col items-center gap-3 py-16 text-center">
                 <MessageSquare className="h-10 w-10 text-slate-200" />
-                <p className="text-sm text-slate-400">No {tab === "all" ? "" : STATUS_META[tab]?.label.toLowerCase() + " "}complaints found</p>
+                <p className="text-sm text-slate-400">
+                  {t("noComplaintsFound")}
+                </p>
                 {tab === "all" && (
                   <button onClick={() => setShowForm(true)}
                     className="inline-flex h-9 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 transition">
-                    <Plus className="h-4 w-4" /> File your first complaint
+                    <Plus className="h-4 w-4" /> {t("fileFirstComplaint")}
                   </button>
                 )}
               </div>

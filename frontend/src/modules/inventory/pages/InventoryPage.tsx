@@ -75,7 +75,7 @@ const fallbackAssets: AssetRow[] = [
 
 export default function InventoryPage() {
   const navigate = useNavigate()
-  const { t } = useT()
+  const t = useT()
   const [tab, setTab] = useState<'inventory' | 'assets'>('inventory')
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All Category')

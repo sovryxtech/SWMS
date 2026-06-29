@@ -7,6 +7,7 @@ import {
 import { useAppDispatch, useAppSelector } from '@/hooks'
 import { logout } from '@/store/authSlice'
 import { updateSettingByKey } from '@/services/settings'
+import { useT } from '@/i18n'
 
 function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
@@ -21,6 +22,7 @@ function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
 }
 
 export default function ConsumerSettingsPage() {
+  const t = useT() as any
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const user = useAppSelector((s) => s.auth.user)
@@ -77,12 +79,12 @@ export default function ConsumerSettingsPage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Settings</h1>
-          <p className="mt-0.5 text-sm text-slate-500">Manage your account and preferences</p>
+          <h1 className="text-2xl font-extrabold text-slate-900">{t("settings")}</h1>
+          <p className="mt-0.5 text-sm text-slate-500">{t("manageAccountPreferences")}</p>
         </div>
         {saved && (
           <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700">
-            <CheckCircle2 className="h-4 w-4" /> Saved
+            <CheckCircle2 className="h-4 w-4" /> {t("saved")}
           </div>
         )}
       </div>
@@ -90,7 +92,7 @@ export default function ConsumerSettingsPage() {
       {/* Profile */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-          <h2 className="text-sm font-bold text-slate-800">Profile Information</h2>
+          <h2 className="text-sm font-bold text-slate-800">{t("profileInformation")}</h2>
         </div>
         <div className="p-5 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -98,8 +100,8 @@ export default function ConsumerSettingsPage() {
               <User className="h-7 w-7 text-sky-600" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">{user?.name ?? 'Consumer'}</h3>
-              <p className="text-sm text-slate-500 capitalize">{user?.role?.replace('_', ' ') ?? 'Consumer'}</p>
+              <h3 className="text-base font-bold text-slate-900">{user?.name ?? t("consumer")}</h3>
+              <p className="text-sm text-slate-500 capitalize">{user?.role?.replace('_', ' ') ?? t("consumer")}</p>
               <p className="text-xs text-slate-400">{user?.email}</p>
             </div>
           </div>
@@ -107,7 +109,7 @@ export default function ConsumerSettingsPage() {
             onClick={() => navigate('/consumer/edit-profile')}
             className="inline-flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-100 transition"
           >
-            Edit Profile
+            {t("editProfile")}
           </button>
         </div>
       </div>
@@ -115,15 +117,15 @@ export default function ConsumerSettingsPage() {
       {/* App Preferences */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-          <h2 className="text-sm font-bold text-slate-800">App Preferences</h2>
+          <h2 className="text-sm font-bold text-slate-800">{t("appPreferences")}</h2>
         </div>
         <div className="divide-y divide-slate-100">
           <div className="flex items-center justify-between px-5 py-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100"><Globe className="h-5 w-5 text-purple-600" /></div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Language</p>
-                <p className="text-xs text-slate-500">Choose your preferred language</p>
+                <p className="text-sm font-semibold text-slate-900">{t("language")}</p>
+                <p className="text-xs text-slate-500">{t("choosePreferredLanguage")}</p>
               </div>
             </div>
             <select
@@ -140,8 +142,8 @@ export default function ConsumerSettingsPage() {
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100"><Palette className="h-5 w-5 text-orange-600" /></div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Theme</p>
-                <p className="text-xs text-slate-500">Choose your app theme</p>
+                <p className="text-sm font-semibold text-slate-900">{t("theme")}</p>
+                <p className="text-xs text-slate-500">{t("chooseAppTheme")}</p>
               </div>
             </div>
             <select
@@ -149,9 +151,9 @@ export default function ConsumerSettingsPage() {
               onChange={(e) => setTheme(e.target.value)}
               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-sky-500 cursor-pointer"
             >
-              <option>Light</option>
-              <option>Dark</option>
-              <option>Auto</option>
+              <option>{t("themeLight")}</option>
+              <option>{t("themeDark")}</option>
+              <option>{t("themeAuto")}</option>
             </select>
           </div>
         </div>
@@ -160,22 +162,22 @@ export default function ConsumerSettingsPage() {
       {/* Notification Settings */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-slate-800">Notification Settings</h2>
+          <h2 className="text-sm font-bold text-slate-800">{t("notificationSettings")}</h2>
           <button
             onClick={savePreferences}
             disabled={saving}
             className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-700 transition disabled:opacity-60"
           >
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-            {saving ? 'Saving...' : 'Save Preferences'}
+            {saving ? t("savingDots") : t("savePreferences")}
           </button>
         </div>
         <div className="divide-y divide-slate-100">
           {[
-            { label: 'New Bill Generated',  sub: 'Get notified when your bill is ready',   on: billNotif,      toggle: () => setBillNotif(v => !v),      bg: 'bg-amber-100',   icon: <Bell className="h-5 w-5 text-amber-600" /> },
-            { label: 'Payment Received',    sub: 'Confirmation after successful payment',   on: paymentNotif,   toggle: () => setPaymentNotif(v => !v),    bg: 'bg-blue-100', icon: <Bell className="h-5 w-5 text-blue-600" /> },
-            { label: 'Complaint Updates',   sub: 'Status changes on your tickets',          on: complaintNotif, toggle: () => setComplaintNotif(v => !v),  bg: 'bg-rose-100',    icon: <Bell className="h-5 w-5 text-rose-600" /> },
-            { label: 'Supply Notices',      sub: 'Maintenance and interruption alerts',     on: supplyNotif,    toggle: () => setSupplyNotif(v => !v),     bg: 'bg-sky-100',     icon: <Bell className="h-5 w-5 text-sky-600" /> },
+            { label: t("notifNewBill"),  sub: t("notifNewBillSub"),   on: billNotif,      toggle: () => setBillNotif(v => !v),      bg: 'bg-amber-100',   icon: <Bell className="h-5 w-5 text-amber-600" /> },
+            { label: t("notifPayment"),    sub: t("notifPaymentSub"),   on: paymentNotif,   toggle: () => setPaymentNotif(v => !v),    bg: 'bg-blue-100', icon: <Bell className="h-5 w-5 text-blue-600" /> },
+            { label: t("notifComplaint"),   sub: t("notifComplaintSub"),          on: complaintNotif, toggle: () => setComplaintNotif(v => !v),  bg: 'bg-rose-100',    icon: <Bell className="h-5 w-5 text-rose-600" /> },
+            { label: t("notifSupply"),      sub: t("notifSupplySub"),     on: supplyNotif,    toggle: () => setSupplyNotif(v => !v),     bg: 'bg-sky-100',     icon: <Bell className="h-5 w-5 text-sky-600" /> },
           ].map((row) => (
             <div key={row.label} className="flex items-center justify-between px-5 py-4">
               <div className="flex items-center gap-3">
@@ -204,8 +206,8 @@ export default function ConsumerSettingsPage() {
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100"><Lock className="h-5 w-5 text-amber-600" /></div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Change Password</p>
-                <p className="text-xs text-slate-500">Update your account password</p>
+                <p className="text-sm font-semibold text-slate-900">{t("changePassword")}</p>
+                <p className="text-xs text-slate-500">{t("updateAccountPassword")}</p>
               </div>
             </div>
             <ChevronRight className="h-5 w-5 text-slate-400" />
@@ -217,8 +219,8 @@ export default function ConsumerSettingsPage() {
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-100"><LogOut className="h-5 w-5 text-rose-600" /></div>
               <div>
-                <p className="text-sm font-semibold text-rose-700">Sign Out</p>
-                <p className="text-xs text-slate-500">Sign out of your account</p>
+                <p className="text-sm font-semibold text-rose-700">{t("signOut")}</p>
+                <p className="text-xs text-slate-500">{t("signOutOfAccount")}</p>
               </div>
             </div>
             <ChevronRight className="h-5 w-5 text-slate-400" />
@@ -229,27 +231,27 @@ export default function ConsumerSettingsPage() {
       {/* App Info */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-          <h2 className="text-sm font-bold text-slate-800">App Information</h2>
+          <h2 className="text-sm font-bold text-slate-800">{t("appInformation")}</h2>
         </div>
         <div className="divide-y divide-slate-100">
           <div className="flex items-center justify-between px-5 py-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100"><Info className="h-5 w-5 text-blue-600" /></div>
-              <p className="text-sm font-semibold text-slate-900">App Version</p>
+              <p className="text-sm font-semibold text-slate-900">{t("appVersion")}</p>
             </div>
             <span className="text-sm font-semibold text-slate-700">1.0.0</span>
           </div>
           <button onClick={() => window.open('/terms', '_blank')} className="flex items-center justify-between w-full px-5 py-4 text-left hover:bg-slate-50 transition">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100"><FileText className="h-5 w-5 text-blue-600" /></div>
-              <p className="text-sm font-semibold text-slate-900">Terms & Conditions</p>
+              <p className="text-sm font-semibold text-slate-900">{t("termsAndConditions")}</p>
             </div>
             <ChevronRight className="h-5 w-5 text-slate-400" />
           </button>
           <button onClick={() => window.open('/privacy', '_blank')} className="flex items-center justify-between w-full px-5 py-4 text-left hover:bg-slate-50 transition">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100"><Shield className="h-5 w-5 text-purple-600" /></div>
-              <p className="text-sm font-semibold text-slate-900">Privacy Policy</p>
+              <p className="text-sm font-semibold text-slate-900">{t("privacyPolicy")}</p>
             </div>
             <ChevronRight className="h-5 w-5 text-slate-400" />
           </button>

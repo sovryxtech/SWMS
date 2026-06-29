@@ -8,6 +8,7 @@ import api from '@/api/client'
 import { endpoints } from '@/services/endpoints'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { StatCard } from '@/components/shared'
+import { useT } from '@/i18n'
 import type { DashboardConsumer } from '../services/meterReaderService'
 
 const WARDS = ['Ward 1', 'Ward 2', 'Ward 3', 'Ward 4', 'Ward 5', 'Ward 6']
@@ -31,6 +32,7 @@ interface ConsumerApiItem {
 }
 
 function ConsumerRow({ consumer, onTakeReading }: { consumer: DashboardConsumer; onTakeReading: (c: DashboardConsumer) => void }) {
+  const t = useT() as any
   const initials = consumer.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()
   const hasOutstanding = (consumer as any).outstanding_balance > 0
 
@@ -49,8 +51,8 @@ function ConsumerRow({ consumer, onTakeReading }: { consumer: DashboardConsumer;
       <td className="py-3 px-4 font-mono text-sm text-slate-700">{consumer.meter_number ?? '—'}</td>
       <td className="py-3 px-4">
         <p className="text-sm font-semibold text-slate-900">{consumer.current_reading ?? '—'}</p>
-        {consumer.last_reading_date && (
-          <p className="text-[10px] text-slate-400">{new Date(consumer.last_reading_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
+        {(consumer as any).last_reading_date && (
+          <p className="text-[10px] text-slate-400">{new Date((consumer as any).last_reading_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
         )}
       </td>
       <td className="py-3 px-4 text-right text-sm font-semibold tabular-nums">
@@ -61,15 +63,15 @@ function ConsumerRow({ consumer, onTakeReading }: { consumer: DashboardConsumer;
       <td className="py-3 px-4">
         {consumer.reading_taken ? (
           <span className="inline-flex items-center rounded-md border border-green-300 bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-green-700">
-            <CheckCircle2 className="mr-1 h-3 w-3" /> Completed
+            <CheckCircle2 className="mr-1 h-3 w-3" /> {t('completed')}
           </span>
         ) : (
-          <span className="inline-flex items-center rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Pending</span>
+          <span className="inline-flex items-center rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">{t('pending')}</span>
         )}
       </td>
       <td className="py-3 px-4">
         <button onClick={() => onTakeReading(consumer)} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm hover:bg-slate-50 hover:border-slate-400 transition active:scale-[0.97]">
-          Take Reading <ChevronRight className="h-3 w-3" />
+          {t('takeReading')} <ChevronRight className="h-3 w-3" />
         </button>
       </td>
     </tr>
@@ -77,6 +79,7 @@ function ConsumerRow({ consumer, onTakeReading }: { consumer: DashboardConsumer;
 }
 
 function Pagination({ page, total, pageSize, onChange }: { page: number; total: number; pageSize: number; onChange: (p: number) => void }) {
+  const t = useT() as any
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
   const pages: (number | '...')[] = []
   if (totalPages <= 7) {
@@ -90,7 +93,13 @@ function Pagination({ page, total, pageSize, onChange }: { page: number; total: 
   }
   return (
     <div className="flex items-center justify-between px-4 py-3 text-sm">
-      <p className="text-slate-500 text-xs">Showing {total > 0 ? (page - 1) * pageSize + 1 : 0} to {Math.min(page * pageSize, total)} of {total} entries</p>
+      <p className="text-slate-500 text-xs">
+        {t('showingEntries', {
+          start: total > 0 ? (page - 1) * pageSize + 1 : 0,
+          end: Math.min(page * pageSize, total),
+          total: total,
+        })}
+      </p>
       <div className="flex items-center gap-1">
         <button onClick={() => onChange(page - 1)} disabled={page === 1} className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
           <ChevronLeft className="h-4 w-4" />
@@ -108,6 +117,7 @@ function Pagination({ page, total, pageSize, onChange }: { page: number; total: 
 }
 
 export default function MeterReaderSearchPage() {
+  const t = useT() as any
   const navigate = useNavigate()
   const online = useOnlineStatus()
 
@@ -118,7 +128,7 @@ export default function MeterReaderSearchPage() {
   const [consumers, setConsumers] = useState<DashboardConsumer[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>()
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current)
@@ -137,7 +147,7 @@ export default function MeterReaderSearchPage() {
             ward_number: c.ward_number ?? '',
             meter_number: c.meter_number ?? null,
             meter_id: c.meter_id ?? null,
-            reading_taken: c.reading_taken ?? false,
+            reading_taken: (c as any).reading_taken ?? false,
             current_reading: c.current_reading ?? null,
             consumption: c.consumption ?? null,
           }))
@@ -177,35 +187,35 @@ export default function MeterReaderSearchPage() {
 
   return (
     <div className="space-y-5">
-      <div><h1 className="text-2xl font-extrabold text-slate-900">Take Reading</h1><p className="mt-0.5 text-sm text-slate-500">Search all consumers and take readings</p></div>
+      <div><h1 className="text-2xl font-extrabold text-slate-900">{t('takeReading')}</h1><p className="mt-0.5 text-sm text-slate-500">{t('searchByNameConsumerCode')}</p></div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total Consumers" value={stats.total} icon={ClipboardList} variant="blue" status="All active" />
-        <StatCard label="Pending Readings" value={stats.pending} icon={Circle} variant="blue" status="Not taken today" />
-        <StatCard label="Completed" value={stats.completed} icon={CheckCircle2} variant="blue" status="Today" />
-        <StatCard label="Online Status" value={online ? 'Online' : 'Offline'} icon={RefreshCw} variant={online ? 'blue' : 'amber'} status={online ? 'Connected' : 'Offline'} />
+        <StatCard label={t('totalConsumers')} value={stats.total} icon={ClipboardList} variant="blue" status={t('allActive') || 'All active'} />
+        <StatCard label={t('pendingReadings') || t('pending')} value={stats.pending} icon={Circle} variant="blue" status={t('notTakenToday') || 'Not taken today'} />
+        <StatCard label={t('completed')} value={stats.completed} icon={CheckCircle2} variant="blue" status={t('today') || 'Today'} />
+        <StatCard label={t('syncStatus')} value={online ? t('online') : t('offline')} icon={RefreshCw} variant={online ? 'blue' : 'amber'} status={online ? t('connected') || 'Connected' : t('offline')} />
       </div>
       <div className="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
         <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 border-b border-slate-100 px-4 py-3">
           <div className="relative w-full sm:min-w-[220px] sm:flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50/80 pl-9 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-slate-300 focus:bg-white focus:ring-2 focus:ring-slate-200 transition"
-              placeholder="Search by name, consumer code, meter no..." value={query} onChange={(e) => { setQuery(e.target.value); setPage(1) }} />
+              placeholder={t('searchByNameConsumerCode')} value={query} onChange={(e) => { setQuery(e.target.value); setPage(1) }} />
           </div>
           <div className="relative w-full sm:w-auto">
             <select value={ward} onChange={(e) => { setWard(e.target.value); setPage(1) }} className="h-10 appearance-none rounded-lg border border-slate-200 bg-white pl-3 pr-8 text-sm text-slate-700 outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200 transition cursor-pointer">
-              <option value="">All Wards</option>
+              <option value="">{t('allWards')}</option>
               {WARDS.map((w) => <option key={w} value={w}>{w}</option>)}
             </select>
             <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           </div>
           <div className="relative w-full sm:w-auto">
             <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1) }} className="h-10 appearance-none rounded-lg border border-slate-200 bg-white pl-3 pr-8 text-sm text-slate-700 outline-none focus:border-slate-300 focus:ring-2 focus:ring-slate-200 transition cursor-pointer">
-              <option value="">All Status</option>
+              <option value="">{t('allStatus')}</option>
               {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
             <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           </div>
-          <button onClick={() => { setQuery(''); setWard(''); setStatus(''); setPage(1) }} className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition" title="Clear filters">
+          <button onClick={() => { setQuery(''); setWard(''); setStatus(''); setPage(1) }} className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition" title={t('clearFilters') || "Clear filters"}>
             <Trash2 className="h-4 w-4" />
           </button>
         </div>
@@ -218,13 +228,13 @@ export default function MeterReaderSearchPage() {
             <table className="w-full min-w-[900px]">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/60">
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Consumer</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Address</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Meter No.</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Last Reading</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Outstanding</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Action ▾</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{t('consumer')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{t('address')}</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{t('meterNumber') || 'Meter No.'}</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{t('lastReading')}</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">{t('outstandingDues') || t('outstandingAmount') || 'Outstanding'}</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{t('status')}</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">{t('action')} ▾</th>
                 </tr>
               </thead>
               <tbody>
@@ -233,8 +243,8 @@ export default function MeterReaderSearchPage() {
                 )) : (
                   <tr><td colSpan={7} className="py-16 text-center">
                     <Search className="mx-auto mb-3 h-10 w-10 text-slate-200" />
-                    <p className="text-sm font-semibold text-slate-400">No consumers found</p>
-                    <p className="mt-1 text-xs text-slate-300">Try adjusting your search or filters</p>
+                    <p className="text-sm font-semibold text-slate-400">{t('noConsumersFound') || 'No consumers found'}</p>
+                    <p className="mt-1 text-xs text-slate-300">{t('tryAdjustingFilters') || 'Try adjusting your search or filters'}</p>
                   </td></tr>
                 )}
               </tbody>

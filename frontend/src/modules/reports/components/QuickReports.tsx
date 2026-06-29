@@ -29,8 +29,8 @@ export function QuickReports() {
             <div className={`mb-3 flex h-10 w-10 items-center justify-center rounded-lg ${r.color}`}>
               <Icon className="h-5 w-5" />
             </div>
-            <h3 className="text-sm font-semibold text-slate-900">{t(r.labelKey)}</h3>
-            <p className="mt-1 text-xs leading-snug text-slate-500">{t(r.descKey)}</p>
+            <h3 className="text-sm font-semibold text-slate-900">{t(r.labelKey as Parameters<typeof t>[0])}</h3>
+            <p className="mt-1 text-xs leading-snug text-slate-500">{t(r.descKey as Parameters<typeof t>[0])}</p>
             <div className="mt-3">
               <Button variant="secondary" size="sm" onClick={() => navigate(`/reports/generate/${r.key}`)}>
                 {t('generate')}

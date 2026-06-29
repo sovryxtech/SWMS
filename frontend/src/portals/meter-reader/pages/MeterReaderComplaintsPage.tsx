@@ -23,6 +23,7 @@ import {
 } from "@/modules/complaints/services/complaintService";
 import type { ComplaintStats } from "@/modules/complaints/services/complaintService";
 import { StatCard } from "@/components/shared";
+import { useT } from "@/i18n";
 import type { Complaint } from "@/types";
 
 const PAGE_SIZE = 7;
@@ -81,6 +82,7 @@ function ComplaintRow({
   idx: number;
   onView: (c: Complaint) => void;
 }) {
+  const t = useT() as any;
   const statusInfo =
     STATUS_ICON_MAP[complaint.status] ?? STATUS_ICON_MAP.pending;
 
@@ -99,13 +101,13 @@ function ComplaintRow({
         </p>
       </td>
       <td className="px-4 py-3 text-xs text-slate-600">
-        {complaint.category ?? "General"}
+        {complaint.category ? t(complaint.category) : t('general')}
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center gap-1.5">
           <span className={statusInfo.color}>{statusInfo.icon}</span>
           <span className="text-xs font-semibold capitalize text-slate-700">
-            {complaint.status.replace("_", " ")}
+            {t(complaint.status) || complaint.status.replace("_", " ")}
           </span>
         </div>
       </td>
@@ -115,7 +117,7 @@ function ComplaintRow({
             PRIORITY_COLOR[complaint.priority] ?? PRIORITY_COLOR.low
           }`}
         >
-          {complaint.priority}
+          {t(complaint.priority) || complaint.priority}
         </span>
       </td>
       <td className="px-4 py-3 text-xs text-slate-500">
@@ -125,7 +127,7 @@ function ComplaintRow({
         </div>
       </td>
       <td className="px-4 py-3 text-xs text-slate-500">
-        {complaint.assigned_to ?? "Unassigned"}
+        {complaint.assigned_to ?? t('unassigned')}
       </td>
       <td className="px-4 py-3">
         <button
@@ -133,7 +135,7 @@ function ComplaintRow({
           className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 transition active:scale-[0.97]"
         >
           <FileText className="h-3 w-3" />
-          View
+          {t('view')}
         </button>
       </td>
     </tr>
@@ -141,6 +143,7 @@ function ComplaintRow({
 }
 
 export default function MeterReaderComplaintsPage() {
+  const t = useT() as any;
   const navigate = useNavigate();
 
   const [complaints, setComplaints] = useState<Complaint[]>([]);
@@ -197,10 +200,10 @@ export default function MeterReaderComplaintsPage() {
 
   const statCards = stats
     ? [
-        { label: "Total Tickets", value: stats.total, icon: ClipboardList, variant: "blue" as const },
-        { label: "Open", value: stats.open, icon: FolderOpen, variant: "orange" as const, status: "Pending action" },
-        { label: "In Progress", value: stats.in_progress, icon: Loader2, variant: "amber" as const, status: "Being resolved" },
-        { label: "Resolved", value: stats.resolved, icon: Ban, variant: "blue" as const, status: "Closed tickets" },
+        { label: t('totalTickets'), value: stats.total, icon: ClipboardList, variant: "blue" as const },
+        { label: t('open'), value: stats.open, icon: FolderOpen, variant: "orange" as const, status: t('pendingAction') },
+        { label: t('inProgress'), value: stats.in_progress, icon: Loader2, variant: "amber" as const, status: t('beingResolved') },
+        { label: t('resolved'), value: stats.resolved, icon: Ban, variant: "blue" as const, status: t('closedTickets') },
       ]
     : [];
 
@@ -209,10 +212,10 @@ export default function MeterReaderComplaintsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900">
-            Complaints & Service Tickets
+            {t('complaintsAndServiceTickets')}
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            View and manage all registered complaints
+            {t('viewAndManageComplaints')}
           </p>
         </div>
         <button
@@ -220,7 +223,7 @@ export default function MeterReaderComplaintsPage() {
           className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 transition shadow-sm"
         >
           <Plus className="h-4 w-4" />
-          Register New Complaint
+          {t('registerNewComplaint')}
         </button>
       </div>
 
@@ -241,13 +244,13 @@ export default function MeterReaderComplaintsPage() {
         <div className="border-b border-slate-100 px-5 py-3.5 flex items-center gap-2">
           <Search className="h-4 w-4 text-slate-400" />
           <h2 className="text-sm font-bold text-slate-800">
-            Search Complaint / Ticket No
+            {t('searchComplaintTicketNo')}
           </h2>
         </div>
         <div className="p-5 space-y-4">
           <input
             className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 transition"
-            placeholder="Search by ticket no, consumer name, mobile..."
+            placeholder={t('searchByTicketNo')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -255,33 +258,33 @@ export default function MeterReaderComplaintsPage() {
           <div className="flex flex-wrap items-end gap-3">
             <div className="min-w-[140px]">
               <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">
-                Status
+                {t('status')}
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
                 className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer"
               >
-                <option value="">All Status</option>
-                <option value="pending">Open</option>
-                <option value="in_progress">In Progress</option>
-                <option value="resolved">Resolved</option>
-                <option value="closed">Closed</option>
+                <option value="">{t('allStatus')}</option>
+                <option value="pending">{t('open')}</option>
+                <option value="in_progress">{t('inProgress')}</option>
+                <option value="resolved">{t('resolved')}</option>
+                <option value="closed">{t('closed')}</option>
               </select>
             </div>
             <div className="min-w-[120px]">
               <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">
-                Priority
+                {t('priority')}
               </label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
                 className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer"
               >
-                <option value="">All</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
+                <option value="">{t('all')}</option>
+                <option value="high">{t('high')}</option>
+                <option value="medium">{t('medium')}</option>
+                <option value="low">{t('low')}</option>
               </select>
             </div>
             <div className="flex gap-2 ml-auto">
@@ -290,14 +293,14 @@ export default function MeterReaderComplaintsPage() {
                 className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700 transition"
               >
                 <Search className="h-3.5 w-3.5" />
-                Search
+                {t('search')}
               </button>
               <button
                 onClick={handleReset}
                 className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                Reset
+                {t('reset')}
               </button>
             </div>
           </div>
@@ -308,10 +311,10 @@ export default function MeterReaderComplaintsPage() {
         <div className="border-b border-slate-100 px-5 py-3.5 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-bold text-slate-800">
-              All Complaints & Tickets
+              {t('allComplaintsTickets')}
             </h2>
             <p className="text-[11px] text-slate-400">
-              View all registered complaints and their status
+              {t('viewAllComplaintsStatus')}
             </p>
           </div>
           <div className="flex gap-2">
@@ -320,11 +323,11 @@ export default function MeterReaderComplaintsPage() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Refresh
+              {t('refresh')}
             </button>
             <button className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
               <Download className="h-3.5 w-3.5" />
-              Export
+              {t('export')}
             </button>
           </div>
         </div>
@@ -341,14 +344,14 @@ export default function MeterReaderComplaintsPage() {
                   <tr className="border-b border-slate-100 bg-slate-50/70">
                     {[
                       "#",
-                      "Ticket No",
-                      "Complaint",
-                      "Type",
-                      "Status",
-                      "Priority",
-                      "Date",
-                      "Assigned To",
-                      "Action",
+                      t('ticketNo'),
+                      t('complaintLabel'),
+                      t('type'),
+                      t('status'),
+                      t('priority'),
+                      t('date'),
+                      t('assignedTo'),
+                      t('action'),
                     ].map((h) => (
                       <th
                         key={h}
@@ -375,7 +378,7 @@ export default function MeterReaderComplaintsPage() {
                       <td colSpan={9} className="py-14 text-center">
                         <MessageSquare className="mx-auto mb-3 h-10 w-10 text-slate-200" />
                         <p className="text-sm font-semibold text-slate-400">
-                          No complaints found
+                          {t('noComplaintsFound')}
                         </p>
                       </td>
                     </tr>
@@ -386,9 +389,11 @@ export default function MeterReaderComplaintsPage() {
 
             <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3">
               <p className="text-xs text-slate-500">
-                Showing {totalEntries === 0 ? 0 : (page - 1) * PAGE_SIZE + 1} to{" "}
-                {Math.min(page * PAGE_SIZE, totalEntries)} of {totalEntries}{" "}
-                entries
+                {t('showingEntries', {
+                  start: totalEntries === 0 ? 0 : (page - 1) * PAGE_SIZE + 1,
+                  end: Math.min(page * PAGE_SIZE, totalEntries),
+                  total: totalEntries,
+                })}
               </p>
               <div className="flex items-center gap-1">
                 <button

@@ -145,13 +145,13 @@ function UploadField({ value, onUpload, onRemove, accept, preview }: {
             <input type="file" accept={accept} className="hidden" onChange={handleFile} />
           </label>
         )}
-        {value && (
+        {!!value && (
           <button type="button" onClick={onRemove} className="flex items-center gap-1 text-xs font-semibold text-rose-500 hover:underline">
             <X className="h-3 w-3" /> {t('remove')}
           </button>
         )}
         {error && <p className="text-xs text-rose-500">{error}</p>}
-        {value && !uploading && (
+        {!!value && !uploading && (
           <p className="text-[10px] text-slate-400 break-all max-w-[200px]">{String(value).split("/").pop()}</p>
         )}
       </div>
@@ -480,7 +480,7 @@ export default function OrganizationWebsiteManagementPage() {
       const records = prev[section] as PortalRecord[];
       const removed = records[index];
       if (removed?.id) {
-        const sectionName = section === "water_schedules" ? "water-schedules" : section === "quick_services" ? "quick-services" : section === "payment_providers" ? "payment-providers" : section;
+        const sectionName = section === "water_schedules" ? "water-schedules" : section === "quick_services" ? "quick-services" : (section as string) === "payment_providers" ? "payment-providers" : section;
         api.delete(endpoints.portal.record(sectionName, Number(removed.id))).catch(() => {});
       }
       return { ...prev, [section]: records.filter((_, i) => i !== index) };
@@ -578,7 +578,7 @@ export default function OrganizationWebsiteManagementPage() {
       <Panel title={t('footerManagement')} description={t('footerManagementDesc')}>
         <div className="grid gap-4 p-4 md:grid-cols-2">
           <div className="md:col-span-2"><TextAreaField name="footer_description" labelText={t('footerDescription')} value={bundle.footer.footer_description} onChange={(k, v) => updateSingle("footer", k, v)} /></div>
-          {["quick_links", "useful_links", "social_links"].map((key) => <TextAreaField key={key} name={key} labelText={`${t(key)} (${t('onePerLine')})`} value={listValue(bundle.footer[key]).join("\n")} onChange={(k, v) => updateSingle("footer", k, String(v).split("\n").filter(Boolean))} />)}
+          {["quick_links", "useful_links", "social_links"].map((key) => <TextAreaField key={key} name={key} labelText={`${t(key as Parameters<typeof t>[0])} (${t('onePerLine')})`} value={listValue(bundle.footer[key]).join("\n")} onChange={(k, v) => updateSingle("footer", k, String(v).split("\n").filter(Boolean))} />)}
           <Field name="copyright_text" labelText={t('copyrightText')} value={bundle.footer.copyright_text} onChange={(k, v) => updateSingle("footer", k, v)} />
           <Field name="developer_credit" labelText={t('developerCredit')} value={bundle.footer.developer_credit} onChange={(k, v) => updateSingle("footer", k, v)} />
         </div>

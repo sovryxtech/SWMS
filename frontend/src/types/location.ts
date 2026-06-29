@@ -27,6 +27,7 @@ export interface Ward {
   palika_id: number
   ward_number: number
   name: string
+  nameNe?: string
 }
 
 export interface LocationSelections {

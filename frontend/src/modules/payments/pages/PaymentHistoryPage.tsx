@@ -80,7 +80,7 @@ export default function PaymentHistoryPage() {
   const [stats, setStats] = useState<PaymentStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [paginator, setPaginator] = useState({ total: 0, last_page: 1, from: 0, to: 0 })
-  const searchTimer = useRef<ReturnType<typeof setTimeout>>()
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   const statsLoaded = useRef(false)
   const filters = { search, methodFilter, statusFilter, dateFrom, dateTo }

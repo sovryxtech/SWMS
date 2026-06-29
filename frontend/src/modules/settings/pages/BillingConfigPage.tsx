@@ -100,7 +100,7 @@ export default function BillingConfigPage() {
         merchant_id: "",
       };
       const t = setTimeout(() => {
-        setQrConfig((prev) => {
+        setQrConfig((prev: any) => {
           try {
             if (JSON.stringify(prev) === JSON.stringify(newVal)) return prev;
           } catch {
@@ -130,7 +130,7 @@ export default function BillingConfigPage() {
     if (taxesData !== undefined) {
       const newVal = taxesData ?? { name: "VAT", percent: 0 };
       const t = setTimeout(() => {
-        setTaxes((prev) => {
+        setTaxes((prev: any) => {
           try {
             if (JSON.stringify(prev) === JSON.stringify(newVal)) return prev;
           } catch {
@@ -153,7 +153,7 @@ export default function BillingConfigPage() {
         meter_rent: 50,
       };
       const t = setTimeout(() => {
-        setBillingDefaults((prev) => {
+        setBillingDefaults((prev: any) => {
           try {
             if (JSON.stringify(prev) === JSON.stringify(newVal)) return prev;
           } catch {
@@ -171,7 +171,7 @@ export default function BillingConfigPage() {
     if (penaltyData !== undefined) {
       const newVal = penaltyData ?? { enabled: true, grace_days: 15, rate: 5 };
       const t = setTimeout(() => {
-        setPenaltyConfig((prev) => {
+        setPenaltyConfig((prev: any) => {
           try {
             if (JSON.stringify(prev) === JSON.stringify(newVal)) return prev;
           } catch {

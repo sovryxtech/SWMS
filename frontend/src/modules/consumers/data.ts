@@ -4,7 +4,7 @@ export interface ConsumerRow extends Consumer {
   last_payment: string
 }
 
-export const consumers: ConsumerRow[] = [
+export const consumers: ConsumerRow[] = ([
   {
     id: 1,
     consumer_code: 'CON-2081-1345',
@@ -189,7 +189,7 @@ export const consumers: ConsumerRow[] = [
     created_at: '2026-04-02',
     last_payment: 'Apr 30, 2024',
   },
-]
+] as ConsumerRow[])
 
 export function getConsumerById(id: number) {
   return consumers.find((consumer) => consumer.id === id)

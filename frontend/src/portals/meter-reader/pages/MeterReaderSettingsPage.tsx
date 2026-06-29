@@ -7,15 +7,17 @@ import {
 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '@/hooks'
 import { logout } from '@/store/authSlice'
+import { useT, useLocale } from '@/i18n'
 
 export default function MeterReaderSettingsPage() {
+  const t = useT() as any
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const user = useAppSelector((s) => s.auth.user)
+  const { locale, setLocale } = useLocale()
 
   const [autoSync, setAutoSync] = useState(true)
   const [wifiOnly, setWifiOnly] = useState(false)
-  const [language, setLanguage] = useState('English')
   const [theme, setTheme] = useState('Light')
 
   const handleEditProfile = () => navigate('/meter-reader/edit-profile')
@@ -33,14 +35,14 @@ export default function MeterReaderSettingsPage() {
     <div className="space-y-5">
       {/* Page header */}
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Settings</h1>
-        <p className="mt-0.5 text-sm text-slate-500">Manage your app preferences</p>
+        <h1 className="text-2xl font-extrabold text-slate-900">{t('settings')}</h1>
+        <p className="mt-0.5 text-sm text-slate-500">{t('manageAppPreferences')}</p>
       </div>
 
       {/* Profile Information */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-          <h2 className="text-sm font-bold text-slate-800">Profile Information</h2>
+          <h2 className="text-sm font-bold text-slate-800">{t('profileInformation')}</h2>
         </div>
         <div className="p-5">
           <div className="flex items-center gap-4">
@@ -60,8 +62,8 @@ export default function MeterReaderSettingsPage() {
               onClick={handleEditProfile}
               className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100 transition"
             >
-              <Edit className="h-4 w-4" />
-              Edit Profile
+               <Edit className="h-4 w-4" />
+              {t('editProfile')}
             </button>
           </div>
         </div>
@@ -70,7 +72,7 @@ export default function MeterReaderSettingsPage() {
       {/* App Preferences */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-          <h2 className="text-sm font-bold text-slate-800">App Preferences</h2>
+          <h2 className="text-sm font-bold text-slate-800">{t('appPreferences')}</h2>
         </div>
         <div className="divide-y divide-slate-100">
           {/* Language */}
@@ -80,18 +82,17 @@ export default function MeterReaderSettingsPage() {
                 <Globe className="h-5 w-5 text-purple-600" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Language</p>
-                <p className="text-xs text-slate-500">Choose your app language</p>
+                <p className="text-sm font-semibold text-slate-900">{t('language')}</p>
+                <p className="text-xs text-slate-500">{t('chooseLanguage')}</p>
               </div>
             </div>
             <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
+              value={locale}
+              onChange={(e) => setLocale(e.target.value as 'en' | 'ne')}
               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500 cursor-pointer"
             >
-              <option value="English">English</option>
-              <option value="Nepali">नेपाली</option>
-              <option value="Hindi">हिंदी</option>
+              <option value="en">English</option>
+              <option value="ne">नेपाली</option>
             </select>
           </div>
 
@@ -102,8 +103,8 @@ export default function MeterReaderSettingsPage() {
                 <Palette className="h-5 w-5 text-orange-600" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Theme</p>
-                <p className="text-xs text-slate-500">Choose your app theme</p>
+                <p className="text-sm font-semibold text-slate-900">{t('theme')}</p>
+                <p className="text-xs text-slate-500">{t('chooseTheme')}</p>
               </div>
             </div>
             <select
@@ -111,9 +112,9 @@ export default function MeterReaderSettingsPage() {
               onChange={(e) => setTheme(e.target.value)}
               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500 cursor-pointer"
             >
-              <option value="Light">Light</option>
-              <option value="Dark">Dark</option>
-              <option value="Auto">Auto</option>
+              <option value="Light">{t('light')}</option>
+              <option value="Dark">{t('dark')}</option>
+              <option value="Auto">{t('auto')}</option>
             </select>
           </div>
         </div>
@@ -122,7 +123,7 @@ export default function MeterReaderSettingsPage() {
       {/* Sync Settings */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-          <h2 className="text-sm font-bold text-slate-800">Sync Settings</h2>
+          <h2 className="text-sm font-bold text-slate-800">{t('syncSettings')}</h2>
         </div>
         <div className="divide-y divide-slate-100">
           {/* Auto Sync */}
@@ -132,8 +133,8 @@ export default function MeterReaderSettingsPage() {
                 <Smartphone className="h-5 w-5 text-blue-600" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Auto Sync</p>
-                <p className="text-xs text-slate-500">Automatically sync data when internet is available</p>
+                <p className="text-sm font-semibold text-slate-900">{t('autoSync')}</p>
+                <p className="text-xs text-slate-500">{t('autoSyncDesc')}</p>
               </div>
             </div>
             <button
@@ -157,8 +158,8 @@ export default function MeterReaderSettingsPage() {
                 <Wifi className="h-5 w-5 text-blue-600" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Sync on Wi-Fi Only</p>
-                <p className="text-xs text-slate-500">Sync data only when connected to Wi-Fi</p>
+                <p className="text-sm font-semibold text-slate-900">{t('wifiOnly')}</p>
+                <p className="text-xs text-slate-500">{t('wifiOnlyDesc')}</p>
               </div>
             </div>
             <button
@@ -180,7 +181,7 @@ export default function MeterReaderSettingsPage() {
       {/* Security */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-          <h2 className="text-sm font-bold text-slate-800">Security</h2>
+          <h2 className="text-sm font-bold text-slate-800">{t('security')}</h2>
         </div>
         <div className="divide-y divide-slate-100">
           {/* Change Password */}
@@ -193,8 +194,8 @@ export default function MeterReaderSettingsPage() {
                 <Lock className="h-5 w-5 text-amber-600" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Change Password</p>
-                <p className="text-xs text-slate-500">Update your password</p>
+                <p className="text-sm font-semibold text-slate-900">{t('changePassword')}</p>
+                <p className="text-xs text-slate-500">{t('changePasswordDesc')}</p>
               </div>
             </div>
             <ChevronRight className="h-5 w-5 text-slate-400" />
@@ -210,8 +211,8 @@ export default function MeterReaderSettingsPage() {
                 <LogOut className="h-5 w-5 text-red-600" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Logout from All Devices</p>
-                <p className="text-xs text-slate-500">Logout from other devices</p>
+                <p className="text-sm font-semibold text-slate-900">{t('logoutAllDevices')}</p>
+                <p className="text-xs text-slate-500">{t('logoutAllDevicesDesc')}</p>
               </div>
             </div>
             <ChevronRight className="h-5 w-5 text-slate-400" />
@@ -222,7 +223,7 @@ export default function MeterReaderSettingsPage() {
       {/* App Information */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
-          <h2 className="text-sm font-bold text-slate-800">App Information</h2>
+          <h2 className="text-sm font-bold text-slate-800">{t('appInformation')}</h2>
         </div>
         <div className="divide-y divide-slate-100">
           {/* App Version */}
@@ -232,7 +233,7 @@ export default function MeterReaderSettingsPage() {
                 <Info className="h-5 w-5 text-blue-600" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">App Version</p>
+                <p className="text-sm font-semibold text-slate-900">{t('appVersion')}</p>
               </div>
             </div>
             <span className="text-sm font-semibold text-slate-700">1.0.0</span>
@@ -248,7 +249,7 @@ export default function MeterReaderSettingsPage() {
                 <FileText className="h-5 w-5 text-blue-600" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Terms & Conditions</p>
+                <p className="text-sm font-semibold text-slate-900">{t('termsConditions')}</p>
               </div>
             </div>
             <ChevronRight className="h-5 w-5 text-slate-400" />
@@ -264,7 +265,7 @@ export default function MeterReaderSettingsPage() {
                 <Shield className="h-5 w-5 text-purple-600" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Privacy Policy</p>
+                <p className="text-sm font-semibold text-slate-900">{t('privacyPolicy')}</p>
               </div>
             </div>
             <ChevronRight className="h-5 w-5 text-slate-400" />

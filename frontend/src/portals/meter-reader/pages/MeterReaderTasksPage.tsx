@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { StatCard } from '@/components/shared'
 import { fetchTasks, type TaskItem } from '../services/meterReaderService'
+import { useT } from '@/i18n'
 
 type TaskStatus = 'pending' | 'in_progress' | 'completed' | 'cancelled'
 
@@ -52,6 +53,7 @@ function TaskRow({ task, idx, onView }: {
   idx: number
   onView: (t: TaskItem) => void
 }) {
+  const t = useT() as any
   const typeInfo = TYPE_ICON_MAP[task.task_type] ?? TYPE_ICON_MAP['Meter Reading']
   const statusInfo = STATUS_ICON_MAP[task.status] ?? STATUS_ICON_MAP.pending
 
@@ -73,7 +75,7 @@ function TaskRow({ task, idx, onView }: {
         <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize ${
           PRIORITY_COLOR[task.priority] ?? PRIORITY_COLOR.medium
         }`}>
-          {task.priority}
+          {t(task.priority) || task.priority}
         </span>
       </td>
       <td className="px-4 py-3 text-xs text-slate-500">
@@ -85,17 +87,17 @@ function TaskRow({ task, idx, onView }: {
         <div className="flex items-center gap-1.5">
           <span className={statusInfo.color}>{statusInfo.icon}</span>
           <span className="text-xs font-semibold capitalize text-slate-700">
-            {task.status.replace('_', ' ')}
+            {t(task.status) || task.status.replace('_', ' ')}
           </span>
         </div>
       </td>
-      <td className="px-4 py-3 text-xs text-slate-500">{task.assigned_by ?? 'Unassigned'}</td>
+      <td className="px-4 py-3 text-xs text-slate-500">{task.assigned_by ?? t('unassigned')}</td>
       <td className="px-4 py-3">
         <button
           onClick={() => onView(task)}
           className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 transition active:scale-[0.97]"
         >
-          {task.status === 'pending' ? 'Start' : 'View'}
+          {task.status === 'pending' ? t('start') : t('view')}
         </button>
       </td>
     </tr>
@@ -108,6 +110,7 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
   onClose: () => void
   onUpdate: (id: string, status: TaskStatus) => void
 }) {
+  const t = useT() as any
   const [notes, setNotes] = useState('')
   const [photo, setPhoto] = useState<File | null>(null)
   const [latitude, setLatitude] = useState('')
@@ -139,7 +142,7 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
     <div className="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white border-l border-slate-200 shadow-2xl flex flex-col">
       {/* Header */}
       <div className="border-b border-slate-200 px-5 py-4 flex items-center justify-between bg-white">
-        <h2 className="text-lg font-bold text-slate-900">Task Details</h2>
+        <h2 className="text-lg font-bold text-slate-900">{t('taskDetails')}</h2>
         <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
           <X className="h-4 w-4" />
         </button>
@@ -152,28 +155,28 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
           <div className="border-b border-blue-200 px-4 py-2.5 bg-blue-600">
             <div className="flex items-center gap-2">
               <User className="h-4 w-4 text-white" />
-              <h3 className="text-sm font-bold text-white">Consumer Information</h3>
+              <h3 className="text-sm font-bold text-white">{t('consumerInformation')}</h3>
             </div>
           </div>
           <div className="p-4 space-y-2 text-xs">
             <div className="flex justify-between">
-              <span className="text-blue-600">Consumer Name:</span>
+              <span className="text-blue-600">{t('consumerName')}:</span>
               <span className="font-bold text-blue-900">{task.consumer_name}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-blue-600">Consumer ID:</span>
+              <span className="text-blue-600">{t('consumerId')}:</span>
               <span className="font-bold text-blue-900">{task.consumer_code}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-blue-600">Mobile Number:</span>
+              <span className="text-blue-600">{t('mobileNumber')}:</span>
               <span className="font-bold text-blue-900">{task.mobile ?? 'N/A'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-blue-600">Address:</span>
+              <span className="text-blue-600">{t('address')}:</span>
               <span className="font-bold text-blue-900">{task.address ?? '—'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-blue-600">Meter No:</span>
+              <span className="text-blue-600">{t('meterNumber') || 'Meter No'}:</span>
               <span className="font-bold text-blue-900">{task.meter_number ?? 'N/A'}</span>
             </div>
           </div>
@@ -184,34 +187,34 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
           <div className="border-b border-slate-100 px-4 py-2.5 bg-blue-600">
             <div className="flex items-center gap-2">
               <FileText className="h-4 w-4 text-white" />
-              <h3 className="text-sm font-bold text-white">Task Information</h3>
+              <h3 className="text-sm font-bold text-white">{t('taskInformation')}</h3>
             </div>
           </div>
           <div className="p-4 space-y-2 text-xs">
             <div className="flex justify-between">
-              <span className="text-slate-500">Task ID:</span>
+              <span className="text-slate-500">{t('taskId')}:</span>
               <span className="font-bold text-slate-900">{task.id}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Task Type:</span>
-              <span className="font-bold text-slate-900">{task.task_type}</span>
+              <span className="text-slate-500">{t('taskType')}:</span>
+              <span className="font-bold text-slate-900">{t(task.task_type) || task.task_type}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Priority:</span>
+              <span className="text-slate-500">{t('priority')}:</span>
               <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold capitalize ${PRIORITY_COLOR[task.priority] ?? PRIORITY_COLOR.medium}`}>
-                {task.priority}
+                {t(task.priority) || task.priority}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Assigned By:</span>
+              <span className="text-slate-500">{t('assignedBy')}:</span>
               <span className="font-bold text-slate-900">{task.assigned_by ?? 'Admin'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Assigned Date:</span>
+              <span className="text-slate-500">{t('assignedDate')}:</span>
               <span className="font-bold text-slate-900">{formatDate(task.assigned_date)} {formatTime(task.assigned_date)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Due Date:</span>
+              <span className="text-slate-500">{t('dueDate')}:</span>
               <span className="font-bold text-slate-900">{formatDate(task.due_date)}</span>
             </div>
           </div>
@@ -219,14 +222,14 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
 
         {/* Description */}
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <h4 className="text-xs font-bold text-slate-700 mb-2">Description</h4>
+          <h4 className="text-xs font-bold text-slate-700 mb-2">{t('description')}</h4>
           <p className="text-xs text-slate-600">{task.description}</p>
         </div>
 
         {/* Status Update */}
         <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
           <div className="border-b border-slate-100 px-4 py-2.5">
-            <h4 className="text-xs font-bold text-slate-700">Status Update</h4>
+            <h4 className="text-xs font-bold text-slate-700">{t('statusUpdate')}</h4>
           </div>
           <div className="p-4 space-y-3">
             <div className="grid grid-cols-3 gap-2">
@@ -255,7 +258,7 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
                         : 'border-emerald-500 bg-emerald-500'
                       : 'border-slate-300'
                   }`} />
-                  {s === 'in_progress' ? 'In Progress' : s.charAt(0).toUpperCase() + s.slice(1)}
+                  {t(s) || (s === 'in_progress' ? 'In Progress' : s.charAt(0).toUpperCase() + s.slice(1))}
                 </label>
               ))}
             </div>
@@ -264,18 +267,18 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
 
         {/* Notes */}
         <div>
-          <label className="text-xs font-semibold text-slate-700 block mb-2">Notes</label>
+          <label className="text-xs font-semibold text-slate-700 block mb-2">{t('notes')}</label>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Add work notes..."
+            placeholder={t('addWorkNotes')}
             className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition resize-none min-h-[80px]"
           />
         </div>
 
         {/* Upload Evidence */}
         <div>
-          <label className="text-xs font-semibold text-slate-700 block mb-2">Upload Evidence</label>
+          <label className="text-xs font-semibold text-slate-700 block mb-2">{t('attachPhoto')}</label>
           <label className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-6 cursor-pointer hover:border-blue-400 hover:bg-blue-50/50 transition">
             <input type="file" accept="image/*" onChange={handlePhotoChange} className="sr-only" />
             {photo ? (
@@ -286,7 +289,7 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
             ) : (
               <div className="text-center">
                 <Camera className="mx-auto h-8 w-8 text-slate-400 mb-2" />
-                <p className="text-xs font-semibold text-slate-600">Take Photo / Upload Image</p>
+                <p className="text-xs font-semibold text-slate-600">{t('attachPhoto')}</p>
                 <p className="text-[10px] text-slate-400 mt-0.5">JPG, PNG up to 10MB</p>
               </div>
             )}
@@ -295,18 +298,18 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
 
         {/* Location */}
         <div>
-          <label className="text-xs font-semibold text-slate-700 block mb-2">Location</label>
+          <label className="text-xs font-semibold text-slate-700 block mb-2">{t('gpsCoordinates')}</label>
           <div className="flex items-center gap-2 mb-2">
             <input
               type="text"
-              placeholder="Latitude"
+              placeholder={t('latitude')}
               value={latitude}
               onChange={(e) => setLatitude(e.target.value)}
               className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
             />
             <input
               type="text"
-              placeholder="Longitude"
+              placeholder={t('longitude')}
               value={longitude}
               onChange={(e) => setLongitude(e.target.value)}
               className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
@@ -317,11 +320,11 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
           >
             <MapPin className="h-3.5 w-3.5" />
-            Current Location Captured
+            {t('getGPSLocation')}
           </button>
           {latitude && longitude && (
             <p className="mt-2 text-xs text-blue-600 font-semibold">
-              Lat: {latitude}, Long: {longitude}
+              {t('latitude')}: {latitude}, {t('longitude')}: {longitude}
             </p>
           )}
         </div>
@@ -333,14 +336,14 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
           onClick={onClose}
           className="flex-1 rounded-xl border border-slate-300 bg-white py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
         >
-          Close
+          {t('close')}
         </button>
         <button
           onClick={() => onUpdate(task.id, currentStatus)}
           className="flex-[2] rounded-xl bg-blue-600 py-3 text-sm font-bold text-white hover:bg-blue-700 transition"
         >
           <CheckCircle2 className="inline h-4 w-4 mr-2" />
-          Save Update
+          {t('updateTask')}
         </button>
       </div>
     </div>
@@ -348,6 +351,7 @@ function TaskDetailsPanel({ task, onClose, onUpdate }: {
 }
 
 export default function MeterReaderTasksPage() {
+  const t = useT() as any
   const navigate = useNavigate()
   const [tasks, setTasks] = useState<TaskItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -415,75 +419,75 @@ export default function MeterReaderTasksPage() {
     <div className="space-y-5">
       {/* Page header */}
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">My Tasks</h1>
-        <p className="mt-0.5 text-sm text-slate-500">View and manage all tasks assigned to you</p>
+        <h1 className="text-2xl font-extrabold text-slate-900">{t('myTasks') || 'My Tasks'}</h1>
+        <p className="mt-0.5 text-sm text-slate-500">{t('viewAndManageTasks') || 'View and manage all tasks assigned to you'}</p>
       </div>
 
       {/* Stat cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total Tasks" value={String(stats.total)} icon={ClipboardList} variant="blue" status="All assigned tasks" />
-        <StatCard label="Pending" value={String(stats.pending)} icon={Hourglass} variant="amber" status="Tasks pending" />
-        <StatCard label="In Progress" value={String(stats.inProgress)} icon={Loader2} variant="violet" status="Tasks in progress" />
-        <StatCard label="Completed" value={String(stats.completed)} icon={CheckCircle2} variant="emerald" status="Tasks completed" />
+        <StatCard label={t('totalTasks') || 'Total Tasks'} value={String(stats.total)} icon={ClipboardList} variant="blue" status={t('allAssignedTasks') || 'All assigned tasks'} />
+        <StatCard label={t('pending')} value={String(stats.pending)} icon={Hourglass} variant="amber" status={t('tasksPending') || 'Tasks pending'} />
+        <StatCard label={t('inProgress')} value={String(stats.inProgress)} icon={Loader2} variant="violet" status={t('tasksInProgress') || 'Tasks in progress'} />
+        <StatCard label={t('completed')} value={String(stats.completed)} icon={CheckCircle2} variant="emerald" status={t('tasksCompleted') || 'Tasks completed'} />
       </div>
 
       {/* Search panel */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 flex items-center gap-2">
           <Search className="h-4 w-4 text-slate-400" />
-          <h2 className="text-sm font-bold text-slate-800">Search task by ID, consumer name, type...</h2>
+          <h2 className="text-sm font-bold text-slate-800">{t('searchByTaskId')}</h2>
         </div>
         <div className="p-4 sm:p-5 space-y-4">
           <input
             className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 transition"
-            placeholder="Search by task ID, consumer name, consumer ID..."
+            placeholder={t('searchByTaskId')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
           />
           <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-end gap-3">
             <div className="w-full sm:min-w-[140px] sm:w-auto">
-              <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Task Type</label>
+              <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">{t('taskType')}</label>
               <select value={taskType} onChange={(e) => setTaskType(e.target.value)}
                 className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
-                <option value="">All Types</option>
-                <option value="Meter Reading">Meter Reading</option>
-                <option value="Complaint">Complaint</option>
-                <option value="Collection Visit">Collection Visit</option>
-                <option value="Meter Verification">Meter Verification</option>
-                <option value="Meter Replacement">Meter Replacement</option>
-                <option value="Reconnection">Reconnection</option>
-                <option value="Inspection Visit">Inspection Visit</option>
+                <option value="">{t('allTypes')}</option>
+                <option value="Meter Reading">{t('meterReadingType')}</option>
+                <option value="Complaint">{t('complaintLabel')}</option>
+                <option value="Collection Visit">{t('collectionVisit')}</option>
+                <option value="Meter Verification">{t('meterVerification')}</option>
+                <option value="Meter Replacement">{t('meterReplacement')}</option>
+                <option value="Reconnection">{t('reconnection')}</option>
+                <option value="Inspection Visit">{t('inspectionVisit')}</option>
               </select>
             </div>
             <div className="w-full sm:min-w-[120px] sm:w-auto">
-              <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Priority</label>
+              <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">{t('priority')}</label>
               <select value={priority} onChange={(e) => setPriority(e.target.value)}
                 className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
-                <option value="">All Priorities</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
+                <option value="">{t('allPriorities')}</option>
+                <option value="high">{t('high')}</option>
+                <option value="medium">{t('medium')}</option>
+                <option value="low">{t('low')}</option>
               </select>
             </div>
             <div className="w-full sm:min-w-[120px] sm:w-auto">
-              <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">Status</label>
+              <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 block mb-1">{t('status')}</label>
               <select value={status} onChange={(e) => setStatus(e.target.value)}
                 className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 cursor-pointer">
-                <option value="">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="in_progress">In Progress</option>
-                <option value="completed">Completed</option>
+                <option value="">{t('allStatus')}</option>
+                <option value="pending">{t('pending')}</option>
+                <option value="in_progress">{t('inProgress')}</option>
+                <option value="completed">{t('completed')}</option>
               </select>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto sm:ml-auto">
               <button onClick={handleSearch}
                 className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700 transition">
-                <Search className="h-3.5 w-3.5" />Search
+                <Search className="h-3.5 w-3.5" />{t('search')}
               </button>
               <button onClick={handleReset}
                 className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
-                <RefreshCw className="h-3.5 w-3.5" />Reset
+                <RefreshCw className="h-3.5 w-3.5" />{t('reset')}
               </button>
             </div>
           </div>
@@ -494,16 +498,16 @@ export default function MeterReaderTasksPage() {
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold text-slate-800">My Task List</h2>
-            <p className="text-[11px] text-slate-400">All tasks assigned to you</p>
+            <h2 className="text-sm font-bold text-slate-800">{t('myTasks') || 'My Task List'}</h2>
+            <p className="text-[11px] text-slate-400">{t('allAssignedTasks') || 'All tasks assigned to you'}</p>
           </div>
           <div className="flex gap-2">
             <button onClick={() => { setPage(1); fetchTasks().then(setTasks).catch(() => {}) }}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
-              <RefreshCw className="h-3.5 w-3.5" />Refresh
+              <RefreshCw className="h-3.5 w-3.5" />{t('refresh')}
             </button>
             <button className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
-              <Download className="h-3.5 w-3.5" />Export
+              <Download className="h-3.5 w-3.5" />{t('export')}
             </button>
           </div>
         </div>
@@ -512,7 +516,7 @@ export default function MeterReaderTasksPage() {
           <table className="w-full min-w-[1100px]">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50/70">
-                {['#', 'Task ID', 'Task Type', 'Consumer', 'Priority', 'Assigned Date', 'Due Date', 'Status', 'Assigned By', 'Action'].map((h) => (
+                {['#', t('taskId'), t('taskType'), t('consumer'), t('priority'), t('assignedDate'), t('dueDate'), t('status'), t('assignedBy'), t('action')].map((h) => (
                   <th key={h} className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wide text-slate-500">{h}</th>
                 ))}
               </tr>
@@ -530,7 +534,7 @@ export default function MeterReaderTasksPage() {
                 <tr>
                   <td colSpan={10} className="py-14 text-center">
                     <CheckSquare className="mx-auto mb-3 h-10 w-10 text-slate-200" />
-                    <p className="text-sm font-semibold text-slate-400">No tasks found</p>
+                    <p className="text-sm font-semibold text-slate-400">{t('noTasksFound')}</p>
                   </td>
                 </tr>
               )}
@@ -541,7 +545,7 @@ export default function MeterReaderTasksPage() {
         {/* Pagination */}
         <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3">
           <p className="text-xs text-slate-500">
-            Showing {filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1} to {Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length} entries
+            {t('showingEntries', { start: filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1, end: Math.min(page * PAGE_SIZE, filtered.length), total: filtered.length })}
           </p>
           <div className="flex items-center gap-1">
             <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}

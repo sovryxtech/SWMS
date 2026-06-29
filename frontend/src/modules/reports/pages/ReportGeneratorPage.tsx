@@ -12,6 +12,8 @@ import {
   fetchMeterReport, fetchWardReport, fetchStaffReport, fetchAuditReport,
 } from '../services/reportService'
 import { downloadCSV, downloadExcel, printReport } from '../services/exportService'
+import { useT } from '@/i18n'
+
 
 const categoryService: Record<string, (params?: Record<string, unknown>) => Promise<ReportResult>> = {
   consumer: fetchConsumerReportFull, reading: fetchReadingReport, billing: fetchBillingReport,
@@ -19,34 +21,29 @@ const categoryService: Record<string, (params?: Record<string, unknown>) => Prom
   meter: fetchMeterReport, ward: fetchWardReport, staff: fetchStaffReport, audit: fetchAuditReport,
 }
 
-const categoryDescriptions: Record<string, string> = {
-  consumer: 'Consumer demographics, growth trends, and connection analysis',
-  reading: 'Meter reading performance, consumption data, and exceptions',
-  billing: 'Bill generation, dues tracking, revenue analysis, and adjustments',
-  collection: 'Collection efficiency, daily/monthly trends, and outstanding tracking',
-  payment: 'Payment methods, transaction records, and refund management',
-  complaint: 'Complaint tracking, resolution rates, and response time analysis',
-  meter: 'Meter inventory, status tracking, and replacement management',
-  ward: 'Ward-wise revenue, collection, billing, and consumer data',
-  staff: 'Staff performance metrics, attendance, and task completion',
-  audit: 'Change logs, activity audit trails, and compliance records',
+const categoryDescriptionKeys: Record<string, string> = {
+  consumer: 'reportDescConsumerReport',
+  reading: 'reportDescReadingReport',
+  billing: 'reportDescBillingReport',
+  collection: 'reportDescCollectionReport',
+  payment: 'reportDescPaymentReport',
+  complaint: 'reportDescComplaintReport',
+  meter: 'reportDescMeterReport',
+  ward: 'reportDescWardReport',
+  staff: 'reportDescStaffReport',
+  audit: 'reportDescAuditReport',
 }
 
-const filterLabels: Record<string, string> = {
-  date_from: 'Date From', date_to: 'Date To', ward: 'Ward', status: 'Status',
-  connection_type: 'Connection Type', payment_method: 'Payment Method',
-  category: 'Category', priority: 'Priority', reader_id: 'Meter Reader',
-}
-
-const reportTitle: Record<string, string> = {
-  consumer: 'CONSUMER REPORT', reading: 'READING REPORT', billing: 'BILLING REPORT',
-  collection: 'COLLECTION REPORT', payment: 'PAYMENT REPORT', complaint: 'COMPLAINT REPORT',
-  meter: 'METER REPORT', ward: 'WARD REPORT', staff: 'STAFF REPORT', audit: 'AUDIT REPORT',
+const reportTitleKeys: Record<string, string> = {
+  consumer: 'reportTypeConsumerReport', reading: 'reportTypeReadingReport', billing: 'reportTypeBillingReport',
+  collection: 'reportTypeCollectionReport', payment: 'reportTypePaymentReport', complaint: 'reportTypeComplaintReport',
+  meter: 'reportTypeMeterReport', ward: 'reportTypeWardReport', staff: 'reportTypeStaffReport', audit: 'reportTypeAuditReport',
 }
 
 export default function ReportGeneratorPage() {
   const { category } = useParams<{ category: string }>()
   const navigate = useNavigate()
+  const t = useT()
   const printRef = useRef<HTMLDivElement>(null)
   const [params, setParams] = useState<Record<string, unknown>>({})
   const [result, setResult] = useState<ReportResult | null>(null)
@@ -56,16 +53,22 @@ export default function ReportGeneratorPage() {
   const selectedCategory = reportCategories.find((c) => c.key === category)
   const columnKeys = useMemo(() => result?.columns?.map((c) => c.key) ?? [], [result])
 
+  const filterLabels: Record<string, string> = {
+    date_from: t('dateFrom'), date_to: t('dateTo'), ward: t('ward'), status: t('status'),
+    connection_type: t('connectionType'), payment_method: t('paymentMethodLabel'),
+    category: t('category'), priority: t('priority'), reader_id: t('meterReader'),
+  }
+
   const handleGenerate = async () => {
     if (!category) return
     const service = categoryService[category]
-    if (!service) { setError('Report category not available'); return }
+    if (!service) { setError(t('reportCategoryNotAvailable') || 'Report category not available'); return }
     setGenerating(true); setError(''); setResult(null)
     try {
       const res = await service({ ...params })
       setResult(res)
     } catch {
-      setError('Failed to generate report. Please try again.')
+      setError(t('failedToGenerateReport') || 'Failed to generate report. Please try again.')
     }
     setGenerating(false)
   }
@@ -73,13 +76,14 @@ export default function ReportGeneratorPage() {
   const handlePrint = () => {
     if (!printRef.current) return
     const win = window.open('', '_blank')
-    if (!win) { alert('Pop-up blocked. Please allow pop-ups for printing.'); return }
+    if (!win) { alert(t('popupBlocked') || 'Pop-up blocked. Please allow pop-ups for printing.'); return }
     const style = document.querySelector('style[data-vite-generated]')?.innerHTML ?? ''
     const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map((l) => l.outerHTML).join('\n')
     const content = printRef.current.innerHTML
+    const reportTitleText = category ? t(reportTitleKeys[category] as Parameters<typeof t>[0]) : t('report')
     win.document.write(`
       <!DOCTYPE html><html><head>
-        <title>${reportTitle[category ?? ''] ?? 'REPORT'}</title>
+        <title>${reportTitleText}</title>
         ${links}
         <style>
           ${style}
@@ -110,12 +114,16 @@ export default function ReportGeneratorPage() {
 
   const handleExportExcel = () => {
     if (!result) return
-    downloadExcel(columnKeys, result.rows, (reportTitle[category ?? ''] ?? 'report').toLowerCase().replace(/\s/g, '-'))
+    const titleKey = category && reportTitleKeys[category]
+    const label = titleKey ? t(titleKey as Parameters<typeof t>[0]) : t('report')
+    downloadExcel(columnKeys, result.rows, label.toLowerCase().replace(/\s/g, '-'))
   }
 
   const handleExportCSV = () => {
     if (!result) return
-    downloadCSV((reportTitle[category ?? ''] ?? 'report').toLowerCase().replace(/\s/g, '-') + '.csv', columnKeys, result.rows)
+    const titleKey = category && reportTitleKeys[category]
+    const label = titleKey ? t(titleKey as Parameters<typeof t>[0]) : t('report')
+    downloadCSV(label.toLowerCase().replace(/\s/g, '-') + '.csv', columnKeys, result.rows)
   }
 
   const handleRefresh = () => { handleGenerate() }
@@ -128,9 +136,8 @@ export default function ReportGeneratorPage() {
   return (
     <div className="space-y-5">
       <SectionHeader
-        title={selectedCategory?.label ?? 'Generate Report'}
-        description={categoryDescriptions[category ?? ''] ?? 'Configure filters and generate report'}
-        backTo="/reports"
+        title={category ? t(reportTitleKeys[category] as Parameters<typeof t>[0]) : t('generateReport')}
+        description={category ? t(categoryDescriptionKeys[category] as Parameters<typeof t>[0]) : t('generateReport')}
       />
 
       {error && (
@@ -141,63 +148,63 @@ export default function ReportGeneratorPage() {
       <div className="rounded border border-slate-200 bg-white p-4 shadow-sm print:hidden">
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
           <div>
-            <label className={formLbl}>Date From</label>
+            <label className={formLbl}>{t('dateFrom')}</label>
             <input type="date" value={(params.date_from as string) ?? ''} onChange={(e) => setParams({ ...params, date_from: e.target.value || undefined })}
               className={formInp} />
           </div>
           <div>
-            <label className={formLbl}>Date To</label>
+            <label className={formLbl}>{t('dateTo')}</label>
             <input type="date" value={(params.date_to as string) ?? ''} onChange={(e) => setParams({ ...params, date_to: e.target.value || undefined })}
               className={formInp} />
           </div>
           <div>
-            <label className={formLbl}>Ward</label>
+            <label className={formLbl}>{t('ward')}</label>
             <input type="text" value={(params.ward as string) ?? ''} onChange={(e) => setParams({ ...params, ward: e.target.value || undefined })}
-              placeholder="All wards" className={formInp} />
+              placeholder={t('allWards')} className={formInp} />
           </div>
           <div>
-            <label className={formLbl}>Status</label>
+            <label className={formLbl}>{t('status')}</label>
             <select value={(params.status as string) ?? ''} onChange={(e) => setParams({ ...params, status: e.target.value || undefined })}
               className={`${formInp} cursor-pointer`}>
-              <option value="">All</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-              <option value="pending">Pending</option>
-              <option value="paid">Paid</option>
-              <option value="unpaid">Unpaid</option>
-              <option value="overdue">Overdue</option>
-              <option value="resolved">Resolved</option>
+              <option value="">{t('all')}</option>
+              <option value="active">{t('active')}</option>
+              <option value="inactive">{t('inactive')}</option>
+              <option value="pending">{t('pending')}</option>
+              <option value="paid">{t('paid')}</option>
+              <option value="unpaid">{t('unpaid')}</option>
+              <option value="overdue">{t('overdue')}</option>
+              <option value="resolved">{t('resolved')}</option>
             </select>
           </div>
           <div>
-            <label className={formLbl}>Connection Type</label>
+            <label className={formLbl}>{t('connectionType')}</label>
             <select value={(params.connection_type as string) ?? ''} onChange={(e) => setParams({ ...params, connection_type: e.target.value || undefined })}
               className={`${formInp} cursor-pointer`}>
-              <option value="">All</option>
-              <option value="domestic">Domestic</option>
-              <option value="commercial">Commercial</option>
-              <option value="industrial">Industrial</option>
-              <option value="institutional">Institutional</option>
+              <option value="">{t('all')}</option>
+              <option value="domestic">{t('domestic')}</option>
+              <option value="commercial">{t('commercial')}</option>
+              <option value="industrial">{t('industrial')}</option>
+              <option value="institutional">{t('institutional')}</option>
             </select>
           </div>
           <div>
-            <label className={formLbl}>Payment Method</label>
+            <label className={formLbl}>{t('paymentMethodLabel')}</label>
             <select value={(params.payment_method as string) ?? ''} onChange={(e) => setParams({ ...params, payment_method: e.target.value || undefined })}
               className={`${formInp} cursor-pointer`}>
-              <option value="">All</option>
-              <option value="cash">Cash</option>
-              <option value="esewa">eSewa</option>
-              <option value="khalti">Khalti</option>
-              <option value="bank_transfer">Bank Transfer</option>
+              <option value="">{t('all')}</option>
+              <option value="cash">{t('paymentCash')}</option>
+              <option value="esewa">{t('paymentEsewa')}</option>
+              <option value="khalti">{t('paymentKhalti')}</option>
+              <option value="bank_transfer">{t('paymentBank')}</option>
             </select>
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Button variant="primary" size="sm" onClick={handleGenerate} disabled={generating}>
-            {generating ? 'Generating…' : 'Generate Report'}
+            {generating ? t('generating') : t('generateReport')}
           </Button>
           <Button variant="secondary" size="sm" onClick={() => setParams({})}>
-            Clear Filters
+            {t('clearFilters')}
           </Button>
         </div>
       </div>
@@ -209,16 +216,16 @@ export default function ReportGeneratorPage() {
           <div className="flex flex-wrap items-center justify-between print:hidden">
             <div className="flex items-center gap-2">
               <Button variant="primary" size="sm" onClick={handlePrint}>
-                <Printer className="h-4 w-4" /> Print
+                <Printer className="h-4 w-4" /> {t('print')}
               </Button>
               <Button variant="secondary" size="sm" onClick={handleExportExcel}>
-                <FileSpreadsheet className="h-4 w-4" /> Excel
+                <FileSpreadsheet className="h-4 w-4" /> {t('exportExcel')}
               </Button>
               <Button variant="secondary" size="sm" onClick={handleExportCSV}>
-                <Download className="h-4 w-4" /> CSV
+                <Download className="h-4 w-4" /> {t('exportCsv')}
               </Button>
               <Button variant="ghost" size="sm" onClick={handleRefresh} disabled={generating}>
-                <RefreshCw className={`h-4 w-4 ${generating ? 'animate-spin' : ''}`} /> Refresh
+                <RefreshCw className={`h-4 w-4 ${generating ? 'animate-spin' : ''}`} /> {t('refresh')}
               </Button>
             </div>
           </div>
@@ -227,28 +234,28 @@ export default function ReportGeneratorPage() {
           <div ref={printRef} className="report-print-area">
             {/* ── Org Header ── */}
             <div className="report-header">
-              <h1>Smart Water Management System</h1>
-              <p>Water Supply &amp; Sanitation Office</p>
+              <h1>{t('smartWaterManagementSystem') || 'Smart Water Management System'}</h1>
+              <p>{t('drinkingWaterSanitation')}</p>
               <p>Kathmandu, Nepal | Phone: +977-1-4XXXXXX | Email: info@swms.gov.np</p>
               <p>www.swms.gov.np</p>
             </div>
 
             {/* ── Report Title ── */}
             <div className="report-title">
-              <h2>{reportTitle[category ?? ''] ?? 'REPORT'}</h2>
+              <h2>{category ? t(reportTitleKeys[category] as Parameters<typeof t>[0]) : t('report')}</h2>
             </div>
 
             {/* ── Meta ── */}
             <div className="report-meta">
-              <span>Report ID: SWMS-RPT-{Date.now().toString(36).toUpperCase()}</span>
-              <span>Generated: {metaDate} at {metaTime}</span>
-              <span>Generated By: Admin User</span>
+              <span>{t('reportId') || 'Report ID'}: SWMS-RPT-{Date.now().toString(36).toUpperCase()}</span>
+              <span>{t('generated')}: {metaDate} at {metaTime}</span>
+              <span>{t('generatedBy') || 'Generated By'}: Admin User</span>
             </div>
 
             {/* ── Applied Filters ── */}
             {appliedFilters.length > 0 && (
               <div className="filter-info">
-                <strong>Applied Filters: </strong>
+                <strong>{t('appliedFilters') || 'Applied Filters'}: </strong>
                 {appliedFilters.map(([k, v]) => (
                   <span key={k} style={{ marginRight: 12 }}>
                     {filterLabels[k] ?? k}: <strong>{String(v)}</strong>
@@ -263,12 +270,12 @@ export default function ReportGeneratorPage() {
             {/* ── Footer ── */}
             <div className="footer">
               <div>
-                <strong>Total Records:</strong> {result.rows.length.toLocaleString()}<br />
-                <strong>Generated By:</strong> Admin User<br />
-                <strong>Approved By:</strong> System Administrator
+                <strong>{t('totalRecords') || 'Total Records'}:</strong> {result.rows.length.toLocaleString()}<br />
+                <strong>{t('generatedBy') || 'Generated By'}:</strong> Admin User<br />
+                <strong>{t('approvedBy') || 'Approved By'}:</strong> System Administrator
               </div>
               <div className="text-right">
-                Generated from Smart Water Management System (SWMS)<br />
+                {t('generatedFrom') || 'Generated from'} Smart Water Management System (SWMS)<br />
                 Page 1 of 1
               </div>
             </div>
@@ -281,7 +288,7 @@ export default function ReportGeneratorPage() {
         <div className="flex h-[200px] items-center justify-center rounded border border-dashed border-slate-200 bg-slate-50">
           <div className="text-center">
             <FileText className="mx-auto h-8 w-8 text-slate-300" />
-            <p className="mt-2 text-sm text-slate-400">Select filters and click Generate Report</p>
+            <p className="mt-2 text-sm text-slate-400">{t('selectFiltersAndGenerate') || 'फिल्टरहरू छान्नुहोस् र प्रतिवेदन सिर्जना गर्नुहोस्'}</p>
           </div>
         </div>
       )}

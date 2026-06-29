@@ -29,30 +29,32 @@ import { fetchConsumerNotifications, type ConsumerNotification } from "../servic
 import { ConsumerBottomNav } from "../components/ConsumerBottomNav";
 import { ConsumerMobileHeader } from "../components/ConsumerMobileHeader";
 
-const nav = [
+import { useLocale, useT } from "@/i18n";
+
+const NAV_CONFIG = [
   {
     to: "/consumer/dashboard",
     icon: LayoutDashboard,
-    label: "Dashboard",
+    key: "navDashboard",
     end: true,
   },
-  { to: "/consumer/connection", icon: Plug, label: "My Connection" },
-  { to: "/consumer/bills", icon: Receipt, label: "Bills" },
-  { to: "/consumer/payments", icon: CreditCard, label: "Payments" },
-  { to: "/consumer/complaints", icon: AlertTriangle, label: "Complaints" },
-  { to: "/consumer/notifications", icon: Bell, label: "Notifications" },
-  { to: "/consumer/settings", icon: Settings, label: "Settings" },
+  { to: "/consumer/connection", icon: Plug, key: "navMyConnection" },
+  { to: "/consumer/bills", icon: Receipt, key: "navBills" },
+  { to: "/consumer/payments", icon: CreditCard, key: "navPayments" },
+  { to: "/consumer/complaints", icon: AlertTriangle, key: "navComplaints" },
+  { to: "/consumer/notifications", icon: Bell, key: "navNotifications" },
+  { to: "/consumer/settings", icon: Settings, key: "navSettings" },
 ];
 
-const pageTitles: Record<string, string> = {
-  "/consumer/dashboard": "Dashboard",
-  "/consumer/connection": "My Connection",
-  "/consumer/bills": "Bills",
-  "/consumer/payments": "Payments",
-  "/consumer/complaints": "Complaints",
-  "/consumer/notifications": "Notifications",
-  "/consumer/profile": "My Profile",
-  "/consumer/settings": "Settings",
+const PAGE_TITLE_KEYS: Record<string, string> = {
+  "/consumer/dashboard": "navDashboard",
+  "/consumer/connection": "navMyConnection",
+  "/consumer/bills": "navBills",
+  "/consumer/payments": "navPayments",
+  "/consumer/complaints": "navComplaints",
+  "/consumer/notifications": "navNotifications",
+  "/consumer/profile": "myProfile",
+  "/consumer/settings": "navSettings",
 };
 
 function Sidebar({
@@ -66,6 +68,8 @@ function Sidebar({
 }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const t = useT() as any;
+  const nav = NAV_CONFIG.map((item) => ({ ...item, label: t(item.key) }));
 
   const handleLogout = async () => {
     await dispatch(logout());
@@ -93,7 +97,7 @@ function Sidebar({
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-white">SWMS</p>
               <p className="truncate text-[10px] leading-tight text-slate-400">
-                Consumer Portal
+                {t("consumerPortal")}
               </p>
             </div>
           )}
@@ -154,7 +158,7 @@ function Sidebar({
       <div className="border-t border-slate-800/70 p-3 space-y-0.5">
         <NavLink
           to="/consumer/profile"
-          title="Profile"
+          title={t("myProfile")}
           className={({ isActive }) =>
             cn(
               "group flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition duration-150",
@@ -174,7 +178,7 @@ function Sidebar({
                     : "text-slate-400 group-hover:text-white",
                 )}
               />
-              {!collapsed && <span className="flex-1 truncate">Profile</span>}
+              {!collapsed && <span className="flex-1 truncate">{t("myProfile")}</span>}
             </>
           )}
         </NavLink>
@@ -187,7 +191,7 @@ function Sidebar({
           )}
         >
           <LogOut className="h-[18px] w-[18px] shrink-0" />
-          {!collapsed && <span>Sign out</span>}
+          {!collapsed && <span>{t("navLogout")}</span>}
         </button>
       </div>
     </aside>
@@ -224,6 +228,9 @@ function Header({
   const user = useAppSelector((s) => s.auth.user);
   const { pathname } = useLocation();
 
+  const t = useT() as any;
+  const { locale, setLocale } = useLocale();
+
   const loadNotifications = () => {
     fetchConsumerNotifications(5).then(setNotifications).catch(() => {});
   };
@@ -239,10 +246,11 @@ function Header({
   const unread = notifications.filter((n) => !n.is_read);
   const notifCount = unread.length;
 
-  const pageTitle =
-    pageTitles[pathname] ??
-    pageTitles[pathname.split("/").slice(0, 3).join("/")] ??
-    "Consumer Portal";
+  const titleKey =
+    PAGE_TITLE_KEYS[pathname] ??
+    PAGE_TITLE_KEYS[pathname.split("/").slice(0, 3).join("/")] ??
+    "appName";
+  const pageTitle = t(titleKey);
 
   useEffect(() => {
     if (!profileOpen) return;
@@ -304,6 +312,17 @@ function Header({
 
       {/* Right */}
       <div className="flex items-center gap-2">
+        {/* Language Toggle */}
+        <button
+          type="button"
+          onClick={() => setLocale(locale === 'en' ? 'ne' : 'en')}
+          title={locale === 'en' ? t('switchToNepali') : t('switchToEnglish')}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 hover:border-blue-300 hover:text-blue-700 select-none"
+        >
+          <span className="text-sm leading-none">{locale === 'en' ? '🇳🇵' : '🇬🇧'}</span>
+          <span>{locale === 'en' ? 'नेपाली' : 'EN'}</span>
+        </button>
+
         {/* Bell */}
         <div className="relative" ref={notifRef}>
           <button
@@ -325,10 +344,10 @@ function Header({
             <div className="absolute right-0 top-full z-40 mt-2 w-[320px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
               <div className="border-b border-slate-100 px-4 py-3">
                 <p className="text-sm font-semibold text-slate-900">
-                  Notifications
+                  {t("notifications")}
                 </p>
                 <p className="text-xs text-slate-500">
-                  {notifCount > 0 ? `${notifCount} unread` : 'No new alerts'}
+                  {notifCount > 0 ? t("unreadNotificationsCount", { count: String(notifCount) }) : t("noNewAlerts")}
                 </p>
               </div>
               <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
@@ -353,7 +372,7 @@ function Header({
                   </Link>
                 )) : (
                   <div className="px-4 py-8 text-center text-sm text-slate-500">
-                    No notifications
+                    {t("noNotifications")}
                   </div>
                 )}
               </div>
@@ -363,7 +382,7 @@ function Header({
                   onClick={() => setNotifOpen(false)}
                   className="text-xs font-semibold text-blue-600 hover:text-blue-700"
                 >
-                  View all →
+                  {t("viewAll")} →
                 </Link>
               </div>
             </div>
@@ -393,10 +412,10 @@ function Header({
             )}
             <div className="hidden flex-col text-left sm:flex">
               <span className="text-xs font-semibold leading-tight text-slate-900">
-                {user?.name ?? "Consumer"}
+                {user?.name ?? t("consumer")}
               </span>
               <span className="text-[10px] leading-tight text-slate-500">
-                Consumer
+                {t("consumer")}
               </span>
             </div>
             <ChevronDown className="hidden h-3.5 w-3.5 text-slate-400 sm:block" />
@@ -408,21 +427,21 @@ function Header({
                 onClick={() => setProfileOpen(false)}
                 className="block px-4 py-3 text-sm text-slate-700 hover:bg-slate-50"
               >
-                My Profile
+                {t("myProfile")}
               </Link>
               <Link
                 to="/consumer/settings"
                 onClick={() => setProfileOpen(false)}
                 className="block px-4 py-3 text-sm text-slate-700 hover:bg-slate-50"
               >
-                Settings
+                {t("settings")}
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
                 className="w-full px-4 py-3 text-left text-sm text-rose-600 hover:bg-rose-50"
               >
-                Sign out
+                {t("navLogout")}
               </button>
             </div>
           )}
@@ -436,10 +455,12 @@ export function ConsumerPortalLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
-  const pageTitle =
-    pageTitles[pathname] ??
-    pageTitles[pathname.split("/").slice(0, 3).join("/")] ??
-    "SWMS";
+  const t = useT() as any;
+  const titleKey =
+    PAGE_TITLE_KEYS[pathname] ??
+    PAGE_TITLE_KEYS[pathname.split("/").slice(0, 3).join("/")] ??
+    "appName";
+  const pageTitle = t(titleKey);
 
   return (
     <div className="min-h-screen bg-slate-50">

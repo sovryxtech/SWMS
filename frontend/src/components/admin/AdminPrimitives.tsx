@@ -189,10 +189,15 @@ export function FilterPanel({
 // ── FilterPanelSelect ─────────────────────────────────────────────────────────
 // A labeled dropdown intended to be used inside FilterPanel's `filters` prop.
 
+interface FilterPanelSelectOption {
+  value: string
+  label: string
+}
+
 interface FilterPanelSelectProps {
   label: string
   value: string
-  options: string[]
+  options: (string | FilterPanelSelectOption)[]
   onChange: (value: string) => void
   className?: string
 }
@@ -206,9 +211,15 @@ export function FilterPanelSelect({ label, value, options, onChange, className }
         onChange={(e) => onChange(e.target.value)}
         className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
       >
-        {options.map((o) => (
-          <option key={o}>{o}</option>
-        ))}
+        {options.map((o) => {
+          const optVal = typeof o === 'string' ? o : o.value
+          const optLabel = typeof o === 'string' ? o : o.label
+          return (
+            <option key={optVal} value={optVal}>
+              {optLabel}
+            </option>
+          )
+        })}
       </select>
     </div>
   )

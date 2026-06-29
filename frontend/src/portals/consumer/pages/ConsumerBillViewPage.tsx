@@ -10,6 +10,7 @@ import { getLocalSetting } from "@/services/settings";
 import { useQuery } from "@/hooks";
 import { fetchMyBill, type CitizenBill } from "../services/consumerApi";
 import { useAppSelector } from "@/hooks";
+import { useT } from "@/i18n";
 
 const METER_NUMBER = "MTR-00852";
 const METER_SIZE = "15mm";
@@ -52,6 +53,7 @@ function fmtTime(d?: string | null): string {
 }
 
 export default function ConsumerBillViewPage() {
+  const t = useT() as any;
   const { id } = useParams();
   const navigate = useNavigate();
   const user = useAppSelector((s) => s.auth.user);
@@ -66,7 +68,7 @@ export default function ConsumerBillViewPage() {
     return (
       <div className="flex items-center justify-center py-24">
         <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
-        <span className="ml-3 text-sm text-slate-500">Loading bill…</span>
+        <span className="ml-3 text-sm text-slate-500">{t("loading")}</span>
       </div>
     );
   }
@@ -75,9 +77,9 @@ export default function ConsumerBillViewPage() {
     return (
       <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white py-16 text-center shadow-sm">
         <AlertTriangle className="h-8 w-8 text-rose-400" />
-        <p className="text-sm text-slate-500">Bill not found.</p>
+        <p className="text-sm text-slate-500">{t("billNotFound")}</p>
         <Link to="/consumer/bills" className="text-sm font-semibold text-blue-600 hover:underline">
-          ← Back to Bills
+          ← {t("backToBills")}
         </Link>
       </div>
     );
@@ -208,23 +210,23 @@ export default function ConsumerBillViewPage() {
           onClick={() => navigate(-1)}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-600 hover:text-sky-700"
         >
-          <ArrowLeft className="h-4 w-4" /> Back
+          <ArrowLeft className="h-4 w-4" /> {t("back")}
         </button>
         <div className="flex gap-2">
           <button
             onClick={handlePrint}
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
           >
-            <Printer className="h-4 w-4" /> Print
+            <Printer className="h-4 w-4" /> {t("print")}
           </button>
           <button
             onClick={handlePrint}
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
           >
-            <Download className="h-4 w-4" /> PDF
+            <Download className="h-4 w-4" /> {t("pdf") || 'PDF'}
           </button>
           <button className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
-            <Share2 className="h-4 w-4" /> Share
+            <Share2 className="h-4 w-4" /> {t("share")}
           </button>
         </div>
       </div>
@@ -232,7 +234,7 @@ export default function ConsumerBillViewPage() {
       {/* ── Thermal receipt preview label (screen only) ── */}
       <div className="flex items-center justify-center gap-2 print:hidden">
         <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-          80mm Thermal Receipt Preview
+          {t("thermalReceiptPreview")}
         </span>
       </div>
 
@@ -265,13 +267,13 @@ export default function ConsumerBillViewPage() {
                 to="/consumer/payments"
                 className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-sky-700 transition shadow-sm"
               >
-                <CreditCard className="h-4 w-4" /> Pay Now
+                <CreditCard className="h-4 w-4" /> {t("payNow")}
               </Link>
               <Link
                 to="/consumer/bills"
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
               >
-                ← Back to Bills
+                ← {t("backToBills")}
               </Link>
             </div>
           </div>
@@ -281,13 +283,13 @@ export default function ConsumerBillViewPage() {
               onClick={handlePrint}
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 transition shadow-sm"
             >
-              <Download className="h-4 w-4" /> Download Receipt
+              <Download className="h-4 w-4" /> {t("downloadReceipt")}
             </button>
             <Link
               to="/consumer/bills"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
             >
-              ← Back to Bills
+              ← {t("backToBills")}
             </Link>
           </div>
         )}

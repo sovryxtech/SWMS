@@ -54,7 +54,7 @@ function billToDocData(bill: Bill): BillDocumentData {
     consumptionCharge: bill.usage_charge,
     serviceCharge: bill.service_charge,
     penalty: bill.penalty ?? 0,
-    vatTax: bill.tax_amount ?? undefined,
+    vatTax: (bill as any).tax_amount ?? undefined,
     currentBill: bill.total_amount,
     previousDue: 0,
     advanceAdjustment: 0,
@@ -128,7 +128,7 @@ export default function BillViewPage() {
           <div>
             <h1 className="text-xl font-bold text-slate-900">{t('printReceipt')}</h1>
             <p className="text-xs text-slate-400">
-              {bill.consumer_name} · {bill.bill_number}
+              {bill.consumer?.name ?? (bill as any).consumer_name} · {bill.bill_number}
             </p>
           </div>
         </div>

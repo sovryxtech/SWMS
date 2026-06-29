@@ -441,6 +441,7 @@ function RejectModal({
   onCancel: () => void
   processing: boolean
 }) {
+  const t = useT()
   return (
     <>
       <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm" onClick={onCancel} />
@@ -501,6 +502,7 @@ function InfoModal({
   onCancel: () => void
   processing: boolean
 }) {
+  const t = useT()
   return (
     <>
       <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm" onClick={onCancel} />
@@ -558,6 +560,7 @@ function PaymentVerificationDrawer({
   onRequestInfo: (id: number, paymentId: string) => void
   processing: boolean
 }) {
+  const t = useT()
   return (
     <>
       <div className="fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-sm" onClick={onClose} />

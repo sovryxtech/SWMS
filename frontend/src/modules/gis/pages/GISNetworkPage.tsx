@@ -72,7 +72,7 @@ function isAsset(item: any): item is Asset {
 export default function GISNetworkPage() {
   const t = useT()
   const [selectedAsset, setSelectedAsset] = useState<any>(null)
-  const [layers, setLayers] = useState(() => layerDefs.map((ld) => ({ ...ld, label: t(ld.labelKey), checked: true })))
+  const [layers, setLayers] = useState(() => layerDefs.map((ld) => ({ ...ld, label: t(ld.labelKey as Parameters<typeof t>[0]), checked: true })))
   const [opacity, setOpacity] = useState(80)
   const [mapCenter, setMapCenter] = useState<[number, number]>([27.7172, 85.324])
   const [mapZoom, setMapZoom] = useState(14)
@@ -548,7 +548,7 @@ export default function GISNetworkPage() {
             {gisReportDefs.map((r) => (
               <button key={r.labelKey} type="button" className="flex w-full items-center gap-4 rounded-lg p-3 text-left hover:bg-slate-50">
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100"><r.icon className="h-5 w-5 text-blue-600" /></div>
-                <span className="flex-1 text-sm font-medium text-slate-700">{t(r.labelKey)}</span>
+                <span className="flex-1 text-sm font-medium text-slate-700">{t(r.labelKey as Parameters<typeof t>[0])}</span>
                 <ChevronDown className="h-4 w-4 -rotate-90 text-slate-400" />
               </button>
             ))}

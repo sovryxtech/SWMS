@@ -24,7 +24,7 @@ export default function MeterAddPage() {
   const [submitting, setSubmitting] = useState(false)
   const [consumerResults, setConsumerResults] = useState<Consumer[]>([])
   const [consumerSearching, setConsumerSearching] = useState(false)
-  const searchTimeout = useRef<ReturnType<typeof setTimeout>>()
+  const searchTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   const [form, setForm] = useState({
     meter_number: '',

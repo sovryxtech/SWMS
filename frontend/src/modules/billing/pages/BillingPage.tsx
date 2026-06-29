@@ -59,7 +59,7 @@ function billToRow(bill: Bill): BillRow {
 }
 
 export default function BillingPage() {
-  const t = useT()
+  const t = useT() as any
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState(t('allStatus'))
@@ -154,8 +154,8 @@ export default function BillingPage() {
         onReset={resetFilters}
         filters={
           <>
-            <FilterPanelSelect label={t('billStatus')}    value={status}  onChange={setStatusAndReset}  options={[t('allStatus'), 'Generated', 'Pending']} />
-            <FilterPanelSelect label={t('paymentStatus')} value={payment} onChange={setPaymentAndReset} options={[t('all'), 'Paid', 'Partial', 'Pending', 'Overdue']} />
+            <FilterPanelSelect label={t('billStatus')}    value={status}  onChange={setStatusAndReset}  options={[t('allStatus'), t('generated'), t('pending')]} />
+            <FilterPanelSelect label={t('paymentStatus')} value={payment} onChange={setPaymentAndReset} options={[t('all'), t('paid'), t('billStatusPartial'), t('pending'), t('overdue')]} />
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('location')}</span>
               <LocationFilter value={location} onChange={setLocationAndReset} />

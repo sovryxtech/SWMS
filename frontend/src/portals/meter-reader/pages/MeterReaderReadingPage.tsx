@@ -230,9 +230,9 @@ function ConsumerCard({
   billing,
   prevReading,
 }: {
-  consumer: NonNullable<ReturnType<typeof getConsumerByCode>>;
-  meter: ReturnType<typeof getMeterByConsumerId>;
-  billing: ReturnType<typeof getBillingInfo>;
+  consumer: any;
+  meter: any;
+  billing: any;
   prevReading: number;
 }) {
   return (
@@ -497,11 +497,11 @@ export default function MeterReaderReadingPage() {
         prev
           ? {
               ...prev,
-              meters: prev.meters.map((m) =>
+              meters: prev.meters?.map((m) =>
                 m.id === meter.id
                   ? { ...m, current_reading: curReading, last_reading_date: today }
                   : m,
-              ),
+              ) ?? [],
             }
           : prev,
       );

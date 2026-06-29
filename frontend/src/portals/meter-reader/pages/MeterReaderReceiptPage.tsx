@@ -12,6 +12,7 @@ import {
   UnifiedBillDocument,
   type BillDocumentData,
 } from "@/components/shared";
+import { useT } from "@/i18n";
 import {
   getConsumerByCode,
   getMeterByConsumerId,
@@ -33,6 +34,7 @@ import {
 const MIN_CHARGE = 50;
 
 export default function MeterReaderReceiptPage() {
+  const t = useT() as any;
   const { code } = useParams();
   const navigate = useNavigate();
   const [btPrinting, setBtPrinting] = useState(false);
@@ -119,7 +121,7 @@ export default function MeterReaderReceiptPage() {
       amountPaid,
       dueAmount,
       advanceAmount,
-      collectedBy: "Meter Reader",
+      collectedBy: t('meterReader') || "Meter Reader",
       transactionId: lastPayment.transaction_id ?? undefined,
       collectionDate: formatDisplayDate(payDate),
       collectionTime: formatDisplayTime(payDate),
@@ -168,7 +170,7 @@ export default function MeterReaderReceiptPage() {
       receiptNumber: lastPayment.receipt_number,
       transactionId: lastPayment.transaction_id || "—",
       paymentDate,
-      collectedBy: "Meter Reader",
+      collectedBy: t('meterReader') || "Meter Reader",
     });
   }, [
     consumer,
@@ -221,13 +223,13 @@ export default function MeterReaderReceiptPage() {
       <div className="rounded-xl border border-slate-200 bg-white py-16 text-center shadow-sm">
         <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-slate-300" />
         <p className="text-sm text-slate-500">
-          No paid bill or receipt found for this consumer.
+          {t('noPaidBillOrReceiptFound')}
         </p>
         <Link
           to="/meter-reader/search"
           className="mt-2 inline-block text-sm font-semibold text-blue-700 hover:underline"
         >
-          ← Search consumers
+          ← {t('searchConsumers')}
         </Link>
       </div>
     );
@@ -252,19 +254,19 @@ export default function MeterReaderReceiptPage() {
             <Bluetooth
               className={`h-4 w-4 ${btPrinting ? "animate-pulse" : ""}`}
             />
-            {btPrinting ? "Printing..." : "BT Print"}
+            {btPrinting ? t('printing') || "Printing..." : t('btPrint')}
           </button>
           <button
             onClick={handlePrint}
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
           >
-            <Printer className="h-4 w-4" /> Print
+            <Printer className="h-4 w-4" /> {t('print')}
           </button>
           <button
             onClick={handlePrint}
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
           >
-            <Download className="h-4 w-4" /> PDF
+            <Download className="h-4 w-4" /> {t('pdf')}
           </button>
         </div>
       </div>
@@ -278,7 +280,7 @@ export default function MeterReaderReceiptPage() {
       {/* preview label */}
       <div className="flex items-center justify-center gap-2 print:hidden">
         <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-          80mm Thermal Receipt Preview
+          {t('thermalReceiptPreview')}
         </span>
       </div>
 
@@ -304,7 +306,7 @@ export default function MeterReaderReceiptPage() {
       {/* Print options */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 print:hidden">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">
-          Print Options
+          {t('printOptions')}
         </p>
         <div className="flex flex-wrap gap-2">
           <button
@@ -315,19 +317,19 @@ export default function MeterReaderReceiptPage() {
             <Bluetooth
               className={`h-3.5 w-3.5 ${btPrinting ? "animate-pulse" : ""}`}
             />
-            Bluetooth Thermal
+            {t('bluetoothThermal')}
           </button>
           <button
             onClick={handlePrint}
             className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200"
           >
-            <Printer className="h-3.5 w-3.5" /> Browser Print
+            <Printer className="h-3.5 w-3.5" /> {t('browserPrint')}
           </button>
           <button
             onClick={handlePrint}
             className="inline-flex items-center gap-2 rounded-lg bg-blue-100 px-4 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-200"
           >
-            <Download className="h-3.5 w-3.5" /> Save PDF
+            <Download className="h-3.5 w-3.5" /> {t('savePdf')}
           </button>
         </div>
       </div>
@@ -335,13 +337,13 @@ export default function MeterReaderReceiptPage() {
       {/* Share */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 print:hidden">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">
-          Share Receipt
+          {t('shareReceipt')}
         </p>
         <div className="flex flex-wrap gap-2">
           {[
-            { label: "WhatsApp", color: "bg-blue-100 text-blue-700" },
-            { label: "Send SMS", color: "bg-blue-100 text-blue-700" },
-            { label: "Email", color: "bg-violet-100 text-violet-700" },
+            { label: t('whatsapp') || "WhatsApp", color: "bg-blue-100 text-blue-700" },
+            { label: t('sendSms') || "Send SMS", color: "bg-blue-100 text-blue-700" },
+            { label: t('email') || "Email", color: "bg-violet-100 text-violet-700" },
           ].map((s) => (
             <button
               key={s.label}
@@ -359,13 +361,13 @@ export default function MeterReaderReceiptPage() {
           onClick={() => navigate("/meter-reader/search")}
           className="flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 transition"
         >
-          Next Consumer
+          {t('nextConsumer') || "Next Consumer"}
         </button>
         <button
           onClick={() => navigate("/meter-reader")}
           className="flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
         >
-          Dashboard
+          {t('dashboard') || "Dashboard"}
         </button>
       </div>
     </div>

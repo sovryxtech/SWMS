@@ -105,9 +105,43 @@ export default function EmployeesPage() {
         onReset={resetFilters}
         filters={
           <>
-            <FilterPanelSelect value={role}   onChange={handleRoleChange}   options={['All Roles', 'System Administrator', 'Billing Staff', 'Accountant', 'Technician', 'Meter Reader']}                    label={t('role')}       />
-            <FilterPanelSelect value={dept}   onChange={handleDeptChange}   options={['All Departments', 'Administration', 'Billing', 'Finance', 'Maintenance', 'Field Reading', 'Field Operations']}  label={t('department')} />
-            <FilterPanelSelect value={status} onChange={handleStatusChange} options={['All Status', 'Active', 'Inactive']}                                                                                label={t('status')}     />
+            <FilterPanelSelect
+              label={t('role')}
+              value={role}
+              onChange={handleRoleChange}
+              options={[
+                { value: 'All Roles', label: t('allRoles') },
+                { value: 'System Administrator', label: t('roleAdmin') },
+                { value: 'Billing Staff', label: t('roleBillingStaff') },
+                { value: 'Accountant', label: t('roleAccountant') },
+                { value: 'Technician', label: t('roleTechnician') },
+                { value: 'Meter Reader', label: t('roleMeterReader') },
+              ]}
+            />
+            <FilterPanelSelect
+              label={t('department')}
+              value={dept}
+              onChange={handleDeptChange}
+              options={[
+                { value: 'All Departments', label: t('allDepartments') },
+                { value: 'Administration', label: t('administration') },
+                { value: 'Billing', label: t('billing') },
+                { value: 'Finance', label: t('finance') },
+                { value: 'Maintenance', label: t('maintenance') },
+                { value: 'Field Reading', label: t('fieldReading') },
+                { value: 'Field Operations', label: t('fieldOperations') },
+              ]}
+            />
+            <FilterPanelSelect
+              label={t('status')}
+              value={status}
+              onChange={handleStatusChange}
+              options={[
+                { value: 'All Status', label: t('allStatus') },
+                { value: 'Active', label: t('active') },
+                { value: 'Inactive', label: t('inactive') },
+              ]}
+            />
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{t('location')}</span>
               <LocationFilter value={location} onChange={(val) => { setLocation(val); setPage(1) }} />

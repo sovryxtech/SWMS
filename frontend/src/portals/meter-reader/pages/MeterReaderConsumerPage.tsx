@@ -7,8 +7,10 @@ import { fetchConsumer } from '@/modules/consumers/services/consumerService'
 import type { ConsumerDetail } from '@/types'
 import { StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui'
+import { useT } from '@/i18n'
 
 export default function MeterReaderConsumerPage() {
+  const t = useT() as any
   const { code } = useParams()
   const [consumer, setConsumer] = useState<ConsumerDetail | null>(null)
   const [loading, setLoading] = useState(true)
@@ -35,9 +37,9 @@ export default function MeterReaderConsumerPage() {
   if (!consumer) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white py-16 text-center shadow-sm">
-        <p className="text-slate-600">Consumer not found.</p>
+        <p className="text-slate-600">{t('consumerNotFound') || 'Consumer not found.'}</p>
         <Link to="/meter-reader/search" className="mt-2 inline-block text-sm font-semibold text-blue-700 hover:underline">
-          &larr; Back to search
+          &larr; {t('backToSearch')}
         </Link>
       </div>
     )
@@ -55,7 +57,7 @@ export default function MeterReaderConsumerPage() {
   return (
     <div className="space-y-5">
       <Link to="/meter-reader/search" className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:underline">
-        &larr; Back to search
+        &larr; {t('backToSearch')}
       </Link>
 
       {/* Consumer Information */}
@@ -73,7 +75,7 @@ export default function MeterReaderConsumerPage() {
         <div className="grid gap-4 p-5 sm:grid-cols-2 text-sm">
           <div className="flex items-start gap-2 text-slate-700">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-            <span>{consumer.address}, Ward {consumer.ward_number}</span>
+            <span>{consumer.address}, {t('ward')} {consumer.ward_number}</span>
           </div>
           <div className="flex items-center gap-2 text-slate-700">
             <Phone className="h-4 w-4 text-slate-400" />
@@ -81,7 +83,7 @@ export default function MeterReaderConsumerPage() {
           </div>
           <div className="flex items-center gap-2 text-slate-700">
             <Droplets className="h-4 w-4 text-slate-400" />
-            <span className="capitalize">{consumer.connection_type} connection</span>
+            <span className="capitalize">{t(consumer.connection_type) || consumer.connection_type} {t('connection')}</span>
           </div>
           <div className="flex items-center gap-2 text-slate-700">
             <User className="h-4 w-4 text-slate-400" />
@@ -96,26 +98,26 @@ export default function MeterReaderConsumerPage() {
           <div className="border-b border-slate-100 px-5 py-3.5">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <Gauge className="h-4 w-4 text-blue-600" />
-              Meter Information
+              {t('meterInformation')}
             </h2>
           </div>
           <div className="grid gap-4 p-5 sm:grid-cols-2 text-sm">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Meter Number</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('meterNumber') || 'Meter Number'}</p>
               <p className="mt-0.5 font-mono font-bold text-slate-800">{meter.meter_number}</p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Meter Size</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('meterSize')}</p>
               <p className="mt-0.5 text-slate-800">15 mm</p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Meter Status</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('meterStatus')}</p>
               <p className="mt-0.5">
                 <StatusBadge status={meter.status} />
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Installation Date</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('installationDate')}</p>
               <p className="mt-0.5 text-slate-800">{meter.installation_date ?? '&mdash;'}</p>
             </div>
           </div>
@@ -127,20 +129,20 @@ export default function MeterReaderConsumerPage() {
         <div className="border-b border-slate-100 px-5 py-3.5">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
             <CreditCard className="h-4 w-4 text-blue-600" />
-            Billing Information
+            {t('billingInformation')}
           </h2>
         </div>
         <div className="grid gap-4 p-5 sm:grid-cols-3 text-sm">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Previous Reading</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('previousReading')}</p>
             <p className="mt-0.5 text-2xl font-bold text-slate-900">{billing?.previousReading ?? 0}</p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Last Reading Date</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('lastReadingDate')}</p>
             <p className="mt-0.5 text-slate-800">{billing?.lastReadingDate ?? '&mdash;'}</p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Outstanding Due</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('outstandingDue')}</p>
             <p className="mt-0.5 text-2xl font-bold text-rose-600">Rs. {billing?.outstandingDue?.toLocaleString() ?? 0}</p>
           </div>
         </div>
@@ -151,14 +153,14 @@ export default function MeterReaderConsumerPage() {
         <Link to={`/meter-reader/reading/${encodeURIComponent(consumer.consumer_code)}`}>
           <Button variant="success" size="lg" className="w-full">
             <Gauge className="h-4 w-4" />
-            Take Reading
+            {t('takeReading')}
             <ArrowRight className="h-4 w-4" />
           </Button>
         </Link>
         <Link to={`/meter-reader/history?consumer=${encodeURIComponent(consumer.consumer_code)}`}>
           <Button variant="secondary" size="lg" className="w-full">
             <History className="h-4 w-4" />
-            Reading History
+            {t('readingHistory')}
           </Button>
         </Link>
       </div>
@@ -171,7 +173,7 @@ export default function MeterReaderConsumerPage() {
         >
           <CreditCard className="h-5 w-5 text-rose-600" />
           <p className="text-sm font-bold text-rose-900">
-            Outstanding: Rs. {billing.outstandingDue.toLocaleString()} &mdash; Collect Payment
+            {t('outstandingDue')}: Rs. {billing.outstandingDue.toLocaleString()} &mdash; {t('collectPaymentForDue') || 'Collect Payment'}
           </p>
         </Link>
       )}
