@@ -37,6 +37,7 @@ import {
   type PortalBundle,
   type PortalRecord,
 } from "@/services/portalManagement";
+import { useT } from "@/i18n";
 
 type BundleListKey = "notices" | "water_schedules" | "quick_services" | "downloads";
 
@@ -46,14 +47,14 @@ const area = "min-h-24 w-full rounded-xl border border-slate-200 bg-white px-3 p
 const label = "mb-1.5 block text-xs font-semibold text-slate-600";
 
 const tabs = [
-  ["organization", "Organization Profile", Building2],
-  ["homepage", "Homepage Content", Home],
-  ["notices", "Notices", AlertTriangle],
-  ["water", "Water Schedule", CalendarDays],
-  ["services", "Quick Services", Globe2],
-  ["downloads", "Downloads", Download],
-  ["contact", "Contact Info", Phone],
-  ["footer", "Footer Management", LinkIcon],
+  ["organization", "organizationProfile", Building2],
+  ["homepage", "homepageContent", Home],
+  ["notices", "notices", AlertTriangle],
+  ["water", "waterSchedule", CalendarDays],
+  ["services", "quickServices", Globe2],
+  ["downloads", "downloads", Download],
+  ["contact", "contactInfo", Phone],
+  ["footer", "footerManagement", LinkIcon],
 ] as const;
 
 const iconMap = { FileText, CreditCard, MessageCircle, Download, CalendarDays, Info, Phone, Mail, MapPin };
@@ -103,6 +104,7 @@ function UploadField({ value, onUpload, onRemove, accept, preview }: {
 }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const t = useT();
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -116,10 +118,10 @@ function UploadField({ value, onUpload, onRemove, accept, preview }: {
       if (res.data?.success) {
         onUpload(res.data.data.url);
       } else {
-        setError("Upload failed");
+        setError(t('uploadFailed'));
       }
     } catch {
-      setError("Upload failed");
+      setError(t('uploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -135,17 +137,17 @@ function UploadField({ value, onUpload, onRemove, accept, preview }: {
       <div className="flex flex-col gap-2">
         {uploading ? (
           <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin" /> Uploading...
+            <Loader2 className="h-4 w-4 animate-spin" /> {t('uploading')}
           </div>
         ) : (
           <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100">
-            <Upload className="h-4 w-4" /> Choose File
+            <Upload className="h-4 w-4" /> {t('chooseFile')}
             <input type="file" accept={accept} className="hidden" onChange={handleFile} />
           </label>
         )}
         {value && (
           <button type="button" onClick={onRemove} className="flex items-center gap-1 text-xs font-semibold text-rose-500 hover:underline">
-            <X className="h-3 w-3" /> Remove
+            <X className="h-3 w-3" /> {t('remove')}
           </button>
         )}
         {error && <p className="text-xs text-rose-500">{error}</p>}
@@ -251,19 +253,20 @@ function CollectionEditor({
   onAdd: () => void;
   onDelete: (index: number) => void;
 }) {
+  const t = useT();
   return (
     <Panel
       title={title}
       description={description}
-      actions={<Button size="sm" variant="success" onClick={onAdd}><Plus className="h-4 w-4" /> Add</Button>}
+      actions={<Button size="sm" variant="success" onClick={onAdd}><Plus className="h-4 w-4" /> {t('add')}</Button>}
     >
       <div className="space-y-3 p-4">
         {rows.map((row, index) => (
           <details key={String(row.id ?? index)} open={index === 0} className="rounded-xl border border-slate-200 bg-white">
             <summary className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-800">
               <span>{String(row.title ?? row.service_name ?? row.provider ?? row.area ?? `Record ${index + 1}`)}</span>
-              <button type="button" className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 text-xs font-semibold text-rose-700" onClick={(e) => { e.preventDefault(); if (confirm("Are you sure you want to delete this record?")) onDelete(index); }}>
-                <Trash2 className="h-3.5 w-3.5" /> Remove
+              <button type="button" className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 text-xs font-semibold text-rose-700" onClick={(e) => { e.preventDefault(); if (confirm(t('deleteConfirm'))) onDelete(index); }}>
+                <Trash2 className="h-3.5 w-3.5" /> {t('remove')}
               </button>
             </summary>
             <div className="grid gap-3 border-t border-slate-100 p-4 md:grid-cols-2">
@@ -279,7 +282,7 @@ function CollectionEditor({
             </div>
           </details>
         ))}
-        {!rows.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">No records yet.</div>}
+        {!rows.length && <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">{t('noRecordsYet')}</div>}
       </div>
     </Panel>
   );
@@ -302,15 +305,16 @@ function TableEditor({
   onAdd: () => void;
   onDelete: (index: number) => void;
 }) {
+  const t = useT();
   return (
     <Panel
       title={title}
       description={description}
-      actions={<Button size="sm" variant="success" onClick={onAdd}><Plus className="h-4 w-4" /> Add</Button>}
+      actions={<Button size="sm" variant="success" onClick={onAdd}><Plus className="h-4 w-4" /> {t('add')}</Button>}
     >
       <div className="overflow-x-auto p-3">
         {!rows.length ? (
-          <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">No records yet.</div>
+          <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">{t('noRecordsYet')}</div>
         ) : (
           <table className="w-full text-left text-[12px]">
             <thead>
@@ -318,7 +322,7 @@ function TableEditor({
                 {fields.map((f) => (
                   <th key={f.key} className="whitespace-nowrap px-2 py-2">{f.label}</th>
                 ))}
-                <th className="w-16 px-2 py-2 text-center">Actions</th>
+                <th className="w-16 px-2 py-2 text-center">{t('actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -419,7 +423,7 @@ function TableEditor({
                     <button
                       type="button"
                       className="inline-flex h-7 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 text-[10px] font-semibold text-rose-700 hover:bg-rose-100"
-                      onClick={() => { if (confirm("Are you sure you want to delete this record?")) onDelete(index); }}
+                      onClick={() => { if (confirm(t('deleteConfirm'))) onDelete(index); }}
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -435,6 +439,7 @@ function TableEditor({
 }
 
 export default function OrganizationWebsiteManagementPage() {
+  const t = useT();
   const [activeTab, setActiveTab] = useState<(typeof tabs)[number][0]>("organization");
   const [bundle, setBundle] = useState<PortalBundle>(defaultPortalBundle);
   const [saving, setSaving] = useState(false);
@@ -494,70 +499,70 @@ export default function OrganizationWebsiteManagementPage() {
 
   const renderTab = () => {
     if (activeTab === "organization") return (
-      <Panel title="Organization Profile" description="Brand, contact, identity, and theme data shown on the public portal.">
+      <Panel title={t('organizationProfile')} description={t('orgProfileDesc')}>
         <div className="grid gap-4 p-4 md:grid-cols-2">
           {[
-            ["name", "Organization Name"], ["short_name", "Short Name"], ["tagline", "Tagline"], ["address", "Address"],
-            ["phone", "Phone"], ["emergency_phone", "Emergency Phone"], ["email", "Email"], ["website", "Website"],
-            ["office_hours", "Office Hours"], ["google_map_url", "Google Map URL"], ["facebook_url", "Facebook URL"], ["youtube_url", "Youtube URL"],
-            ["twitter_url", "Twitter URL"], ["instagram_url", "Instagram URL"],
+            ["name", t('organizationName')], ["short_name", t('shortName')], ["tagline", t('tagline')], ["address", t('address')],
+            ["phone", t('phone')], ["emergency_phone", t('emergencyPhone')], ["email", t('email')], ["website", t('website')],
+            ["office_hours", t('officeHours')], ["google_map_url", t('googleMapUrl')], ["facebook_url", t('facebookUrl')], ["youtube_url", t('youtubeUrl')],
+            ["twitter_url", t('twitterUrl')], ["instagram_url", t('instagramUrl')],
           ].map(([key, title]) => <Field key={key} name={key} labelText={title} value={bundle.organization[key]} onChange={(k, v) => updateSingle("organization", k, v)} />)}
-          <Field name="theme_color" labelText="Organization Theme Color" type="color" value={bundle.organization.theme_color} onChange={(k, v) => updateSingle("organization", k, v)} />
-          <Field name="secondary_color" labelText="Secondary Color" type="color" value={bundle.organization.secondary_color} onChange={(k, v) => updateSingle("organization", k, v)} />
-          <div className="md:col-span-2"><TextAreaField name="description" labelText="Description" value={bundle.organization.description} onChange={(k, v) => updateSingle("organization", k, v)} /></div>
-          <div className="md:col-span-2"><TextAreaField name="working_days" labelText="Working Days (one per line)" value={listValue(bundle.organization.working_days).join("\n")} onChange={(k, v) => updateSingle("organization", k, String(v).split("\n").filter(Boolean))} /></div>
-          <Field name="logo_path" labelText="Organization Logo" type="image" value={bundle.organization.logo_path} onChange={(k, v) => updateSingle("organization", k, v)} />
+          <Field name="theme_color" labelText={t('orgThemeColor')} type="color" value={bundle.organization.theme_color} onChange={(k, v) => updateSingle("organization", k, v)} />
+          <Field name="secondary_color" labelText={t('secondaryColor')} type="color" value={bundle.organization.secondary_color} onChange={(k, v) => updateSingle("organization", k, v)} />
+          <div className="md:col-span-2"><TextAreaField name="description" labelText={t('description')} value={bundle.organization.description} onChange={(k, v) => updateSingle("organization", k, v)} /></div>
+          <div className="md:col-span-2"><TextAreaField name="working_days" labelText={t('workingDays')} value={listValue(bundle.organization.working_days).join("\n")} onChange={(k, v) => updateSingle("organization", k, String(v).split("\n").filter(Boolean))} /></div>
+          <Field name="logo_path" labelText={t('organizationLogo')} type="image" value={bundle.organization.logo_path} onChange={(k, v) => updateSingle("organization", k, v)} />
         </div>
       </Panel>
     );
 
     if (activeTab === "homepage") return (
-      <Panel title="Homepage Content" description="Hero copy, banner, calls to action, and homepage visibility.">
+      <Panel title={t('homepageContent')} description={t('homepageContentDesc')}>
         <div className="grid gap-4 p-4 md:grid-cols-2">
-          <Field name="hero_title" labelText="Hero Title" value={bundle.homepage.hero_title} onChange={(k, v) => updateSingle("homepage", k, v)} />
-          <Field name="hero_subtitle" labelText="Hero Subtitle" value={bundle.homepage.hero_subtitle} onChange={(k, v) => updateSingle("homepage", k, v)} />
-          <div className="md:col-span-2"><TextAreaField name="hero_description" labelText="Hero Description" value={bundle.homepage.hero_description} onChange={(k, v) => updateSingle("homepage", k, v)} /></div>
-          <Field name="hero_banner_image" labelText="Hero Banner Image" type="image" value={bundle.homepage.hero_banner_image} onChange={(k, v) => updateSingle("homepage", k, v)} />
-          <ToggleField name="enable_hero_section" labelText="Enable Hero Section" value={bundle.homepage.enable_hero_section} onChange={(k, v) => updateSingle("homepage", k, v)} />
+          <Field name="hero_title" labelText={t('heroTitle')} value={bundle.homepage.hero_title} onChange={(k, v) => updateSingle("homepage", k, v)} />
+          <Field name="hero_subtitle" labelText={t('heroSubtitle')} value={bundle.homepage.hero_subtitle} onChange={(k, v) => updateSingle("homepage", k, v)} />
+          <div className="md:col-span-2"><TextAreaField name="hero_description" labelText={t('heroDescription')} value={bundle.homepage.hero_description} onChange={(k, v) => updateSingle("homepage", k, v)} /></div>
+          <Field name="hero_banner_image" labelText={t('heroBannerImage')} type="image" value={bundle.homepage.hero_banner_image} onChange={(k, v) => updateSingle("homepage", k, v)} />
+          <ToggleField name="enable_hero_section" labelText={t('enableHeroSection')} value={bundle.homepage.enable_hero_section} onChange={(k, v) => updateSingle("homepage", k, v)} />
         </div>
       </Panel>
     );
 
-    if (activeTab === "notices") return <TableEditor title="Notice Management" description="Latest active notices are displayed on the landing page." rows={bundle.notices} onChange={(i, k, v) => updateList("notices", i, k, v)} onAdd={() => addRow("notices", { title: "New Notice", notice_type: "Notice", priority: "Medium", status: "Draft", show_on_homepage: true })} onDelete={(i) => deleteRow("notices", i)} fields={[
-      { key: "image", label: "Image", type: "image" }, { key: "title", label: "Title" }, { key: "notice_type", label: "Type", type: "select", options: ["Notice", "Information", "Maintenance", "Emergency"] },
-      { key: "priority", label: "Priority", type: "select", options: ["Low", "Medium", "High"] }, { key: "status", label: "Status", type: "select", options: ["Published", "Draft"] },
-      { key: "publish_date", label: "Publish Date", type: "date" },
-      { key: "show_on_homepage", label: "Homepage", type: "toggle" },
-      { key: "description", label: "Description", type: "textarea" },
+    if (activeTab === "notices") return <TableEditor title={t('noticeManagement')} description={t('noticeManagementDesc')} rows={bundle.notices} onChange={(i, k, v) => updateList("notices", i, k, v)} onAdd={() => addRow("notices", { title: "New Notice", notice_type: "Notice", priority: "Medium", status: "Draft", show_on_homepage: true })} onDelete={(i) => deleteRow("notices", i)} fields={[
+      { key: "image", label: t('image'), type: "image" }, { key: "title", label: t('title') }, { key: "notice_type", label: t('type'), type: "select", options: [t('notice'), t('information'), t('maintenance'), t('emergency')] },
+      { key: "priority", label: t('priority'), type: "select", options: [t('low'), t('medium'), t('high')] }, { key: "status", label: t('status'), type: "select", options: [t('published'), t('draft')] },
+      { key: "publish_date", label: t('publishDate'), type: "date" },
+      { key: "show_on_homepage", label: t('homepage'), type: "toggle" },
+      { key: "description", label: t('description'), type: "textarea" },
     ]} />;
 
-    if (activeTab === "water") return <CollectionEditor title="Water Supply Schedule" description="Active schedules feed the homepage schedule widget." rows={bundle.water_schedules} onChange={(i, k, v) => updateList("water_schedules", i, k, v)} onAdd={() => addRow("water_schedules", { ward: "Ward", area: "Area", day: "Sunday", start_time: "06:00", end_time: "09:00", status: "Active", remarks: "" })} onDelete={(i) => deleteRow("water_schedules", i)} fields={[
-      { key: "ward", label: "Ward" }, { key: "area", label: "Area" }, { key: "day", label: "Day" },
-      { key: "start_time", label: "Start Time", type: "time" }, { key: "end_time", label: "End Time", type: "time" },
-      { key: "status", label: "Status", type: "select", options: ["Active", "Inactive"] }, { key: "remarks", label: "Remarks", type: "textarea" },
+    if (activeTab === "water") return <CollectionEditor title={t('waterSupplySchedule')} description={t('waterScheduleDesc')} rows={bundle.water_schedules} onChange={(i, k, v) => updateList("water_schedules", i, k, v)} onAdd={() => addRow("water_schedules", { ward: t('ward'), area: t('area'), day: t('sunday'), start_time: "06:00", end_time: "09:00", status: t('active'), remarks: "" })} onDelete={(i) => deleteRow("water_schedules", i)} fields={[
+      { key: "ward", label: t('ward') }, { key: "area", label: t('area') }, { key: "day", label: t('day') },
+      { key: "start_time", label: t('startTime'), type: "time" }, { key: "end_time", label: t('endTime'), type: "time" },
+      { key: "status", label: t('status'), type: "select", options: [t('active'), t('inactive')] }, { key: "remarks", label: t('remarks'), type: "textarea" },
     ]} />;
 
-    if (activeTab === "services") return <CollectionEditor title="Quick Services" description="Services shown as quick action tiles on the landing page." rows={bundle.quick_services} onChange={(i, k, v) => updateList("quick_services", i, k, v)} onAdd={() => addRow("quick_services", { service_name: "New Service", icon: "Info", description: "", url: "#", display_order: bundle.quick_services.length + 1, active: true })} onDelete={(i) => deleteRow("quick_services", i)} fields={[
-      { key: "service_name", label: "Service Name" }, { key: "icon", label: "Icon", type: "select", options: Object.keys(iconMap) },
-      { key: "url", label: "URL" }, { key: "display_order", label: "Display Order", type: "number" },
-      { key: "active", label: "Active", type: "toggle" }, { key: "description", label: "Description", type: "textarea" },
+    if (activeTab === "services") return <CollectionEditor title={t('quickServices')} description={t('quickServicesDesc')} rows={bundle.quick_services} onChange={(i, k, v) => updateList("quick_services", i, k, v)} onAdd={() => addRow("quick_services", { service_name: t('newService'), icon: "Info", description: "", url: "#", display_order: bundle.quick_services.length + 1, active: true })} onDelete={(i) => deleteRow("quick_services", i)} fields={[
+      { key: "service_name", label: t('serviceName') }, { key: "icon", label: t('icon'), type: "select", options: Object.keys(iconMap) },
+      { key: "url", label: t('url') }, { key: "display_order", label: t('displayOrder'), type: "number" },
+      { key: "active", label: t('active'), type: "toggle" }, { key: "description", label: t('description'), type: "textarea" },
     ]} />;
 
-    if (activeTab === "downloads") return <TableEditor title="Download Management" description="Published files appear in the downloads section." rows={bundle.downloads} onChange={(i, k, v) => updateList("downloads", i, k, v)} onAdd={() => addRow("downloads", { title: "New Download", category: "Document", file_path: "", description: "", published: true })} onDelete={(i) => deleteRow("downloads", i)} fields={[
-      { key: "title", label: "Title" }, { key: "category", label: "Category", type: "select", options: ["Form", "Document", "Notice", "Report"] },
-      { key: "file_path", label: "File", type: "file" }, { key: "published", label: "Published", type: "toggle" }, { key: "description", label: "Description", type: "textarea" },
+    if (activeTab === "downloads") return <TableEditor title={t('downloadManagement')} description={t('downloadManagementDesc')} rows={bundle.downloads} onChange={(i, k, v) => updateList("downloads", i, k, v)} onAdd={() => addRow("downloads", { title: t('newDownload'), category: "Document", file_path: "", description: "", published: true })} onDelete={(i) => deleteRow("downloads", i)} fields={[
+      { key: "title", label: t('title') }, { key: "category", label: t('category'), type: "select", options: [t('form'), t('document'), t('notice'), t('report')] },
+      { key: "file_path", label: t('file'), type: "file" }, { key: "published", label: t('published'), type: "toggle" }, { key: "description", label: t('description'), type: "textarea" },
     ]} />;
 
     if (activeTab === "contact") return (
-      <Panel title="Contact Information" description="Contact details used by contact section and footer.">
+      <Panel title={t('contactInfo')} description={t('contactInfoDesc')}>
         <div className="grid gap-4 p-4 md:grid-cols-2">
           {[
-            ["contact_numbers", "Contact Numbers"], ["emergency_numbers", "Emergency Numbers"], ["emails", "Emails"], ["office_locations", "Office Locations"],
-          ].map(([key, title]) => <TextAreaField key={key} name={key} labelText={`${title} (one per line)`} value={listValue(bundle.contact[key]).join("\n")} onChange={(k, v) => updateSingle("contact", k, String(v).split("\n").filter(Boolean))} />)}
-          <Field name="support_desk" labelText="Support Desk" value={bundle.contact.support_desk} onChange={(k, v) => updateSingle("contact", k, v)} />
-          <Field name="customer_service_hours" labelText="Customer Service Hours" value={bundle.contact.customer_service_hours} onChange={(k, v) => updateSingle("contact", k, v)} />
+            ["contact_numbers", t('contactNumbers')], ["emergency_numbers", t('emergencyNumbers')], ["emails", t('emails')], ["office_locations", t('officeLocations')],
+          ].map(([key, title]) => <TextAreaField key={key} name={key} labelText={`${title} (${t('onePerLine')})`} value={listValue(bundle.contact[key]).join("\n")} onChange={(k, v) => updateSingle("contact", k, String(v).split("\n").filter(Boolean))} />)}
+          <Field name="support_desk" labelText={t('supportDesk')} value={bundle.contact.support_desk} onChange={(k, v) => updateSingle("contact", k, v)} />
+          <Field name="customer_service_hours" labelText={t('customerServiceHours')} value={bundle.contact.customer_service_hours} onChange={(k, v) => updateSingle("contact", k, v)} />
           <div className="md:col-span-2">
-            <span className={label}>Office Location (click on map to set)</span>
+            <span className={label}>{t('officeLocation')}</span>
             <LocationPicker
               latitude={(() => { try { return JSON.parse(String(bundle.contact.google_map ?? "{}")).lat } catch { return null } })()}
               longitude={(() => { try { return JSON.parse(String(bundle.contact.google_map ?? "{}")).lng } catch { return null } })()}
@@ -570,12 +575,12 @@ export default function OrganizationWebsiteManagementPage() {
     );
 
     return (
-      <Panel title="Footer Management" description="Footer copy, quick links, useful links, social links, copyright, and credit.">
+      <Panel title={t('footerManagement')} description={t('footerManagementDesc')}>
         <div className="grid gap-4 p-4 md:grid-cols-2">
-          <div className="md:col-span-2"><TextAreaField name="footer_description" labelText="Footer Description" value={bundle.footer.footer_description} onChange={(k, v) => updateSingle("footer", k, v)} /></div>
-          {["quick_links", "useful_links", "social_links"].map((key) => <TextAreaField key={key} name={key} labelText={`${key.split("_").join(" ")} (one per line)`} value={listValue(bundle.footer[key]).join("\n")} onChange={(k, v) => updateSingle("footer", k, String(v).split("\n").filter(Boolean))} />)}
-          <Field name="copyright_text" labelText="Copyright Text" value={bundle.footer.copyright_text} onChange={(k, v) => updateSingle("footer", k, v)} />
-          <Field name="developer_credit" labelText="Developer Credit" value={bundle.footer.developer_credit} onChange={(k, v) => updateSingle("footer", k, v)} />
+          <div className="md:col-span-2"><TextAreaField name="footer_description" labelText={t('footerDescription')} value={bundle.footer.footer_description} onChange={(k, v) => updateSingle("footer", k, v)} /></div>
+          {["quick_links", "useful_links", "social_links"].map((key) => <TextAreaField key={key} name={key} labelText={`${t(key)} (${t('onePerLine')})`} value={listValue(bundle.footer[key]).join("\n")} onChange={(k, v) => updateSingle("footer", k, String(v).split("\n").filter(Boolean))} />)}
+          <Field name="copyright_text" labelText={t('copyrightText')} value={bundle.footer.copyright_text} onChange={(k, v) => updateSingle("footer", k, v)} />
+          <Field name="developer_credit" labelText={t('developerCredit')} value={bundle.footer.developer_credit} onChange={(k, v) => updateSingle("footer", k, v)} />
         </div>
       </Panel>
     );
@@ -584,12 +589,12 @@ export default function OrganizationWebsiteManagementPage() {
   return (
     <div className="space-y-5">
       <SectionHeader
-        title="Organization & Website Management"
-        description="Manage all public portal content, branding, notices, schedules, payment providers, SEO, and footer settings."
+        title={t('orgWebsiteManagement')}
+        description={t('orgWebsiteManagementDesc')}
         actions={
           <>
-            <Link to="/" target="_blank" className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50"><Eye className="h-4 w-4" /> Preview Portal</Link>
-            <Button variant="primary" size="sm" onClick={save} loading={saving}><Save className="h-4 w-4" /> Save All Changes</Button>
+            <Link to="/" target="_blank" className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50"><Eye className="h-4 w-4" /> {t('previewPortal')}</Link>
+            <Button variant="primary" size="sm" onClick={save} loading={saving}><Save className="h-4 w-4" /> {t('saveAllChanges')}</Button>
           </>
         }
       />
@@ -598,7 +603,7 @@ export default function OrganizationWebsiteManagementPage() {
         <div className="flex gap-1 overflow-x-auto border-b border-slate-200 p-2">
           {tabs.map(([key, title, Icon]) => (
             <button key={key} type="button" onClick={() => setActiveTab(key)} className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-xs font-bold transition ${activeTab === key ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200" : "text-slate-600 hover:bg-slate-50"}`}>
-              <Icon className="h-4 w-4" /> {title}
+              <Icon className="h-4 w-4" /> {t(title)}
             </button>
           ))}
         </div>
@@ -607,12 +612,12 @@ export default function OrganizationWebsiteManagementPage() {
       </div>
 
       <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700">
-        <Info className="h-4 w-4" /> Changes are autosaved as a draft locally and reflected on the public portal after saving.
+        <Info className="h-4 w-4" /> {t('draftAutosaveHint')}
       </div>
 
       {saved && (
         <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-blue-100 bg-white px-4 py-3 text-sm font-semibold text-blue-800 shadow-lg">
-          <CheckCircle2 className="h-5 w-5 text-blue-600" /> Organization website settings saved.
+          <CheckCircle2 className="h-5 w-5 text-blue-600" /> {t('orgSettingsSaved')}
         </div>
       )}
     </div>
