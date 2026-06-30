@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { useT } from "@/i18n";
+import { useT, type TranslationKeys } from "@/i18n";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import {
   AlertTriangle,
@@ -72,6 +72,15 @@ const providerLogos: Record<string, string> = {
 function text(value: unknown, fallback = "") {
   return typeof value === "string" && value.trim() ? value : fallback;
 }
+
+const SERVICE_NAME_KEY: Record<string, TranslationKeys> = {
+  'Bill Inquiry': 'billInquiry',
+  'Online Payment': 'onlinePayment',
+  'Complaint Registration': 'complaintRegistration',
+  'Track Complaint': 'trackComplaint',
+  'Downloads': 'downloads',
+  'Water Schedule': 'waterSchedule',
+};
 
 function bool(value: unknown) {
   return value === true || value === 1 || value === "1" || value === "true";
@@ -624,7 +633,7 @@ export default function LandingPage() {
                     <>
                       <Icon className="mb-3 h-[40px] w-[40px] text-[var(--portal-primary)]" />
                       <span className="text-[14px] font-bold leading-tight text-[#061a38]">
-                        {text(service.service_name)}
+                        {t(SERVICE_NAME_KEY[text(service.service_name)] ?? text(service.service_name))}
                       </span>
                       <span className="text-[11px] text-slate-500 mt-2">→</span>
                     </>

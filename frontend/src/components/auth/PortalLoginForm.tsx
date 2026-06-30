@@ -373,12 +373,12 @@ export function PortalLoginForm({
       {/* ── Footer ── */}
       <div style={{ textAlign: "center", marginTop: 10, lineHeight: 1.7 }}>
         <p style={{ fontSize: 10.5, color: "#94A3B8", margin: 0 }}>
-          © 2026 Sovryxtech Company. All rights reserved.
+          {t('copyrightText')}
         </p>
         <p style={{ fontSize: 10.5, color: "#94A3B8", margin: 0 }}>
           {t('poweredBy')}{" "}
           <a href="#" style={{ color: "#2563EB", fontWeight: 600, textDecoration: "none" }}>
-            Municipality IT Department
+            {t('municipalityITDepartment')}
           </a>
         </p>
       </div>

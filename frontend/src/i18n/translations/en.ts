@@ -68,6 +68,8 @@ const en = {
   // ─── App / Branding ───
   appName: 'SWMS',
   appFullName: 'Smart Water Management System',
+  appFullNameWithAbbr: 'Smart Water Management System (SWMS)',
+  appDescription: 'Integrated digital platform for water supply management, billing, meter reading, revenue collection, and consumer services.',
   tagline: 'Clean Water, Healthy Life',
   waterManagementSystem: 'Water Management System',
   drinkingWaterSanitation: 'Drinking Water & Sanitation',
@@ -1194,6 +1196,10 @@ const en = {
   allNotices: 'All Notices',
   notices: 'Notices',
   downloads: 'Downloads',
+  billInquiry: 'Bill Inquiry',
+  onlinePayment: 'Online Payment',
+  complaintRegistration: 'Complaint Registration',
+  trackComplaint: 'Track Complaint',
   waterSchedule: 'Water Schedule',
   schedule: 'Schedule',
   emergency: 'Emergency',
@@ -2128,6 +2134,8 @@ const en = {
   navContact: 'Contact',
   topBarLatestNotices: 'Latest Notices',
   loginBtn: 'Login',
+  municipalityITDepartment: 'Municipality IT Department',
+  copyrightText: '© 2026 Sovryxtech Company. All rights reserved.',
 };
 
 

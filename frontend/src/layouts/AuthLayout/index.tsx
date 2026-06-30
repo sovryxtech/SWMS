@@ -1,11 +1,28 @@
 import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { CheckCircle } from 'lucide-react'
-import { useT } from '@/i18n'
+import { useT, type TranslationKeys } from '@/i18n'
 import { getPublicPortalBundle, defaultPortalBundle } from '@/services/portalManagement'
 import type { PortalBundle } from '@/services/portalManagement'
 import swmsLogoIcon from '@/assets/swms-logo-icon.png'
 import { LanguageToggle } from '@/components/shared/LanguageToggle'
+
+const SERVICE_NAME_KEY: Record<string, TranslationKeys> = {
+  'Bill Inquiry': 'billInquiry',
+  'Online Payment': 'onlinePayment',
+  'Complaint Registration': 'complaintRegistration',
+  'Track Complaint': 'trackComplaint',
+  'Downloads': 'downloads',
+  'Water Schedule': 'waterSchedule',
+};
+
+const HERO_TITLE_KEY: Record<string, TranslationKeys> = {
+  'Smart Water Management System (SWMS)': 'appFullNameWithAbbr',
+};
+
+const HERO_DESC_KEY: Record<string, TranslationKeys> = {
+  'Integrated digital platform for water supply management, billing, meter reading, revenue collection, and consumer services.': 'appDescription',
+};
 
 function formatStat(value: number): string {
   if (value >= 1_000_000) return `Rs. ${(value / 1_000_000).toFixed(1)}M`
@@ -53,17 +70,17 @@ export function AuthLayout() {
 
         <div className="relative z-10 flex-1 flex flex-col justify-center px-8 lg:px-14 xl:px-16 py-12 text-white">
           <h1 className="text-[28px] lg:text-[34px] xl:text-[38px] font-extrabold leading-tight tracking-tight mb-1.5">
-            {String(h.hero_title ?? 'Smart Water Management System')}
+            {(() => { const v = String(h.hero_title ?? ''); const k = HERO_TITLE_KEY[v]; return k ? t(k) : v })()}
           </h1>
           <p className="text-[15px] lg:text-[16px] xl:text-[18px] text-white/70 font-medium mb-8">
-            {String(h.hero_description ?? 'Digital Water Supply Management Platform')}
+            {(() => { const v = String(h.hero_description ?? ''); const k = HERO_DESC_KEY[v]; return k ? t(k) : v })()}
           </p>
 
           <div className="flex flex-col gap-2.5 mb-10">
             {features.map((f) => (
               <div key={f} className="flex items-center gap-3">
                 <CheckCircle size={20} className="lg:w-[22px] lg:h-[22px]" color="#10B981" strokeWidth={2.5} />
-                <span className="text-[15px] lg:text-[17px] text-white/90 font-medium">{f}</span>
+                <span className="text-[15px] lg:text-[17px] text-white/90 font-medium">{f in SERVICE_NAME_KEY ? t(SERVICE_NAME_KEY[f]) : f}</span>
               </div>
             ))}
           </div>
@@ -90,7 +107,7 @@ export function AuthLayout() {
         {/* Mobile header - only visible on small screens */}
         <div className="md:hidden w-full flex items-center justify-center gap-2.5 pt-6 pb-2">
           <img src={swmsLogoIcon} alt="SWMS" className="h-8 w-auto object-contain" />
-          <span className="text-sm font-bold text-[#2563EB]">Municipality</span>
+          <span className="text-sm font-bold text-[#2563EB]">{t('municipality')}</span>
         </div>
 
         <div className="flex-1 flex items-center justify-center w-full max-w-[95vw] sm:max-w-[520px] py-4 px-0">
@@ -98,7 +115,7 @@ export function AuthLayout() {
         </div>
 
         <div className="pb-4 md:pb-4 text-center text-[11px] text-[#94A3B8]">
-          <p className="m-0">© 2026 Sovryxtech Company. All rights reserved.</p>
+          <p className="m-0">{t('copyrightText')}</p>
         </div>
       </main>
     </div>

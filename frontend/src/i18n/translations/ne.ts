@@ -60,6 +60,8 @@ const ne: Record<TranslationKeys, string> = {
   // ─── App / Branding ───
   appName: 'SWMS',
   appFullName: 'स्मार्ट पानी व्यवस्थापन प्रणाली',
+  appFullNameWithAbbr: 'स्मार्ट पानी व्यवस्थापन प्रणाली (SWMS)',
+  appDescription: 'पानी आपूर्ति व्यवस्थापन, बिलिङ, मिटर रिडिङ, राजस्व सङ्कलन, र उपभोक्ता सेवाहरूको लागि एकीकृत डिजिटल प्लेटफर्म।',
   waterManagementSystem: 'पानी व्यवस्थापन प्रणाली',
   drinkingWaterSanitation: 'खानेपानी तथा सरसफाइ',
   governmentOfNepal: 'नेपाल सरकार',
@@ -1148,6 +1150,10 @@ const ne: Record<TranslationKeys, string> = {
   allNotices: 'सबै सूचनाहरू',
   notices: 'सूचनाहरू',
   downloads: 'डाउनलोडहरू',
+  billInquiry: 'बिल सोधपुछ',
+  onlinePayment: 'अनलाइन भुक्तानी',
+  complaintRegistration: 'गुनासो दर्ता',
+  trackComplaint: 'गुनासो ट्र्याक गर्नुहोस्',
   waterSchedule: 'पानी तालिका',
   schedule: 'तालिका',
   emergency: 'आपतकालीन',
@@ -1397,7 +1403,7 @@ const ne: Record<TranslationKeys, string> = {
   orgProfileDesc: 'सार्वजनिक पोर्टलमा देखाइने ब्रान्ड, सम्पर्क, पहिचान, र थिम डेटा।',
   organizationName: 'संस्थाको नाम',
   shortName: 'छोटो नाम',
-  tagline: 'ट्यागलाइन',
+  tagline: 'सफा पानी, स्वस्थ जीवन',
   emergencyPhone: 'आपतकालीन फोन',
   officeHours: 'कार्यालय समय',
   googleMapUrl: 'Google नक्सा URL',
@@ -2124,6 +2130,8 @@ const ne: Record<TranslationKeys, string> = {
   navContact: 'सम्पर्क',
   topBarLatestNotices: 'नवीनतम सूचनाहरू',
   loginBtn: 'लगइन',
+  municipalityITDepartment: 'नगरपालिका आईटी विभाग',
+  copyrightText: '© २०२६ सोभ्रिक्स टेक कम्पनी। सर्वाधिकार सुरक्षित।',
 };
 
 

@@ -66,7 +66,9 @@ export const defaultPortalBundle: PortalBundle = {
     { id: 1, service_name: "Bill Inquiry", icon: "FileText", description: "View bill details", url: "/consumer/login", display_order: 1, active: true },
     { id: 2, service_name: "Online Payment", icon: "CreditCard", description: "Pay water bills", url: "/consumer/login", display_order: 2, active: true },
     { id: 3, service_name: "Complaint Registration", icon: "MessageCircle", description: "Submit service complaint", url: "/consumer/login", display_order: 3, active: true },
-    { id: 4, service_name: "Downloads", icon: "Download", description: "Download forms", url: "#downloads", display_order: 4, active: true },
+    { id: 4, service_name: "Track Complaint", icon: "FileCheck2", description: "Track your complaint status", url: "/consumer/login", display_order: 4, active: true },
+    { id: 5, service_name: "Downloads", icon: "Download", description: "Download forms", url: "#downloads", display_order: 5, active: true },
+    { id: 6, service_name: "Water Schedule", icon: "CalendarDays", description: "View water supply schedule", url: "#schedule", display_order: 6, active: true },
   ],
   downloads: [
     { id: 1, title: "New Connection Application Form", category: "Form", file_path: "", description: "Application form for new water connection.", published: true },
