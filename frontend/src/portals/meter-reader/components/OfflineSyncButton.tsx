@@ -56,7 +56,7 @@ export default function OfflineSyncButton() {
           break
       }
     })
-    return () => unsub()
+    return () => { unsub() }
   }, [refreshStatus])
 
   const handleDownload = async () => {

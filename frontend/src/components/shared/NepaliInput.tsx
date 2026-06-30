@@ -45,7 +45,7 @@ export function NepaliInput({
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
   const suggestionRef = useRef<HTMLDivElement>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const defaultPlaceholder = placeholder ?? (locale === 'ne' ? 'नेपालीमा टाइप गर्नुहोस् (Ram → राम)' : 'Type in Roman (e.g. Ram → राम)');
 

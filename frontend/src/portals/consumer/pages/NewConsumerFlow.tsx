@@ -19,7 +19,7 @@ function TopBar({ title }: { title: string }) {
   return (
     <div style={{
       width: '100%', height: 56, background: BLUE, flexShrink: 0,
-      display: 'flex', alignItems: 'center', justifyContainer: 'space-between', padding: '0 24px',
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px',
     }}>
       {/* Left: back + title */}
       <button
@@ -334,7 +334,7 @@ function FileField({ label, fileKey, files, setFile }: { label: string; fileKey:
   const t = useT() as any;
   const ref = useRef<HTMLInputElement>(null)
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContainer: 'space-between', gap: 12 }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
       <label style={{ fontSize: 13, fontWeight: 600, color: '#374151', flexShrink: 0 }}>{label}{req}</label>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto' }}>
         <button
@@ -384,7 +384,7 @@ function StepReview({ personal, address, property, onEdit, onSubmit }: {
 
   const section = (title: string, step: number, rows: [string, string][]) => (
     <div style={{ background: '#F9FAFB', borderRadius: 8, border: `1px solid ${BORDER}`, padding: '14px 16px' }}>
-      <div style={{ display: 'flex', justifyContainer: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
         <p style={{ fontSize: 13, fontWeight: 700, color: '#111827', margin: 0 }}>{title}</p>
         <button onClick={() => onEdit(step)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: BLUE, display: 'flex', alignItems: 'center', gap: 4, fontSize: 12.5, fontWeight: 600, marginLeft: 'auto' }}>
           <Edit2 size={12} /> {t('edit') || 'Edit'}
@@ -427,7 +427,7 @@ function StepReview({ personal, address, property, onEdit, onSubmit }: {
           [t('expectedUsage') || 'Water Usage', property.usage],
         ])}
         <div style={{ background: '#F9FAFB', borderRadius: 8, border: `1px solid ${BORDER}`, padding: '14px 16px' }}>
-          <div style={{ display: 'flex', justifyContainer: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
             <p style={{ fontSize: 13, fontWeight: 700, color: '#111827', margin: 0 }}>{t('uploadedDocuments') || 'Uploaded Documents'}</p>
             <button onClick={() => onEdit(3)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: BLUE, display: 'flex', alignItems: 'center', gap: 4, fontSize: 12.5, fontWeight: 600, marginLeft: 'auto' }}>
               <Edit2 size={12} /> {t('edit') || 'Edit'}
@@ -469,9 +469,9 @@ function StepSuccess() {
   const t = useT() as any;
   const navigate = useNavigate()
   return (
-    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContainer: 'center', padding: 24 }}>
+    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <div style={{ background: '#fff', borderRadius: 16, border: `1px solid ${BORDER}`, padding: '48px 40px', textAlign: 'center', maxWidth: 440, boxShadow: '0 4px 24px rgba(0,0,0,0.07)' }}>
-        <div style={{ width: 72, height: 72, borderRadius: '50%', background: '#F0FDF4', display: 'flex', alignItems: 'center', justifyContainer: 'center', margin: '0 auto 20px' }}>
+        <div style={{ width: 72, height: 72, borderRadius: '50%', background: '#F0FDF4', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
           <CheckCircle size={36} color={GREEN} />
         </div>
         <h2 style={{ fontSize: 22, fontWeight: 800, color: '#111827', margin: '0 0 10px' }}>{t('applicationSubmitted') || 'Application Submitted!'}</h2>

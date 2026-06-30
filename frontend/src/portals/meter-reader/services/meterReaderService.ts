@@ -12,7 +12,10 @@ export interface DashboardConsumer {
   meter_id: number | null;
   reading_taken: boolean;
   current_reading: number | null;
+  previous_reading: number | null;
   consumption: number | null;
+  last_reading_date?: string | null;
+  outstanding_balance?: number;
 }
 
 export interface DashboardData {

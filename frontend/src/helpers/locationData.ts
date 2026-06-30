@@ -1,4 +1,5 @@
 import type { Province, District, Palika, Ward } from '@/types/location'
+export type { Province, District, Palika, Ward }
 import rawData from '@/data/nepal_locations.json'
 import { provinceNeNames, districtNeNames } from './locationNeNames'
 import { palikaNeNames } from './palikaNeNames'

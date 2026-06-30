@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useT } from '@/i18n'
+import type { TranslationKeys } from '@/i18n/translations/en'
 import { useAppDispatch } from '@/hooks'
 import { logout } from '@/store/authSlice'
 import swmsLogoIcon from '@/assets/swms-logo-icon.png'
@@ -11,7 +12,7 @@ import {
   UserCheck, ChevronDown, X,
 } from 'lucide-react'
 
-const mainNav = [
+const mainNav: { to: string; icon: React.ElementType; labelKey: TranslationKeys }[] = [
   { to: '/consumers',     icon: Users,    labelKey: 'consumers' },
   { to: '/billing',       icon: FileText, labelKey: 'billing' },
   { to: '/meter-reading', icon: Gauge,    labelKey: 'meterReading' },
@@ -21,18 +22,18 @@ const mainNav = [
   { to: '/gis-network',   icon: MapPin,   labelKey: 'gisNetwork' },
 ]
 
-const reportSubItems = [
+const reportSubItems: { to: string; labelKey: TranslationKeys }[] = [
   { to: '/reports', labelKey: 'dashboard' },
   { to: '/reports/history', labelKey: 'reportHistory' },
 ]
 
-const settingsSubItems = [
+const settingsSubItems: { to: string; labelKey: TranslationKeys }[] = [
   { to: '/settings', labelKey: 'profile' },
   { to: '/settings/billing', labelKey: 'billingConfiguration' },
   { to: '/settings/organization-website', labelKey: 'organizationWebsite' },
 ]
 
-const managementNav = [
+const managementNav: { to: string; icon: React.ElementType; labelKey: TranslationKeys }[] = [
   { to: '/employees',       icon: UserCog,   labelKey: 'employees' },
   { to: '/user-management', icon: UserCheck, labelKey: 'users' },
 ]

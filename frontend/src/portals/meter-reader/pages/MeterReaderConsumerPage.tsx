@@ -49,6 +49,7 @@ export default function MeterReaderConsumerPage() {
             id: offline.id,
             consumer_code: offline.consumer_code,
             name: offline.name,
+            citizenship_number: null,
             phone: offline.phone,
             email: offline.email,
             address: offline.address,

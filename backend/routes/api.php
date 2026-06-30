@@ -227,3 +227,5 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('all', [\App\Modules\Location\Controllers\LocationController::class, 'all']);
     });
 });
+
+

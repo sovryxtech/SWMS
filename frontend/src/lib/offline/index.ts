@@ -87,7 +87,7 @@ class OfflineSyncService {
       sync_status: 'pending',
     }
     const id = await savePendingReadingOffline(record)
-    return { ...record, id }
+    return { ...record, id: id as number }
   }
 
   // ─── Upload Pending Readings ─────────────────────────────────

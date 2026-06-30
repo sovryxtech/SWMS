@@ -15,6 +15,8 @@ function mapOfflineToConsumer(offline: OfflineConsumer): Consumer {
     id: offline.id,
     consumer_code: offline.consumer_code,
     name: offline.name,
+    citizenship_number: null,
+    connection_date: null,
     phone: offline.phone,
     email: offline.email,
     address: offline.address,

@@ -74,7 +74,7 @@ function Value({ children }: { children: React.ReactNode }) {
 function Step1FindConnection() {
   const t = useT() as any;
   const navigate = useNavigate()
-  const timerRef = useRef<ReturnType<typeof setTimeout>>()
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [searchBy, setSearchBy] = useState<'id' | 'mobile' | 'meter'>('id')
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<Consumer[]>([])
