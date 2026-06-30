@@ -1549,6 +1549,8 @@ const ne: Record<TranslationKeys, string> = {
   billNo: 'बिल नं.',
   method: 'विधि',
   thankYouPayment: 'भुक्तानीको लागि धन्यवाद',
+  waterSupplyOffice: 'खानेपानी कार्यालय',
+  payBeforeDueDate: 'कृपया म्याद भित्र भुक्तानी गर्नुहोस्।',
   collectPaymentTitle: 'भुक्तानी सङ्कलन',
   sn: 'क्र.सं.',
 

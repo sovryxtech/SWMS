@@ -1555,6 +1555,8 @@
   billNo: 'Bill No.',
   method: 'Method',
   thankYouPayment: 'Thank you for your payment',
+  waterSupplyOffice: 'Water Supply Office',
+  payBeforeDueDate: 'Please pay before due date.',
   collectPaymentTitle: 'Collect Payment',
   sn: 'SN',
 
