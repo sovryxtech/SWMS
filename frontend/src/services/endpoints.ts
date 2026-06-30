@@ -138,6 +138,10 @@ export const endpoints = {
     tasks: "/meter-reader/tasks",
     syncStatus: "/meter-reader/sync-status",
     syncReadings: "/meter-reader/sync-readings",
+    offlineConsumers: "/meter-reader/offline-consumers",
+    offlineStatus: "/meter-reader/offline-status",
+    lastSync: "/meter-reader/last-sync",
+    offlineSync: "/meter-reader/offline-sync",
   },
   reports: {
     dailyCollection: "/reports/daily-collection",

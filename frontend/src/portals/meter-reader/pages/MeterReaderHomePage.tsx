@@ -25,6 +25,7 @@ import {
   fetchDashboard,
   type DashboardData,
 } from '../services/meterReaderService'
+import OfflineSyncButton from '@/portals/meter-reader/components/OfflineSyncButton'
 
 const ICON_MAP: Record<string, React.ReactNode> = {
   CheckCircle2: <CheckCircle2 className="h-4 w-4 text-blue-600" />,
@@ -173,6 +174,9 @@ export default function MeterReaderHomePage() {
           />
         </Link>
       </div>
+
+      {/* Offline Sync Section */}
+      <OfflineSyncButton />
 
       {/* Progress bar — measurable */}
       {stats.total_assigned > 0 && (

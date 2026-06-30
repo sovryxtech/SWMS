@@ -126,6 +126,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('tasks', [MeterReaderController::class, 'tasks']);
         Route::get('sync-status', [MeterReaderController::class, 'syncStatus']);
         Route::post('sync-readings', [MeterReaderController::class, 'syncReadings']);
+
+        // Offline PWA endpoints
+        Route::get('offline-consumers', [MeterReaderController::class, 'offlineConsumers']);
+        Route::get('offline-status', [MeterReaderController::class, 'offlineStatus']);
+        Route::get('last-sync', [MeterReaderController::class, 'lastOfflineSync']);
+        Route::post('offline-sync', [MeterReaderController::class, 'offlineSyncReadings']);
     });
 
     // Complaints

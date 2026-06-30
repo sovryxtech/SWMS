@@ -48,6 +48,8 @@ import { formatDisplayDate, formatDisplayTime } from "../utils/thermalPrint";
 import type { Consumer, Payment } from "@/types";
 import type { PendingFieldReading } from "@/mocks/meterReaderStore";
 import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared'
+import offlineSyncService from '@/lib/offline/index'
+import { useOfflineConsumerSearch } from '@/portals/meter-reader/hooks/useOfflineConsumer'
 
 /* ─── constants ─────────────────────────────────────────────────── */
 const RATE_PER_UNIT = 8;
@@ -320,6 +322,7 @@ export default function MeterReaderReadingPage() {
   const { code } = useParams();
   const navigate = useNavigate();
   const online = useOnlineStatus();
+  const { getByCode } = useOfflineConsumerSearch();
 
   const [consumer, setConsumer] = useState<Consumer | null>(null);
   const [loading, setLoading] = useState(true);
@@ -328,15 +331,10 @@ export default function MeterReaderReadingPage() {
 
   useEffect(() => {
     if (!consumerCode) { setLoading(false); return; }
-    fetchConsumers({ search: consumerCode, per_page: 20 })
-      .then((data: Consumer[]) => {
-        const found = data.find(
-          (c) => c.consumer_code.toLowerCase() === consumerCode.toLowerCase(),
-        );
-        setConsumer(found ?? null);
-      })
+    getByCode(consumerCode)
+      .then((found) => setConsumer(found ?? null))
       .finally(() => setLoading(false));
-  }, [consumerCode]);
+  }, [consumerCode, getByCode]);
 
   const meter = consumer?.meters?.[0] ?? null;
 
@@ -468,54 +466,94 @@ export default function MeterReaderReadingPage() {
     setReadingLoading(true);
 
     try {
-      const readingData: Record<string, unknown> = {
-        consumer_id: consumer.id,
-        meter_id: meter.id,
-        previous_reading: prevReading,
-        current_reading: curReading,
-        reading_date: new Date().toISOString().slice(0, 10),
-        notes: remarks || undefined,
-      };
+      const today = new Date().toISOString().slice(0, 10);
+      let latitude: number | null = null;
+      let longitude: number | null = null;
 
       if (navigator.geolocation) {
         const pos = await new Promise<GeolocationPosition>((resolve) =>
           navigator.geolocation.getCurrentPosition(resolve, () => resolve(null as unknown as GeolocationPosition), { timeout: 3000 }),
         );
         if (pos) {
-          readingData.latitude = pos.coords.latitude;
-          readingData.longitude = pos.coords.longitude;
+          latitude = pos.coords.latitude;
+          longitude = pos.coords.longitude;
         }
       }
 
-      const result = await createMeterReading(readingData);
+      let readingResult: any;
+      let billData: any = null;
 
-      const today = new Date().toISOString().slice(0, 10);
-      savedPrevRef.current = prevReading;
+      if (online) {
+        // Online flow: save via API
+        const readingData: Record<string, unknown> = {
+          consumer_id: consumer.id,
+          meter_id: meter.id,
+          previous_reading: prevReading,
+          current_reading: curReading,
+          reading_date: today,
+          notes: remarks || undefined,
+          latitude,
+          longitude,
+        };
 
-      // Update local consumer so prevReading reflects the just-saved reading
-      setConsumer((prev) =>
-        prev
-          ? {
-              ...prev,
-              meters: prev.meters?.map((m) =>
-                m.id === meter.id
-                  ? { ...m, current_reading: curReading, last_reading_date: today }
-                  : m,
-              ) ?? [],
-            }
-          : prev,
-      );
+        readingResult = await createMeterReading(readingData);
+        savedPrevRef.current = prevReading;
 
-      // Generate bill via backend
-      const dueDate = new Date(Date.now() + 15 * 86400_000).toISOString().slice(0, 10);
-      const billRes = await api.post(endpoints.bills.generate, {
-        consumer_id: consumer.id,
-        billing_period_start: today,
-        billing_period_end: today,
-        due_date: dueDate,
-      });
-      const billData = billRes.data?.data ?? billRes.data;
-      setGeneratedBill(billData);
+        setConsumer((prev) =>
+          prev
+            ? {
+                ...prev,
+                meters: prev.meters?.map((m) =>
+                  m.id === meter.id
+                    ? { ...m, current_reading: curReading, last_reading_date: today }
+                    : m,
+                ) ?? [],
+              }
+            : prev,
+        );
+
+        const dueDate = new Date(Date.now() + 15 * 86400_000).toISOString().slice(0, 10);
+        const billRes = await api.post(endpoints.bills.generate, {
+          consumer_id: consumer.id,
+          billing_period_start: today,
+          billing_period_end: today,
+          due_date: dueDate,
+        });
+        billData = billRes.data?.data ?? billRes.data;
+        setGeneratedBill(billData);
+      } else {
+        // Offline flow: save locally
+        const saved = await offlineSyncService.saveReadingLocally({
+          consumer_id: consumer.id,
+          consumer_code: consumer.consumer_code,
+          meter_id: meter.id,
+          previous_reading: prevReading,
+          current_reading: curReading,
+          reading_date: today,
+          remarks: remarks || '',
+          latitude,
+          longitude,
+          meter_image: null,
+          meter_status: meterStatus,
+          notes: remarks || null,
+        });
+        savedPrevRef.current = prevReading;
+
+        setConsumer((prev) =>
+          prev
+            ? {
+                ...prev,
+                meters: prev.meters?.map((m) =>
+                  m.id === meter.id
+                    ? { ...m, current_reading: curReading, last_reading_date: today }
+                    : m,
+                ) ?? [],
+              }
+            : prev,
+        );
+
+        readingResult = { id: saved.id };
+      }
 
       setSavedReading({
         consumer_id: consumer.id,
@@ -525,21 +563,21 @@ export default function MeterReaderReadingPage() {
         current_reading: curReading,
         reading_date: today,
         meter_image: null,
-        latitude: (readingData.latitude as number | null) ?? null,
-        longitude: (readingData.longitude as number | null) ?? null,
-        generate_bill: true,
-        local_id: `api-${result.id}`,
+        latitude: latitude,
+        longitude: longitude,
+        generate_bill: online,
+        local_id: online ? `api-${readingResult.id}` : `local-${readingResult.id}`,
         consumption,
         created_at: new Date().toISOString(),
-        synced: true,
-        bill_generated: true,
-        bill_id: billData.id,
-        bill_number: billData.bill_number,
-        total_amount: billData.total_amount,
+        synced: online,
+        bill_generated: !!billData,
+        bill_id: billData?.id ?? null,
+        bill_number: billData?.bill_number ?? null,
+        total_amount: billData?.total_amount ?? null,
       });
-      setStep("bill");
-    } catch (e: unknown) {
-      setReadingError(e instanceof Error ? e.message : "Failed to save reading or generate bill");
+      setStep(online ? "bill" : "reading");
+    } catch (e) {
+      setReadingError(e instanceof Error ? e.message : "Failed to save reading");
     } finally {
       setReadingLoading(false);
     }
@@ -622,7 +660,7 @@ export default function MeterReaderReadingPage() {
         collectionTime: formatDisplayTime(now),
       });
       setStep("receipt");
-    } catch (e: unknown) {
+    } catch (e) {
       setPayError(e instanceof Error ? e.message : "Payment failed");
     } finally {
       setPayLoading(false);

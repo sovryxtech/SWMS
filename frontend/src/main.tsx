@@ -51,6 +51,18 @@ async function initSW() {
 
 initSW()
 
+// ─── Service worker message listener for sync events ─────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data?.type === 'SYNC_COMPLETE') {
+      // Dispatch a custom event so React components can react
+      window.dispatchEvent(new CustomEvent('sw-sync-complete', {
+        detail: { count: event.data.count, failed: event.data.failed }
+      }))
+    }
+  })
+}
+
 // ─── React mount ───────────────────────────────────────────────────────────
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

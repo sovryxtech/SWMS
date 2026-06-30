@@ -5,12 +5,15 @@ namespace App\Modules\MeterReader\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Consumer\Models\Consumer;
 use App\Modules\MeterReading\Models\MeterReading;
+use App\Modules\MeterReading\Models\Meter;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Billing\Models\Bill;
 use App\Modules\Complaint\Models\Complaint;
 use App\Modules\Employee\Models\Employee;
+use App\Modules\Settings\Models\Setting;
 use App\Models\Notification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class MeterReaderController extends Controller
 {
@@ -369,5 +372,277 @@ class MeterReaderController extends Controller
             ]);
 
         return $this->success(['synced' => $count], "$count readings synced successfully");
+    }
+
+    /**
+     * Download all consumers assigned to the meter reader for offline use.
+     * If system setting offline.download_all_consumers is true, returns all consumers.
+     */
+    public function offlineConsumers(Request $request)
+    {
+        $user = $request->user();
+        $wardNo = $this->getReaderScope($request);
+
+        $downloadAll = Setting::where('key', 'offline.download_all_consumers')->value('value');
+
+        $query = Consumer::with(['meters' => function ($q) {
+                $q->where('status', 'active');
+            }])
+            ->with(['meterReadings' => function ($q) {
+                $q->latest()->limit(1);
+            }])
+            ->withSum(['bills as outstanding_balance' => fn($q) => $q->whereIn('status', ['unpaid', 'partial', 'overdue'])], 'due_amount');
+
+        if ($downloadAll !== '1' && $wardNo) {
+            $query->where('ward_number', $wardNo);
+        }
+
+        $consumers = $query->active()
+            ->orderBy('name')
+            ->get()
+            ->map(function ($consumer) {
+                $latestReading = $consumer->meterReadings->first();
+                $meter = $consumer->meters->first();
+                return [
+                    'id' => $consumer->id,
+                    'consumer_code' => $consumer->consumer_code,
+                    'name' => $consumer->name,
+                    'phone' => $consumer->phone,
+                    'email' => $consumer->email,
+                    'address' => $consumer->address,
+                    'ward_number' => $consumer->ward_number,
+                    'municipality' => $consumer->municipality,
+                    'district' => $consumer->district,
+                    'province' => $consumer->province,
+                    'connection_type' => $consumer->connection_type,
+                    'connection_status' => $consumer->connection_status,
+                    'latitude' => $consumer->latitude,
+                    'longitude' => $consumer->longitude,
+                    'area_name' => $consumer->area_name,
+                    'province_id' => $consumer->province_id,
+                    'district_id' => $consumer->district_id,
+                    'palika_id' => $consumer->palika_id,
+                    'ward_no' => $consumer->ward_no,
+                    'ward_name' => $consumer->ward_name,
+                    'outstanding_balance' => (float) ($consumer->outstanding_balance ?? 0),
+                    'meters' => $consumer->meters->map(function ($m) {
+                        return [
+                            'id' => $m->id,
+                            'meter_number' => $m->meter_number,
+                            'meter_type' => $m->meter_type,
+                            'initial_reading' => (float) $m->initial_reading,
+                            'current_reading' => (float) $m->current_reading,
+                            'installation_date' => $m->installation_date,
+                            'last_reading_date' => $m->last_reading_date,
+                            'status' => $m->status,
+                            'location_description' => $m->location_description,
+                        ];
+                    }),
+                    'last_reading' => $latestReading ? [
+                        'id' => $latestReading->id,
+                        'previous_reading' => (float) $latestReading->previous_reading,
+                        'current_reading' => (float) $latestReading->current_reading,
+                        'consumption' => (float) $latestReading->consumption,
+                        'reading_date' => $latestReading->reading_date,
+                        'notes' => $latestReading->notes,
+                    ] : null,
+                    'updated_at' => $consumer->updated_at,
+                ];
+            });
+
+        // Track last download time
+        DB::table('meter_reader_sync_log')->updateOrInsert(
+            ['user_id' => $user->id],
+            [
+                'last_download_at' => now(),
+                'updated_at' => now(),
+            ]
+        );
+
+        return $this->success([
+            'consumers' => $consumers,
+            'downloaded_at' => now()->toIso8601String(),
+            'total' => $consumers->count(),
+        ]);
+    }
+
+    /**
+     * Get the last download/sync timestamp for incremental sync.
+     */
+    public function lastOfflineSync(Request $request)
+    {
+        $user = $request->user();
+
+        $log = DB::table('meter_reader_sync_log')
+            ->where('user_id', $user->id)
+            ->first();
+
+        $pendingReadings = MeterReading::where('reader_id', $user->id)
+            ->where('source', 'pos')
+            ->where('is_synced', false)
+            ->count();
+
+        $lastServerSync = MeterReading::where('reader_id', $user->id)
+            ->where('is_synced', true)
+            ->latest('synced_at')
+            ->value('synced_at');
+
+        return $this->success([
+            'last_download_at' => $log?->last_download_at,
+            'last_upload_at' => $log?->last_upload_at,
+            'last_server_sync' => $lastServerSync,
+            'pending_readings' => $pendingReadings,
+        ]);
+    }
+
+    /**
+     * Upload offline readings in bulk. Prevents duplicate readings
+     * by checking consumer_id + reading_date + reader_id combination.
+     */
+    public function offlineSyncReadings(Request $request)
+    {
+        $validated = $request->validate([
+            'readings' => 'required|array|min:1',
+            'readings.*.consumer_id' => 'required|integer|exists:consumers,id',
+            'readings.*.meter_id' => 'required|integer|exists:meters,id',
+            'readings.*.previous_reading' => 'required|numeric|min:0',
+            'readings.*.current_reading' => 'required|numeric|min:0',
+            'readings.*.reading_date' => 'required|date',
+            'readings.*.latitude' => 'nullable|numeric',
+            'readings.*.longitude' => 'nullable|numeric',
+            'readings.*.notes' => 'nullable|string|max:500',
+            'readings.*.meter_image' => 'nullable|string',
+            'readings.*.local_id' => 'nullable|string',
+            'readings.*.meter_status' => 'nullable|string|max:50',
+        ]);
+
+        $user = $request->user();
+        $synced = [];
+        $duplicates = [];
+        $errors = [];
+
+        foreach ($validated['readings'] as $readingData) {
+            // Duplicate check: same consumer + same date + same reader
+            $existing = MeterReading::where('consumer_id', $readingData['consumer_id'])
+                ->where('reader_id', $user->id)
+                ->whereDate('reading_date', $readingData['reading_date'])
+                ->exists();
+
+            if ($existing) {
+                $duplicates[] = [
+                    'consumer_id' => $readingData['consumer_id'],
+                    'reading_date' => $readingData['reading_date'],
+                    'local_id' => $readingData['local_id'] ?? null,
+                ];
+                continue;
+            }
+
+            // Validate current reading >= previous reading
+            if ($readingData['current_reading'] < $readingData['previous_reading']) {
+                $errors[] = [
+                    'consumer_id' => $readingData['consumer_id'],
+                    'message' => 'Current reading cannot be less than previous reading',
+                    'local_id' => $readingData['local_id'] ?? null,
+                ];
+                continue;
+            }
+
+            try {
+                DB::beginTransaction();
+
+                $reading = MeterReading::create([
+                    'meter_id' => $readingData['meter_id'],
+                    'consumer_id' => $readingData['consumer_id'],
+                    'reader_id' => $user->id,
+                    'previous_reading' => $readingData['previous_reading'],
+                    'current_reading' => $readingData['current_reading'],
+                    'consumption' => max(0, $readingData['current_reading'] - $readingData['previous_reading']),
+                    'reading_date' => $readingData['reading_date'],
+                    'meter_image' => $readingData['meter_image'] ?? null,
+                    'latitude' => $readingData['latitude'] ?? null,
+                    'longitude' => $readingData['longitude'] ?? null,
+                    'is_synced' => true,
+                    'synced_at' => now(),
+                    'source' => 'pos',
+                    'notes' => $readingData['notes'] ?? null,
+                ]);
+
+                // Update meter current reading
+                Meter::where('id', $readingData['meter_id'])
+                    ->update([
+                        'current_reading' => $readingData['current_reading'],
+                        'last_reading_date' => $readingData['reading_date'],
+                    ]);
+
+                DB::commit();
+
+                $synced[] = [
+                    'local_id' => $readingData['local_id'] ?? null,
+                    'server_id' => $reading->id,
+                    'consumer_id' => $readingData['consumer_id'],
+                    'reading_date' => $readingData['reading_date'],
+                ];
+            } catch (\Exception $e) {
+                DB::rollBack();
+                $errors[] = [
+                    'consumer_id' => $readingData['consumer_id'],
+                    'message' => $e->getMessage(),
+                    'local_id' => $readingData['local_id'] ?? null,
+                ];
+            }
+        }
+
+        // Update sync log
+        DB::table('meter_reader_sync_log')->updateOrInsert(
+            ['user_id' => $user->id],
+            [
+                'last_upload_at' => now(),
+                'updated_at' => now(),
+            ]
+        );
+
+        return $this->success([
+            'synced' => $synced,
+            'duplicates' => $duplicates,
+            'errors' => $errors,
+            'synced_count' => count($synced),
+            'duplicate_count' => count($duplicates),
+            'error_count' => count($errors),
+        ], count($synced) . ' readings synced successfully');
+    }
+
+    /**
+     * Get offline status for dashboard indicators.
+     */
+    public function offlineStatus(Request $request)
+    {
+        $user = $request->user();
+
+        $log = DB::table('meter_reader_sync_log')
+            ->where('user_id', $user->id)
+            ->first();
+
+        $pendingReadings = MeterReading::where('reader_id', $user->id)
+            ->where('source', 'pos')
+            ->where('is_synced', false)
+            ->count();
+
+        $totalConsumers = Consumer::query()->active()
+            ->when(
+                $wardNo = $this->getReaderScope($request),
+                fn($q) => $q->where('ward_number', $wardNo)
+            )->count();
+
+        $todayReadings = MeterReading::where('reader_id', $user->id)
+            ->whereDate('reading_date', now()->format('Y-m-d'))
+            ->count();
+
+        return $this->success([
+            'total_consumers' => $totalConsumers,
+            'read_today' => $todayReadings,
+            'pending_sync' => $pendingReadings,
+            'last_download_at' => $log?->last_download_at,
+            'last_upload_at' => $log?->last_upload_at,
+        ]);
     }
 }

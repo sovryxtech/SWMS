@@ -36,7 +36,7 @@ class LocationSeeder extends Seeder
             return;
         }
 
-        DB::statement('PRAGMA foreign_keys = OFF');
+        DB::statement('SET FOREIGN_KEY_CHECKS = 0');
 
         Province::query()->delete();
         District::query()->delete();
@@ -86,7 +86,7 @@ class LocationSeeder extends Seeder
             }
         }
 
-        DB::statement('PRAGMA foreign_keys = ON');
+        DB::statement('SET FOREIGN_KEY_CHECKS = 1');
 
         $this->command->info("✅ Seeded {$provinceId} provinces, {$districtId} districts, {$palikaId} palikas, {$wardCount} wards");
     }

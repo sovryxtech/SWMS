@@ -7,6 +7,8 @@ import {
 import { fetchConsumers } from '../services/meterReaderService'
 import type { Consumer } from '@/types'
 import { useT } from '@/i18n'
+import { useOnlineStatus } from '@/hooks/useOnlineStatus'
+import { useOfflineConsumerSearch } from '@/portals/meter-reader/hooks/useOfflineConsumer'
 
 type SearchMode = 'meter' | 'mobile' | 'consumer_id'
 
@@ -113,6 +115,8 @@ function ResultCard({ consumer, onTakeReading }: { consumer: Consumer; onTakeRea
 export default function MeterReaderTakeReadingPage() {
   const t = useT() as any
   const navigate = useNavigate()
+  const online = useOnlineStatus()
+  const { search: offlineSearch } = useOfflineConsumerSearch()
 
   const [searchMode, setSearchMode] = useState<SearchMode>('meter')
   const [inputValue, setInputValue] = useState('')
@@ -127,7 +131,19 @@ export default function MeterReaderTakeReadingPage() {
     setLoading(true)
 
     try {
-      const consumers: Consumer[] = await fetchConsumers({ search: q, per_page: 20 })
+      let consumers: Consumer[] = []
+
+      if (online) {
+        try {
+          const apiResults: Consumer[] = await fetchConsumers({ search: q, per_page: 20 })
+          consumers = apiResults
+        } catch {
+          consumers = await offlineSearch(q)
+        }
+      } else {
+        consumers = await offlineSearch(q)
+      }
+
       setResults(consumers.filter((c) => {
         if (searchMode === 'meter') return c.meters?.some((m) => m.meter_number.toLowerCase().includes(q.toLowerCase()))
         if (searchMode === 'consumer_id') return c.consumer_code.toLowerCase().includes(q.toLowerCase())

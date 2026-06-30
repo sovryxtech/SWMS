@@ -1,34 +1,102 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
-  User, MapPin, Phone, Droplets, Gauge, History, ArrowRight, CreditCard, Loader2,
+  User, MapPin, Phone, Droplets, Gauge, History, ArrowRight, CreditCard, Loader2, WifiOff,
 } from 'lucide-react'
 import { fetchConsumer } from '@/modules/consumers/services/consumerService'
 import type { ConsumerDetail } from '@/types'
 import { StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui'
 import { useT } from '@/i18n'
+import { useOnlineStatus } from '@/hooks/useOnlineStatus'
+import { useOfflineConsumerSearch } from '@/portals/meter-reader/hooks/useOfflineConsumer'
+import { getConsumerByCodeOffline } from '@/lib/offline/idb'
 
 export default function MeterReaderConsumerPage() {
   const t = useT() as any
   const { code } = useParams()
+  const online = useOnlineStatus()
+  const { getByCode } = useOfflineConsumerSearch()
   const [consumer, setConsumer] = useState<ConsumerDetail | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     if (!code) return
-    // Fetch consumer by searching via code
-    import('@/modules/consumers/services/consumerService').then(({ searchConsumers }) => {
-      searchConsumers(decodeURIComponent(code)).then((results) => {
-        const found = results.find((c: any) => c.consumer_code === decodeURIComponent(code))
-        if (found) {
-          return import('@/modules/consumers/services/consumerService').then(({ fetchConsumer }) =>
-            fetchConsumer(found.id).then(setConsumer)
-          )
+
+    const loadConsumer = async () => {
+      try {
+        if (online) {
+          try {
+            const results = await import('@/modules/consumers/services/consumerService').then(({ searchConsumers }) =>
+              searchConsumers(decodeURIComponent(code))
+            )
+            const found = results.find((c: any) => c.consumer_code === decodeURIComponent(code))
+            if (found) {
+              const detail = await import('@/modules/consumers/services/consumerService').then(({ fetchConsumer }) =>
+                fetchConsumer(found.id)
+              )
+              setConsumer(detail)
+              return
+            }
+          } catch {}
         }
-      }).finally(() => setLoading(false))
-    })
-  }, [code])
+
+        // Offline fallback
+        const offline = await getConsumerByCodeOffline(decodeURIComponent(code))
+        if (offline) {
+          const meter = offline.meters?.[0] ?? null
+          const detail: ConsumerDetail = {
+            id: offline.id,
+            consumer_code: offline.consumer_code,
+            name: offline.name,
+            phone: offline.phone,
+            email: offline.email,
+            address: offline.address,
+            ward_number: offline.ward_number,
+            municipality: offline.municipality,
+            district: offline.district,
+            province: offline.province,
+            connection_type: offline.connection_type,
+            connection_status: offline.connection_status,
+            connection_date: null,
+            latitude: offline.latitude,
+            longitude: offline.longitude,
+            profile_photo: null,
+            province_id: offline.province_id,
+            district_id: offline.district_id,
+            palika_id: offline.palika_id,
+            ward_no: offline.ward_no,
+            ward_id: null,
+            ward_name: offline.ward_name,
+            area_name: offline.area_name,
+            meters: meter ? [{
+              id: meter.id,
+              meter_number: meter.meter_number,
+              consumer_id: offline.id,
+              meter_type: meter.meter_type,
+              initial_reading: meter.initial_reading,
+              current_reading: meter.current_reading,
+              installation_date: meter.installation_date,
+              last_reading_date: meter.last_reading_date,
+              status: meter.status,
+              location_description: meter.location_description,
+              province_id: null, district_id: null, palika_id: null,
+              ward_no: null, ward_id: null, ward_name: null,
+              created_at: '',
+            }] : [],
+            created_at: '',
+          }
+          setConsumer(detail)
+        }
+      } catch {
+        setConsumer(null)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadConsumer()
+  }, [code, online])
 
   if (loading) {
     return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-blue-600" /></div>

@@ -10,6 +10,7 @@ import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { StatCard } from '@/components/shared'
 import { useT } from '@/i18n'
 import type { DashboardConsumer } from '../services/meterReaderService'
+import { searchConsumersOffline, getAllConsumersOffline, type OfflineConsumer } from '@/lib/offline/idb'
 
 const WARDS = ['Ward 1', 'Ward 2', 'Ward 3', 'Ward 4', 'Ward 5', 'Ward 6']
 const STATUSES = ['Pending', 'Completed', 'Skipped']
@@ -130,14 +131,36 @@ export default function MeterReaderSearchPage() {
   const [loading, setLoading] = useState(true)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
+  function mapOfflineToDashboard(c: OfflineConsumer): DashboardConsumer {
+    const meter = c.meters?.[0] ?? null
+    return {
+      id: c.id,
+      consumer_code: c.consumer_code,
+      name: c.name,
+      phone: c.phone ?? '',
+      address: c.address ?? '',
+      ward_number: c.ward_number ?? '',
+      meter_number: meter?.meter_number ?? null,
+      meter_id: meter?.id ?? null,
+      current_reading: c.last_reading?.current_reading ?? null,
+      previous_reading: c.last_reading?.previous_reading ?? null,
+      consumption: c.last_reading?.consumption ?? null,
+      last_reading_date: meter?.last_reading_date ?? null,
+      reading_taken: false,
+      outstanding_balance: c.outstanding_balance,
+    }
+  }
+
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current)
-    debounceRef.current = setTimeout(() => {
+    debounceRef.current = setTimeout(async () => {
       setLoading(true)
-      const params: Record<string, string | number> = { page, per_page: PAGE_SIZE }
-      if (query.trim()) params.search = query.trim()
-      api.get(endpoints.meterReader.consumers, { params })
-        .then((res) => {
+
+      if (online) {
+        try {
+          const params: Record<string, string | number> = { page, per_page: PAGE_SIZE }
+          if (query.trim()) params.search = query.trim()
+          const res = await api.get(endpoints.meterReader.consumers, { params })
           const body = res.data
           const list: ConsumerApiItem[] = body?.data ?? []
           const mapped: DashboardConsumer[] = list.map((c) => ({
@@ -153,12 +176,35 @@ export default function MeterReaderSearchPage() {
           }))
           setConsumers(mapped)
           setTotal(body?.meta?.total ?? 0)
-        })
-        .catch(() => { setConsumers([]); setTotal(0) })
-        .finally(() => setLoading(false))
+        } catch {
+          await loadFromOffline()
+        }
+      } else {
+        await loadFromOffline()
+      }
+
+      setLoading(false)
     }, 300)
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
-  }, [query, ward, page])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, ward, page, online])
+
+  async function loadFromOffline() {
+    try {
+      let offlineData: OfflineConsumer[]
+      if (query.trim()) {
+        offlineData = await searchConsumersOffline(query.trim())
+      } else {
+        offlineData = await getAllConsumersOffline()
+      }
+      const mapped = offlineData.map(mapOfflineToDashboard)
+      setConsumers(mapped)
+      setTotal(mapped.length)
+    } catch {
+      setConsumers([])
+      setTotal(0)
+    }
+  }
 
   const stats = useMemo(() => ({
     total: total,

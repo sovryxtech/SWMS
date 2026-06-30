@@ -1,10 +1,12 @@
 import { useState, useMemo, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Search, Eye, FileText, Loader2, Receipt, DollarSign, AlertTriangle } from 'lucide-react'
+import { Search, Eye, FileText, Loader2, Receipt, DollarSign, AlertTriangle, WifiOff } from 'lucide-react'
 import { fetchMeterReadings } from '@/modules/meter-reading/services/meterReadingService'
 import { StatusBadge, StatCard } from '@/components/shared'
 import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared'
 import { useT } from '@/i18n'
+import { useOnlineStatus } from '@/hooks/useOnlineStatus'
+import { getPendingReadingsOffline } from '@/lib/offline/idb'
 
 const PAGE_SIZE = 50
 
@@ -37,6 +39,7 @@ export default function MeterReaderHistoryPage() {
   const t = useT() as any
   const [searchParams] = useSearchParams()
   const consumerFilter = searchParams.get('consumer') ?? ''
+  const online = useOnlineStatus()
 
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
@@ -44,10 +47,32 @@ export default function MeterReaderHistoryPage() {
   const [billPreviewData, setBillPreviewData] = useState<BillDocumentData | null>(null)
   const [readings, setReadings] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [offlinePending, setOfflinePending] = useState<any[]>([])
   const [stats, setStats] = useState({ total: 0, withBill: 0, paid: 0, unpaid: 0 })
 
   useEffect(() => {
     setLoading(true)
+
+    const loadLocal = async () => {
+      const pending = await getPendingReadingsOffline()
+      setOfflinePending(pending.filter(r => r.sync_status === 'pending' || r.sync_status === 'failed').map(r => ({
+        id: r.local_id,
+        consumer: { name: `[Pending] ${r.consumer_code}`, consumer_code: r.consumer_code },
+        previous_reading: r.previous_reading,
+        current_reading: r.current_reading,
+        consumption: r.current_reading - r.previous_reading,
+        reading_date: r.reading_date,
+        meter: { meter_number: `MTR-${r.meter_id}` },
+        is_synced: false,
+        source: 'pos',
+        notes: r.notes,
+        latitude: r.latitude,
+        longitude: r.longitude,
+        local: true,
+      })))
+    }
+    loadLocal()
+
     const params: Record<string, any> = { per_page: PAGE_SIZE }
     if (dateFrom) params.date_from = dateFrom
     if (dateTo) params.date_to = dateTo
@@ -64,7 +89,8 @@ export default function MeterReaderHistoryPage() {
   }, [dateFrom, dateTo])
 
   const filtered = useMemo(() => {
-    let items = [...readings]
+    const combined = [...offlinePending, ...readings]
+    let items = [...combined]
     if (searchQuery) {
       const q = searchQuery.toLowerCase()
       items = items.filter((r) => {
@@ -75,7 +101,7 @@ export default function MeterReaderHistoryPage() {
       })
     }
     return items
-  }, [readings, searchQuery])
+  }, [readings, offlinePending, searchQuery])
 
   const generateBillData = (reading: any): BillDocumentData => {
     const consumption = reading.consumption ?? 0
@@ -123,11 +149,12 @@ export default function MeterReaderHistoryPage() {
         <p className="text-sm text-slate-500">{t('viewPastReadingsFilters')}</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <StatCard label={t('totalReadings')} value={stats.total} icon={Receipt} variant="blue" status={dateFrom || dateTo ? t('filtered') || 'Filtered' : t('allTime')} />
         <StatCard label={t('billsGenerated')} value={stats.withBill} icon={FileText} variant="blue" status={t('linkedToReadings') || 'Linked to readings'} />
         <StatCard label={t('paid')} value={stats.paid} icon={DollarSign} variant="emerald" status={t('settled') || 'Settled'} />
         <StatCard label={t('unpaid')} value={stats.unpaid} icon={AlertTriangle} variant="amber" status={t('outstanding') || 'Outstanding'} />
+        <StatCard label="Offline Pending" value={offlinePending.length} icon={WifiOff} variant="rose" status="Awaiting upload" />
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -177,36 +204,47 @@ export default function MeterReaderHistoryPage() {
               </thead>
               <tbody>
                 {filtered.map((r) => (
-                  <tr key={r.id}>
-                    <td className="font-medium whitespace-nowrap">{r.reading_date}</td>
+                  <tr key={r.id ?? r.local_id} className={r.local ? 'bg-amber-50/50' : ''}>
+                    <td className="font-medium whitespace-nowrap">
+                      {r.reading_date}
+                      {r.local && <span className="ml-1.5 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">Pending</span>}
+                    </td>
                     <td>
                       <Link to={`/meter-reader/consumer/${encodeURIComponent(r.consumer?.consumer_code ?? '')}`}
-                        className="font-medium text-blue-700 hover:underline">
+                        className={`font-medium hover:underline ${r.local ? 'text-amber-700' : 'text-blue-700'}`}>
                         {r.consumer?.name ?? `ID ${r.consumer_id}`}
                       </Link>
                     </td>
                     <td className="font-mono text-xs text-slate-500">{r.meter?.meter_number ?? '—'}</td>
                     <td>{r.previous_reading}</td>
                     <td>{r.current_reading}</td>
-                    <td className="font-semibold text-blue-700">{r.consumption}</td>
+                    <td className="font-semibold text-blue-700">{r.consumption ?? Math.max(0, r.current_reading - r.previous_reading)}</td>
                     <td>
                       {r.bill ? (
                         <StatusBadge status={r.bill.status === 'paid' || r.bill.status === 'Paid' ? 'paid' : 'unpaid'} />
+                      ) : r.local ? (
+                        <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
+                          <WifiOff className="h-3 w-3" /> Offline
+                        </span>
                       ) : (
                         <span className="text-xs text-slate-400">—</span>
                       )}
                     </td>
-                    <td className="text-xs text-slate-400">{r.reader?.name ?? '—'}</td>
+                    <td className="text-xs text-slate-400">{r.reader?.name ?? (r.local ? 'Local' : '—')}</td>
                     <td>
                       <div className="flex items-center gap-2">
-                        <button onClick={() => handleViewBill(r)}
-                          className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-sm">
-                          <Eye className="h-3.5 w-3.5 text-blue-500" /> {t('view')}
-                        </button>
-                        <button onClick={() => handleViewBill(r)}
-                          className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-sm">
-                          <FileText className="h-3.5 w-3.5 text-blue-500" /> {t('print')}
-                        </button>
+                        {!r.local && (
+                          <>
+                            <button onClick={() => handleViewBill(r)}
+                              className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-sm">
+                              <Eye className="h-3.5 w-3.5 text-blue-500" /> {t('view')}
+                            </button>
+                            <button onClick={() => handleViewBill(r)}
+                              className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-sm">
+                              <FileText className="h-3.5 w-3.5 text-blue-500" /> {t('print')}
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>

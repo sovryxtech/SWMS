@@ -1,12 +1,19 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import {
   Database, CheckCircle2, Clock, XCircle, Wifi,
   WifiOff, RefreshCw, Calendar, FileText, DollarSign,
-  MessageSquare, RotateCw, AlertCircle,
+  MessageSquare, RotateCw, AlertCircle, CloudDownload,
 } from 'lucide-react'
 import { StatCard } from '@/components/shared'
 import { fetchSyncStatus, syncReadings, type SyncStatusData } from '../services/meterReaderService'
 import { useT } from '@/i18n'
+import offlineSyncService from '@/lib/offline/index'
+import {
+  countPendingReadingsOffline,
+  countConsumersOffline,
+  getSyncStatusOffline,
+  getPendingReadingsOffline,
+} from '@/lib/offline/idb'
 
 export default function MeterReaderSyncPage() {
   const t = useT() as any
@@ -14,6 +21,9 @@ export default function MeterReaderSyncPage() {
   const [loading, setLoading] = useState(true)
   const [isOnline, setIsOnline] = useState(navigator.onLine)
   const [syncing, setSyncing] = useState(false)
+  const [localPending, setLocalPending] = useState(0)
+  const [localConsumers, setLocalConsumers] = useState(0)
+  const [localLastSync, setLocalLastSync] = useState<string | null>(null)
 
   useEffect(() => {
     const onLine = () => setIsOnline(true)
@@ -26,12 +36,20 @@ export default function MeterReaderSyncPage() {
     }
   }, [])
 
+  const loadLocalStatus = useCallback(async () => {
+    setLocalPending(await countPendingReadingsOffline())
+    setLocalConsumers(await countConsumersOffline())
+    const syncStatus = await getSyncStatusOffline()
+    setLocalLastSync(syncStatus?.last_upload_at ?? syncStatus?.last_download_at ?? null)
+  }, [])
+
   useEffect(() => {
     fetchSyncStatus()
       .then(setStatus)
       .catch(() => {})
       .finally(() => setLoading(false))
-  }, [])
+    loadLocalStatus()
+  }, [loadLocalStatus])
 
   const handleSync = async () => {
     setSyncing(true)
@@ -39,6 +57,24 @@ export default function MeterReaderSyncPage() {
       await syncReadings()
       const fresh = await fetchSyncStatus()
       setStatus(fresh)
+    } catch {}
+    setSyncing(false)
+  }
+
+  const handleOfflineSync = async () => {
+    setSyncing(true)
+    try {
+      await offlineSyncService.syncPendingReadings()
+      await loadLocalStatus()
+    } catch {}
+    setSyncing(false)
+  }
+
+  const handleDownload = async () => {
+    setSyncing(true)
+    try {
+      await offlineSyncService.downloadConsumers()
+      await loadLocalStatus()
     } catch {}
     setSyncing(false)
   }
@@ -134,6 +170,29 @@ export default function MeterReaderSyncPage() {
               </div>
             </div>
           </div>
+
+          {/* Offline Local Status */}
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
+              <h2 className="text-sm font-bold text-slate-800">{t('offlineStorage') || 'Offline Storage'}</h2>
+            </div>
+            <div className="p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-slate-600">{t('consumers') || 'Consumers'}</span>
+                <span className="text-sm font-bold text-slate-900">{localConsumers}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-slate-600">{t('pendingUploads') || 'Pending Uploads'}</span>
+                <span className="text-sm font-bold text-amber-600">{localPending}</span>
+              </div>
+              {localLastSync && (
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-slate-600">{t('lastLocalSync') || 'Last Local Sync'}</span>
+                  <span className="text-xs text-slate-500">{new Date(localLastSync).toLocaleString()}</span>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Pending Uploads & Sync Progress */}
@@ -198,11 +257,23 @@ export default function MeterReaderSyncPage() {
       </div>
 
       {/* Sync Action Buttons */}
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <button
-          onClick={handleSync}
+          onClick={handleDownload}
           disabled={syncing || !isOnline}
-          className="flex-[2] inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white hover:bg-emerald-700 transition disabled:opacity-50"
+        >
+          {syncing ? (
+            <RotateCw className="h-4 w-4 animate-spin" />
+          ) : (
+            <CloudDownload className="h-4 w-4" />
+          )}
+          {t('syncData') || 'Sync Data'}
+        </button>
+        <button
+          onClick={handleOfflineSync}
+          disabled={syncing || !isOnline || localPending === 0}
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-50"
         >
           {syncing ? (
             <>
@@ -212,24 +283,29 @@ export default function MeterReaderSyncPage() {
           ) : (
             <>
               <RefreshCw className="h-4 w-4" />
-              {t('syncNow')}
+              {t('uploadReadings') || 'Upload Readings'}
             </>
           )}
         </button>
         <button
+          onClick={handleSync}
+          disabled={syncing || !isOnline}
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3.5 text-sm font-bold text-white hover:bg-indigo-700 transition disabled:opacity-50"
+        >
+          {syncing ? (
+            <RotateCw className="h-4 w-4 animate-spin" />
+          ) : (
+            <RefreshCw className="h-4 w-4" />
+          )}
+          {t('syncServer') || 'Sync Server'}
+        </button>
+        <button
           onClick={handleRetryFailed}
           disabled={stats.failed === 0}
-          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-red-300 bg-white py-3.5 text-sm font-bold text-red-700 hover:bg-red-50 transition disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-300 bg-white py-3.5 text-sm font-bold text-red-700 hover:bg-red-50 transition disabled:opacity-50"
         >
           <RotateCw className="h-4 w-4" />
           {t('retryFailed')}
-        </button>
-        <button
-          onClick={() => { fetchSyncStatus().then(setStatus).catch(() => {}) }}
-          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-3.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
-        >
-          <RefreshCw className="h-4 w-4" />
-          {t('refresh')}
         </button>
       </div>
 
