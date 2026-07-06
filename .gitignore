@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Exception: commit the compiled frontend assets inside backend/public
+!backend/public/assets/
+!backend/public/payment-logos/
+!backend/public/index.html
+!backend/public/favicon.svg
+!backend/public/icons.svg
+!backend/public/manifest.json
+!backend/public/sw.js
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

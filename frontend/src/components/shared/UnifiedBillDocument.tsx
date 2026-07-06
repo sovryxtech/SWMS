@@ -1,4 +1,5 @@
 import { useT } from '@/i18n'
+import type { TranslationKeys } from '@/i18n/translations/en'
 import { useNepali } from '@/hooks'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -71,7 +72,7 @@ const STATUS_COLOR: Record<PayStatus, string> = {
   OVERDUE: "#7f1d1d",
 };
 
-const STATUS_KEYS: Record<PayStatus, string> = {
+const STATUS_KEYS: Record<PayStatus, TranslationKeys> = {
   PAID: "paid",
   PARTIAL: "partial",
   UNPAID: "unpaid",
@@ -143,7 +144,7 @@ export function UnifiedBillDocument({
   const t = useT()
   const { date: npDate, currency } = useNepali()
 
-  const docTitleKey: Record<DocType, string> = {
+  const docTitleKey: Record<DocType, TranslationKeys> = {
     water_bill: "waterBill",
     payment_receipt: "paymentReceipt",
     reading_payment_receipt: "readingPaymentReceipt",

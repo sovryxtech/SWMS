@@ -294,6 +294,7 @@
   subtotal: 'Subtotal',
   vat: 'VAT',
   taxVat: 'Tax / VAT',
+  vatTax: 'VAT / Tax',
   grandTotal: 'Grand Total',
   serviceCharge: 'Service Charge',
   usageCharge: 'Usage Charge',

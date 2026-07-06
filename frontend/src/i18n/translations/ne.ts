@@ -278,6 +278,7 @@ const ne: Record<TranslationKeys, string> = {
   subtotal: 'उप-जम्मा',
   vat: 'भ्याट',
   taxVat: 'कर / भ्याट',
+  vatTax: 'भ्याट / कर',
   grandTotal: 'कुल जम्मा',
   usageCharge: 'प्रयोग शुल्क',
   tax: 'कर',
