@@ -1,0 +1,4 @@
+/* Main app styles are loaded directly from resources/js/css/index.css
+   via the React entry point (resources/js/main.tsx).
+   This file is kept for any Laravel-specific blade/admin styles only. */
+@import 'tailwindcss';
