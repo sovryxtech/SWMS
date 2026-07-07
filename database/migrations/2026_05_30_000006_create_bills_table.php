@@ -23,6 +23,8 @@ return new class extends Migration
             $table->decimal('consumption', 12, 3)->default(0);
             $table->decimal('usage_charge', 12, 2)->default(0);
             $table->decimal('service_charge', 12, 2)->default(0);
+            $table->string('tax_name', 50)->nullable();
+            $table->decimal('tax_amount', 12, 2)->default(0);
             $table->decimal('penalty', 12, 2)->default(0);
             $table->decimal('total_amount', 12, 2)->default(0);
             $table->decimal('paid_amount', 12, 2)->default(0);

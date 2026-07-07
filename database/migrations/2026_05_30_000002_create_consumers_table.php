@@ -12,14 +12,29 @@ return new class extends Migration
             $table->id();
             $table->string('consumer_code', 50)->unique();
             $table->string('name', 200);
+            $table->string('name_ne', 255)->nullable();
+            $table->string('father_name', 255)->nullable();
+            $table->string('father_name_ne', 255)->nullable();
             $table->string('citizenship_number', 50)->nullable();
             $table->string('phone', 20)->nullable();
             $table->string('email', 100)->nullable();
             $table->string('address', 255)->nullable();
+            $table->string('address_ne', 500)->nullable();
             $table->string('ward_number', 10)->nullable();
             $table->string('municipality', 100)->nullable();
+            $table->string('municipality_ne', 255)->nullable();
             $table->string('district', 100)->nullable();
             $table->string('province', 100)->nullable();
+            
+            // Location fields (province_id, district_id, palika_id, ward_id)
+            $table->unsignedBigInteger('province_id')->nullable();
+            $table->unsignedBigInteger('district_id')->nullable();
+            $table->unsignedBigInteger('palika_id')->nullable();
+            $table->unsignedTinyInteger('ward_no')->nullable();
+            $table->string('area_name', 100)->nullable();
+            $table->unsignedBigInteger('ward_id')->nullable();
+            $table->string('ward_name', 50)->nullable();
+            
             $table->string('connection_type', 50)->default('domestic');
             $table->string('connection_status', 50)->default('active');
             $table->date('connection_date')->nullable();

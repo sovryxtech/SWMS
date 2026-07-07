@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('tariffs', function (Blueprint $table) {
             $table->id();
             $table->string('name', 200);
+            $table->string('name_ne', 255)->nullable();
             $table->string('connection_type', 50);
             $table->decimal('min_charge', 12, 2)->default(0);
             $table->decimal('min_usage', 12, 3)->default(0);

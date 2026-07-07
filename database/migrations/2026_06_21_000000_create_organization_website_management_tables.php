@@ -72,6 +72,8 @@ return new class extends Migration
             $table->date('expiry_date')->nullable();
             $table->enum('status', ['Published', 'Draft'])->default('Draft');
             $table->boolean('show_on_homepage')->default(true);
+            $table->string('image')->nullable();
+            $table->string('file_path')->nullable();
             $table->timestamps();
         });
 

@@ -1,7 +1,7 @@
 ### Laravel ###
 /.phpunit.cache
 /node_modules
-/public/build
+# /public/build  # Uncommenting to allow built assets for servers without npm
 /public/hot
 /public/storage
 /storage/*.key
@@ -62,7 +62,7 @@ logs
 *.log
 
 ### Build artifacts ###
-public/build/
+# public/build/  # Uncommenting to allow built assets for servers without npm
 public/hot
 
 ### Temporary files ###

@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('location', 255)->nullable();
             $table->decimal('latitude', 10, 8)->nullable();
             $table->decimal('longitude', 11, 8)->nullable();
+            $table->json('coordinates')->nullable();
             $table->date('installation_date')->nullable();
             $table->date('last_maintenance_date')->nullable();
             $table->string('manufacturer', 200)->nullable();

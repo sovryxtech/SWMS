@@ -19,6 +19,16 @@ return new class extends Migration
             $table->date('last_reading_date')->nullable();
             $table->string('status', 50)->default('active');
             $table->string('location_description', 255)->nullable();
+            $table->string('location_description_ne', 500)->nullable();
+            
+            // Location fields
+            $table->unsignedBigInteger('province_id')->nullable();
+            $table->unsignedBigInteger('district_id')->nullable();
+            $table->unsignedBigInteger('palika_id')->nullable();
+            $table->unsignedTinyInteger('ward_no')->nullable();
+            $table->unsignedBigInteger('ward_id')->nullable();
+            $table->string('ward_name', 50)->nullable();
+            
             $table->timestamps();
             $table->softDeletes();
 

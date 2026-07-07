@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('item_code', 50)->unique();
             $table->string('name', 200);
+            $table->string('name_ne', 255)->nullable();
             $table->string('category', 100);
             $table->string('unit', 50);
             $table->integer('quantity')->default(0);
