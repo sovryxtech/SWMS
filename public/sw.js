@@ -1,10 +1,10 @@
-/* SWMS Service Worker — v4 (offline PWA)
+/* SWMS Service Worker — v5 (offline PWA)
    Dev mode: pass-through only (no caching of JS assets)
    Production: network-first for JS/CSS, cache-first for static assets
    Background sync: uses offline-sync endpoint for pending readings
 */
-const CACHE_NAME = 'swms-shell-v5'
-const STATIC_CACHE = 'swms-static-v5'
+const CACHE_NAME = 'swms-shell-v6'
+const STATIC_CACHE = 'swms-static-v6'
 const PRE_CACHE = ['/', '/index.html', '/favicon.svg', '/manifest.json']
 const DB_NAME = 'swms-db'
 const DB_VERSION = 2
@@ -123,10 +123,17 @@ self.addEventListener('fetch', (event) => {
   // 1. Always pass through API calls
   if (url.pathname.startsWith('/api')) return
 
-  // 2. Vite dev modules: always pass through
-  if (url.pathname.match(/\/src\/.*\.(ts|tsx)(\?|$)/)) return
+  // 2. NEVER intercept Vite dev server requests (localhost:5173)
+  if (url.hostname === 'localhost' && url.port === '5173') return
+  if (url.hostname === '127.0.0.1' && url.port === '5173') return
+  if (url.hostname === '[::1]' && url.port === '5173') return
 
-  // 3. JS / CSS assets: network first
+  // 3. Vite dev modules: always pass through
+  if (url.pathname.match(/\/src\/.*\.(ts|tsx)(\?|$)/)) return
+  if (url.pathname.includes('@vite')) return
+  if (url.pathname.includes('@react-refresh')) return
+
+  // 4. JS / CSS assets: network first
   if (url.pathname.match(/\.(js|jsx|css|mjs)(\?|$)/)) {
     event.respondWith(
       fetch(req).catch(() => caches.match(req))
@@ -134,7 +141,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // 4. Navigation: network first, fall back to /index.html
+  // 5. Navigation: network first, fall back to /index.html
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req).catch(() =>
@@ -144,7 +151,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // 5. Static assets: cache first
+  // 6. Static assets: cache first
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached
