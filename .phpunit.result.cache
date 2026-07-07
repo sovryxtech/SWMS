@@ -1,1 +1,0 @@
-{"version":2,"defects":{"Tests\\Feature\\ExampleTest::test_the_application_returns_a_successful_response":7},"times":{"Tests\\Unit\\ExampleTest::test_that_true_is_true":1.2,"Tests\\Feature\\ExampleTest::test_the_application_returns_a_successful_response":35.236,"Tests\\Feature\\AuthLoginTest::test_seeded_portal_users_can_login_and_receive_sanctum_tokens":2.765}}
