@@ -5,39 +5,17 @@
 
     RewriteEngine On
 
-    # ── Pass Authorization header through (required for Sanctum Bearer tokens) ──
+    # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    # ── Pass X-XSRF-Token through ──
-    RewriteCond %{HTTP:x-xsrf-token} .
-    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
-
-    # ── Remove trailing slashes ──
+    # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
-    # ── API requests → Laravel (index.php) ──
-    # Anything under /api/* or /storage/* goes to Laravel
-    RewriteCond %{REQUEST_URI} ^/api(/|$)
+    # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
-
-    RewriteCond %{REQUEST_URI} ^/storage(/|$)
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^ index.php [L]
-
-    # ── Existing files and directories are served directly ──
-    # (handles /assets/*, /payment-logos/*, favicon.svg, sw.js, etc.)
-    RewriteCond %{REQUEST_FILENAME} -f [OR]
-    RewriteCond %{REQUEST_FILENAME} -d
-    RewriteRule ^ - [L]
-
-    # ── All other requests → React SPA (index.html) ──
-    # This handles all React Router client-side routes
-    RewriteRule ^ index.html [L]
-
 </IfModule>
