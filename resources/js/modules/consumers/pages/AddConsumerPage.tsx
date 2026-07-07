@@ -79,8 +79,8 @@ export default function AddConsumerPage() {
           address: c.address ?? '',
           connection_type: c.connection_type ?? '',
           connection_date: c.connection_date ?? '',
-          latitude: c.latitude ?? null,
-          longitude: c.longitude ?? null,
+          latitude: c.latitude != null ? Number(c.latitude) : null,
+          longitude: c.longitude != null ? Number(c.longitude) : null,
         })
         if (c.profile_photo) setPhotoPreview(c.profile_photo)
         if (c.documents) setExistingDocs(c.documents)
@@ -346,11 +346,11 @@ export default function AddConsumerPage() {
                 <div className="mt-3 flex gap-4 text-xs text-slate-500">
                   <span className="flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5 text-blue-500" />
-                    {t('latitude')}: {form.latitude?.toFixed(6) ?? '—'}
+                    {t('latitude')}: {form.latitude != null ? Number(form.latitude).toFixed(6) : '—'}
                   </span>
                   <span className="flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5 text-blue-500" />
-                    {t('longitude')}: {form.longitude?.toFixed(6) ?? '—'}
+                    {t('longitude')}: {form.longitude != null ? Number(form.longitude).toFixed(6) : '—'}
                   </span>
                 </div>
               </div>

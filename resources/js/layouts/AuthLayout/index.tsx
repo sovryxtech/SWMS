@@ -100,7 +100,7 @@ export function AuthLayout() {
           RIGHT PANEL  40%  (full width on mobile)
       ════════════════════════════════ */}
       <main className="flex-1 w-full md:w-auto min-h-screen md:h-screen flex flex-col items-center justify-center bg-[#F0F4F8] overflow-auto relative px-4 sm:px-6 md:px-12 lg:px-16">
-        <div className="absolute top-4 right-4 z-50">
+        <div className="absolute top-6 right-6 z-50">
           <LanguageToggle />
         </div>
 
