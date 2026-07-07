@@ -4,7 +4,6 @@ import { ArrowRight, User, Lock, Eye, EyeOff, UserCog, ShieldCheck, Building2, C
 import { useT } from "@/i18n";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { login, clearError, getRedirectPath } from "@/store/authSlice";
-import { DEMO_CREDENTIALS } from "@/mocks/credentials";
 import type { PortalType } from "@/mocks/mockAuth";
 import swmsLogoIcon from "@/assets/swms-logo-icon.png";
 
@@ -36,15 +35,8 @@ export function PortalLoginForm({
   const navigate = useNavigate();
   const { loading, error } = useAppSelector((s) => s.auth);
 
-  const cred =
-    portal === "admin"
-      ? DEMO_CREDENTIALS.admin
-      : portal === "meter_reader"
-        ? DEMO_CREDENTIALS.meterReader
-        : DEMO_CREDENTIALS.consumer;
-
-  const [email, setEmail] = useState(defaultEmail || cred.email);
-  const [password, setPassword] = useState(defaultPassword || cred.password);
+  const [email, setEmail] = useState(defaultEmail || "");
+  const [password, setPassword] = useState(defaultPassword || "");
   const [remember, setRemember] = useState(true);
   const [showPw, setShowPw] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
