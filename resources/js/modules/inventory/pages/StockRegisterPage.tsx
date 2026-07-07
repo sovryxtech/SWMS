@@ -99,8 +99,7 @@ export default function StockRegisterPage() {
     if (!window.confirm(t('confirmDelete'))) return
     try {
       await deleteItem(id)
-      refresh()
-      loadStats()
+      await Promise.all([refresh(), loadStats()])
     } catch { alert(t('failedToDelete')) }
   }
 
@@ -135,8 +134,7 @@ export default function StockRegisterPage() {
       clearInventoryCache()
       resetAddForm()
       setShowAddModal(false)
-      refresh()
-      loadStats()
+      await Promise.all([refresh(), loadStats()])
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]>; exception?: string } }; message?: string }
       const data = axiosErr.response?.data
@@ -174,8 +172,7 @@ export default function StockRegisterPage() {
       clearInventoryCache()
       setShowEditModal(false)
       setEditItem(null)
-      refresh()
-      loadStats()
+      await Promise.all([refresh(), loadStats()])
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> } }; message?: string }
       const data = axiosErr.response?.data

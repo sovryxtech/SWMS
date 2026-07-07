@@ -9,16 +9,20 @@ class InventoryItemResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $unitPrice = (float) ($this->unit_price ?? 0);
+        $quantity = (int) ($this->quantity ?? 0);
+        $totalCost = $quantity * $unitPrice;
+
         return [
             'id' => $this->id,
             'item_code' => $this->item_code,
             'name' => $this->name,
             'category' => $this->category,
             'unit' => $this->unit,
-            'quantity' => $this->quantity,
+            'quantity' => $quantity,
             'min_quantity' => $this->min_quantity,
-            'unit_price' => (float) $this->unit_price,
-            'total_cost' => (float) ($this->quantity * $this->unit_price),
+            'unit_price' => $unitPrice,
+            'total_cost' => $totalCost,
             'supplier' => $this->supplier,
             'stock_location' => $this->stock_location,
             'description' => $this->description,
@@ -30,7 +34,7 @@ class InventoryItemResource extends JsonResource
             'ward_name' => $this->ward_name,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
-            'stock_status' => $this->quantity <= 0 ? 'out_of_stock' : ($this->quantity <= $this->min_quantity ? 'low_stock' : 'in_stock'),
+            'stock_status' => $quantity <= 0 ? 'out_of_stock' : ($quantity <= $this->min_quantity ? 'low_stock' : 'in_stock'),
             'transactions' => $this->whenLoaded('transactions'),
         ];
     }

@@ -65,7 +65,11 @@ class InventoryController extends Controller
         $items = $query->orderBy('updated_at', 'desc')
             ->paginate($request->per_page ?? 15);
 
-        return $this->paginatedSuccess($items);
+        return $this->paginatedSuccess(
+            $items->setCollection(
+                $items->getCollection()->map(fn($item) => new InventoryItemResource($item))
+            )
+        );
     }
 
     public function store(Request $request)
@@ -152,7 +156,7 @@ class InventoryController extends Controller
     public function stats()
     {
         $totalItems = InventoryItem::sum('quantity');
-        $totalValue = InventoryItem::selectRaw('SUM(quantity * unit_price) as total')->value('total') ?? 0;
+        $totalValue = InventoryItem::selectRaw('SUM(COALESCE(quantity, 0) * COALESCE(unit_price, 0)) as total')->value('total') ?? 0;
         $lowStock = InventoryItem::lowStock()->count();
         $outOfStock = InventoryItem::where('quantity', 0)->count();
         $itemCount = InventoryItem::count();
