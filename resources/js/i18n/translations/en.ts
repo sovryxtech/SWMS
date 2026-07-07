@@ -1993,6 +1993,15 @@
   management: 'Management',
   subTotal: 'Sub Total',
   exportCSV: 'Export CSV',
+
+  // ─── Landing Page Navigation ───
+  topBarLatestNotices: 'Latest Notices',
+  navHome: 'Home',
+  navServices: 'Services',
+  navNotices: 'Notices',
+  navWaterSchedule: 'Water Schedule',
+  navDownloads: 'Downloads',
+  navContact: 'Contact',
 };
 
 

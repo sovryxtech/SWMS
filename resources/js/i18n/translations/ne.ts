@@ -1989,6 +1989,15 @@ const ne: Record<TranslationKeys, string> = {
   management: 'व्यवस्थापन',
   subTotal: 'उप-जम्मा',
   exportCSV: 'CSV निर्यात',
+
+  // ─── Landing Page Navigation ───
+  topBarLatestNotices: 'पछिल्लो सूचनाहरू',
+  navHome: 'गृहपृष्ठ',
+  navServices: 'सेवाहरू',
+  navNotices: 'सूचनाहरू',
+  navWaterSchedule: 'पानी तालिका',
+  navDownloads: 'डाउनलोडहरू',
+  navContact: 'सम्पर्क',
 };
 
 
