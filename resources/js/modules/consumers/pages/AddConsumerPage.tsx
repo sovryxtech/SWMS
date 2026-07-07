@@ -140,18 +140,26 @@ export default function AddConsumerPage() {
     return true
   }
 
-  const goNext = () => {
+  const goNext = (e?: React.MouseEvent<HTMLButtonElement>) => {
+    e?.preventDefault()
     const nextIndex = stepIndex + 1
     if (nextIndex < STEPS.length) setStep(STEPS[nextIndex].key)
   }
 
-  const goPrev = () => {
+  const goPrev = (e?: React.MouseEvent<HTMLButtonElement>) => {
+    e?.preventDefault()
     const prevIndex = stepIndex - 1
     if (prevIndex >= 0) setStep(STEPS[prevIndex].key)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    
+    // Prevent submission if not on the last step
+    if (stepIndex < STEPS.length - 1) {
+      return
+    }
+    
     setSubmitting(true)
     try {
       const payload: Record<string, unknown> = {
@@ -420,10 +428,9 @@ export default function AddConsumerPage() {
                   ))}
                 </select>
               </div>
-              <button
-                type="button"
+              <div
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 cursor-pointer hover:border-blue-500 transition text-left"
+                className="w-full rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 cursor-pointer hover:border-blue-500 transition"
               >
                 <input ref={fileInputRef} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" className="hidden" onChange={handleDocUpload} />
                 <div className="flex items-center gap-3">
@@ -450,7 +457,7 @@ export default function AddConsumerPage() {
                     ))}
                   </div>
                 )}
-              </button>
+              </div>
             </div>
           </div>
         )}
@@ -473,7 +480,10 @@ export default function AddConsumerPage() {
           {stepIndex < STEPS.length - 1 ? (
             <button
               type="button"
-              onClick={goNext}
+              onClick={(e) => {
+                e.preventDefault()
+                goNext(e)
+              }}
               disabled={!canNext()}
               className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-40 inline-flex items-center gap-1.5"
             >
