@@ -396,18 +396,20 @@ export default function LandingPage() {
       {/* Top Bar */}
       <div className="bg-[var(--portal-primary)] text-white">
         <div
-          className={`${shell} flex min-h-10 flex-wrap items-center justify-center gap-6 py-2 text-[13px]`}
+          className={`${shell} flex min-h-10 flex-wrap items-center justify-between gap-6 py-2 text-[13px]`}
         >
-          {TOP_BAR_LINKS.map(({ label, section }) => (
-            <button
-              key={label}
-              onClick={() => scrollTo(section)}
-              className="cursor-pointer hover:underline font-medium"
-            >
-              {label}
-            </button>
-          ))}
-          <div className="text-black">
+          <div className="flex flex-wrap items-center justify-center gap-6 flex-1">
+            {TOP_BAR_LINKS.map(({ label, section }) => (
+              <button
+                key={label}
+                onClick={() => scrollTo(section)}
+                className="cursor-pointer hover:underline font-medium"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="ml-auto">
             <LanguageToggle />
           </div>
         </div>
