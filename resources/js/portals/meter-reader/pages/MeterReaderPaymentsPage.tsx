@@ -27,10 +27,8 @@ function ConsumerRow({
 }) {
   const t = useT() as any
   const meterNumber = consumer.meter_number ?? null
-  const due = bill?.due_amount ?? 0
-  if (!bill || due === 0) return null
-
-  const isPaid = bill.status === 'paid' || bill.status === 'Paid'
+  const due = bill?.due_amount ?? consumer.outstanding_balance ?? 0
+  const isPaid = bill ? (bill.status === 'paid' || bill.status === 'Paid') : false
 
   return (
     <tr className="border-b border-slate-100 hover:bg-slate-50/60 transition-colors text-sm">
@@ -41,15 +39,15 @@ function ConsumerRow({
       </td>
       <td className="px-4 py-3 font-mono text-xs text-slate-700">{consumer.consumer_code}</td>
       <td className="px-4 py-3 font-mono text-xs text-slate-700">{meterNumber ?? '—'}</td>
-      <td className="px-4 py-3 text-xs text-slate-500">{formatDisplayDate(bill.billing_period_end ?? bill.created_at)}</td>
-      <td className="px-4 py-3 text-xs text-slate-700">Rs. {(bill.total_amount ?? 0).toLocaleString()}</td>
+      <td className="px-4 py-3 text-xs text-slate-500">{bill ? formatDisplayDate(bill.billing_period_end ?? bill.created_at) : '—'}</td>
+      <td className="px-4 py-3 text-xs text-slate-700">Rs. {(bill?.total_amount ?? 0).toLocaleString()}</td>
       <td className="px-4 py-3 text-sm font-bold text-red-600">Rs. {due.toLocaleString()}</td>
       <td className="px-4 py-3 text-xs text-slate-400">—</td>
       <td className="px-4 py-3">
         <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold ${
           isPaid ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-700'
         }`}>
-          {isPaid ? t('paidStatus') : t('dueStatus')}
+          {bill ? (isPaid ? t('paidStatus') : t('dueStatus')) : '—'}
         </span>
       </td>
       <td className="px-4 py-3">
@@ -73,8 +71,11 @@ export default function MeterReaderPaymentsPage() {
   const [stats, setStats] = useState({ total_outstanding: 0, bills_due_today: 0, collected_today: 0 })
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    fetchConsumers({ per_page: 100 })
+  const loadConsumers = (searchQuery?: string) => {
+    setLoading(true)
+    const params: any = { per_page: 100 }
+    if (searchQuery) params.search = searchQuery
+    fetchConsumers(params)
       .then((res: any) => {
         const list = Array.isArray(res) ? res : (res as any)?.data ?? []
         setConsumers(list)
@@ -85,7 +86,12 @@ export default function MeterReaderPaymentsPage() {
           .filter((c: any) => c.outstanding_balance > 0)
           .slice(0, 50)
           .map((c: any) =>
-            fetchConsumerBills(c.id).then((bills) => ({ consumerId: c.id, bill: bills?.[0] }))
+            fetchConsumerBills(c.id).then((bills) => {
+              const unpaid = bills
+                .filter((b) => b.status !== 'paid' && b.status !== 'Paid')
+                .sort((a, b) => b.created_at.localeCompare(a.created_at))
+              return { consumerId: c.id, bill: unpaid[0] ?? bills?.[0] }
+            })
           )
         return Promise.allSettled(billPromises)
       })
@@ -99,6 +105,11 @@ export default function MeterReaderPaymentsPage() {
         setBillsMap(map)
       })
       .catch(() => {})
+      .finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    loadConsumers()
     fetchPaymentStats()
       .then((s: any) => setStats({
         total_outstanding: s.outstanding_balance ?? 0,
@@ -109,7 +120,6 @@ export default function MeterReaderPaymentsPage() {
     fetchPayments({ per_page: 50 })
       .then((res) => setAllPayments(res.data ?? []))
       .catch(() => {})
-      .finally(() => setLoading(false))
   }, [])
 
   const [query,         setQuery]         = useState('')
@@ -123,10 +133,7 @@ export default function MeterReaderPaymentsPage() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
 
   const filtered = useMemo(() => {
-    let list = consumers.filter((c) => {
-      const bill = billsMap[c.id]
-      return bill && (bill.due_amount ?? 0) > 0
-    })
+    let list = consumers.slice()
     const q = query.trim().toLowerCase()
     if (q) {
       list = list.filter((c) =>
@@ -145,8 +152,8 @@ export default function MeterReaderPaymentsPage() {
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const paginated  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
-  const handleSearch  = () => { setSearched(true); setPage(1) }
-  const handleReset   = () => { setQuery(''); setWard(''); setZone(''); setBillStatus(''); setPaymentStatus(''); setSearched(false); setPage(1) }
+  const handleSearch  = () => { setSearched(true); setPage(1); loadConsumers(query.trim() || undefined) }
+  const handleReset   = () => { setQuery(''); setWard(''); setZone(''); setBillStatus(''); setPaymentStatus(''); setSearched(false); setPage(1); loadConsumers() }
 
   const PAYMENT_HISTORY = useMemo(() =>
     allPayments.map((p) => ({
@@ -292,7 +299,7 @@ export default function MeterReaderPaymentsPage() {
               <p className="text-[11px] text-slate-400">{t('showingConsumersOutstanding')}</p>
             </div>
             <div className="flex gap-2">
-              <button onClick={() => setSearched((s) => !s)}
+              <button onClick={() => loadConsumers(query.trim() || undefined)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
                 <RefreshCw className="h-3.5 w-3.5" />{t('refresh')}
               </button>
