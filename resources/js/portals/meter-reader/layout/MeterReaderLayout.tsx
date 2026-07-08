@@ -28,7 +28,7 @@ import { useAppDispatch, useAppSelector } from "@/hooks";
 import { logout } from "@/store/authSlice";
 import { cn } from "@/lib/utils";
 import { fetchPendingCount } from "../services/meterReaderService";
-import { useAutoSync } from "@/portals/meter-reader/hooks/useAutoSync";
+// import { useAutoSync } from "@/portals/meter-reader/hooks/useAutoSync"; // DISABLED: Offline functionality removed
 import { BottomNav } from "../components/BottomNav";
 import { MobileHeader } from "../components/MobileHeader";
 import { useLocale } from "@/i18n";
@@ -399,7 +399,7 @@ function Header({
 
 // ─── Layout ──────────────────────────────────────────────────
 export function MeterReaderLayout() {
-  useAutoSync();
+  // useAutoSync(); // DISABLED: Offline functionality removed
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [pending, setPending] = useState(0);

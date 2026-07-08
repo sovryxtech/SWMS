@@ -49,8 +49,6 @@ import { formatDisplayDate, formatDisplayTime } from "../utils/thermalPrint";
 import type { Consumer, Payment } from "@/types";
 import type { PendingFieldReading } from "@/mocks/meterReaderStore";
 import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared'
-import offlineSyncService from '@/lib/offline/index'
-import { useOfflineConsumerSearch } from '@/portals/meter-reader/hooks/useOfflineConsumer'
 
 /* ─── constants ─────────────────────────────────────────────────── */
 const RATE_PER_UNIT = 8;
@@ -327,7 +325,6 @@ export default function MeterReaderReadingPage() {
   const { code } = useParams();
   const navigate = useNavigate();
   const online = useOnlineStatus();
-  const { getByCode } = useOfflineConsumerSearch();
   const t = useT();
 
   const [consumer, setConsumer] = useState<Consumer | null>(null);
@@ -337,10 +334,21 @@ export default function MeterReaderReadingPage() {
 
   useEffect(() => {
     if (!consumerCode) { setLoading(false); return; }
-    getByCode(consumerCode)
-      .then((found) => setConsumer(found ?? null))
+    
+    // Always fetch from API - removed offline functionality
+    fetchConsumers({ search: consumerCode, per_page: 20 })
+      .then((results) => {
+        const data = Array.isArray(results) ? results : results.data ?? [];
+        const found = data.find(
+          (c: any) => c.consumer_code?.toLowerCase() === consumerCode.toLowerCase()
+        );
+        setConsumer(found ?? null);
+      })
+      .catch(() => {
+        setConsumer(null);
+      })
       .finally(() => setLoading(false));
-  }, [consumerCode, getByCode]);
+  }, [consumerCode]);
 
   const meter = consumer?.meters?.[0] ?? null;
 
@@ -497,80 +505,44 @@ export default function MeterReaderReadingPage() {
         }
       }
 
-      let readingResult: any;
-      let billData: any = null;
+      // Always use API - removed offline functionality
+      const readingData: Record<string, unknown> = {
+        consumer_id: consumer.id,
+        meter_id: meter.id,
+        previous_reading: prevReading,
+        current_reading: curReading,
+        reading_date: today,
+        notes: remarks || undefined,
+        latitude,
+        longitude,
+      };
 
-      if (online) {
-        // Online flow: save via API
-        const readingData: Record<string, unknown> = {
-          consumer_id: consumer.id,
-          meter_id: meter.id,
-          previous_reading: prevReading,
-          current_reading: curReading,
-          reading_date: today,
-          notes: remarks || undefined,
-          latitude,
-          longitude,
-        };
+      const readingResult = await createMeterReading(readingData);
+      savedPrevRef.current = prevReading;
 
-        readingResult = await createMeterReading(readingData);
-        savedPrevRef.current = prevReading;
+      setConsumer((prev) =>
+        prev
+          ? {
+              ...prev,
+              meters: prev.meters?.map((m) =>
+                m.id === meter.id
+                  ? { ...m, current_reading: curReading, last_reading_date: today }
+                  : m,
+              ) ?? [],
+            }
+          : prev,
+      );
 
-        setConsumer((prev) =>
-          prev
-            ? {
-                ...prev,
-                meters: prev.meters?.map((m) =>
-                  m.id === meter.id
-                    ? { ...m, current_reading: curReading, last_reading_date: today }
-                    : m,
-                ) ?? [],
-              }
-            : prev,
-        );
-
-        const dueDate = new Date(Date.now() + 15 * 86400_000).toISOString().slice(0, 10);
-        const billRes = await api.post(endpoints.bills.generate, {
-          consumer_id: consumer.id,
-          billing_period_start: today,
-          billing_period_end: today,
-          due_date: dueDate,
-        });
-        billData = billRes.data?.data ?? billRes.data;
-        setGeneratedBill(billData);
-      } else {
-        // Offline flow: save locally
-        const saved = await offlineSyncService.saveReadingLocally({
-          consumer_id: consumer.id,
-          consumer_code: consumer.consumer_code,
-          meter_id: meter.id,
-          previous_reading: prevReading,
-          current_reading: curReading,
-          reading_date: today,
-          remarks: remarks || '',
-          latitude,
-          longitude,
-          meter_image: null,
-          meter_status: meterStatus,
-          notes: remarks || null,
-        });
-        savedPrevRef.current = prevReading;
-
-        setConsumer((prev) =>
-          prev
-            ? {
-                ...prev,
-                meters: prev.meters?.map((m) =>
-                  m.id === meter.id
-                    ? { ...m, current_reading: curReading, last_reading_date: today }
-                    : m,
-                ) ?? [],
-              }
-            : prev,
-        );
-
-        readingResult = { id: saved.id };
-      }
+      // Generate bill
+      const dueDate = new Date(Date.now() + 15 * 86400_000).toISOString().slice(0, 10);
+      const billRes = await api.post(endpoints.bills.generate, {
+        consumer_id: consumer.id,
+        billing_period_start: today,
+        billing_period_end: today,
+        due_date: dueDate,
+      });
+      const billData = billRes.data?.data ?? billRes.data;
+      setGeneratedBill(billData);
 
       setSavedReading({
         consumer_id: consumer.id,
@@ -582,24 +554,19 @@ export default function MeterReaderReadingPage() {
         meter_image: null,
         latitude: latitude,
         longitude: longitude,
-        generate_bill: online,
-        local_id: online ? `api-${readingResult.id}` : `local-${readingResult.id}`,
+        generate_bill: true,
+        local_id: `api-${readingResult.id}`,
         consumption,
         created_at: new Date().toISOString(),
-        synced: online,
-        bill_generated: !!billData,
+        synced: true,
+        bill_generated: true,
         bill_id: billData?.id ?? null,
         bill_number: billData?.bill_number ?? null,
         total_amount: billData?.total_amount ?? null,
       });
       
-      // Always proceed to bill view after successful save
-      if (online && billData) {
-        setStep("bill");
-      } else {
-        // For offline mode, navigate back after saving
-        navigate("/meter-reader");
-      }
+      // Proceed to bill view after successful save
+      setStep("bill");
     } catch (e) {
       setReadingError(e instanceof Error ? e.message : t('failedToSaveReading'));
     } finally {

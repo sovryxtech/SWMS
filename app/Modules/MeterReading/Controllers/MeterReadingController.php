@@ -49,6 +49,7 @@ class MeterReadingController extends Controller
         $validated = $request->validate([
             'consumer_id' => 'required|exists:consumers,id',
             'meter_id' => 'required|exists:meters,id',
+            'previous_reading' => 'nullable|numeric|min:0',
             'current_reading' => 'required|numeric|min:0',
             'reading_date' => 'required|date',
             'meter_image' => 'nullable|string',
@@ -58,7 +59,7 @@ class MeterReadingController extends Controller
         ]);
 
         $meter = Meter::findOrFail($validated['meter_id']);
-        $previousReading = $meter->current_reading;
+        $previousReading = $validated['previous_reading'] ?? $meter->current_reading;
 
         $reading = MeterReading::create([
             'meter_id' => $validated['meter_id'],

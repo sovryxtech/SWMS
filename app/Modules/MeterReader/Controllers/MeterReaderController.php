@@ -142,15 +142,15 @@ class MeterReaderController extends Controller
 
         // Recent notices (notifications)
         $notices = \App\Models\Notification::where(function ($q) use ($user) {
-                $q->where('notifiable_id', $user->id)
-                  ->orWhereNull('notifiable_id');
+                $q->where('user_id', $user->id)
+                  ->orWhereNull('user_id');
             })
             ->latest()
             ->limit(5)
-            ->get(['id', 'title', 'message', 'type', 'created_at'])
+            ->get(['id', 'subject', 'message', 'type', 'created_at'])
             ->map(fn($n) => [
                 'id' => $n->id,
-                'title' => $n->title,
+                'title' => $n->subject,
                 'message' => $n->message,
                 'type' => $n->type,
                 'time' => $n->created_at->diffForHumans(),
@@ -201,8 +201,24 @@ class MeterReaderController extends Controller
                 'phone' => $consumer->phone,
                 'address' => $consumer->address,
                 'ward_number' => $consumer->ward_number,
+                'municipality' => $consumer->municipality,
+                'district' => $consumer->district,
+                'province' => $consumer->province,
                 'meter_number' => $meter?->meter_number,
                 'meter_id' => $meter?->id,
+                'meters' => $consumer->meters->map(function ($m) {
+                    return [
+                        'id' => $m->id,
+                        'meter_number' => $m->meter_number,
+                        'meter_type' => $m->meter_type,
+                        'initial_reading' => (float) $m->initial_reading,
+                        'current_reading' => (float) $m->current_reading,
+                        'installation_date' => $m->installation_date,
+                        'last_reading_date' => $m->last_reading_date,
+                        'status' => $m->status,
+                        'location_description' => $m->location_description,
+                    ];
+                }),
                 'current_reading' => $latestReading?->current_reading,
                 'previous_reading' => null,
                 'consumption' => $latestReading?->consumption,
