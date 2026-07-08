@@ -68,8 +68,15 @@ class BillController extends Controller
             ->byConnectionType($consumer->connection_type)
             ->first();
 
+        // Fallback defaults when no tariff is configured in the database
         if (!$tariff) {
-            return $this->error('No active tariff found for this connection type', 400);
+            $tariff = (object) [
+                'id' => null,
+                'min_charge' => 200,
+                'rate_per_unit' => 8,
+                'service_charge' => 50,
+                'penalty_rate' => 0,
+            ];
         }
 
         $previousReading = $latestReading?->previous_reading ?? $meter->initial_reading;

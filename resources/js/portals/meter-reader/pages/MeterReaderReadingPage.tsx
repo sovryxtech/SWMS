@@ -512,7 +512,7 @@ export default function MeterReaderReadingPage() {
         previous_reading: prevReading,
         current_reading: curReading,
         reading_date: today,
-        notes: remarks || undefined,
+        notes: remarks || null,
         latitude,
         longitude,
       };
@@ -568,7 +568,11 @@ export default function MeterReaderReadingPage() {
       // Proceed to bill view after successful save
       setStep("bill");
     } catch (e) {
-      setReadingError(e instanceof Error ? e.message : t('failedToSaveReading'));
+      const errMsg =
+        e && typeof e === 'object' && 'response' in e
+          ? (e as any).response?.data?.message
+          : undefined;
+      setReadingError(errMsg ?? (e instanceof Error ? e.message : t('failedToSaveReading')));
     } finally {
       setReadingLoading(false);
     }
