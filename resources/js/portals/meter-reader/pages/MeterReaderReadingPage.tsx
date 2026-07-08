@@ -1091,7 +1091,7 @@ export default function MeterReaderReadingPage() {
   if (step === "payment")
     return (
       <div className="space-y-4">
-        <Header online={online} step="payment" onBack={() => setStep("bill")} />
+        <Header online={online} step="payment" onBack={() => setStep("bill")} t={t} />
 
         {payError && (
           <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -1279,6 +1279,7 @@ export default function MeterReaderReadingPage() {
         online={online}
         step="receipt"
         onBack={() => setStep("payment")}
+        t={t}
       />
 
       {/* Success */}
