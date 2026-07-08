@@ -234,11 +234,13 @@ function ConsumerCard({
   meter,
   billing,
   prevReading,
+  t,
 }: {
   consumer: any;
   meter: any;
   billing: any;
   prevReading: number;
+  t: (key: string) => string;
 }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
@@ -264,7 +266,7 @@ function ConsumerCard({
           className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition"
         >
           <Phone className="h-3.5 w-3.5 text-blue-500" />
-          Call
+          {t('call')}
         </a>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-slate-100 divide-x divide-slate-100">
@@ -272,20 +274,20 @@ function ConsumerCard({
           [
             {
               icon: Gauge,
-              label: "Meter No.",
+              label: t('meterNo'),
               value: meter?.meter_number ?? "—",
             },
-            { icon: Gauge, label: "Meter Size", value: "15 mm" },
+            { icon: Gauge, label: t('meterSize'), value: "15 mm" },
             {
               icon: Calendar,
-              label: "Last Reading",
+              label: t('lastReading'),
               value: String(prevReading),
               sub: billing?.lastReadingDate ?? "—",
               blue: true,
             },
             {
               icon: null,
-              label: "Due Amount",
+              label: t('dueAmount'),
               value: `Rs. ${(billing?.outstandingDue ?? 0).toLocaleString()}`,
               red: true,
             },
@@ -749,6 +751,7 @@ export default function MeterReaderReadingPage() {
           meter={meter}
           billing={billing}
           prevReading={prevReading}
+          t={t}
         />
 
         {/* Reading grid */}
@@ -811,9 +814,9 @@ export default function MeterReaderReadingPage() {
           <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
             <div>
-              <p className="font-bold">Higher than Average</p>
+              <p className="font-bold">{t('higherThanAverage')}</p>
               <p className="mt-0.5">
-                {consumption} units vs avg {avg} units
+                {t('unitsVsAvg', { consumption, avg })}
               </p>
             </div>
           </div>
@@ -822,9 +825,9 @@ export default function MeterReaderReadingPage() {
           <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
             <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
             <div>
-              <p className="font-bold">Possible Leak Detected</p>
+              <p className="font-bold">{t('possibleLeakDetected')}</p>
               <p className="mt-0.5">
-                Spike: {consumption} units (avg {avg})
+                {t('spikeUnitsAvg', { consumption, avg })}
               </p>
             </div>
           </div>
@@ -936,6 +939,7 @@ export default function MeterReaderReadingPage() {
           meter={meter}
           billing={billing}
           prevReading={savedPrevRef.current}
+          t={t}
         />
 
         {/* Bill preview — UnifiedBillDocument */}
@@ -1105,6 +1109,7 @@ export default function MeterReaderReadingPage() {
           meter={meter}
           billing={billing}
           prevReading={savedPrevRef.current}
+          t={t}
         />
 
         {/* Amount input */}
