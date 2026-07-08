@@ -451,17 +451,28 @@ export default function MeterReaderReadingPage() {
   /* ── handlers ── */
   const handleSaveReading = async () => {
     setReadingError(null);
-    if (curReadingStr === "" || Number.isNaN(curReading) || curReading < 0) {
-      setReadingError("Enter a valid current reading");
+    
+    if (!consumer) {
+      setReadingError("Consumer information not found. Please try again.");
       return;
     }
+    
+    if (!meter) {
+      setReadingError("No meter found for this consumer. Please ensure a meter is assigned to this consumer before taking a reading.");
+      return;
+    }
+    
+    if (curReadingStr === "" || Number.isNaN(curReading) || curReading < 0) {
+      setReadingError("Please enter a valid current reading");
+      return;
+    }
+    
     if (curReading < prevReading) {
       setReadingError(
-        `Reading (${curReading}) cannot be less than previous (${prevReading})`,
+        `Current reading (${curReading}) cannot be less than previous reading (${prevReading})`,
       );
       return;
     }
-    if (!consumer || !meter) return;
 
     setReadingLoading(true);
 
@@ -575,7 +586,14 @@ export default function MeterReaderReadingPage() {
         bill_number: billData?.bill_number ?? null,
         total_amount: billData?.total_amount ?? null,
       });
-      setStep(online ? "bill" : "reading");
+      
+      // Always proceed to bill view after successful save
+      if (online && billData) {
+        setStep("bill");
+      } else {
+        // For offline mode, navigate back after saving
+        navigate("/meter-reader");
+      }
     } catch (e) {
       setReadingError(e instanceof Error ? e.message : "Failed to save reading");
     } finally {
@@ -702,6 +720,18 @@ export default function MeterReaderReadingPage() {
     return (
       <div className="space-y-4">
         <Header online={online} step="reading" onBack={() => navigate(-1)} />
+
+        {!meter && consumer && (
+          <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+            <div>
+              <p className="font-bold">No Meter Assigned</p>
+              <p className="mt-0.5">
+                This consumer does not have a meter assigned. Please assign a meter before taking a reading.
+              </p>
+            </div>
+          </div>
+        )}
 
         {readingError && (
           <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
