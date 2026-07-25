@@ -211,13 +211,25 @@ class ConsumerController extends Controller
         $user = User::where('email', $consumer->email)->first();
 
         if (!$user) {
-            $user = User::create([
-                'name'     => $consumer->name,
-                'email'    => $consumer->email,
-                'phone'    => $consumer->phone,
-                'password' => Hash::make(Str::random(40)),
-                'role'     => 'citizen',
-            ]);
+            try {
+                $user = User::create([
+                    'name'     => $consumer->name,
+                    'email'    => $consumer->email,
+                    'phone'    => $consumer->phone,
+                    'password' => Hash::make(Str::random(40)),
+                    'role'     => 'citizen',
+                ]);
+            } catch (\Illuminate\Database\QueryException $e) {
+                if (str_contains($e->getMessage(), 'Duplicate entry')) {
+                    $user = User::where('email', $consumer->email)->first();
+                } else {
+                    throw $e;
+                }
+            }
+        }
+
+        if (!$user) {
+            return $this->error('Could not create or find user account for this consumer', 500);
         }
 
         $token = Str::random(64);
@@ -269,7 +281,7 @@ class ConsumerController extends Controller
 
         $consumers = Consumer::search($term)
             ->active()
-            ->select('id', 'consumer_code', 'name', 'phone', 'address', 'ward_number')
+            ->select('id', 'consumer_code', 'name', 'phone', 'email', 'address', 'ward_number')
             ->limit(20)
             ->get();
 

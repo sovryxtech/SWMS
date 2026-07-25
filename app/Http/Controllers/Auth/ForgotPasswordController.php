@@ -22,19 +22,28 @@ class ForgotPasswordController extends Controller
         $user = User::where('email', $validated['email'])->first();
 
         if (!$user) {
-            // Allow flow if email exists on a consumer but user account hasn't been created yet
             $consumer = \App\Modules\Consumer\Models\Consumer::where('email', $validated['email'])->first();
             if (!$consumer) {
                 return $this->error('The selected email is invalid', 422);
             }
-            // Create the user account so they can set a password
-            $user = User::create([
-                'name'     => $consumer->name,
-                'email'    => $consumer->email,
-                'phone'    => $consumer->phone,
-                'password' => \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(40)),
-                'role'     => 'citizen',
-            ]);
+            try {
+                $user = User::create([
+                    'name'     => $consumer->name,
+                    'email'    => $consumer->email,
+                    'phone'    => $consumer->phone,
+                    'password' => \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(40)),
+                    'role'     => 'citizen',
+                ]);
+            } catch (\Illuminate\Database\QueryException $e) {
+                if (str_contains($e->getMessage(), 'Duplicate entry')) {
+                    $user = User::where('email', $validated['email'])->first();
+                    if (!$user) {
+                        return $this->error('Could not create user account', 500);
+                    }
+                } else {
+                    throw $e;
+                }
+            }
         }
 
         $token = Str::random(64);
@@ -52,7 +61,7 @@ class ForgotPasswordController extends Controller
     public function resetPassword(Request $request)
     {
         $validated = $request->validate([
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
             'token' => 'required|string',
             'password' => 'required|string|min:8|max:128|confirmed|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
         ]);
@@ -71,6 +80,21 @@ class ForgotPasswordController extends Controller
         }
 
         $user = User::where('email', $validated['email'])->first();
+
+        if (!$user) {
+            $consumer = \App\Modules\Consumer\Models\Consumer::where('email', $validated['email'])->first();
+            if (!$consumer) {
+                return $this->error('The account associated with this email no longer exists', 404);
+            }
+            $user = User::create([
+                'name'     => $consumer->name,
+                'email'    => $consumer->email,
+                'phone'    => $consumer->phone,
+                'password' => \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(40)),
+                'role'     => 'citizen',
+            ]);
+        }
+
         $user->update(['password' => Hash::make($validated['password'])]);
 
         DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
@@ -81,7 +105,7 @@ class ForgotPasswordController extends Controller
     public function verifyToken(Request $request)
     {
         $validated = $request->validate([
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
             'token' => 'required|string',
         ]);
 
