@@ -30,6 +30,8 @@ class Consumer extends Model
         'province_id', 'district_id', 'palika_id', 'ward_no', 'ward_id', 'ward_name', 'area_name',
     ];
 
+    protected $hidden = ['email'];
+
     protected $appends = ['profile_photo'];
 
     public function getProfilePhotoAttribute(): ?string

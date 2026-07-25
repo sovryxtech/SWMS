@@ -12,11 +12,14 @@ use App\Modules\Complaint\Models\Complaint;
 use App\Modules\Employee\Models\Employee;
 use App\Modules\Settings\Models\Setting;
 use App\Models\Notification;
+use App\Traits\MaskEmail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class MeterReaderController extends Controller
 {
+    use MaskEmail;
+
     private function getReaderScope(Request $request): ?int
     {
         $employee = Employee::where('user_id', $request->user()->id)->first();
@@ -424,7 +427,7 @@ class MeterReaderController extends Controller
                     'consumer_code' => $consumer->consumer_code,
                     'name' => $consumer->name,
                     'phone' => $consumer->phone,
-                    'email' => $consumer->email,
+                    'email' => $this->maskEmail($consumer->email),
                     'address' => $consumer->address,
                     'ward_number' => $consumer->ward_number,
                     'municipality' => $consumer->municipality,

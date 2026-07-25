@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\Consumer\Models\Consumer;
 use App\Modules\Consumer\Requests\ConsumerRequest;
 use App\Modules\Consumer\Resources\ConsumerResource;
+use App\Traits\MaskEmail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -16,6 +17,8 @@ use Illuminate\Support\Str;
 
 class ConsumerController extends Controller
 {
+    use MaskEmail;
+
     public function index(Request $request)
     {
         $query = Consumer::with(['province', 'district', 'palika'])
@@ -65,6 +68,8 @@ class ConsumerController extends Controller
 
         $consumers = $query->orderBy('updated_at', 'desc')
             ->paginate($request->per_page ?? 10);
+
+        $consumers->getCollection()->transform(fn($c) => (new ConsumerResource($c))->toArray(request()));
 
         return $this->paginatedSuccess($consumers);
     }
@@ -300,7 +305,7 @@ class ConsumerController extends Controller
             'id' => $consumer->id,
             'consumer_code' => $consumer->consumer_code,
             'name' => $consumer->name,
-            'email' => $consumer->email,
+            'email' => $this->maskEmail($consumer->email),
         ], 'Consumer details verified successfully');
     }
 

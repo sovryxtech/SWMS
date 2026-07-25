@@ -5,12 +5,15 @@ namespace App\Modules\Employee\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Employee\Models\Employee;
+use App\Traits\MaskEmail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class EmployeeController extends Controller
 {
+    use MaskEmail;
+
     public function index(Request $request)
     {
         $query = User::where('role', '!=', 'citizen')->with('employee');
@@ -63,7 +66,7 @@ class EmployeeController extends Controller
             return [
                 'id' => $user->id,
                 'name' => $user->name,
-                'email' => $user->email,
+                'email' => $this->maskEmail($user->email),
                 'phone' => $user->phone,
                 'role' => $user->role,
                 'is_active' => $user->is_active,
@@ -306,7 +309,7 @@ class EmployeeController extends Controller
         return [
             'id' => $user->id,
             'name' => $user->name,
-            'email' => $user->email,
+            'email' => $this->maskEmail($user->email),
             'phone' => $user->phone,
             'role' => $user->role,
             'is_active' => $user->is_active,

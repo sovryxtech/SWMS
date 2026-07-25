@@ -138,6 +138,8 @@ class BillController extends Controller
         $bills = $query->orderBy('created_at', 'desc')
             ->paginate($validated['per_page'] ?? 15);
 
+        $bills->getCollection()->transform(fn($b) => (new BillResource($b))->toArray(request()));
+
         return $this->paginatedSuccess($bills);
     }
 
@@ -330,6 +332,8 @@ class BillController extends Controller
         $this->scopeByUserRole($query, $user);
 
         $bills = $query->orderBy('due_date')->paginate(15);
+
+        $bills->getCollection()->transform(fn($b) => (new BillResource($b))->toArray(request()));
 
         return $this->paginatedSuccess($bills);
     }

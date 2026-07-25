@@ -28,5 +28,24 @@ class AppServiceProvider extends ServiceProvider
     {
         // Ensure every MySQL connection uses utf8mb4
         \Illuminate\Support\Facades\DB::statement("SET NAMES 'utf8mb4' COLLATE 'utf8mb4_unicode_ci'");
+
+        // Rewrite XSRF-TOKEN cookie with HttpOnly before it's sent to the client
+        $this->app['events']->listen(\Illuminate\Foundation\Http\Events\RequestHandled::class, function ($event) {
+            foreach ($event->response->headers->getCookies() as $cookie) {
+                if ($cookie->getName() === 'XSRF-TOKEN') {
+                    $event->response->headers->setCookie(new \Symfony\Component\HttpFoundation\Cookie(
+                        'XSRF-TOKEN',
+                        $cookie->getValue(),
+                        $cookie->getExpiresTime(),
+                        $cookie->getPath(),
+                        $cookie->getDomain(),
+                        $cookie->isSecure(),
+                        true,
+                        false,
+                        $cookie->getSameSite(),
+                    ));
+                }
+            }
+        });
     }
 }

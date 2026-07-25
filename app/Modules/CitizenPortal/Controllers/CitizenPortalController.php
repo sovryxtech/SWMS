@@ -10,10 +10,13 @@ use App\Modules\Consumer\Models\Consumer;
 use App\Modules\MeterReading\Models\MeterReading;
 use App\Modules\MeterReading\Models\Meter;
 use App\Models\Notification;
+use App\Traits\MaskEmail;
 use Illuminate\Http\Request;
 
 class CitizenPortalController extends Controller
 {
+    use MaskEmail;
+
     public function dashboard(Request $request)
     {
         $user = $request->user();
@@ -84,7 +87,7 @@ class CitizenPortalController extends Controller
                 'consumer_code' => $consumer->consumer_code,
                 'name' => $consumer->name,
                 'phone' => $consumer->phone,
-                'email' => $consumer->email,
+                'email' => $this->maskEmail($consumer->email),
                 'address' => $consumer->address,
                 'connection_status' => $consumer->connection_status,
                 'connection_type' => $consumer->connection_type,
@@ -404,7 +407,12 @@ class CitizenPortalController extends Controller
             return $this->error('Consumer not found', 404);
         }
 
-        return $this->success($consumer);
+        return $this->success([
+            'id' => $consumer->id,
+            'consumer_code' => $consumer->consumer_code,
+            'name' => $consumer->name,
+            'phone' => $consumer->phone,
+        ]);
     }
 
     public function getBills(Request $request)
@@ -419,7 +427,17 @@ class CitizenPortalController extends Controller
             ->orderBy('billing_period_end', 'desc')
             ->get();
 
-        return $this->success($bills);
+        return $this->success($bills->map(fn($b) => [
+            'id' => $b->id,
+            'bill_number' => $b->bill_number,
+            'billing_period_start' => $b->billing_period_start ? \Carbon\Carbon::parse($b->billing_period_start)->format('Y-m-d') : null,
+            'billing_period_end' => $b->billing_period_end ? \Carbon\Carbon::parse($b->billing_period_end)->format('Y-m-d') : null,
+            'due_date' => $b->due_date ? \Carbon\Carbon::parse($b->due_date)->format('Y-m-d') : null,
+            'total_amount' => (float) $b->total_amount,
+            'due_amount' => (float) $b->due_amount,
+            'status' => $b->status,
+            'consumption' => $b->consumption,
+        ]));
     }
 
     public function submitComplaint(Request $request)
@@ -444,7 +462,13 @@ class CitizenPortalController extends Controller
             'created_by' => $consumer->id,
         ]);
 
-        return $this->success($complaint, 'Complaint submitted successfully', 201);
+        return $this->success([
+            'id' => $complaint->id,
+            'ticket_number' => $complaint->ticket_number,
+            'subject' => $complaint->subject,
+            'status' => $complaint->status,
+            'created_at' => \Carbon\Carbon::parse($complaint->created_at)->format('Y-m-d'),
+        ], 'Complaint submitted successfully', 201);
     }
 
     public function getConnection(Request $request)
@@ -471,7 +495,7 @@ class CitizenPortalController extends Controller
                 'consumer_code' => $consumer->consumer_code,
                 'name' => $consumer->name,
                 'phone' => $consumer->phone,
-                'email' => $consumer->email,
+                'email' => $this->maskEmail($consumer->email),
                 'address' => $consumer->address,
                 'profile_photo' => $consumer->profile_photo,
                 'connection_type' => $consumer->connection_type,
@@ -523,7 +547,7 @@ class CitizenPortalController extends Controller
                 'consumer_code' => $consumer->consumer_code,
                 'name' => $consumer->name,
                 'phone' => $consumer->phone,
-                'email' => $consumer->email,
+                'email' => $this->maskEmail($consumer->email),
                 'address' => $consumer->address,
                 'connection_type' => $consumer->connection_type,
                 'connection_status' => $consumer->connection_status,
