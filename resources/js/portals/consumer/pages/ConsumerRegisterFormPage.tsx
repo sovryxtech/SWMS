@@ -86,6 +86,7 @@ export default function ConsumerRegisterFormPage() {
         const err = validateField(k, (form as any)[k])
         if (err) errors[k] = err
       })
+      if (!photoFile) errors.photo = 'Profile photo is required'
     }
     if (stepIdx === 1) {
       ;['address'].forEach((k) => {
@@ -199,6 +200,8 @@ export default function ConsumerRegisterFormPage() {
     const file = e.target.files?.[0]
     if (file) {
       setPhotoFile(file)
+      setTouched((p) => ({ ...p, photo: true }))
+      setFieldErrors((p) => { const n = { ...p }; delete n.photo; return n })
       const reader = new FileReader()
       reader.onloadend = () => setPhotoPreview(reader.result as string)
       reader.readAsDataURL(file)
@@ -209,6 +212,8 @@ export default function ConsumerRegisterFormPage() {
   const removePhoto = () => {
     setPhotoPreview(null)
     setPhotoFile(null)
+    setTouched((p) => ({ ...p, photo: true }))
+    setFieldErrors((p) => ({ ...p, photo: 'Profile photo is required' }))
     if (photoInputRef.current) photoInputRef.current.value = ''
   }
 
@@ -227,12 +232,12 @@ export default function ConsumerRegisterFormPage() {
 
   const canNext = () => {
     const stepErrors = (() => {
-      if (step === 0) return !!(form.name && form.father_name && form.phone && form.email && form.citizenship_number)
+      if (step === 0) return !!(form.name && form.father_name && form.phone && form.email && form.citizenship_number && photoFile)
       if (step === 1) return !!(form.province_id && form.district_id && form.palika_id && form.ward_id && form.address && form.latitude != null && form.longitude != null)
       if (step === 2) return !!(form.connection_type && form.connection_date)
       return true
     })()
-    const hasErrors = ['name', 'father_name', 'phone', 'email', 'citizenship_number', 'address', 'connection_type', 'connection_date']
+    const hasErrors = ['name', 'father_name', 'phone', 'email', 'citizenship_number', 'photo', 'address', 'connection_type', 'connection_date']
       .some((k) => fieldErrors[k])
     return stepErrors && !hasErrors
   }
@@ -335,7 +340,7 @@ export default function ConsumerRegisterFormPage() {
                     <button
                       type="button"
                       onClick={() => photoInputRef.current?.click()}
-                      className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex items-center justify-center cursor-pointer overflow-hidden hover:border-blue-500 transition-colors shrink-0"
+                      className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-dashed bg-slate-50 flex items-center justify-center cursor-pointer overflow-hidden hover:border-blue-500 transition-colors shrink-0 ${fieldErrors.photo && touched.photo ? 'border-rose-300 bg-rose-50' : 'border-slate-300'}`}
                     >
                       <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
                       {photoPreview ? (
@@ -344,12 +349,13 @@ export default function ConsumerRegisterFormPage() {
                         <Camera size={22} className="text-slate-400" />
                       )}
                     </button>
+                    <span className="text-[11px] font-semibold text-slate-700">{t('photo') || 'Photo'}{req}</span>
                     {photoPreview && (
                       <button type="button" onClick={removePhoto} className="text-xs font-semibold text-rose-500 flex items-center gap-1 bg-none border-none cursor-pointer">
                         <X size={12} /> {t('remove') || 'Remove'}
                       </button>
                     )}
-                    <span className="text-[11px] text-slate-400 font-medium">{t('photo') || 'Photo'}</span>
+                    {err('photo')}
                   </div>
                   <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="sm:col-span-2">
@@ -567,7 +573,7 @@ export default function ConsumerRegisterFormPage() {
                 type="button"
                 onClick={() => {
                   const allTouched: Record<string, boolean> = {}
-                  const fields = step === 0 ? ['name', 'father_name', 'phone', 'email', 'citizenship_number'] : step === 1 ? ['address'] : ['connection_type', 'connection_date']
+                  const fields = step === 0 ? ['name', 'father_name', 'phone', 'email', 'citizenship_number', 'photo'] : step === 1 ? ['address'] : ['connection_type', 'connection_date']
                   fields.forEach((k) => { allTouched[k] = true })
                   setTouched((p) => ({ ...p, ...allTouched }))
                   if (validateStep(step)) setStep(step + 1)
