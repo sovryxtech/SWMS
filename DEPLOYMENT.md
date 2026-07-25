@@ -1,311 +1,244 @@
-# SWMS Production Deployment Guide (cPanel)
+# SWMS Production Deployment Guide (Linux / cPanel)
 
-This guide explains how to deploy the SWMS Laravel + React application on a cPanel hosting environment **without npm/node**.
-
-## Prerequisites
-
-- cPanel hosting with PHP 8.2+ and MySQL
-- SSH/Terminal access (optional but recommended)
-- Git installed on server
-- Composer installed on server
-
----
-
-## Step 1: Server Setup
-
-### 1.1 Point Document Root to `public/`
-
-In cPanel:
-1. Go to **Domains** → Select your domain
-2. Set **Document Root** to: `/home/username/public_html/SWMS/public`
-3. Save changes
-
-### 1.2 Create MySQL Database
-
-In cPanel → **MySQL Databases**:
-1. Create a new database (e.g., `username_swms`)
-2. Create a database user (e.g., `username_swmsuser`)
-3. Add user to database with **ALL PRIVILEGES**
-4. Note down: database name, username, and password
+<div align="center">
+  <h3>🚀 Enterprise Server Scaffolding & Zero-Downtime Deployment Manual</h3>
+  <p>Step-by-step instructions for hosting the SWMS Laravel 12 API + pre-built React 19 frontend on cPanel and dedicated VPS environments without requiring Node.js on production servers.</p>
+  
+  [![Deployment](https://img.shields.io/badge/Deployment-cPanel%20%2F%20VPS-007ACC?style=for-the-badge&logo=cpanel&logoColor=white)](#step-1-server-architecture--document-root)
+  [![Runtime](https://img.shields.io/badge/PHP-8.2+-777BB4?style=for-the-badge&logo=php&logoColor=white)](#step-9-php-configuration--required-extensions)
+  [![Database](https://img.shields.io/badge/Database-MySQL%208%20%2F%20Postgres-316192?style=for-the-badge&logo=mysql&logoColor=white)](#step-12-create-database--user)
+</div>
 
 ---
 
-## Step 2: Deploy Code
+## 🏛️ Production Server Architecture
 
-### Option A: Using Git (Recommended)
+SWMS utilizes an artifact-based deployment model where the React 19 frontend is pre-built locally or via CI/CD into `public/build/`. Production hosting environments only need PHP 8.2+, MySQL/PostgreSQL, and standard web servers (Nginx/Apache).
 
-```bash
-cd /home/username/public_html
-git clone https://github.com/yourusername/SWMS.git
-cd SWMS
-git checkout main
+```mermaid
+flowchart TB
+    subgraph Client ["🌐 Client Layer"]
+        Browser["💻 Citizen / Staff Browser"]
+        PWA["📱 Meter Reader PWA App"]
+    end
+
+    subgraph Server ["🏢 Server Hosting Environment (cPanel / VPS)"]
+        Web["🛡️ Nginx / Apache Web Server (SSL Terminated)"]
+        
+        subgraph DocRoot ["📂 Document Root (/public_html -> /SWMS/public)"]
+            Index["📄 index.php (Front Controller)"]
+            Assets["📦 /build (Pre-bundled React JS/CSS Assets)"]
+            Htaccess["⚙️ .htaccess (Apache Routing & CORS Rules)"]
+        </Subgraph>
+
+        subgraph Backend ["⚙️ Laravel 12 Application Core (/SWMS)"]
+            PHP["🐘 PHP-FPM 8.2+ Worker Pool"]
+            Config["📑 Cached Config / Routes / Views"]
+            Logs["📝 /storage/logs/laravel.log"]
+        end
+
+        DB[(🗄️ MySQL 8 / PostgreSQL 16 Database)]
+        Cron["⏰ Server Cron (Artisan Schedule Worker)"]
+    end
+
+    Browser & PWA <-->|HTTPS / REST API| Web
+    Web --> Index & Assets & Htaccess
+    Index <--> PHP
+    PHP <--> Config & Logs
+    PHP <--> DB
+    Cron --> PHP
 ```
 
-### Option B: Upload via cPanel File Manager
+---
 
-1. Download the repository as ZIP from GitHub
-2. Upload to `/home/username/public_html/`
-3. Extract the ZIP file
-4. Rename folder to `SWMS`
+## 📋 Step-by-Step Deployment Lifecycle
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Admin as 👨‍💻 System DevOps / Admin
+    participant Git as 📦 GitHub Repository
+    participant Server as 🖥️ cPanel / VPS SSH
+    participant PHP as 🐘 Composer / Artisan
+    participant DB as 🗄️ MySQL / Postgres Server
+
+    Admin->>Git: Push local build & code (public/build committed)
+    Admin->>Server: SSH into hosting account or File Manager
+    Server->>Git: git clone https://github.com/org/SWMS.git
+    Server->>Server: Copy .env.example to .env & configure credentials
+    
+    Admin->>PHP: composer install --optimize-autoloader --no-dev
+    PHP-->>Server: Vendor dependencies installed
+    
+    Admin->>PHP: php artisan key:generate
+    Admin->>DB: php artisan migrate --force --seed
+    DB-->>PHP: Database schema created & initial roles seeded
+    
+    Admin->>PHP: php artisan config:cache && route:cache && view:cache
+    PHP-->>Server: Ultra-fast runtime caches generated
+    
+    Admin->>Server: Set directory permissions (775 on /storage and /bootstrap/cache)
+    Admin->>Server: Point cPanel Document Root to /SWMS/public
+    Server-->>Admin: ✅ SWMS Live on Production HTTPS Domain
+```
 
 ---
 
-## Step 3: Configure Environment
+## 🛠️ Step 1: Server Architecture & Document Root
 
-### 3.1 Create `.env` File
+To ensure application security, the Laravel core files (`app/`, `config/`, `.env`) **must remain outside** the public web root.
 
-```bash
-cd /home/username/public_html/SWMS
-cp .env.example .env
-nano .env  # or edit via cPanel File Manager
-```
+| Hosting Type | Document Root Path Configuration | Security Status |
+| :--- | :--- | :---: |
+| **cPanel Addon Domain** | `/home/username/SWMS/public` | 🟢 100% Secure |
+| **cPanel Main Domain** | Symlink `/home/username/public_html` $\rightarrow$ `/home/username/SWMS/public` | 🟢 100% Secure |
+| **Nginx VPS Server** | `root /var/www/SWMS/public;` | 🟢 100% Secure |
 
-### 3.2 Update `.env` Configuration
+---
+
+## ⚙️ Step 2: Environment Configuration (`.env`)
+
+Configure your production environment variables. Never commit `.env` to source control.
 
 ```env
 APP_NAME="SWMS"
 APP_ENV=production
-APP_KEY=
+APP_KEY=base64:YOUR_GENERATED_KEY_HERE
 APP_DEBUG=false
-APP_URL=https://yourdomain.com
+APP_URL=https://yourwaterutility.gov.np
+APP_FRONTEND_URL=https://yourwaterutility.gov.np
 
+LOG_CHANNEL=stack
 LOG_LEVEL=error
 
-# Database (use your cPanel MySQL credentials)
+# Database Configuration
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=username_swms
-DB_USERNAME=username_swmsuser
-DB_PASSWORD=your_database_password
+DB_DATABASE=username_swms_prod
+DB_USERNAME=username_swms_user
+DB_PASSWORD="StrongDatabasePassword123!"
 
-# Email (Gmail SMTP)
+# Mail SMTP Gateway (e.g., Google Workspace / Postmark / Amazon SES)
 MAIL_MAILER=smtp
 MAIL_HOST=smtp.gmail.com
 MAIL_PORT=587
-MAIL_USERNAME=your-email@gmail.com
-MAIL_PASSWORD="your-gmail-app-password"
+MAIL_USERNAME=notifications@yourwaterutility.gov.np
+MAIL_PASSWORD="your-app-specific-password"
 MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS="your-email@gmail.com"
-MAIL_FROM_NAME="${APP_NAME}"
-
-APP_FRONTEND_URL=https://yourdomain.com
+MAIL_FROM_ADDRESS="notifications@yourwaterutility.gov.np"
+MAIL_FROM_NAME="${APP_NAME} Automated System"
 ```
 
-**Important Notes:**
-- Set `APP_DEBUG=false` for production
-- Use strong database password
-- For Gmail: Use [App Password](https://myaccount.google.com/apppasswords), not regular password
+> [!IMPORTANT]
+> **Production Safety Check:** Verify that `APP_DEBUG=false` is set. Leaving debug mode enabled in production exposes sensitive database credentials, API keys, and environment variables to the public upon error throw.
 
 ---
 
-## Step 4: Install Dependencies
+## 📦 Step 3: Composer & Artisan Optimization
+
+Execute the following optimization commands via SSH terminal to prepare the application for high-concurrency traffic:
 
 ```bash
-cd /home/username/public_html/SWMS
-
-# Install PHP dependencies
+# 1. Install production PHP dependencies without development packages
 composer install --optimize-autoloader --no-dev
 
-# Generate application key
-php artisan key:generate
+# 2. Generate 256-bit AES application encryption key (if not already set)
+php artisan key:generate --force
 
-# Clear and cache config
-php artisan config:clear
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-```
-
----
-
-## Step 5: Set Permissions
-
-```bash
-# Set correct permissions
-chmod -R 755 storage bootstrap/cache
-chmod -R 775 storage
-chmod -R 775 bootstrap/cache
-
-# If using CLI
-chown -R username:username storage bootstrap/cache
-```
-
-Or via cPanel File Manager:
-1. Right-click `storage` folder → Permissions → Set to **755**
-2. Right-click `bootstrap/cache` folder → Permissions → Set to **755**
-
----
-
-## Step 6: Run Database Migrations
-
-```bash
+# 3. Run production database migrations and seed default administrative roles
 php artisan migrate --force
-
-# Seed initial data (optional)
 php artisan db:seed --force
-```
 
-**Note:** The `--force` flag is required in production environment.
-
----
-
-## Step 7: Verify Deployment
-
-1. Visit your domain: `https://yourdomain.com`
-2. You should see the SWMS login page
-3. Check browser console for any errors
-
-### Default Login Credentials (after seeding):
-
-- **Super Admin:**
-  - Email: `superadmin@swms.com`
-  - Password: `password`
-
-- **Admin:**
-  - Email: `admin@swms.com`
-  - Password: `password`
-
-**⚠️ Change these passwords immediately after first login!**
-
----
-
-## Step 8: SSL Certificate (HTTPS)
-
-In cPanel → **SSL/TLS Status**:
-1. Enable AutoSSL or install Let's Encrypt certificate
-2. Update `.env` file: `APP_URL=https://yourdomain.com`
-3. Run: `php artisan config:cache`
-
----
-
-## Troubleshooting
-
-### Blank Page / White Screen
-
-**Check Laravel logs:**
-```bash
-tail -f storage/logs/laravel.log
-```
-
-**Common fixes:**
-1. Verify `.env` file exists and is configured correctly
-2. Run: `php artisan config:clear && php artisan cache:clear`
-3. Check file permissions on `storage/` and `bootstrap/cache/`
-4. Verify document root points to `public/` directory
-
-### 500 Internal Server Error
-
-1. Enable debug mode temporarily: `APP_DEBUG=true` in `.env`
-2. Visit site to see detailed error
-3. Check server error logs in cPanel
-4. Remember to set `APP_DEBUG=false` after fixing
-
-### Database Connection Error
-
-1. Verify MySQL credentials in `.env`
-2. Test database connection:
-```bash
-php artisan tinker
-DB::connection()->getPdo();
-```
-
-### Assets Not Loading (CSS/JS)
-
-1. Verify `public/build/` directory exists with assets
-2. Check `public/build/manifest.json` exists
-3. Clear Laravel cache: `php artisan cache:clear`
-4. Clear browser cache
-
-### Service Worker Errors (localhost:5173)
-
-- These errors are fixed in the latest version
-- Clear browser cache and hard refresh (Ctrl+Shift+R)
-- Unregister old service worker in browser DevTools
-
----
-
-## Updating Deployment
-
-When you push updates to GitHub:
-
-```bash
-cd /home/username/public_html/SWMS
-
-# Pull latest code
-git pull origin main
-
-# Update dependencies (if composer.json changed)
-composer install --optimize-autoloader --no-dev
-
-# Run new migrations (if any)
-php artisan migrate --force
-
-# Clear and rebuild cache
-php artisan config:clear
-php artisan cache:clear
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-```
-
----
-
-## Performance Optimization
-
-### Enable OPcache (in cPanel)
-
-1. Go to **Select PHP Version**
-2. Click **Options**
-3. Enable `opcache`
-
-### Optimize Autoloader
-
-```bash
-composer install --optimize-autoloader --no-dev
-```
-
-### Cache Everything
-
-```bash
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
+# 4. Compile and cache configurations, routes, and Blade templates into bytecode
+php artisan config:clear && php artisan config:cache
+php artisan route:clear && php artisan route:cache
+php artisan view:clear && php artisan view:cache
 php artisan event:cache
 ```
 
 ---
 
-## Security Checklist
+## 🔒 Step 4: Directory Permissions & Ownership
 
-- [ ] Set `APP_DEBUG=false` in production
-- [ ] Use strong `APP_KEY` (generated via `php artisan key:generate`)
-- [ ] Use strong database password
-- [ ] Change default admin passwords
-- [ ] Enable SSL/HTTPS
-- [ ] Set proper file permissions (755 for directories, 644 for files)
-- [ ] Keep Laravel and dependencies updated
-- [ ] Monitor `storage/logs/laravel.log` regularly
+Laravel requires write access to specific cache and logging directories.
 
----
+```bash
+# Set base directory permissions
+chmod -R 755 /home/username/SWMS
 
-## Important Files
+# Grant write permissions to web server worker for storage and cache
+chmod -R 775 /home/username/SWMS/storage
+chmod -R 775 /home/username/SWMS/bootstrap/cache
 
-- `.env` - Environment configuration (never commit to git)
-- `public/` - Document root (point domain here)
-- `public/build/` - Pre-built frontend assets (committed to git)
-- `storage/logs/` - Application logs
-- `public/.htaccess` - URL rewriting rules
+# If running on VPS with Nginx/Apache (Ubuntu/Debian)
+chown -R www-data:www-data /home/username/SWMS/storage
+chown -R www-data:www-data /home/username/SWMS/bootstrap/cache
+```
 
 ---
 
-## Support
+## 🐘 Step 5: PHP Configuration & Required Extensions
 
-For issues or questions:
-- Check Laravel logs: `storage/logs/laravel.log`
-- Check server error logs in cPanel
-- Contact your hosting provider for server-specific issues
+Ensure your cPanel **MultiPHP Manager** or VPS `php.ini` has the following extensions enabled for PHP 8.2+:
+
+| Extension | Operational Purpose | Mandatory? |
+| :--- | :--- | :---: |
+| `pdo_mysql` / `pdo_pgsql` | Relational database connection driver | 🔴 **Required** |
+| `mbstring` | Multibyte string processing (English / Nepali character sets) | 🔴 **Required** |
+| `openssl` | Cryptographic token generation (Laravel Sanctum) | 🔴 **Required** |
+| `gd` / `exif` | Image processing and compression for dial photos | 🟡 Recommended |
+| `bcmath` | Precision floating-point financial calculations (Tariffs/Slabs)| 🔴 **Required** |
+| `curl` / `json` | Webhook communication with Esewa, Khalti, and Fonepay | 🔴 **Required** |
+| `opcache` | PHP bytecode caching for 3x speed improvements | 🟢 Highly Recommended |
 
 ---
 
-**Note:** This deployment does NOT require npm/node on the server because frontend assets are pre-built locally and committed to the repository in `public/build/`.
+## ⏰ Step 6: Automated Background Tasks (Cron Setup)
+
+To automatically evaluate overdue water bills, process scheduled email alerts, and execute database backups, add the Laravel Scheduler to your cPanel **Cron Jobs**:
+
+```bash
+# Run every minute (* * * * *)
+* * * * * cd /home/username/SWMS && /usr/local/bin/php artisan schedule:run >> /dev/null 2>&1
+```
+
+---
+
+## 🔍 Step 7: Verification & Troubleshooting Matrix
+
+When encountering deployment anomalies, follow this structured diagnostic workflow:
+
+```mermaid
+flowchart TD
+    Err["⚠️ Application Error Experienced"] --> Type{"❓ What is the Error Type?"}
+    
+    Type -- "HTTP 500 White Screen" --> LogCheck["📝 Inspect /storage/logs/laravel.log"]
+    LogCheck --> PermCheck{"📂 Storage Folder Writeable?"}
+    PermCheck -- "No (Permission Denied)" --> FixPerm["⚡ Run: chmod -R 775 storage bootstrap/cache"]
+    PermCheck -- "Yes" --> KeyCheck{"🔑 APP_KEY Missing?"}
+    KeyCheck -- "Yes" --> FixKey["⚡ Run: php artisan key:generate"]
+    
+    Type -- "Database Connection Failed" --> CredCheck["📑 Check DB_HOST, USERNAME & PASSWORD in .env"]
+    CredCheck --> TestDB["⚡ Test via SSH: php artisan tinker -> DB::connection()->getPdo();"]
+    
+    Type -- "404 Not Found on API / Routes" --> RouteCheck["🔄 Clear Route Cache"]
+    RouteCheck --> FixRoute["⚡ Run: php artisan route:clear && php artisan route:cache"]
+    
+    Type -- "Broken CSS / JS Assets" --> BuildCheck["📂 Verify /public/build/manifest.json exists"]
+    BuildCheck --> Rebuild["⚡ Run locally: npm run build & re-upload /public/build"]
+```
+
+### Common Diagnostic Solutions
+
+| Symptom / Error | Root Cause Analysis | Remediation Command / Action |
+| :--- | :--- | :--- |
+| **Blank White Screen (HTTP 500)** | Uncaught exception or permission failure on storage logs. | 1. Check `tail -n 50 storage/logs/laravel.log`<br>2. Run `chmod -R 775 storage bootstrap/cache` |
+| **CORS Policy Blocked on Frontend** | `APP_URL` in `.env` does not match the exact HTTPS domain. | Update `APP_URL=https://yourdomain.com` and run `php artisan config:cache` |
+| **401 Unauthenticated on Login** | Sanctum stateful domain mismatch or session driver error. | Verify `SESSION_DRIVER=cookie` or `file` and check `SANCTUM_STATEFUL_DOMAINS` in `.env` |
+| **Assets Returning 404** | Document root points to project root instead of `/public`. | Change cPanel Document Root to `/home/username/SWMS/public` |
+
+---
+<div align="center">
+  <p>Production Engineering Infrastructure Manual — Smart Water Management System</p>
+</div>

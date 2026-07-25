@@ -1,7 +1,13 @@
-# SWMS — Smart Water Management System
-## User Manual
+# SWMS — Smart Water Management System User Manual
 
-> **Version:** 1.0 &nbsp;|&nbsp; **Audience:** Administrators, Staff, Meter Readers, and Consumers
+<div align="center">
+  <h3>📘 Enterprise Operational Portal & SaaS User Manual</h3>
+  <p>Comprehensive step-by-step operating instructions for Administrators, Utility Staff, Field Meter Readers, and Water Consumers.</p>
+  
+  [![Audience](https://img.shields.io/badge/Audience-All%20System%20Actors-007ACC?style=for-the-badge&logo=users&logoColor=white)](#2-user-roles)
+  [![Portals](https://img.shields.io/badge/Portals-4%20Web%20%2F%20PWA%20Apps-FF6600?style=for-the-badge&logo=googlechrome&logoColor=white)](#1-system-overview)
+  [![Bilingual](https://img.shields.io/badge/Language-English%20%2F%20%E0%A4%A8%E0%A5%87%E0%A4%AA%E0%A4%BE%E0%A4%B2%E0%A5%80-28A745?style=for-the-badge&logo=googletranslate&logoColor=white)](#33-language-toggle)
+</div>
 
 ---
 
@@ -28,20 +34,6 @@
 7. [Public Website (Landing Page)](#7-public-website)
 8. [Frequently Asked Questions](#8-frequently-asked-questions)
 9. [SaaS Deployment & Office Setup Guide](#9-saas-deployment--office-setup-guide)
-   - 9.1 [System Requirements](#91-system-requirements)
-   - 9.2 [Architecture Overview](#92-architecture-overview)
-   - 9.3 [Server Setup (Production)](#93-server-setup-production)
-   - 9.4 [Backend Installation](#94-backend-installation)
-   - 9.5 [Frontend Build & Deployment](#95-frontend-build--deployment)
-   - 9.6 [Web Server Configuration (Nginx)](#96-web-server-configuration-nginx)
-   - 9.7 [First-Run Configuration](#97-first-run-configuration)
-   - 9.8 [Creating the First Admin Account](#98-creating-the-first-admin-account)
-   - 9.9 [Organization Onboarding Checklist](#99-organization-onboarding-checklist)
-   - 9.10 [Email (SMTP) Setup](#910-email-smtp-setup)
-   - 9.11 [File Storage & Uploads](#911-file-storage--uploads)
-   - 9.12 [Going Live Checklist](#912-going-live-checklist)
-   - 9.13 [Maintenance & Backups](#913-maintenance--backups)
-   - 9.14 [Troubleshooting Common Issues](#914-troubleshooting-common-issues)
 
 ---
 
@@ -49,20 +41,17 @@
 
 The **Smart Water Management System (SWMS)** is an integrated digital platform that manages every aspect of a water supply utility — from consumer registration and meter reading to bill generation, payment collection, complaint tracking, inventory, and GIS mapping.
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                         SWMS Platform                           │
-│                                                                 │
-│  ┌─────────────┐   ┌──────────────────┐   ┌─────────────────┐  │
-│  │   Public    │   │   Admin Portal   │   │  Consumer Portal│  │
-│  │  Website    │   │  (Staff & Admins)│   │   (Citizens)    │  │
-│  └─────────────┘   └──────────────────┘   └─────────────────┘  │
-│                             │                                   │
-│                   ┌─────────────────────┐                       │
-│                   │ Meter Reader Portal │                       │
-│                   │   (Field Staff)     │                       │
-│                   └─────────────────────┘                       │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    subgraph Core ["🌊 Smart Water Management System (SWMS)"]
+        Public["🌐 Public Website (Landing Page)"]
+        Admin["🏢 Admin & Staff Portal (/admin)"]
+        Consumer["🏠 Consumer Self-Service Portal (/consumer)"]
+        Reader["📱 Field Meter Reader PWA App (/meter-reader)"]
+    end
+
+    Public <-->|Auth & Public Lookups| Admin & Consumer
+    Admin <-->|Real-time Sync| Reader & Consumer
 ```
 
 **Key capabilities:**
@@ -116,31 +105,28 @@ The system supports **English** and **नेपाली**. Click the language t
 
 ### 3.4 Admin Portal Navigation
 
-```
-┌──────────────────────────────────────────────┐
-│  SWMS Logo                          [X close]│
-│──────────────────────────────────────────────│
-│  ● Dashboard                                 │
-│                                              │
-│  MENU                                        │
-│  ○ Consumers          ○ Billing              │
-│  ○ Meter Reading      ○ Payments             │
-│  ○ Complaints         ○ Inventory            │
-│  ○ GIS Network                               │
-│  ○ Reports & Analytics  ▾  (expandable)      │
-│                                              │
-│  MANAGEMENT                                  │
-│  ○ Employees          ○ Users                │
-│  ○ Account            ▾  (expandable)        │
-│                                              │
-│  QUICK LINKS                                 │
-│  ○ Citizen Portal ↗   ○ Help & Support       │
-│──────────────────────────────────────────────│
-│               [ Sign Out ]                   │
-└──────────────────────────────────────────────┘
+```mermaid
+mindmap
+  root((🏢 SWMS Admin Portal))
+    Dashboard
+      Real-time Analytics
+      Revenue Charts
+      Pending Alerts
+    Core Modules
+      👥 Consumers
+      💵 Billing & Tariffs
+      📐 Meter Reading
+      💳 Payments & Gateways
+      🎫 Complaints & SLA
+      📦 Inventory & Warehouse
+      🗺️ GIS Pipeline Network
+    Management
+      👔 Employees
+      🔐 Users & RBAC
+      ⚙️ Organization Settings
 ```
 
-Click any menu item to navigate. On mobile, tap the hamburger icon (☰) in the top bar to open the sidebar.
+Click any menu item to navigate. On mobile devices, tap the hamburger icon (☰) in the top bar to open the responsive drawer navigation.
 
 ---
 
@@ -148,24 +134,27 @@ Click any menu item to navigate. On mobile, tap the hamburger icon (☰) in the 
 
 ### 4.1 Dashboard
 
-The Dashboard is the home screen after login. It gives a real-time overview of the entire system.
+The Dashboard is the home screen after login. It gives a real-time overview of the entire system with interactive analytical charts and quick action widgets.
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│  Dashboard                           [ This Month ▾ ] [Date]   │
-│─────────────────────────────────────────────────────────────────│
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────┐ │
-│  │Consumers │ │   New    │ │ Revenue  │ │Outstanding│ │Pend. │ │
-│  │  1,240   │ │    12    │ │ Rs 84,000│ │ Rs 12,000 │ │  5   │ │
-│  │  active  │ │this prd  │ │collected │ │needs actio│ │complt│ │
-│  └──────────┘ └──────────┘ └──────────┘ └──────────┘ └──────┘ │
-│─────────────────────────────────────────────────────────────────│
-│  Revenue Chart  │  Collection Efficiency  │  Notifications     │
-│  (bar chart)    │  (donut chart)          │  (latest 5)        │
-│─────────────────────────────────────────────────────────────────│
-│  Payment Verification │ New Consumers  │  Quick Actions        │
-│  (pending list)       │ (pending verif)│  [Add Consumer] ...   │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph TopRow ["📊 Real-Time KPI Stat Cards"]
+        Card1["👥 Active Consumers\n(1,240)"]
+        Card2["🆕 New Registrations\n(12 this period)"]
+        Card3["💰 Revenue Collected\n(Rs 84,000)"]
+        Card4["⚠️ Outstanding Bills\n(Rs 12,000)"]
+    end
+
+    subgraph MidRow ["📈 Analytical Visualizations"]
+        Chart1["📊 Monthly Revenue Bar Chart"]
+        Chart2["🍩 Collection Efficiency Donut"]
+    end
+
+    subgraph BottomRow ["⚡ Action & Verification Center"]
+        Alerts["🔔 Latest 5 System Notifications"]
+        Verif["💳 Pending Payment Verifications"]
+        Quick["🚀 Quick Action Buttons (Add Consumer, Generate Bill)"]
+    end
 ```
 
 **Stat Cards** (top row):
@@ -263,15 +252,17 @@ Go to **Meter Reading** in the sidebar. The page lists all installed meters with
 
 #### Meter Reading Workflow
 
-```
-Monthly Cycle:
-  ┌────────────────────────────────────────────────────────┐
-  │ 1. Field staff reads meter                             │
-  │ 2. Reading entered (Admin Portal or Meter Reader App)  │
-  │ 3. System calculates units consumed                    │
-  │    (Current Reading − Previous Reading = Units)        │
-  │ 4. Bill generated based on tariff slab                 │
-  └────────────────────────────────────────────────────────┘
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Reader as 👷 Field Staff / Reader
+    participant App as 📱 Reader App / Admin Portal
+    participant Calc as 🧮 Billing Engine
+
+    Reader->>App: 1. Input Current Dial Reading (e.g., 1050 Units)
+    App->>Calc: 2. Calculate Units Consumed (Current - Previous Reading)
+    Calc-->>App: 3. Return Consumption Delta (e.g., 50 Units)
+    App->>Calc: 4. Evaluate Multi-tier Tariff Slab & Generate Bill
 ```
 
 #### Editing / Deleting a Meter
@@ -367,16 +358,17 @@ Go to **Payments → Payment History** for a full chronological record of all tr
 
 #### Payment Flow Diagram
 
-```
-Consumer Portal / Counter
-        ↓
-  Payment Recorded
-        ↓
-  Status: Pending (online) / Verified (cash at counter)
-        ↓
-  Admin Verification (for online)
-        ↓
-  Status: Verified → Bill marked as Paid
+```mermaid
+flowchart LR
+    Start["💳 Consumer Portal / Cash Counter"] --> Record["📝 Payment Recorded"]
+    Record --> Check{"🌐 Payment Channel?"}
+    
+    Check -- "Online Wallet (Esewa/Khalti)" --> Pending["⏳ Status: PENDING"]
+    Pending --> Verify["🔍 Admin Verification / Gateway Callback"]
+    Verify --> Verified["✅ Status: VERIFIED"]
+    
+    Check -- "Office POS Cash Counter" --> Verified
+    Verified --> Paid["🎉 Bill Marked as PAID (due_amount = 0)"]
 ```
 
 ---
@@ -472,13 +464,11 @@ Go to **GIS Network** in the sidebar. The map loads with layers for:
 
 #### Map Controls
 
-```
-┌──────────────────────────────────────────────┐
-│  [+] Zoom In   [-] Zoom Out                  │
-│  [⌖] My Location                             │
-│  Layers panel (toggle individual layers)     │
-│  Search (find a consumer or feature by name) │
-└──────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    Zoom["[+] / [-] Zoom Controls"] --- Loc["[⌖] GPS Geolocation"]
+    Loc --- Layers["🗺️ Layer Toggles (Valves, Pipes, Wards)"]
+    Layers --- Search["🔍 Feature & Consumer Search"]
 ```
 
 #### Viewing a Feature
