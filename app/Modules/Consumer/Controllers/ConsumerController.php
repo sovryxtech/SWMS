@@ -207,7 +207,7 @@ class ConsumerController extends Controller
             ['email' => $user->email, 'token' => Hash::make($token), 'created_at' => now()],
         );
 
-        Mail::to($user->email)->send(new SetPasswordMail($user, $token));
+        Mail::to($user->email)->queue(new SetPasswordMail($user, $token));
 
         return $this->success(new ConsumerResource($consumer), 'Consumer verified successfully');
     }

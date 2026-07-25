@@ -28,7 +28,7 @@ class ForgotPasswordController extends Controller
             ['email' => $user->email, 'token' => Hash::make($token), 'created_at' => now()],
         );
 
-        Mail::to($user->email)->send(new ForgotPasswordMail($user, $token));
+        Mail::to($user->email)->queue(new ForgotPasswordMail($user, $token));
 
         return $this->success(null, 'Password reset link has been sent to your email');
     }
