@@ -63,7 +63,6 @@ export default function ConsumerRegisterFormPage() {
         return ''
       case 'citizenship_number':
         if (!value?.trim()) return 'Citizenship / ID number is required'
-        if (!/^[0-9]+$/.test(value)) return 'Only numbers are allowed'
         return ''
       case 'address':
         if (!value?.trim()) return 'Address is required'
@@ -142,7 +141,7 @@ export default function ConsumerRegisterFormPage() {
   const s = (key: string) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
       let val = e.target.value
-      if (key === 'citizenship_number') val = val.replace(/\D/g, '')
+      // no transform — all characters allowed
       setForm((prev) => ({ ...prev, [key]: val }))
       setTouched((prev) => ({ ...prev, [key]: true }))
       const err = validateField(key, val)
@@ -375,7 +374,7 @@ export default function ConsumerRegisterFormPage() {
                     </div>
                     <div>
                       <label className={lblClass}>{t('citizenshipNumber') || 'Citizenship / ID Number'}{req}</label>
-                      <input required value={form.citizenship_number} onChange={s('citizenship_number')} onBlur={() => setTouched((p) => ({ ...p, citizenship_number: true }))} placeholder={"Enter citizenship / ID number"} className={fieldErrors.citizenship_number && touched.citizenship_number ? inpErrClass : inpClass} inputMode="numeric" pattern="[0-9]*" />
+                      <input required value={form.citizenship_number} onChange={s('citizenship_number')} onBlur={() => setTouched((p) => ({ ...p, citizenship_number: true }))} placeholder={"Enter citizenship / ID number"} className={fieldErrors.citizenship_number && touched.citizenship_number ? inpErrClass : inpClass} />
                       {err('citizenship_number')}
                     </div>
                   </div>
