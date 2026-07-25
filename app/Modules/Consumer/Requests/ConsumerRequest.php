@@ -37,7 +37,6 @@ class ConsumerRequest extends FormRequest
             'province_id' => 'required|integer|min:1',
             'district_id' => 'required|integer|min:1',
             'palika_id' => 'required|integer|min:1',
-            'ward_no' => 'required|integer|min:1|max:99',
             'ward_id' => 'required|integer|min:1',
             'area_name' => 'required|string|max:100',
         ];
