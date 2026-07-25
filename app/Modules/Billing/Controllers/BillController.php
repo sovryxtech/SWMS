@@ -3,6 +3,7 @@
 namespace App\Modules\Billing\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Modules\Settings\Models\Setting;
 use App\Modules\Billing\Models\Bill;
 use App\Modules\Billing\Models\Tariff;
@@ -13,12 +14,51 @@ use App\Modules\MeterReading\Models\Meter;
 use App\Modules\MeterReading\Models\MeterReading;
 use App\Mail\BillGeneratedMail;
 use App\Http\Controllers\Notification\NotificationController;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class BillController extends Controller
 {
+    private function scopeByUserRole(Builder $query, User $user): void
+    {
+        if ($user->role === 'citizen') {
+            $consumer = Consumer::where('email', $user->email)->first();
+            if (!$consumer) {
+                $query->whereRaw('1 = 0');
+                return;
+            }
+            $query->where('consumer_id', $consumer->id);
+        } elseif ($user->role === 'meter_reader') {
+            $consumerIds = \App\Modules\MeterReading\Models\MeterReading::where('reader_id', $user->id)
+                ->distinct()
+                ->pluck('consumer_id');
+            if ($consumerIds->isEmpty()) {
+                $query->whereRaw('1 = 0');
+                return;
+            }
+            $query->whereIn('consumer_id', $consumerIds);
+        }
+    }
+
+    private function userCanViewConsumer(User $user, int $consumerId): bool
+    {
+        if (in_array($user->role, ['super_admin', 'admin', 'billing_staff', 'accountant', 'technician'])) {
+            return true;
+        }
+        if ($user->role === 'citizen') {
+            $consumer = Consumer::where('email', $user->email)->first();
+            return $consumer && $consumer->id === $consumerId;
+        }
+        if ($user->role === 'meter_reader') {
+            return \App\Modules\MeterReading\Models\MeterReading::where('reader_id', $user->id)
+                ->where('consumer_id', $consumerId)
+                ->exists();
+        }
+        return false;
+    }
+
     public function index(Request $request)
     {
         $validated = $request->validate([
@@ -39,13 +79,7 @@ class BillController extends Controller
         $user = $request->user();
         $query = Bill::with('consumer');
 
-        if ($user->role === 'citizen') {
-            $consumer = Consumer::where('email', $user->email)->first();
-            if (!$consumer) {
-                return $this->success([]);
-            }
-            $query->where('consumer_id', $consumer->id);
-        }
+        $this->scopeByUserRole($query, $user);
 
         if ($request->filled('status')) {
             $query->where('status', $validated['status']);
@@ -60,7 +94,9 @@ class BillController extends Controller
         }
 
         if ($request->filled('consumer_id')) {
-            $query->where('consumer_id', $validated['consumer_id']);
+            if ($user->role !== 'citizen') {
+                $query->where('consumer_id', $validated['consumer_id']);
+            }
         }
 
         if ($request->filled('search')) {
@@ -227,11 +263,9 @@ class BillController extends Controller
     public function show(Bill $bill)
     {
         $user = request()->user();
-        if ($user->role === 'citizen') {
-            $consumer = Consumer::where('email', $user->email)->first();
-            if (!$consumer || $consumer->id !== $bill->consumer_id) {
-                return $this->error('Forbidden: you can only view your own bills', 403);
-            }
+
+        if (!$this->userCanViewConsumer($user, $bill->consumer_id)) {
+            return $this->error('Forbidden: you are not authorized to view this bill', 403);
         }
 
         $bill->load(['consumer', 'payments', 'meter']);
@@ -241,7 +275,9 @@ class BillController extends Controller
 
     public function stats(Request $request)
     {
+        $user = $request->user();
         $query = Bill::query();
+        $this->scopeByUserRole($query, $user);
 
         if ($request->boolean('has_meter_reading')) {
             $query->whereNotNull('meter_reading_id');
@@ -276,6 +312,12 @@ class BillController extends Controller
 
     public function destroy(Bill $bill)
     {
+        $user = request()->user();
+
+        if (!in_array($user->role, ['super_admin', 'admin'])) {
+            return $this->error('Forbidden: only administrators can delete bills', 403);
+        }
+
         $bill->delete();
 
         return $this->success(null, 'Bill deleted successfully');
@@ -283,10 +325,11 @@ class BillController extends Controller
 
     public function overdue()
     {
-        $bills = Bill::with('consumer')
-            ->overdue()
-            ->orderBy('due_date')
-            ->paginate(15);
+        $user = request()->user();
+        $query = Bill::with('consumer')->overdue();
+        $this->scopeByUserRole($query, $user);
+
+        $bills = $query->orderBy('due_date')->paginate(15);
 
         return $this->paginatedSuccess($bills);
     }
