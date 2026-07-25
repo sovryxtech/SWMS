@@ -29,7 +29,7 @@ flowchart TB
             Index["📄 index.php (Front Controller)"]
             Assets["📦 /build (Pre-bundled React JS/CSS Assets)"]
             Htaccess["⚙️ .htaccess (Apache Routing & CORS Rules)"]
-        </Subgraph>
+        end
 
         subgraph Backend ["⚙️ Laravel 12 Application Core (/SWMS)"]
             PHP["🐘 PHP-FPM 8.2+ Worker Pool"]
