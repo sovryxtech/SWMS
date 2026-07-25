@@ -1,6 +1,6 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, User, MapPin, Plug, FileText, CheckCircle2, ChevronRight, Loader2, Droplets, Camera, Download, Upload, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, User, MapPin, Plug, FileText, CheckCircle2, ChevronRight, Loader2, Droplets, Camera, Download, Upload, X, Crosshair } from 'lucide-react'
 import { LocationFields } from '@/components/shared'
 import LocationPicker from '@/components/map/LocationPicker'
 import api from '@/api/client'
@@ -40,6 +40,20 @@ export default function ConsumerRegisterFormPage() {
   const [selectedDocType, setSelectedDocType] = useState('')
   const [documents, setDocuments] = useState<DocItem[]>([])
   const [existingDocs] = useState<ConsumerDocument[]>([])
+  const [detectingLocation, setDetectingLocation] = useState(false)
+
+  const detectLocation = useCallback(() => {
+    if (!navigator.geolocation) return
+    setDetectingLocation(true)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setForm((prev) => ({ ...prev, latitude: pos.coords.latitude, longitude: pos.coords.longitude }))
+        setDetectingLocation(false)
+      },
+      () => setDetectingLocation(false),
+      { enableHighAccuracy: true, timeout: 10000 },
+    )
+  }, [])
 
   const [form, setForm] = useState({
     name: '',
@@ -314,6 +328,11 @@ export default function ConsumerRegisterFormPage() {
                       onChange={(lat, lng) => setForm((prev) => ({ ...prev, latitude: lat, longitude: lng }))}
                     />
                   </div>
+                  <button type="button" onClick={detectLocation} disabled={detectingLocation}
+                    className="mt-3 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700 transition disabled:opacity-60 cursor-pointer border-none font-inherit">
+                    {detectingLocation ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />}
+                    {detectingLocation ? (t('detectingLocation') || 'Detecting location...') : (t('autoDetectLocation') || 'Auto-detect my location')}
+                  </button>
                   <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-400">
                     <span className="inline-flex items-center gap-1">
                       <MapPin size={14} className="text-blue-500" />

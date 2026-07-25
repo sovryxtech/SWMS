@@ -7,6 +7,17 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ConsumerResource extends JsonResource
 {
+    private function maskEmail(?string $email): ?string
+    {
+        if (!$email || !str_contains($email, '@')) {
+            return $email;
+        }
+        [$local, $domain] = explode('@', $email, 2);
+        $visible = min(2, strlen($local));
+        $masked = substr($local, 0, $visible) . str_repeat('*', max(0, strlen($local) - $visible));
+        return $masked . '@' . $domain;
+    }
+
     public function toArray(Request $request): array
     {
         return [
@@ -18,7 +29,7 @@ class ConsumerResource extends JsonResource
             'father_name_ne' => $this->father_name_ne,
             'citizenship_number' => $this->citizenship_number,
             'phone' => $this->phone,
-            'email' => $this->email,
+            'email' => $this->email ? $this->maskEmail($this->email) : null,
             'address' => $this->address,
             'address_ne' => $this->address_ne,
             'ward_number' => $this->ward_number,

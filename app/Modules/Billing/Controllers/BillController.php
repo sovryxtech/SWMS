@@ -21,22 +21,39 @@ class BillController extends Controller
 {
     public function index(Request $request)
     {
+        $validated = $request->validate([
+            'status'       => 'nullable|string|in:unpaid,paid,partial,overdue,cancelled',
+            'consumer_id'  => 'nullable|integer|exists:consumers,id',
+            'date_from'    => 'nullable|date_format:Y-m-d',
+            'date_to'      => 'nullable|date_format:Y-m-d|after_or_equal:date_from',
+            'per_page'     => 'nullable|integer|min:1|max:100',
+        ]);
+
+        $user = $request->user();
         $query = Bill::with('consumer');
 
+        if ($user->role === 'citizen') {
+            $consumer = Consumer::where('email', $user->email)->first();
+            if (!$consumer) {
+                return $this->success([]);
+            }
+            $query->where('consumer_id', $consumer->id);
+        }
+
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $query->where('status', $validated['status']);
         }
 
         if ($request->filled('consumer_id')) {
-            $query->where('consumer_id', $request->consumer_id);
+            $query->where('consumer_id', $validated['consumer_id']);
         }
 
         if ($request->filled('date_from')) {
-            $query->where('billing_period_start', '>=', $request->date_from);
+            $query->where('billing_period_start', '>=', $validated['date_from']);
         }
 
         if ($request->filled('date_to')) {
-            $query->where('billing_period_end', '<=', $request->date_to);
+            $query->where('billing_period_end', '<=', $validated['date_to']);
         }
 
         if ($request->boolean('has_meter_reading')) {
@@ -44,7 +61,7 @@ class BillController extends Controller
         }
 
         $bills = $query->orderBy('created_at', 'desc')
-            ->paginate($request->per_page ?? 15);
+            ->paginate($validated['per_page'] ?? 15);
 
         return $this->paginatedSuccess($bills);
     }
@@ -170,6 +187,14 @@ class BillController extends Controller
 
     public function show(Bill $bill)
     {
+        $user = request()->user();
+        if ($user->role === 'citizen') {
+            $consumer = Consumer::where('email', $user->email)->first();
+            if (!$consumer || $consumer->id !== $bill->consumer_id) {
+                return $this->error('Forbidden: you can only view your own bills', 403);
+            }
+        }
+
         $bill->load(['consumer', 'payments', 'meter']);
 
         return $this->success(new BillResource($bill));

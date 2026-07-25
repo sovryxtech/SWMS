@@ -253,7 +253,7 @@ function Step1FindConnection() {
           </div>
 
           <button
-            onClick={() => navigate('/forgot-password')}
+            onClick={() => navigate(`/forgot-password?email=${encodeURIComponent(selected.email ?? '')}`)}
             style={{
               marginTop: 20, width: '100%', height: 46, background: BLUE, color: '#fff',
               border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 700,

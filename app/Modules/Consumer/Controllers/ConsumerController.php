@@ -107,6 +107,14 @@ class ConsumerController extends Controller
 
     public function show(Consumer $consumer)
     {
+        $user = request()->user();
+        if ($user->role === 'citizen') {
+            $ownConsumer = Consumer::where('email', $user->email)->first();
+            if (!$ownConsumer || $ownConsumer->id !== $consumer->id) {
+                return $this->error('Forbidden: you can only view your own consumer record', 403);
+            }
+        }
+
         $consumer->load([
             'province', 'district', 'palika', 'ward',
             'meters',
@@ -236,6 +244,10 @@ class ConsumerController extends Controller
     {
         $term = $request->get('q', '');
 
+        if (empty($term)) {
+            return $this->error('Search term is required', 422);
+        }
+
         $consumers = Consumer::search($term)
             ->active()
             ->select('id', 'consumer_code', 'name', 'phone', 'address', 'ward_number')
@@ -243,6 +255,39 @@ class ConsumerController extends Controller
             ->get();
 
         return $this->success($consumers);
+    }
+
+    public function verifyLink(Request $request)
+    {
+        $validated = $request->validate([
+            'consumer_code' => 'required|string|exists:consumers,consumer_code',
+            'phone'         => 'required|string|max:20',
+            'meter_number'  => 'required|string|max:50',
+        ]);
+
+        $consumer = Consumer::where('consumer_code', $validated['consumer_code'])
+            ->active()
+            ->first();
+
+        if (!$consumer) {
+            return $this->error('Consumer not found or not active', 404);
+        }
+
+        if ($consumer->phone !== $validated['phone']) {
+            return $this->error('Phone number does not match the consumer record', 422);
+        }
+
+        $meter = $consumer->meters()->where('meter_number', $validated['meter_number'])->first();
+        if (!$meter) {
+            return $this->error('Meter number does not match the consumer record', 422);
+        }
+
+        return $this->success([
+            'id' => $consumer->id,
+            'consumer_code' => $consumer->consumer_code,
+            'name' => $consumer->name,
+            'email' => $consumer->email,
+        ], 'Consumer details verified successfully');
     }
 
     public function stats()

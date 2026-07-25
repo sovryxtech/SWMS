@@ -15,10 +15,10 @@ class ConsumerRegistrationController extends Controller
             'name'                => 'required|string|max:200',
             'email'               => 'required|email|unique:consumers,email',
             'phone'               => 'required|string|max:20',
-            'citizenship_number'  => 'nullable|string|max:50',
+            'citizenship_number'  => 'nullable|regex:/^[0-9]+$/|max:50',
             'address'             => 'nullable|string|max:255',
             'connection_type'     => 'required|string|in:domestic,commercial,industrial,institutional',
-            'connection_date'     => 'nullable|date',
+            'connection_date'     => 'nullable|date_format:Y-m-d|before_or_equal:today',
             'latitude'            => 'nullable|numeric',
             'longitude'           => 'nullable|numeric',
             'profile_photo'       => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
@@ -28,10 +28,10 @@ class ConsumerRegistrationController extends Controller
             'ward_no'             => 'nullable|integer|min:1|max:99',
             'ward_id'             => 'nullable|integer|min:1',
             'area_name'           => 'nullable|string|max:100',
-            'documents'           => 'nullable|array',
-            'documents.*'         => 'file|mimes:jpeg,png,jpg,pdf,doc,docx|max:10240',
-            'document_types'      => 'nullable|array',
-            'document_types.*'    => 'string|max:50',
+            'documents'           => 'required|array|min:1',
+            'documents.*'         => 'required|file|mimes:jpeg,png,jpg,pdf,doc,docx|max:10240',
+            'document_types'      => 'required|array|min:1',
+            'document_types.*'    => 'required|string|max:50',
         ]);
 
         if ($validator->fails()) {

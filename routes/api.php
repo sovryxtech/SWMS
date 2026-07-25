@@ -93,6 +93,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('consumers/{consumer}/verify', [ConsumerController::class, 'verify']);
     Route::patch('consumers/{consumer}/reject', [ConsumerController::class, 'reject']);
     Route::get('consumers-search', [ConsumerController::class, 'search']);
+    Route::post('consumers/verify-link', [ConsumerController::class, 'verifyLink']);
     Route::apiResource('consumers', ConsumerController::class);
 
     // Billing

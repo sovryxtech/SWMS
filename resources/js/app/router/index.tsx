@@ -99,11 +99,11 @@ export function AppRouter() {
         <Route path="/downloads" element={<DownloadsPage />} />
         <Route path="/water-schedule" element={<WaterSchedulePage />} />
 
-        {/* Admin auth */}
+        {/* Auth pages */}
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route element={<AuthLayout />}>
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
         </Route>
 
         {/* Consumer auth */}
