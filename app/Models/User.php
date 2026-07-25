@@ -93,7 +93,7 @@ class User extends Authenticatable
     public function getProfilePhotoAttribute(): ?string
     {
         return $this->profile_photo_path
-            ? '/storage/' . $this->profile_photo_path
+            ? asset('storage/' . $this->profile_photo_path)
             : null;
     }
 }

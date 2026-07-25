@@ -11,7 +11,7 @@ function fmtDate(v: string | null | undefined): string {
 
 export default function ConsumerConnectionPage() {
   const t = useT() as any
-  const { data, loading } = useQuery<ConnectionData>(
+  const { data, loading, error } = useQuery<ConnectionData>(
     'consumer-connection',
     fetchConnection,
     { ttl: 60_000 },
@@ -26,10 +26,36 @@ export default function ConsumerConnectionPage() {
     )
   }
 
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-4 py-24">
+        <AlertCircle className="h-8 w-8 text-rose-400" />
+        <p className="text-sm text-slate-600">{error}</p>
+      </div>
+    );
+  }
+
   const consumer = data?.consumer
   const meter = data?.meter
   const lastReading = data?.last_reading
+  const hasProfile = consumer != null
   const isActive = consumer?.connection_status === 'active'
+
+  if (!hasProfile) {
+    return (
+      <div className="space-y-5">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900">{t("navMyConnection")}</h1>
+          <p className="mt-0.5 text-sm text-slate-500">{t("viewWaterConnectionDetails")}</p>
+        </div>
+        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-200 bg-white py-16">
+          <AlertCircle className="h-10 w-10 text-slate-300" />
+          <p className="text-sm font-semibold text-slate-500">{t("noConsumerProfileLinked") || 'No consumer profile linked to your account'}</p>
+          <p className="text-xs text-slate-400">{t("contactAdminToLinkProfile") || 'Please contact the office to link your account.'}</p>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-5">

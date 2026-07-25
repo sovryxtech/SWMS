@@ -37,7 +37,7 @@ class Consumer extends Model
     public function getProfilePhotoAttribute(): ?string
     {
         return $this->profile_photo_path
-            ? '/storage/' . $this->profile_photo_path
+            ? asset('storage/' . $this->profile_photo_path)
             : null;
     }
 

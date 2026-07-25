@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Bell, ChevronDown, Menu, Search,
-  Receipt, AlertTriangle, CheckCircle2, Package,
+  Receipt, AlertTriangle, CheckCircle2, Package, DollarSign,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { logout } from "@/store/authSlice";
@@ -24,6 +24,7 @@ interface NotificationItem {
 
 const NOTIF_ICONS: Record<string, { icon: React.ReactNode; bg: string }> = {
   bill_generated:    { icon: <Receipt      className="h-4 w-4 text-amber-600"   />, bg: "bg-amber-100"   },
+  payment:           { icon: <DollarSign   className="h-4 w-4 text-blue-600"    />, bg: "bg-blue-100"    },
   payment_confirmed: { icon: <CheckCircle2 className="h-4 w-4 text-blue-600"    />, bg: "bg-blue-100"    },
   payment_verified:  { icon: <CheckCircle2 className="h-4 w-4 text-emerald-600" />, bg: "bg-emerald-100" },
   payment_rejected:  { icon: <AlertTriangle className="h-4 w-4 text-rose-600"   />, bg: "bg-rose-100"    },
@@ -233,7 +234,7 @@ export function Header({ sidebarOpen, onToggleSidebar, onOpenMobile }: HeaderPro
                         <p className={`text-xs font-semibold ${!n.is_read ? "text-slate-900" : "text-slate-600"}`}>
                           {n.subject}
                         </p>
-                        <p className="mt-0.5 truncate text-[11px] text-slate-500">{n.message}</p>
+                        <p className="mt-0.5 text-[11px] text-slate-500 leading-relaxed">{n.message}</p>
                       </div>
                     </div>
                   );

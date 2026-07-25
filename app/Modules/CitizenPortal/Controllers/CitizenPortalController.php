@@ -10,6 +10,8 @@ use App\Modules\Consumer\Models\Consumer;
 use App\Modules\MeterReading\Models\MeterReading;
 use App\Modules\MeterReading\Models\Meter;
 use App\Models\Notification;
+use App\Models\User;
+use App\Http\Controllers\Notification\NotificationController;
 use App\Traits\MaskEmail;
 use Illuminate\Http\Request;
 
@@ -23,7 +25,27 @@ class CitizenPortalController extends Controller
         $consumer = Consumer::where('email', $user->email)->first();
 
         if (!$consumer) {
-            return $this->error('Consumer profile not found for your account', 404);
+            return $this->success([
+                'consumer' => null,
+                'current_bill' => null,
+                'outstanding_due' => 0,
+                'last_reading' => null,
+                'open_complaints_count' => 0,
+                'recent_bills' => [],
+                'usage_chart' => [],
+                'notifications' => Notification::where('user_id', $user->id)
+                    ->orderBy('created_at', 'desc')
+                    ->limit(4)
+                    ->get()
+                    ->map(fn($n) => [
+                        'id' => $n->id,
+                        'type' => $n->type ?? 'info',
+                        'title' => $n->subject ?? 'Notification',
+                        'message' => $n->message ?? '',
+                        'is_read' => $n->is_read,
+                        'time' => $n->created_at?->diffForHumans() ?? '',
+                    ]),
+            ]);
         }
 
         $currentBill = Bill::where('consumer_id', $consumer->id)
@@ -129,7 +151,7 @@ class CitizenPortalController extends Controller
         $consumer = Consumer::where('email', $user->email)->first();
 
         if (!$consumer) {
-            return $this->error('Consumer profile not found', 404);
+            return $this->success([]);
         }
 
         $bills = Bill::where('consumer_id', $consumer->id)
@@ -207,7 +229,7 @@ class CitizenPortalController extends Controller
         $consumer = Consumer::where('email', $user->email)->first();
 
         if (!$consumer) {
-            return $this->error('Consumer profile not found', 404);
+            return $this->success([]);
         }
 
         $complaints = Complaint::where('consumer_id', $consumer->id)
@@ -306,7 +328,7 @@ class CitizenPortalController extends Controller
         $consumer = Consumer::where('email', $user->email)->first();
 
         if (!$consumer) {
-            return $this->error('Consumer profile not found', 404);
+            return $this->success([]);
         }
 
         $payments = Payment::where('consumer_id', $consumer->id)
@@ -380,6 +402,18 @@ class CitizenPortalController extends Controller
         $bill->due_amount  = $bill->total_amount;
         $bill->status      = 'unpaid';              // stays unpaid until verified
         $bill->save();
+
+        // Notify admin and billing staff about the new payment
+        $staff = User::whereIn('role', ['super_admin', 'admin', 'billing_staff'])->where('is_active', true)->get();
+        foreach ($staff as $staffUser) {
+            NotificationController::sendToUser(
+                $staffUser->id,
+                'payment',
+                'New Payment Received',
+                "Payment of Rs. {$amount} for bill {$bill->bill_number} by {$consumer->name}",
+                ['payment_id' => $payment->id, 'amount' => $amount, 'bill_number' => $bill->bill_number, 'consumer_name' => $consumer->name]
+            );
+        }
 
         return $this->success([
             'receipt_number' => $payment->receipt_number,
@@ -477,7 +511,11 @@ class CitizenPortalController extends Controller
         $consumer = Consumer::where('email', $user->email)->first();
 
         if (!$consumer) {
-            return $this->error('Consumer profile not found', 404);
+            return $this->success([
+                'consumer' => null,
+                'meter' => null,
+                'last_reading' => null,
+            ]);
         }
 
         $meter = $consumer->meters()->first();

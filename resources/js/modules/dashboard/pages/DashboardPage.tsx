@@ -306,11 +306,11 @@ export default function DashboardPage() {
             {(notifications as { id: number; type?: string; message?: string; title?: string; created_at?: string }[]).length > 0
               ? (notifications as { id: number; type?: string; message?: string; title?: string; created_at?: string }[]).slice(0, 5).map((n) => (
                   <div key={n.id} className="flex items-start gap-3 px-4 py-3">
-                    <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full mt-0.5 ${ n.type === "payment" ? "bg-amber-500" : n.type === "complaint" ? "bg-rose-500" : "bg-blue-500" }`}>
+                    <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full mt-0.5 ${ n.type === "payment" ? "bg-blue-500" : n.type === "complaint" ? "bg-rose-500" : "bg-blue-500" }`}>
                       <Bell className="h-3 w-3 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium text-slate-800 truncate">{n.message ?? n.title}</p>
+                      <p className="text-xs font-medium text-slate-800 leading-relaxed">{n.message ?? n.title}</p>
                     </div>
                   </div>
                 ))

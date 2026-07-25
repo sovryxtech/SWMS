@@ -16,10 +16,26 @@ class ForgotPasswordController extends Controller
     public function sendResetLink(Request $request)
     {
         $validated = $request->validate([
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
         ]);
 
         $user = User::where('email', $validated['email'])->first();
+
+        if (!$user) {
+            // Allow flow if email exists on a consumer but user account hasn't been created yet
+            $consumer = \App\Modules\Consumer\Models\Consumer::where('email', $validated['email'])->first();
+            if (!$consumer) {
+                return $this->error('The selected email is invalid', 422);
+            }
+            // Create the user account so they can set a password
+            $user = User::create([
+                'name'     => $consumer->name,
+                'email'    => $consumer->email,
+                'phone'    => $consumer->phone,
+                'password' => \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(40)),
+                'role'     => 'citizen',
+            ]);
+        }
 
         $token = Str::random(64);
 
