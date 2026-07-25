@@ -100,8 +100,8 @@ export function AppRouter() {
         <Route path="/water-schedule" element={<WaterSchedulePage />} />
 
         {/* Auth pages */}
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route element={<AuthLayout />}>
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         </Route>

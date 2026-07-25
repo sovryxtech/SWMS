@@ -2007,6 +2007,11 @@ const ne: Record<TranslationKeys, string> = {
   passwordMinEight: 'पासवर्ड कमसेकम ४ अक्षरको हुनुपर्छ',
   failedSendResetLink: 'रिसेट लिंक पठाउन सकिएन',
   failedResetPassword: 'पासवर्ड रिसेट गर्न सकिएन',
+  min8: 'कमसेकम ८ अक्षर',
+  hasUppercase: 'एउटा ठूलो अक्षर',
+  hasLowercase: 'एउटा सानो अक्षर',
+  hasDigit: 'एउटा अंक',
+  passwordRequirementsNotMet: 'पासवर्डले सबै आवश्यकताहरू पूरा गर्दैन',
 
   // ─── Keys removed by deduplication that are still needed ───
   municipalityITDepartment: 'नगरपालिका आईटी विभाग',

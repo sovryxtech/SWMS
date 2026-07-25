@@ -2011,6 +2011,11 @@
   passwordMinEight: 'Password must be at least 8 characters',
   failedSendResetLink: 'Failed to send reset link',
   failedResetPassword: 'Failed to reset password',
+  min8: 'At least 8 characters',
+  hasUppercase: 'One uppercase letter',
+  hasLowercase: 'One lowercase letter',
+  hasDigit: 'One digit',
+  passwordRequirementsNotMet: 'Password does not meet all requirements',
 
   // ─── Keys removed by deduplication that are still needed ───
   municipalityITDepartment: 'Municipality IT Department',
