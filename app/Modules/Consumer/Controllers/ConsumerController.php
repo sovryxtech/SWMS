@@ -143,18 +143,32 @@ class ConsumerController extends Controller
         $data = (new \App\Modules\Consumer\Resources\ConsumerResource($consumer))->toArray(request());
 
         // Resolve location names from loaded relationships when not already on resource
-        if (empty($data['province_name']) && $consumer->relationLoaded('province') && $consumer->province) {
-            $data['province_name'] = $consumer->province->name;
+        // Note: use getRelation() not ->province to avoid the legacy text column shadowing the relationship
+        $province = $consumer->relationLoaded('province') ? $consumer->getRelation('province') : null;
+        $district = $consumer->relationLoaded('district') ? $consumer->getRelation('district') : null;
+        $palika   = $consumer->relationLoaded('palika')   ? $consumer->getRelation('palika')   : null;
+        $ward     = $consumer->relationLoaded('ward')     ? $consumer->getRelation('ward')     : null;
+
+        if (empty($data['province_name']) && $province) {
+            $data['province_name'] = $province->name;
         }
-        if (empty($data['district_name']) && $consumer->relationLoaded('district') && $consumer->district) {
-            $data['district_name'] = $consumer->district->name;
+        if (empty($data['district_name']) && $district) {
+            $data['district_name'] = $district->name;
         }
-        if (empty($data['palika_name']) && $consumer->relationLoaded('palika') && $consumer->palika) {
-            $data['palika_name'] = $consumer->palika->name;
+        if (empty($data['palika_name']) && $palika) {
+            $data['palika_name'] = $palika->name;
         }
-        if (empty($data['ward_name']) && $consumer->relationLoaded('ward') && $consumer->ward) {
-            $data['ward_name'] = $consumer->ward->name ?? ('Ward ' . $consumer->ward->ward_number);
+        if (empty($data['ward_name']) && $ward) {
+            $data['ward_name'] = $ward->name ?? ('Ward ' . $ward->ward_number);
         }
+
+        // Calculate billing summary since withBillsSummary() is not used on show()
+        $data['total_billed'] = (float) \App\Modules\Billing\Models\Bill::where('consumer_id', $consumer->id)
+            ->where('status', '!=', 'cancelled')
+            ->sum('total_amount');
+        $data['total_paid'] = (float) \App\Modules\Billing\Models\Bill::where('consumer_id', $consumer->id)
+            ->where('status', 'paid')
+            ->sum('total_amount');
 
         // Serialize to arrays so accessors (e.g. url) are included
         $data['payments']            = $consumer->payments->toArray();

@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useT } from '@/i18n'
 import { ArrowLeft, Search, User, CheckCircle2, Receipt, Calendar, Clock, Wallet, Printer, FileText, ArrowRight, Loader2, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui'
 import { StatusBadge } from '@/components/shared'
 import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared/UnifiedBillDocument'
 import { processPayment, searchConsumers, fetchConsumerBills } from '../services/paymentService'
+import { fetchConsumer } from '@/modules/consumers/services/consumerService'
 import type { Consumer, Bill } from '@/types'
 
 const PAYMENT_METHODS = ['Cash', 'eSewa', 'Khalti', 'Fonepay', 'Bank Transfer', 'Cheque']
+
+const fm = (n: number | string) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 function overdueDays(dueDate: string): number {
   const diff = new Date().getTime() - new Date(dueDate).getTime()
@@ -51,6 +54,8 @@ function fmtDate(d: Date): string {
 export default function RecordPaymentPage() {
   const navigate = useNavigate()
   const t = useT()
+  const [searchParams] = useSearchParams()
+  const consumerIdParam = searchParams.get('consumerId')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedConsumer, setSelectedConsumer] = useState<Consumer | null>(null)
   const [showResults, setShowResults] = useState(false)
@@ -68,6 +73,14 @@ export default function RecordPaymentPage() {
   const [notes, setNotes] = useState('')
   const [receiptData, setReceiptData] = useState<{ bill: BillDocumentData; receiptNumber: string } | null>(null)
   const [selectAll, setSelectAll] = useState(true)
+
+  // Auto-select consumer from URL param
+  useEffect(() => {
+    if (!consumerIdParam) return
+    fetchConsumer(Number(consumerIdParam)).then((c) => {
+      setSelectedConsumer(c)
+    }).catch(() => {})
+  }, [consumerIdParam])
 
   const handleSearch = async () => {
     const q = searchQuery.trim()
@@ -130,7 +143,7 @@ export default function RecordPaymentPage() {
   const unpaidBills = consumerBills
     .filter(b => ['unpaid', 'partial', 'overdue'].includes(b.status) && b.due_amount > 0)
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-  const totalOutstanding = unpaidBills.reduce((sum, b) => sum + b.due_amount, 0)
+  const totalOutstanding = unpaidBills.reduce((sum, b) => sum + Number(b.due_amount), 0)
 
   const handleRecord = async () => {
     if (!selectedBill) {
@@ -343,7 +356,7 @@ export default function RecordPaymentPage() {
                         {t('penalty')}
                       </span>
                       <span className="font-semibold text-amber-600">
-                        Rs. {selectedBill.penalty} ({overdueDays(selectedBill.due_date)} days overdue)
+                        Rs. {fm(selectedBill.penalty)} ({overdueDays(selectedBill.due_date)} days overdue)
                       </span>
                     </div>
                   )}
@@ -388,19 +401,19 @@ export default function RecordPaymentPage() {
                     }
                   }}
                     className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
-                    <option value="all">All {unpaidBills.length} Bills — Rs. {totalOutstanding.toLocaleString()}</option>
+                    <option value="all">All {unpaidBills.length} Bills — Rs. {fm(totalOutstanding)}</option>
                     {unpaidBills.map((b) => {
                       const days = overdueDays(b.due_date)
                       return (
                         <option key={b.id} value={b.id}>
-                          {b.bill_number} — Rs. {(b.due_amount).toLocaleString()}{b.penalty > 0 ? ` (+ Rs.${b.penalty} penalty)` : ''}{days > 0 ? ` (${days}d overdue)` : ''}
+                          {b.bill_number} — Rs. {fm(b.due_amount)}{b.penalty > 0 ? ` (+ Rs. ${fm(b.penalty)} penalty)` : ''}{days > 0 ? ` (${days}d overdue)` : ''}
                         </option>
                       )
                     })}
                   </select>
                   {selectAll && (
                     <p className="text-xs text-slate-500">
-                      Paying Rs. {totalOutstanding.toLocaleString()} for all {unpaidBills.length} bills.
+                      Paying Rs. {fm(totalOutstanding)} for all {unpaidBills.length} bills.
                     </p>
                   )}
                 </div>
@@ -482,15 +495,15 @@ export default function RecordPaymentPage() {
                   )}
                   <div className="flex justify-between">
                     <span className="text-slate-400">{t('dueAmount')}</span>
-                    <span className="font-semibold text-slate-800">Rs. {totalOutstanding.toLocaleString()}</span>
+                    <span className="font-semibold text-slate-800">Rs. {fm(totalOutstanding)}</span>
                   </div>
                   <div className="flex justify-between border-t border-slate-100 pt-2.5">
                     <span className="font-semibold text-slate-700">{t('totalPayable')}</span>
-                    <span className="font-bold text-blue-600">Rs. {totalOutstanding.toLocaleString()}</span>
+                    <span className="font-bold text-blue-600">Rs. {fm(totalOutstanding)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">{t('paying')}</span>
-                    <span className="font-bold text-emerald-600">Rs. {Number(paidAmount || 0).toLocaleString()}</span>
+                    <span className="font-bold text-emerald-600">Rs. {fm(paidAmount || 0)}</span>
                   </div>
                 </div>
               </div>
@@ -506,7 +519,7 @@ export default function RecordPaymentPage() {
                   <div className="flex items-center gap-2">
                     <Receipt className="h-3.5 w-3.5 text-slate-400" />
                     <span className="text-slate-500">{t('dueDate')}:</span>
-                    <span className="font-medium text-slate-800">{selectedBill.due_date}</span>
+                    <span className="font-medium text-slate-800">{new Date(selectedBill.due_date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                   </div>
                 </div>
               </div>

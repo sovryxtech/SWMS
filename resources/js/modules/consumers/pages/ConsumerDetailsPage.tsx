@@ -186,10 +186,10 @@ export default function ConsumerDetailsPage() {
             <button onClick={() => navigate(`/consumers/${consumer.id}/edit`)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
               <Edit3 className="h-3.5 w-3.5" /> {t('edit')}
             </button>
-            <button onClick={() => navigate('/billing/generate')} className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 shadow-sm transition hover:bg-sky-100">
+            <button onClick={() => navigate(`/billing/generate?consumerId=${consumer.id}`)} className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 shadow-sm transition hover:bg-sky-100">
               <FileText className="h-3.5 w-3.5" /> {t('generateBill')}
             </button>
-            <button onClick={() => navigate('/payments/record')} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 shadow-sm transition hover:bg-emerald-100">
+            <button onClick={() => navigate(`/payments/record?consumerId=${consumer.id}`)} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 shadow-sm transition hover:bg-emerald-100">
               <Plus className="h-3.5 w-3.5" /> {t('addPayment')}
             </button>
             <button onClick={() => navigate('/add-complaint')} className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 shadow-sm transition hover:bg-amber-100">
@@ -202,12 +202,12 @@ export default function ConsumerDetailsPage() {
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StatBox
             label={t('currentBalance')}
-            value={`Rs. ${(outstanding).toLocaleString('en-IN')}`}
+            value={`${outstanding < 0 ? '-' : ''}Rs. ${Math.abs(outstanding).toLocaleString('en-IN')}`}
             accent={outstanding > 0 ? 'text-rose-600' : 'text-emerald-600'}
           />
           <StatBox
             label={t('totalConsumption')}
-            value={latestBill ? `${latestBill.consumption} KL` : '—'}
+            value={latestBill ? `${Number(latestBill.consumption).toFixed(2)} KL` : '—'}
           />
           <StatBox
             label={t('lastPayment')}
@@ -612,7 +612,7 @@ export default function ConsumerDetailsPage() {
                 <div>
                   <p className="text-xs text-slate-400">{t('outstandingAmount')}</p>
                   <p className={`mt-0.5 text-sm font-bold ${outstanding > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
-                    Rs. {(outstanding).toLocaleString('en-IN')}
+                    {outstanding < 0 ? '-' : ''}Rs. {Math.abs(outstanding).toLocaleString('en-IN')}
                   </p>
                 </div>
               </div>
@@ -624,10 +624,10 @@ export default function ConsumerDetailsPage() {
                 <button onClick={() => navigate(`/consumers/${consumer.id}/edit`)} className="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
                   <Edit3 className="h-3.5 w-3.5 text-sky-500" /> {t('editConsumer')}
                 </button>
-                <button onClick={() => navigate('/billing/generate')} className="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                <button onClick={() => navigate(`/billing/generate?consumerId=${consumer.id}`)} className="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
                   <FileText className="h-3.5 w-3.5 text-sky-500" /> {t('generateBill')}
                 </button>
-                <button onClick={() => navigate('/payments/record')} className="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                <button onClick={() => navigate(`/payments/record?consumerId=${consumer.id}`)} className="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
                   <Plus className="h-3.5 w-3.5 text-emerald-500" /> {t('addPayment')}
                 </button>
                 <button onClick={() => navigate('/add-complaint')} className="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
