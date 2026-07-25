@@ -57,6 +57,7 @@ export default function ConsumerRegisterFormPage() {
 
   const [form, setForm] = useState({
     name: '',
+    father_name: '',
     phone: '',
     email: '',
 
@@ -150,8 +151,8 @@ export default function ConsumerRegisterFormPage() {
   const removeDoc = (index: number) => setDocuments((prev) => prev.filter((_, idx) => idx !== index))
 
   const canNext = () => {
-    if (step === 0) return !!(form.name && form.phone && form.email)
-    if (step === 1) return !!(form.province_id && form.district_id && form.palika_id && form.ward_id && form.address)
+    if (step === 0) return !!(form.name && form.father_name && form.phone && form.email)
+    if (step === 1) return !!(form.province_id && form.district_id && form.palika_id && form.ward_id && form.address && form.latitude != null && form.longitude != null)
     if (step === 2) return !!(form.connection_type && form.connection_date)
     return true
   }
@@ -273,6 +274,10 @@ export default function ConsumerRegisterFormPage() {
                       <label className={lblClass}>{t('fullName') || 'Full Name'}{req}</label>
                       <input required value={form.name} onChange={s('name')} placeholder={t('enterFullName') || "Enter full name"} className={inpClass} />
                     </div>
+                    <div className="sm:col-span-2">
+                      <label className={lblClass}>{t('fatherName') || "Father's Name"}{req}</label>
+                      <input required value={form.father_name} onChange={s('father_name')} placeholder={"Enter father's name"} className={inpClass} />
+                    </div>
                     <div>
                       <label className={lblClass}>{t('phoneNumber') || 'Phone Number'}{req}</label>
                       <input required value={form.phone} onChange={s('phone')} placeholder={t('enterPhoneNumber') || "Enter phone number"} className={inpClass} />
@@ -282,8 +287,8 @@ export default function ConsumerRegisterFormPage() {
                       <input required type="email" value={form.email} onChange={s('email')} placeholder={t('enterEmailAddress') || "Enter email address"} className={inpClass} />
                     </div>
                     <div>
-                      <label className={lblClass}>{t('citizenshipNumber') || 'Citizenship / ID Number'}</label>
-                      <input value={form.citizenship_number} onChange={s('citizenship_number')} placeholder={t('enterIdNumber') || "Enter ID number"} className={inpClass} />
+                      <label className={lblClass}>{t('citizenshipNumber') || 'Citizenship / ID Number'}{req}</label>
+                      <input required value={form.citizenship_number} onChange={s('citizenship_number')} placeholder={"Enter citizenship / ID number"} className={inpClass} pattern="[0-9]*" inputMode="numeric" title="Only numbers are allowed" />
                     </div>
                   </div>
                 </div>

@@ -38,7 +38,7 @@ class ForgotPasswordController extends Controller
         $validated = $request->validate([
             'email' => 'required|email|exists:users,email',
             'token' => 'required|string',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => 'required|string|min:8|max:128|confirmed|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
         ]);
 
         $record = DB::table('password_reset_tokens')

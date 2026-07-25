@@ -16,9 +16,9 @@ class RegisterRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
-            'phone' => 'nullable|string|max:20',
-            'password' => 'required|string|min:8|confirmed',
-            'role' => 'nullable|string|in:admin,billing_staff,meter_reader,technician,accountant,citizen',
+            'phone' => 'required|string|regex:/^[0-9]{7,15}$/|max:20',
+            'password' => 'required|string|min:8|max:128|confirmed|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
+            'role' => 'required|string|in:admin,billing_staff,meter_reader,technician,accountant,citizen',
         ];
     }
 }

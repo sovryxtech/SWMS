@@ -69,9 +69,9 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255',
             'email' => 'sometimes|email|unique:users,email,' . $user->id,
-            'phone' => 'sometimes|string|max:20',
+            'phone' => 'sometimes|string|regex:/^[0-9]{7,15}$/|max:20',
             'current_password' => 'required_with:password|string',
-            'password' => 'sometimes|string|min:8|confirmed',
+            'password' => 'sometimes|string|min:8|max:128|confirmed|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
         ]);
 
         if ($request->hasFile('profile_photo')) {
