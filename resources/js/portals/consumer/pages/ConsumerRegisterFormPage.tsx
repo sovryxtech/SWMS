@@ -41,6 +41,71 @@ export default function ConsumerRegisterFormPage() {
   const [documents, setDocuments] = useState<DocItem[]>([])
   const [existingDocs] = useState<ConsumerDocument[]>([])
   const [detectingLocation, setDetectingLocation] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [touched, setTouched] = useState<Record<string, boolean>>({})
+
+  const validateField = (key: string, value: any): string => {
+    switch (key) {
+      case 'name':
+        if (!value?.trim()) return 'Full name is required'
+        if (value.trim().length < 2) return 'Name must be at least 2 characters'
+        return ''
+      case 'father_name':
+        if (!value?.trim()) return "Father's name is required"
+        return ''
+      case 'phone':
+        if (!value?.trim()) return 'Phone number is required'
+        if (!/^[0-9]{7,15}$/.test(value.replace(/\s/g, ''))) return 'Enter a valid phone number (7-15 digits)'
+        return ''
+      case 'email':
+        if (!value?.trim()) return 'Email is required'
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Enter a valid email address'
+        return ''
+      case 'citizenship_number':
+        if (!value?.trim()) return 'Citizenship / ID number is required'
+        if (!/^[0-9]+$/.test(value)) return 'Only numbers are allowed'
+        return ''
+      case 'address':
+        if (!value?.trim()) return 'Address is required'
+        return ''
+      case 'connection_type':
+        if (!value) return 'Connection type is required'
+        return ''
+      case 'connection_date':
+        if (!value) return 'Connection date is required'
+        if (new Date(value) > new Date()) return 'Connection date cannot be in the future'
+        return ''
+      default:
+        return ''
+    }
+  }
+
+  const validateStep = (stepIdx: number): boolean => {
+    const errors: Record<string, string> = {}
+    if (stepIdx === 0) {
+      ;['name', 'father_name', 'phone', 'email', 'citizenship_number'].forEach((k) => {
+        const err = validateField(k, (form as any)[k])
+        if (err) errors[k] = err
+      })
+    }
+    if (stepIdx === 1) {
+      ;['address'].forEach((k) => {
+        const err = validateField(k, (form as any)[k])
+        if (err) errors[k] = err
+      })
+      if (!form.province_id) errors.province_id = 'Province is required'
+      if (!form.district_id) errors.district_id = 'District is required'
+      if (!form.palika_id) errors.palika_id = 'Palika is required'
+      if (!form.ward_id) errors.ward_id = 'Ward is required'
+      if (form.latitude == null) errors.latitude = 'Location is required — pin the map or auto-detect'
+    }
+    if (stepIdx === 2) {
+      if (!form.connection_type) errors.connection_type = 'Connection type is required'
+      if (!form.connection_date) errors.connection_date = 'Connection date is required'
+    }
+    setFieldErrors(errors)
+    return Object.keys(errors).length === 0
+  }
 
   const detectLocation = useCallback(() => {
     if (!navigator.geolocation) return
@@ -75,8 +140,19 @@ export default function ConsumerRegisterFormPage() {
   })
 
   const s = (key: string) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-      setForm((prev) => ({ ...prev, [key]: e.target.value }))
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      let val = e.target.value
+      if (key === 'citizenship_number') val = val.replace(/\D/g, '')
+      setForm((prev) => ({ ...prev, [key]: val }))
+      setTouched((prev) => ({ ...prev, [key]: true }))
+      const err = validateField(key, val)
+      setFieldErrors((prev) => {
+        if (err) return { ...prev, [key]: err }
+        const next = { ...prev }
+        delete next[key]
+        return next
+      })
+    }
 
   const handleLocationChange = (vals: {
     province_id: number | null
@@ -151,15 +227,22 @@ export default function ConsumerRegisterFormPage() {
   const removeDoc = (index: number) => setDocuments((prev) => prev.filter((_, idx) => idx !== index))
 
   const canNext = () => {
-    if (step === 0) return !!(form.name && form.father_name && form.phone && form.email)
-    if (step === 1) return !!(form.province_id && form.district_id && form.palika_id && form.ward_id && form.address && form.latitude != null && form.longitude != null)
-    if (step === 2) return !!(form.connection_type && form.connection_date)
-    return true
+    const stepErrors = (() => {
+      if (step === 0) return !!(form.name && form.father_name && form.phone && form.email && form.citizenship_number)
+      if (step === 1) return !!(form.province_id && form.district_id && form.palika_id && form.ward_id && form.address && form.latitude != null && form.longitude != null)
+      if (step === 2) return !!(form.connection_type && form.connection_date)
+      return true
+    })()
+    const hasErrors = ['name', 'father_name', 'phone', 'email', 'citizenship_number', 'address', 'connection_type', 'connection_date']
+      .some((k) => fieldErrors[k])
+    return stepErrors && !hasErrors
   }
 
   const inpClass = "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none bg-white font-inherit box-border focus:border-blue-500 transition-colors"
+  const inpErrClass = "w-full px-3.5 py-2.5 rounded-xl border border-rose-300 text-sm outline-none bg-rose-50 font-inherit box-border focus:border-rose-500 transition-colors"
   const lblClass = "text-xs font-semibold text-slate-700 block mb-1"
   const req = <span className="text-rose-500"> *</span>
+  const err = (key: string) => touched[key] && fieldErrors[key] ? <p className="text-[11px] text-rose-500 mt-1 font-medium">{fieldErrors[key]}</p> : null
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -272,23 +355,28 @@ export default function ConsumerRegisterFormPage() {
                   <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="sm:col-span-2">
                       <label className={lblClass}>{t('fullName') || 'Full Name'}{req}</label>
-                      <input required value={form.name} onChange={s('name')} placeholder={t('enterFullName') || "Enter full name"} className={inpClass} />
+                      <input required value={form.name} onChange={s('name')} onBlur={() => setTouched((p) => ({ ...p, name: true }))} placeholder={t('enterFullName') || "Enter full name"} className={fieldErrors.name && touched.name ? inpErrClass : inpClass} />
+                      {err('name')}
                     </div>
                     <div className="sm:col-span-2">
                       <label className={lblClass}>{t('fatherName') || "Father's Name"}{req}</label>
-                      <input required value={form.father_name} onChange={s('father_name')} placeholder={"Enter father's name"} className={inpClass} />
+                      <input required value={form.father_name} onChange={s('father_name')} onBlur={() => setTouched((p) => ({ ...p, father_name: true }))} placeholder={"Enter father's name"} className={fieldErrors.father_name && touched.father_name ? inpErrClass : inpClass} />
+                      {err('father_name')}
                     </div>
                     <div>
                       <label className={lblClass}>{t('phoneNumber') || 'Phone Number'}{req}</label>
-                      <input required value={form.phone} onChange={s('phone')} placeholder={t('enterPhoneNumber') || "Enter phone number"} className={inpClass} />
+                      <input required value={form.phone} onChange={s('phone')} onBlur={() => setTouched((p) => ({ ...p, phone: true }))} placeholder={t('enterPhoneNumber') || "Enter phone number"} className={fieldErrors.phone && touched.phone ? inpErrClass : inpClass} inputMode="numeric" />
+                      {err('phone')}
                     </div>
                     <div>
                       <label className={lblClass}>{t('emailAddress') || 'Email Address'}{req}</label>
-                      <input required type="email" value={form.email} onChange={s('email')} placeholder={t('enterEmailAddress') || "Enter email address"} className={inpClass} />
+                      <input required type="email" value={form.email} onChange={s('email')} onBlur={() => setTouched((p) => ({ ...p, email: true }))} placeholder={t('enterEmailAddress') || "Enter email address"} className={fieldErrors.email && touched.email ? inpErrClass : inpClass} />
+                      {err('email')}
                     </div>
                     <div>
                       <label className={lblClass}>{t('citizenshipNumber') || 'Citizenship / ID Number'}{req}</label>
-                      <input required value={form.citizenship_number} onChange={s('citizenship_number')} placeholder={"Enter citizenship / ID number"} className={inpClass} pattern="[0-9]*" inputMode="numeric" title="Only numbers are allowed" />
+                      <input required value={form.citizenship_number} onChange={s('citizenship_number')} onBlur={() => setTouched((p) => ({ ...p, citizenship_number: true }))} placeholder={"Enter citizenship / ID number"} className={fieldErrors.citizenship_number && touched.citizenship_number ? inpErrClass : inpClass} inputMode="numeric" pattern="[0-9]*" />
+                      {err('citizenship_number')}
                     </div>
                   </div>
                 </div>
@@ -316,7 +404,8 @@ export default function ConsumerRegisterFormPage() {
                   />
                   <div className="mt-4">
                     <label className={lblClass}>{t('streetAddress') || 'Street Address'}{req}</label>
-                    <input required value={form.address} onChange={s('address')} placeholder={t('enterStreetAddress') || "Enter street address"} className={inpClass} />
+                    <input required value={form.address} onChange={s('address')} onBlur={() => setTouched((p) => ({ ...p, address: true }))} placeholder={t('enterStreetAddress') || "Enter street address"} className={fieldErrors.address && touched.address ? inpErrClass : inpClass} />
+                    {err('address')}
                   </div>
                 </div>
               </div>
@@ -364,17 +453,19 @@ export default function ConsumerRegisterFormPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className={lblClass}>{t('connectionType') || 'Connection Type'}{req}</label>
-                    <select required value={form.connection_type} onChange={s('connection_type')} className={`${inpClass} cursor-pointer`}>
+                    <select required value={form.connection_type} onChange={s('connection_type')} onBlur={() => setTouched((p) => ({ ...p, connection_type: true }))} className={`${fieldErrors.connection_type && touched.connection_type ? inpErrClass : inpClass} cursor-pointer`}>
                       <option value="">{t('selectConnectionType') || 'Select connection type'}</option>
                       <option value="domestic">{t('domestic') || 'Domestic'}</option>
                       <option value="commercial">{t('commercial') || 'Commercial'}</option>
                       <option value="institutional">{t('institutional') || 'Institutional'}</option>
                       <option value="industrial">{t('industrial') || 'Industrial'}</option>
                     </select>
+                    {err('connection_type')}
                   </div>
                   <div>
                     <label className={lblClass}>{t('connectionDate') || 'Connection Date'}{req}</label>
-                    <input type="date" required value={form.connection_date} onChange={s('connection_date')} className={inpClass} />
+                    <input type="date" required value={form.connection_date} onChange={s('connection_date')} onBlur={() => setTouched((p) => ({ ...p, connection_date: true }))} className={fieldErrors.connection_date && touched.connection_date ? inpErrClass : inpClass} />
+                    {err('connection_date')}
                   </div>
                 </div>
               </div>
@@ -475,8 +566,13 @@ export default function ConsumerRegisterFormPage() {
             {step < STEPS.length - 1 ? (
               <button
                 type="button"
-                onClick={() => setStep(step + 1)}
-                disabled={!canNext()}
+                onClick={() => {
+                  const allTouched: Record<string, boolean> = {}
+                  const fields = step === 0 ? ['name', 'father_name', 'phone', 'email', 'citizenship_number'] : step === 1 ? ['address'] : ['connection_type', 'connection_date']
+                  fields.forEach((k) => { allTouched[k] = true })
+                  setTouched((p) => ({ ...p, ...allTouched }))
+                  if (validateStep(step)) setStep(step + 1)
+                }}
                 className={`inline-flex items-center gap-1.5 px-4 sm:px-6 py-2.5 rounded-xl border-none text-sm font-bold text-white transition-colors font-inherit ${
                   canNext() ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-slate-300 cursor-default'
                 }`}
