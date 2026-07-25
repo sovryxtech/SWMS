@@ -210,8 +210,7 @@ export default function AddConsumerPage() {
     if (photoInputRef.current) photoInputRef.current.value = ''
   }
 
-  const canNext = (): boolean => {
-    if (!validateStep(stepIndex)) return false
+  const hasStepValues = (): boolean => {
     if (step === 'personal') return !!form.name && !!form.phone
     if (step === 'address') return !!form.province_id && !!form.district_id && !!form.palika_id && !!form.ward_id
     if (step === 'connection') return !!form.connection_type && !!form.connection_date
@@ -220,7 +219,7 @@ export default function AddConsumerPage() {
 
   const goNext = (e?: React.MouseEvent<HTMLButtonElement>) => {
     e?.preventDefault()
-    if (!canNext()) return
+    if (!validateStep(stepIndex)) return
     const nextIndex = stepIndex + 1
     if (nextIndex < STEPS.length) setStep(STEPS[nextIndex].key)
   }
@@ -585,7 +584,7 @@ export default function AddConsumerPage() {
                 e.preventDefault()
                 goNext(e)
               }}
-              disabled={!canNext()}
+              disabled={!hasStepValues()}
               className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 transition disabled:opacity-40 inline-flex items-center gap-1.5"
             >
               {t('next')}
