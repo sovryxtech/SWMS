@@ -98,6 +98,7 @@ export default function ConsumerRegisterFormPage() {
       if (!form.palika_id) errors.palika_id = 'Palika is required'
       if (!form.ward_id) errors.ward_id = 'Ward is required'
       if (form.latitude == null) errors.latitude = 'Location is required — pin the map or auto-detect'
+      if (!form.area_name?.trim()) errors.area_name = 'Area / Tole is required'
     }
     if (stepIdx === 2) {
       if (!form.connection_type) errors.connection_type = 'Connection type is required'
@@ -233,11 +234,11 @@ export default function ConsumerRegisterFormPage() {
   const canNext = () => {
     const stepErrors = (() => {
       if (step === 0) return !!(form.name && form.father_name && form.phone && form.email && form.citizenship_number && photoFile)
-      if (step === 1) return !!(form.province_id && form.district_id && form.palika_id && form.ward_id && form.address && form.latitude != null && form.longitude != null)
+      if (step === 1) return !!(form.province_id && form.district_id && form.palika_id && form.ward_id && form.address && form.latitude != null && form.longitude != null && form.area_name?.trim())
       if (step === 2) return !!(form.connection_type && form.connection_date)
       return true
     })()
-    const hasErrors = ['name', 'father_name', 'phone', 'email', 'citizenship_number', 'photo', 'address', 'connection_type', 'connection_date']
+    const hasErrors = ['name', 'father_name', 'phone', 'email', 'citizenship_number', 'photo', 'address', 'area_name', 'connection_type', 'connection_date']
       .some((k) => fieldErrors[k])
     return stepErrors && !hasErrors
   }
@@ -514,9 +515,11 @@ export default function ConsumerRegisterFormPage() {
                   <label className={lblClass}>{t('addNewDocument') || 'Add New Document'}</label>
                   <select value={selectedDocType} onChange={(e) => setSelectedDocType(e.target.value)} className={`${inpClass} cursor-pointer`}>
                     <option value="">{t('selectDocumentType') || 'Select document type'}</option>
-                    {docTypes.map((type) => (
-                      <option key={type} value={type}>{type}</option>
-                    ))}
+                    <option value="Citizenship">{t('citizenship') || 'Citizenship'}</option>
+                    <option value="NID">{t('nid') || 'NID'}</option>
+                    <option value="Passport">{t('passport') || 'Passport'}</option>
+                    <option value="Driver License">{t('driverLicense') || 'Driver License'}</option>
+                    <option value="Other">{t('other') || 'Other'}</option>
                   </select>
                 </div>
                 <button
@@ -573,7 +576,7 @@ export default function ConsumerRegisterFormPage() {
                 type="button"
                 onClick={() => {
                   const allTouched: Record<string, boolean> = {}
-                  const fields = step === 0 ? ['name', 'father_name', 'phone', 'email', 'citizenship_number', 'photo'] : step === 1 ? ['address'] : ['connection_type', 'connection_date']
+                  const fields = step === 0 ? ['name', 'father_name', 'phone', 'email', 'citizenship_number', 'photo'] : step === 1 ? ['address', 'area_name'] : ['connection_type', 'connection_date']
                   fields.forEach((k) => { allTouched[k] = true })
                   setTouched((p) => ({ ...p, ...allTouched }))
                   if (validateStep(step)) setStep(step + 1)
