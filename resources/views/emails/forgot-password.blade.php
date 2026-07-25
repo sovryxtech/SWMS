@@ -12,7 +12,7 @@
         We received a request to reset the password for your SWMS account. Click the button below to proceed.
       </p>
       <div style="text-align: center; margin: 24px 0;">
-        <a href="{{ config('app.frontend_url') }}/reset-password?token={{ $token }}&email={{ urlencode($user->email) }}"
+        <a href="{{ rtrim(config('app.frontend_url'), '/') }}/reset-password?token={{ $token }}&email={{ urlencode($user->email) }}"
            style="display: inline-block; background: #2563EB; color: #fff; text-decoration: none; padding: 14px 36px; border-radius: 8px; font-size: 15px; font-weight: 600;">
           Reset Password
         </a>
