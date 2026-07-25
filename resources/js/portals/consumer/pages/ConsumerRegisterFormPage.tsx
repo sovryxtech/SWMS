@@ -55,7 +55,7 @@ export default function ConsumerRegisterFormPage() {
         return ''
       case 'phone':
         if (!value?.trim()) return 'Phone number is required'
-        if (!/^[0-9]{7,15}$/.test(value.replace(/\s/g, ''))) return 'Enter a valid phone number (7-15 digits)'
+        if (!/^[0-9]{10}$/.test(value.replace(/\s/g, ''))) return 'Phone number must be exactly 10 digits'
         return ''
       case 'email':
         if (!value?.trim()) return 'Email is required'

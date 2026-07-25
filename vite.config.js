@@ -12,6 +12,17 @@ export default defineConfig({
         }),
         react(),
         tailwindcss(),
+        {
+            name: 'spa-fallback',
+            configureServer(server) {
+                server.middlewares.use((req, res, next) => {
+                    if (req.url && !req.url.startsWith('/@') && !req.url.startsWith('/assets/') && req.url !== '/' && !req.url.includes('.')) {
+                        req.url = '/';
+                    }
+                    next();
+                });
+            },
+        },
     ],
     resolve: {
         alias: {

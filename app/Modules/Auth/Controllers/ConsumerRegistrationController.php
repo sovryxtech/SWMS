@@ -14,7 +14,7 @@ class ConsumerRegistrationController extends Controller
         $validator = Validator::make($request->all(), [
             'name'                => 'required|string|max:200',
             'email'               => 'required|email|unique:consumers,email|max:100',
-            'phone'               => 'required|string|regex:/^[0-9]{7,15}$/|max:20',
+            'phone'               => 'required|string|regex:/^[0-9]{10}$/|max:20',
             'father_name'         => 'required|string|max:200',
             'citizenship_number'  => 'required|regex:/^[0-9]+$/|max:50',
             'address'             => 'required|string|max:255',

@@ -19,7 +19,7 @@ class ConsumerRequest extends FormRequest
             'father_name' => 'required|string|max:200',
             'father_name_ne' => 'nullable|string|max:200',
             'citizenship_number' => 'required|regex:/^[0-9]+$/|max:50',
-            'phone' => 'required|string|regex:/^[0-9]{7,15}$/|max:20',
+            'phone' => 'required|string|regex:/^[0-9]{10}$/|max:20',
             'email' => 'required|email|max:100',
             'address' => 'required|string|max:255',
             'address_ne' => 'nullable|string|max:255',
