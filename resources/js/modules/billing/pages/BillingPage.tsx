@@ -77,7 +77,7 @@ export default function BillingPage() {
   const cacheKey = `bills:${search}:${status}:${payment}:${JSON.stringify(location)}:${page}`
 
   const { data, loading, refresh } = usePageData<BillingPageData>(cacheKey, async () => {
-    const params: Record<string, unknown> = { page, per_page: PER_PAGE, has_meter_reading: true }
+    const params: Record<string, unknown> = { page, per_page: PER_PAGE }
     if (search) params.search = search
     if (status !== t('allStatus')) params.status = status.toLowerCase()
     if (payment !== t('all')) params.payment_status = payment.toLowerCase()
@@ -100,7 +100,7 @@ export default function BillingPage() {
 
   const loadStats = useCallback(async () => {
     try {
-      const s = await fetchBillStats({ has_meter_reading: true })
+      const s = await fetchBillStats()
       setStats(s)
       statsLoaded.current = true
     } catch {}
