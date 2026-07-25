@@ -2,6 +2,7 @@
 export const formLbl = 'block text-sm font-medium text-slate-700 mb-1.5'
 export const formInp =
   'w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition duration-150 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
+export const formInpErr = `${formInp} border-rose-300 focus:border-rose-500 focus:ring-rose-100`
 export const formInpDisabled = `${formInp} bg-slate-50 text-slate-500 cursor-not-allowed`
 export const formTextarea =
   'w-full min-h-[100px] rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition duration-150 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-y'

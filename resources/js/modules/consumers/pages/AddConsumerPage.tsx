@@ -1,9 +1,10 @@
-﻿import React, { useState, useEffect, useRef } from 'react'
+﻿import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Download, Upload, X, Camera, Loader2, MapPin, User, Map, Plug, FileText, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Download, Upload, X, Camera, Loader2, MapPin, User, Map, Plug, FileText, CheckCircle2, ChevronLeft, ChevronRight, Crosshair } from 'lucide-react'
 import {
   FormPageLayout,
   formInp,
+  formInpErr,
   formLbl,
 } from '@/components/admin'
 import { LocationFields } from '@/components/shared'
@@ -42,6 +43,9 @@ export default function AddConsumerPage() {
   const [submitting, setSubmitting] = useState(false)
   const [loading, setLoading] = useState(isEdit)
   const [step, setStep] = useState<StepKey>('personal')
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [touched, setTouched] = useState<Record<string, boolean>>({})
+  const [detectingLocation, setDetectingLocation] = useState(false)
 
   const stepIndex = STEPS.findIndex((s) => s.key === step)
 
@@ -61,6 +65,56 @@ export default function AddConsumerPage() {
     latitude: null as number | null,
     longitude: null as number | null,
   })
+
+  const validateField = (key: string, value: any): string => {
+    switch (key) {
+      case 'name':
+        if (!value?.trim()) return 'Full name is required'
+        if (value.trim().length < 2) return 'Name must be at least 2 characters'
+        return ''
+      case 'phone':
+        if (!value?.trim()) return 'Phone number is required'
+        if (!/^[0-9]{10}$/.test(value.replace(/\s/g, ''))) return 'Phone number must be exactly 10 digits'
+        return ''
+      case 'email':
+        if (!value?.trim()) return ''
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Enter a valid email address'
+        return ''
+      case 'connection_type':
+        if (!value) return 'Connection type is required'
+        return ''
+      case 'connection_date':
+        if (!value) return 'Connection date is required'
+        if (new Date(value) > new Date()) return 'Connection date cannot be in the future'
+        return ''
+      default:
+        return ''
+    }
+  }
+
+  const validateStep = (stepIdx: number): boolean => {
+    const errors: Record<string, string> = {}
+    if (stepIdx === 0) {
+      ;['name', 'phone'].forEach((k) => {
+        const err = validateField(k, (form as any)[k])
+        if (err) errors[k] = err
+      })
+    }
+    if (stepIdx === 1) {
+      if (!form.province_id) errors.province_id = 'Province is required'
+      if (!form.district_id) errors.district_id = 'District is required'
+      if (!form.palika_id) errors.palika_id = 'Palika is required'
+      if (!form.ward_id) errors.ward_id = 'Ward is required'
+      if (form.latitude == null) errors.latitude = 'Location is required — pin the map or auto-detect'
+      if (!form.area_name?.trim()) errors.area_name = 'Area / Tole is required'
+    }
+    if (stepIdx === 2) {
+      if (!form.connection_type) errors.connection_type = 'Connection type is required'
+      if (!form.connection_date) errors.connection_date = 'Connection date is required'
+    }
+    setFieldErrors(errors)
+    return Object.keys(errors).length === 0
+  }
 
   useEffect(() => {
     if (!id) return
@@ -89,9 +143,19 @@ export default function AddConsumerPage() {
       .finally(() => setLoading(false))
   }, [id, navigate])
 
-  const set = (k: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-      setForm((prev) => ({ ...prev, [k]: e.target.value }))
+  const s = (k: keyof typeof form) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      const val = e.target.value
+      setForm((prev) => ({ ...prev, [k]: val }))
+      setTouched((prev) => ({ ...prev, [k]: true }))
+      const err = validateField(k, val)
+      setFieldErrors((prev) => {
+        if (err) return { ...prev, [k]: err }
+        const next = { ...prev }
+        delete next[k]
+        return next
+      })
+    }
 
   const handleLocationChange = (vals: {
     province_id: number | null
@@ -102,6 +166,19 @@ export default function AddConsumerPage() {
   }) => {
     setForm((prev) => ({ ...prev, ...vals, area_name: vals.area_name ?? '' }))
   }
+
+  const detectLocation = useCallback(() => {
+    if (!navigator.geolocation) return
+    setDetectingLocation(true)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setForm((prev) => ({ ...prev, latitude: pos.coords.latitude, longitude: pos.coords.longitude }))
+        setDetectingLocation(false)
+      },
+      () => setDetectingLocation(false),
+      { enableHighAccuracy: true, timeout: 10000 },
+    )
+  }, [])
 
   const handleDocUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!selectedDocType) {
@@ -134,6 +211,7 @@ export default function AddConsumerPage() {
   }
 
   const canNext = (): boolean => {
+    if (!validateStep(stepIndex)) return false
     if (step === 'personal') return !!form.name && !!form.phone
     if (step === 'address') return !!form.province_id && !!form.district_id && !!form.palika_id && !!form.ward_id
     if (step === 'connection') return !!form.connection_type && !!form.connection_date
@@ -142,6 +220,7 @@ export default function AddConsumerPage() {
 
   const goNext = (e?: React.MouseEvent<HTMLButtonElement>) => {
     e?.preventDefault()
+    if (!canNext()) return
     const nextIndex = stepIndex + 1
     if (nextIndex < STEPS.length) setStep(STEPS[nextIndex].key)
   }
@@ -287,19 +366,22 @@ export default function AddConsumerPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className={formLbl}>{t('fullName')}{req}</label>
-                  <input required value={form.name} onChange={set('name')} placeholder={t('placeholderEnterName')} className={formInp} />
+                  <input required value={form.name} onChange={s('name')} onBlur={() => setTouched((prev) => ({ ...prev, name: true }))} placeholder={t('placeholderEnterName')} className={(touched.name && fieldErrors.name) ? formInpErr : formInp} />
+                  {touched.name && fieldErrors.name && <p className="text-xs text-rose-500 mt-1">{fieldErrors.name}</p>}
                 </div>
                 <div>
                   <label className={formLbl}>{t('mobileNumber')}{req}</label>
-                  <input required value={form.phone} onChange={set('phone')} placeholder={t('placeholderEnterPhone')} className={formInp} />
+                  <input required value={form.phone} onChange={s('phone')} onBlur={() => setTouched((prev) => ({ ...prev, phone: true }))} placeholder={t('placeholderEnterPhone')} className={(touched.phone && fieldErrors.phone) ? formInpErr : formInp} />
+                  {touched.phone && fieldErrors.phone && <p className="text-xs text-rose-500 mt-1">{fieldErrors.phone}</p>}
                 </div>
                 <div>
                   <label className={formLbl}>{t('emailAddress')}</label>
-                  <input type="email" value={form.email} onChange={set('email')} placeholder={t('placeholderEnterEmail')} className={formInp} />
+                  <input type="email" value={form.email} onChange={s('email')} onBlur={() => setTouched((prev) => ({ ...prev, email: true }))} placeholder={t('placeholderEnterEmail')} className={(touched.email && fieldErrors.email) ? formInpErr : formInp} />
+                  {touched.email && fieldErrors.email && <p className="text-xs text-rose-500 mt-1">{fieldErrors.email}</p>}
                 </div>
                 <div>
                   <label className={formLbl}>{t('citizenshipNumber')}</label>
-                  <input value={form.citizenship_number} onChange={set('citizenship_number')} placeholder={t('placeholderEnterIdNumber')} className={formInp} />
+                  <input value={form.citizenship_number} onChange={s('citizenship_number')} placeholder={t('placeholderEnterIdNumber')} className={formInp} />
                 </div>
               </div>
             </div>
@@ -326,7 +408,8 @@ export default function AddConsumerPage() {
                 />
                 <div className="mt-4">
                   <label className={formLbl}>{t('address')}{req}</label>
-                  <input required value={form.address} onChange={set('address')} placeholder={t('placeholderEnterAddress')} className={formInp} />
+                  <input required value={form.address} onChange={s('address')} placeholder={t('placeholderEnterAddress')} className={(touched.address && fieldErrors.address) ? formInpErr : formInp} />
+                  {touched.address && fieldErrors.address && <p className="text-xs text-rose-500 mt-1">{fieldErrors.address}</p>}
                 </div>
               </div>
             </div>
@@ -336,6 +419,19 @@ export default function AddConsumerPage() {
                 <p className="text-xs text-slate-500">{t('locationDetails')}</p>
               </div>
               <div className="p-5">
+                <div className="flex items-center gap-2 mb-3">
+                  <MapPin className="h-4 w-4 text-blue-500" />
+                  <span className="text-xs font-semibold text-slate-500">{t('pinLocationOnMap') || 'Pin location on map'}</span>
+                  <button
+                    type="button"
+                    onClick={detectLocation}
+                    disabled={detectingLocation}
+                    className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                  >
+                    {detectingLocation ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Crosshair className="h-3.5 w-3.5" />}
+                    {t('autoDetect') || 'Auto-detect'}
+                  </button>
+                </div>
                 <div className="h-[400px] w-full rounded-xl overflow-hidden border border-slate-200">
                   <LocationPicker
                     latitude={form.latitude}
@@ -343,6 +439,9 @@ export default function AddConsumerPage() {
                     onChange={(lat, lng) => setForm((prev) => ({ ...prev, latitude: lat, longitude: lng }))}
                   />
                 </div>
+                {form.latitude == null && fieldErrors.latitude && (
+                  <p className="text-xs text-rose-500 mt-2">{fieldErrors.latitude}</p>
+                )}
                 <div className="mt-3 flex gap-4 text-xs text-slate-500">
                   <span className="flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5 text-blue-500" />
@@ -369,17 +468,19 @@ export default function AddConsumerPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className={formLbl}>{t('connectionType')}{req}</label>
-                  <select required value={form.connection_type} onChange={set('connection_type')} className={`${formInp} cursor-pointer`}>
+                  <select required value={form.connection_type} onChange={s('connection_type')} className={`${(touched.connection_type && fieldErrors.connection_type) ? formInpErr : formInp} cursor-pointer`}>
                     <option value="">{t('selectOption')}</option>
                     <option value="domestic">{t('domestic')}</option>
                     <option value="commercial">{t('commercial')}</option>
                     <option value="institutional">{t('institutional')}</option>
                     <option value="industrial">{t('industrial')}</option>
                   </select>
+                  {touched.connection_type && fieldErrors.connection_type && <p className="text-xs text-rose-500 mt-1">{fieldErrors.connection_type}</p>}
                 </div>
                 <div>
                   <label className={formLbl}>{t('connectionDate')}{req}</label>
-                  <input type="date" required value={form.connection_date} onChange={set('connection_date')} className={formInp} />
+                  <input type="date" required max={new Date().toISOString().split('T')[0]} value={form.connection_date} onChange={s('connection_date')} className={(touched.connection_date && fieldErrors.connection_date) ? formInpErr : formInp} />
+                  {touched.connection_date && fieldErrors.connection_date && <p className="text-xs text-rose-500 mt-1">{fieldErrors.connection_date}</p>}
                 </div>
               </div>
             </div>
