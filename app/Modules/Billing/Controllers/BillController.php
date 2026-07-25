@@ -22,11 +22,18 @@ class BillController extends Controller
     public function index(Request $request)
     {
         $validated = $request->validate([
-            'status'       => 'nullable|string|in:unpaid,paid,partial,overdue,cancelled',
-            'consumer_id'  => 'nullable|integer|exists:consumers,id',
-            'date_from'    => 'nullable|date_format:Y-m-d',
-            'date_to'      => 'nullable|date_format:Y-m-d|after_or_equal:date_from',
-            'per_page'     => 'nullable|integer|min:1|max:100',
+            'status'         => 'nullable|string|in:unpaid,paid,partial,overdue,cancelled',
+            'payment_status' => 'nullable|string|in:paid,due',
+            'consumer_id'    => 'nullable|integer|exists:consumers,id',
+            'search'         => 'nullable|string|max:255',
+            'date_from'      => 'nullable|date_format:Y-m-d',
+            'date_to'        => 'nullable|date_format:Y-m-d|after_or_equal:date_from',
+            'per_page'       => 'nullable|integer|min:1|max:100',
+            'has_meter_reading' => 'nullable|boolean',
+            'province_id'    => 'nullable|integer|exists:provinces,id',
+            'district_id'    => 'nullable|integer|exists:districts,id',
+            'palika_id'      => 'nullable|integer|exists:palikas,id',
+            'ward_id'        => 'nullable|integer|exists:wards,id',
         ]);
 
         $user = $request->user();
@@ -44,8 +51,24 @@ class BillController extends Controller
             $query->where('status', $validated['status']);
         }
 
+        if ($request->filled('payment_status')) {
+            if ($validated['payment_status'] === 'paid') {
+                $query->where('status', 'paid');
+            } elseif ($validated['payment_status'] === 'due') {
+                $query->whereIn('status', ['unpaid', 'partial', 'overdue']);
+            }
+        }
+
         if ($request->filled('consumer_id')) {
             $query->where('consumer_id', $validated['consumer_id']);
+        }
+
+        if ($request->filled('search')) {
+            $searchTerm = $validated['search'];
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('bill_number', 'like', '%' . $searchTerm . '%')
+                  ->orWhereHas('consumer', fn($cq) => $cq->where('name', 'like', '%' . $searchTerm . '%'));
+            });
         }
 
         if ($request->filled('date_from')) {
@@ -56,8 +79,24 @@ class BillController extends Controller
             $query->where('billing_period_end', '<=', $validated['date_to']);
         }
 
-        if ($request->boolean('has_meter_reading')) {
+        if ($request->filled('has_meter_reading') && $validated['has_meter_reading']) {
             $query->whereNotNull('meter_reading_id');
+        }
+
+        if ($request->filled('province_id')) {
+            $query->whereHas('consumer', fn($q) => $q->where('province_id', $validated['province_id']));
+        }
+
+        if ($request->filled('district_id')) {
+            $query->whereHas('consumer', fn($q) => $q->where('district_id', $validated['district_id']));
+        }
+
+        if ($request->filled('palika_id')) {
+            $query->whereHas('consumer', fn($q) => $q->where('palika_id', $validated['palika_id']));
+        }
+
+        if ($request->filled('ward_id')) {
+            $query->whereHas('consumer', fn($q) => $q->where('ward_id', $validated['ward_id']));
         }
 
         $bills = $query->orderBy('created_at', 'desc')
