@@ -346,10 +346,11 @@ function VerificationDrawer({
               <Field label={t('email')}         value={record.email} />
               <Field label={t('citizenshipNumber')} value={record.citizenship_number} />
               <Field label={t('address')}       value={record.address} span />
-              <Field label={t('province')}      value={record.province_name ?? record.province} />
-              <Field label={t('district')}      value={record.district_name ?? record.district} />
-              <Field label={t('palika')}        value={record.palika_name} />
-              <Field label={t('ward')}          value={record.ward_name ?? (record.ward_no ? `${t('ward')} ${record.ward_no}` : null)} />
+              <Field label={t('province')} value={record.province_name} />
+              <Field label={t('district')} value={record.district_name} />
+              <Field label={t('palika')}   value={record.palika_name} />
+              <Field label={t('ward')}     value={record.ward_name ?? (record.ward_id ? `${t('ward')} #${record.ward_id}` : null)} />
+              <Field label={t('areaTole')} value={record.area_name} span />
             </div>
           </section>
 
