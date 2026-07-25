@@ -26,6 +26,7 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const [redirectPath, setRedirectPath] = useState("/consumer/login");
 
   const allMet = useMemo(() => requirements.every((r) => r.test(password)), [password]);
   const passwordsMatch = password === passwordConfirmation;
@@ -40,8 +41,10 @@ export default function ResetPasswordPage() {
       const res = await api.post(endpoints.auth.resetPassword, {
         email, token, password, password_confirmation: passwordConfirmation,
       });
-      if (res.data?.success) setSuccess(true);
-      else setError(res.data?.message || t("failedResetPassword"));
+      if (res.data?.success) {
+        setRedirectPath(res.data?.data?.redirect || "/consumer/login");
+        setSuccess(true);
+      } else setError(res.data?.message || t("failedResetPassword"));
     } catch (err: any) {
       setError(err?.response?.data?.message || err?.message || t("somethingWentWrong"));
     } finally {
@@ -69,7 +72,7 @@ export default function ResetPasswordPage() {
         <div className="px-6 sm:px-10 py-10 sm:py-12" style={{ background: "#FFFFFF", borderRadius: 16, border: "1px solid #E5E7EB", boxShadow: "0 4px 24px rgba(0,0,0,0.07)" }}>
           <h1 style={{ fontSize: 24, fontWeight: 800, color: "#DC2626", margin: "0 0 8px" }}>{t("invalidLink")}</h1>
           <p style={{ fontSize: 14, color: "#64748B", margin: "0 0 20px" }}>{t("invalidLinkDesc")}</p>
-          <Link to="/admin/login" style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 600, color: "#2563EB", textDecoration: "none" }}>
+          <Link to="/consumer/login" style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 600, color: "#2563EB", textDecoration: "none" }}>
             <ArrowLeft size={16} /> {t("backToLogin")}
           </Link>
         </div>
@@ -84,7 +87,7 @@ export default function ResetPasswordPage() {
           <CheckCircle2 className="w-12 h-12 sm:w-14 sm:h-14" color="#059669" style={{ marginBottom: 16 }} />
           <h1 style={{ fontSize: 24, fontWeight: 800, color: "#111827", margin: "0 0 8px" }}>{t("passwordReset")}</h1>
           <p style={{ fontSize: 14, color: "#64748B", lineHeight: 1.6, margin: "0 0 20px" }}>{t("passwordResetDesc")}</p>
-          <button onClick={() => navigate("/admin/login")} style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "12px 32px", borderRadius: 10, border: "none", background: "#2563EB", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+          <button onClick={() => navigate(redirectPath)} style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "12px 32px", borderRadius: 10, border: "none", background: "#2563EB", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
             {t("signInNow")}
           </button>
         </div>
@@ -167,7 +170,7 @@ export default function ResetPasswordPage() {
           </button>
 
           <div style={{ textAlign: "center" }}>
-            <Link to="/admin/login" style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 600, color: "#2563EB", textDecoration: "none" }}>
+            <Link to="/consumer/login" style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 600, color: "#2563EB", textDecoration: "none" }}>
               <ArrowLeft size={16} /> {t("backToLogin")}
             </Link>
           </div>

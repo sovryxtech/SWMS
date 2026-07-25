@@ -59,7 +59,7 @@ class ForgotPasswordController extends Controller
 
         DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
 
-        return $this->success(null, 'Password has been reset successfully');
+        return $this->success(['redirect' => $this->loginRouteForRole($user->role ?? 'citizen')], 'Password has been reset successfully');
     }
 
     public function verifyToken(Request $request)
@@ -83,5 +83,14 @@ class ForgotPasswordController extends Controller
         }
 
         return $this->success(null, 'Token is valid');
+    }
+
+    private function loginRouteForRole(string $role): string
+    {
+        return match ($role) {
+            'admin', 'super_admin', 'billing_staff', 'technician', 'accountant' => '/admin/login',
+            'meter_reader' => '/meter-reader/login',
+            default => '/consumer/login',
+        };
     }
 }
