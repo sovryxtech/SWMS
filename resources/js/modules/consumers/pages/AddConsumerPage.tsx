@@ -417,8 +417,7 @@ export default function AddConsumerPage() {
                 </div>
                 <div>
                   <label className={formLbl}>{t('citizenshipNumber')}</label>
-                  <input value={form.citizenship_number} onChange={s('citizenship_number')} onBlur={() => setTouched((prev) => ({ ...prev, citizenship_number: true }))} placeholder={t('placeholderEnterIdNumber')} className={(touched.citizenship_number && fieldErrors.citizenship_number) ? formInpErr : formInp} />
-                  {touched.citizenship_number && fieldErrors.citizenship_number && <p className="text-xs text-rose-500 mt-1">{fieldErrors.citizenship_number}</p>}
+                  <input value={form.citizenship_number} onChange={(e) => { e.target.value = e.target.value.replace(/[a-zA-Z]/g, ''); s('citizenship_number')(e) }} onBlur={() => setTouched((prev) => ({ ...prev, citizenship_number: true }))} placeholder={t('placeholderEnterIdNumber')} className={formInp} />
                 </div>
               </div>
             </div>
