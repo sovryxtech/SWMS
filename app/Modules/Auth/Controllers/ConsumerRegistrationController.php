@@ -13,7 +13,7 @@ class ConsumerRegistrationController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name'                => 'required|string|max:200',
-            'email'               => 'required|email|unique:consumers,email|max:100',
+            'email'               => 'required|email|max:100',
             'phone'               => 'required|string|regex:/^[0-9]{10}$/|max:20',
             'father_name'         => 'required|string|max:200',
             'citizenship_number'  => 'required|string|max:50',
@@ -40,6 +40,12 @@ class ConsumerRegistrationController extends Controller
 
         $data = $validator->validated();
 
+        // Allow re-registration if existing consumer is not yet active
+        $existing = Consumer::where('email', $data['email'])->first();
+        if ($existing && $existing->connection_status === 'active') {
+            return $this->error('An account with this email already exists and is active.', 422);
+        }
+
         $consumerData = [
             'name'               => $data['name'],
             'email'              => $data['email'],
@@ -63,7 +69,16 @@ class ConsumerRegistrationController extends Controller
             $consumerData['profile_photo_path'] = $request->file('profile_photo')->store('profile-photos', 'public');
         }
 
-        $consumer = Consumer::create($consumerData);
+        if ($existing) {
+            // Update existing pending/rejected registration
+            $existing->update($consumerData);
+            $consumer = $existing;
+
+            // Remove old documents so we can replace them
+            $existing->documents()->delete();
+        } else {
+            $consumer = Consumer::create($consumerData);
+        }
 
         if ($request->hasFile('documents')) {
             $types = $request->input('document_types', []);
