@@ -80,6 +80,9 @@ export default function AddConsumerPage() {
         if (!value?.trim()) return ''
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Enter a valid email address'
         return ''
+      case 'address':
+        if (!value?.trim()) return 'Address is required'
+        return ''
       case 'connection_type':
         if (!value) return 'Connection type is required'
         return ''
@@ -165,6 +168,12 @@ export default function AddConsumerPage() {
     area_name?: string | null
   }) => {
     setForm((prev) => ({ ...prev, ...vals, area_name: vals.area_name ?? '' }))
+    const locationKeys = ['province_id', 'district_id', 'palika_id', 'ward_id', 'area_name']
+    setFieldErrors((prev) => {
+      const next = { ...prev }
+      locationKeys.forEach((k) => delete next[k])
+      return next
+    })
   }
 
   const detectLocation = useCallback(() => {
@@ -211,9 +220,17 @@ export default function AddConsumerPage() {
   }
 
   const hasStepValues = (): boolean => {
-    if (step === 'personal') return !!form.name && !!form.phone
+    if (step === 'personal') {
+      if (!form.name || !form.phone) return false
+      if (fieldErrors.name || fieldErrors.phone) return false
+      return true
+    }
     if (step === 'address') return !!form.province_id && !!form.district_id && !!form.palika_id && !!form.ward_id
-    if (step === 'connection') return !!form.connection_type && !!form.connection_date
+    if (step === 'connection') {
+      if (!form.connection_type || !form.connection_date) return false
+      if (fieldErrors.connection_type || fieldErrors.connection_date) return false
+      return true
+    }
     return true
   }
 
@@ -306,7 +323,12 @@ export default function AddConsumerPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    if (idx <= stepIndex + 1) setStep(key)
+                    if (idx <= stepIndex + 1) {
+                      if (idx > stepIndex) {
+                        if (!validateStep(stepIndex)) return
+                      }
+                      setStep(key)
+                    }
                   }}
                   className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold whitespace-nowrap transition ${
                     isActive
@@ -405,9 +427,14 @@ export default function AddConsumerPage() {
                   onChange={handleLocationChange}
                   showArea={true}
                 />
+                {['province_id','district_id','palika_id','ward_id','area_name'].map((k) =>
+                  fieldErrors[k] && (
+                    <p key={k} className="text-xs text-rose-500 mt-1">{fieldErrors[k]}</p>
+                  )
+                )}
                 <div className="mt-4">
                   <label className={formLbl}>{t('address')}{req}</label>
-                  <input required value={form.address} onChange={s('address')} placeholder={t('placeholderEnterAddress')} className={(touched.address && fieldErrors.address) ? formInpErr : formInp} />
+                  <input required value={form.address} onChange={s('address')} onBlur={() => setTouched((prev) => ({ ...prev, address: true }))} placeholder={t('placeholderEnterAddress')} className={(touched.address && fieldErrors.address) ? formInpErr : formInp} />
                   {touched.address && fieldErrors.address && <p className="text-xs text-rose-500 mt-1">{fieldErrors.address}</p>}
                 </div>
               </div>
