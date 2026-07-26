@@ -51,6 +51,7 @@ export default function AddConsumerPage() {
 
   const [form, setForm] = useState({
     name: '',
+    father_name: '',
     phone: '',
     email: '',
     citizenship_number: '',
@@ -72,6 +73,9 @@ export default function AddConsumerPage() {
         if (!value?.trim()) return 'Full name is required'
         if (value.trim().length < 2) return 'Name must be at least 2 characters'
         return ''
+      case 'father_name':
+        if (!value?.trim()) return "Father's name is required"
+        return ''
       case 'phone':
         if (!value?.trim()) return 'Phone number is required'
         if (!/^[0-9]{10}$/.test(value.replace(/\s/g, ''))) return 'Phone number must be exactly 10 digits'
@@ -79,6 +83,10 @@ export default function AddConsumerPage() {
       case 'email':
         if (!value?.trim()) return ''
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Enter a valid email address'
+        return ''
+      case 'citizenship_number':
+        if (!value?.trim()) return ''
+        if (/[a-zA-Z]/.test(value)) return 'Only numbers and special characters allowed'
         return ''
       case 'address':
         if (!value?.trim()) return 'Address is required'
@@ -98,7 +106,7 @@ export default function AddConsumerPage() {
   const validateStep = (stepIdx: number): boolean => {
     const errors: Record<string, string> = {}
     if (stepIdx === 0) {
-      ;['name', 'phone'].forEach((k) => {
+      ;['name', 'father_name', 'phone'].forEach((k) => {
         const err = validateField(k, (form as any)[k])
         if (err) errors[k] = err
       })
@@ -125,6 +133,7 @@ export default function AddConsumerPage() {
       .then((c) => {
         setForm({
           name: c.name ?? '',
+          father_name: c.father_name ?? '',
           phone: c.phone ?? '',
           email: c.email ?? '',
           citizenship_number: c.citizenship_number ?? '',
@@ -221,8 +230,9 @@ export default function AddConsumerPage() {
 
   const hasStepValues = (): boolean => {
     if (step === 'personal') {
-      if (!form.name || !form.phone) return false
-      if (fieldErrors.name || fieldErrors.phone) return false
+      if (!form.name || !form.father_name || !form.phone) return false
+      const personalKeys = ['name', 'father_name', 'phone']
+      if (personalKeys.some((k) => fieldErrors[k])) return false
       return true
     }
     if (step === 'address') return !!form.province_id && !!form.district_id && !!form.palika_id && !!form.ward_id
@@ -391,6 +401,11 @@ export default function AddConsumerPage() {
                   {touched.name && fieldErrors.name && <p className="text-xs text-rose-500 mt-1">{fieldErrors.name}</p>}
                 </div>
                 <div>
+                  <label className={formLbl}>{t('fatherName') || "Father's Name"}{req}</label>
+                  <input required value={form.father_name} onChange={s('father_name')} onBlur={() => setTouched((prev) => ({ ...prev, father_name: true }))} placeholder={"Enter father's name"} className={(touched.father_name && fieldErrors.father_name) ? formInpErr : formInp} />
+                  {touched.father_name && fieldErrors.father_name && <p className="text-xs text-rose-500 mt-1">{fieldErrors.father_name}</p>}
+                </div>
+                <div>
                   <label className={formLbl}>{t('mobileNumber')}{req}</label>
                   <input required value={form.phone} onChange={s('phone')} onBlur={() => setTouched((prev) => ({ ...prev, phone: true }))} placeholder={t('placeholderEnterPhone')} className={(touched.phone && fieldErrors.phone) ? formInpErr : formInp} />
                   {touched.phone && fieldErrors.phone && <p className="text-xs text-rose-500 mt-1">{fieldErrors.phone}</p>}
@@ -402,7 +417,8 @@ export default function AddConsumerPage() {
                 </div>
                 <div>
                   <label className={formLbl}>{t('citizenshipNumber')}</label>
-                  <input value={form.citizenship_number} onChange={s('citizenship_number')} placeholder={t('placeholderEnterIdNumber')} className={formInp} />
+                  <input value={form.citizenship_number} onChange={s('citizenship_number')} onBlur={() => setTouched((prev) => ({ ...prev, citizenship_number: true }))} placeholder={t('placeholderEnterIdNumber')} className={(touched.citizenship_number && fieldErrors.citizenship_number) ? formInpErr : formInp} />
+                  {touched.citizenship_number && fieldErrors.citizenship_number && <p className="text-xs text-rose-500 mt-1">{fieldErrors.citizenship_number}</p>}
                 </div>
               </div>
             </div>
