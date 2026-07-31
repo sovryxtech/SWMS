@@ -141,7 +141,10 @@ class MeterReaderController extends Controller
             ->sortByDesc('created_at')
             ->take(10)
             ->values()
-            ->map(fn($a) => $a->except('created_at'));
+            ->map(function ($a) {
+                unset($a['created_at']);
+                return $a;
+            });
 
         // Recent notices (notifications)
         $notices = \App\Models\Notification::where(function ($q) use ($user) {
