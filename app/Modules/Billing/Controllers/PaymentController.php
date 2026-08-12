@@ -158,10 +158,14 @@ class PaymentController extends Controller
 
         $payment->load(['consumer', 'bill']);
 
-        // Send notification
+        // Send notification — wrapped in try/catch so mail failure doesn't break payment
         $consumer = Consumer::find($payment->consumer_id);
-        if ($consumer && $consumer->email) {
-            Mail::to($consumer->email)->queue(new PaymentConfirmationMail($payment));
+        try {
+            if ($consumer && $consumer->email) {
+                Mail::to($consumer->email)->queue(new PaymentConfirmationMail($payment));
+            }
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::warning('Payment confirmation mail failed: ' . $e->getMessage());
         }
         NotificationController::sendToConsumer(
             $payment->consumer_id,
@@ -192,10 +196,14 @@ class PaymentController extends Controller
 
         $payment->load(['consumer', 'bill']);
 
-        // Send verification notification
+        // Send verification notification — wrapped in try/catch
         $consumer = Consumer::find($payment->consumer_id);
-        if ($consumer && $consumer->email) {
-            Mail::to($consumer->email)->queue(new PaymentVerificationMail($payment, 'verified'));
+        try {
+            if ($consumer && $consumer->email) {
+                Mail::to($consumer->email)->queue(new PaymentVerificationMail($payment, 'verified'));
+            }
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::warning('Payment verification mail failed: ' . $e->getMessage());
         }
         NotificationController::sendToConsumer(
             $payment->consumer_id,
@@ -232,10 +240,14 @@ class PaymentController extends Controller
 
         $payment->load(['consumer', 'bill']);
 
-        // Send rejection notification
+        // Send rejection notification — wrapped in try/catch
         $consumer = Consumer::find($payment->consumer_id);
-        if ($consumer && $consumer->email) {
-            Mail::to($consumer->email)->queue(new PaymentVerificationMail($payment, 'rejected', $remarks));
+        try {
+            if ($consumer && $consumer->email) {
+                Mail::to($consumer->email)->queue(new PaymentVerificationMail($payment, 'rejected', $remarks));
+            }
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::warning('Payment rejection mail failed: ' . $e->getMessage());
         }
         $message = "Your payment of Rs. {$payment->amount} has been rejected.";
         if ($remarks) {
@@ -268,8 +280,12 @@ class PaymentController extends Controller
         $payment->load(['consumer', 'bill']);
 
         $consumer = Consumer::find($payment->consumer_id);
-        if ($consumer && $consumer->email) {
-            Mail::to($consumer->email)->queue(new PaymentVerificationMail($payment, 'info_requested', $request->input('notes')));
+        try {
+            if ($consumer && $consumer->email) {
+                Mail::to($consumer->email)->queue(new PaymentVerificationMail($payment, 'info_requested', $request->input('notes')));
+            }
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::warning('Payment info request mail failed: ' . $e->getMessage());
         }
         NotificationController::sendToConsumer(
             $payment->consumer_id,
