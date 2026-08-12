@@ -14,14 +14,14 @@ class UserCredentialSeeder extends Seeder
         $users = [
             [
                 'name'     => 'Super Admin',
-                'email'    => 'superadmin@swms.gov.np',
+                'email'    => 'sitalmahato077@gmail.com',
                 'phone'    => '9800000000',
                 'password' => 'password',
                 'role'     => 'super_admin',
             ],
             [
                 'name'     => 'Admin User',
-                'email'    => 'admin@swms.gov.np',
+                'email'    => 'hellogoog94@gmail.com',
                 'phone'    => '9800000001',
                 'password' => 'password',
                 'role'     => 'admin',
@@ -35,7 +35,7 @@ class UserCredentialSeeder extends Seeder
             ],
             [
                 'name'     => 'Meter Reader',
-                'email'    => 'meter@swms.gov.np',
+                'email'    => 'developer@gmail.com',
                 'phone'    => '9800000003',
                 'password' => 'password',
                 'role'     => 'meter_reader',
@@ -56,7 +56,7 @@ class UserCredentialSeeder extends Seeder
             ],
             [
                 'name'     => 'Consumer User',
-                'email'    => 'consumer@swms.gov.np',
+                'email'    => 'sitalmahato00@gmail.com',
                 'phone'    => '9800000006',
                 'password' => 'password',
                 'role'     => 'citizen',

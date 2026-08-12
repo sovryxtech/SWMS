@@ -32,6 +32,11 @@ return new class extends Migration
             $table->string('theme_color')->default('#003f8c');
             $table->string('secondary_color')->default('#07863d');
             $table->boolean('is_active')->default(true);
+            $table->string('slug')->nullable()->unique();
+            $table->string('municipality')->nullable();
+            $table->string('district')->nullable();
+            $table->string('province')->nullable();
+            $table->enum('status', ['active', 'suspended', 'inactive'])->default('active');
             $table->timestamps();
         });
 

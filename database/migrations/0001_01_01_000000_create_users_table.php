@@ -21,6 +21,9 @@ return new class extends Migration
             $table->string('role', 50)->default('citizen');
             $table->boolean('is_active')->default(true);
             $table->string('profile_photo_path')->nullable();
+            $table->boolean('two_factor_enabled')->default(false);
+            $table->string('two_factor_secret')->nullable();
+            $table->timestamp('two_factor_confirmed_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
             
