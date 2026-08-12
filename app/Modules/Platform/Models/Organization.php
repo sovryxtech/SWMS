@@ -11,7 +11,7 @@ class Organization extends Model
     protected $table = 'organizations';
 
     protected $fillable = [
-        'name', 'code', 'slug', 'email', 'phone', 'address',
+        'name', 'slug', 'email', 'phone', 'address',
         'municipality', 'district', 'province', 'status',
         'theme_color', 'logo',
     ];

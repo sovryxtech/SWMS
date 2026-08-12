@@ -18,7 +18,6 @@ class PlatformSeeder extends Seeder
         if (!$organization) {
             $organization = Organization::create([
                 'name'        => 'Soveryx Tech Pvt. Ltd. / SWMS',
-                'code'        => 'SWMS',
                 'slug'        => 'swms',
                 'email'       => 'admin@swms.gov.np',
                 'phone'       => '014567890',
@@ -32,8 +31,7 @@ class PlatformSeeder extends Seeder
         }
 
         $organization->update([
-            'code' => $organization->code ?: 'SWMS',
-            'slug' => $organization->slug ?: 'swms',
+            'slug'   => $organization->slug   ?: 'swms',
             'status' => $organization->status ?: 'active',
         ]);
 
