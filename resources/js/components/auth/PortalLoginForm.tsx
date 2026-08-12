@@ -13,13 +13,20 @@ const trustItems = [
   { icon: Clock3, labelKey: "twentyFourSevenSupport" as const },
 ];
 
+interface DemoAccount {
+  label: string;
+  email: string;
+  password: string;
+}
+
 interface PortalLoginFormProps {
-  portal: PortalType;
+  portal?: PortalType;
   title?: string;
   subtitle?: string;
   registerLink?: string;
   defaultEmail?: string;
   defaultPassword?: string;
+  demoAccounts?: DemoAccount[];
 }
 
 export function PortalLoginForm({
@@ -29,6 +36,7 @@ export function PortalLoginForm({
   registerLink,
   defaultEmail = "",
   defaultPassword = "",
+  demoAccounts,
 }: PortalLoginFormProps) {
   const t = useT();
   const dispatch = useAppDispatch();
@@ -45,7 +53,9 @@ export function PortalLoginForm({
     e.preventDefault();
     setSigningIn(true);
     dispatch(clearError());
-    const result = await dispatch(login({ email, password, portal, remember }));
+    const result = await dispatch(
+      login({ email, password, remember, ...(portal ? { portal } : {}) }),
+    );
     setSigningIn(false);
     if (login.fulfilled.match(result)) {
       navigate(getRedirectPath(result.payload.user.role), { replace: true });
@@ -334,6 +344,58 @@ export function PortalLoginForm({
             <UserCog size={16} color="currentColor" />
             {t('contactAdministrator')}
           </a>
+
+          {demoAccounts && demoAccounts.length > 0 && (
+            <div style={{ marginTop: 13 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 9 }}>
+                <div style={{ flex: 1, height: 1, background: "#E2E8F0" }} />
+                <span style={{ fontSize: 11.5, color: "#94A3B8" }}>{t('demoCredentials')}</span>
+                <div style={{ flex: 1, height: 1, background: "#E2E8F0" }} />
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
+                {demoAccounts.map((acc) => (
+                  <button
+                    key={acc.email}
+                    type="button"
+                    onClick={() => {
+                      setEmail(acc.email);
+                      setPassword(acc.password);
+                    }}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                      padding: "5px 10px",
+                      borderRadius: 999,
+                      border: "1.5px solid #DBEAFE",
+                      background: "#EFF6FF",
+                      fontSize: 11,
+                      fontWeight: 700,
+                      color: "#1D4ED8",
+                      cursor: "pointer",
+                      fontFamily: "inherit",
+                      transition: "background 0.15s, border-color 0.15s",
+                    }}
+                    onMouseEnter={(e) => {
+                      const el = e.currentTarget;
+                      el.style.background = "#DBEAFE";
+                      el.style.borderColor = "#93C5FD";
+                    }}
+                    onMouseLeave={(e) => {
+                      const el = e.currentTarget;
+                      el.style.background = "#EFF6FF";
+                      el.style.borderColor = "#DBEAFE";
+                    }}
+                  >
+                    {acc.label}
+                  </button>
+                ))}
+              </div>
+              <p style={{ textAlign: "center", fontSize: 10.5, color: "#94A3B8", marginTop: 7, marginBottom: 0 }}>
+                {t('roleBasedRedirect')}
+              </p>
+            </div>
+          )}
 
           {registerLink && (
             <p style={{ textAlign: "center", fontSize: 11.5, color: "#94A3B8", marginTop: 11 }}>

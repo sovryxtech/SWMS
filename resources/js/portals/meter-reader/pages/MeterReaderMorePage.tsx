@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   History, CloudUpload, CheckSquare, Settings,
-  LogOut, User, Bell, Shield, FileText, ChevronRight
+  LogOut, User, Bell, Shield, FileText, ChevronRight, LifeBuoy
 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '@/hooks'
 import { logout } from '@/store/authSlice'
@@ -33,6 +33,7 @@ const menuSections = [
     titleKey: 'helpSupport',
     title: 'Help & Support',
     items: [
+      { to: '/meter-reader/help-support', icon: LifeBuoy, labelKey: 'navHelpSupport', label: 'Help & Support', color: 'text-blue-600', bg: 'bg-blue-50' },
       { to: '/meter-reader/privacy', icon: Shield, labelKey: 'privacyPolicy', label: 'Privacy Policy', color: 'text-slate-600', bg: 'bg-slate-50' },
       { to: '/meter-reader/terms', icon: FileText, labelKey: 'termsOfService', label: 'Terms of Service', color: 'text-slate-600', bg: 'bg-slate-50' },
     ],

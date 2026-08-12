@@ -24,12 +24,12 @@
     "src": "resources/js/assets/swms-logo-icon.png"
   },
   "resources/js/main.tsx": {
-    "file": "assets/main-CQIFO39e.js",
+    "file": "assets/main-BQj4wJY2.js",
     "name": "main",
     "src": "resources/js/main.tsx",
     "isEntry": true,
     "css": [
-      "assets/main-DcSNY9ZW.css"
+      "assets/main-Do8KhDE1.css"
     ],
     "assets": [
       "assets/swms-logo-icon-Ceh2zfyG.png",

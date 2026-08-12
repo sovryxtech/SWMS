@@ -21,6 +21,7 @@ import {
   ChevronRight,
   Settings,
   Plug,
+  LifeBuoy,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { logout } from "@/store/authSlice";
@@ -44,6 +45,7 @@ const NAV_CONFIG = [
   { to: "/consumer/complaints", icon: AlertTriangle, key: "navComplaints" },
   { to: "/consumer/notifications", icon: Bell, key: "navNotifications" },
   { to: "/consumer/settings", icon: Settings, key: "navSettings" },
+  { to: "/consumer/help-support", icon: LifeBuoy, key: "navHelpSupport" },
 ];
 
 const PAGE_TITLE_KEYS: Record<string, string> = {
@@ -55,6 +57,7 @@ const PAGE_TITLE_KEYS: Record<string, string> = {
   "/consumer/notifications": "navNotifications",
   "/consumer/profile": "myProfile",
   "/consumer/settings": "navSettings",
+  "/consumer/help-support": "navHelpSupport",
 };
 
 function Sidebar({

@@ -98,3 +98,36 @@ export async function updateProfile(data: FormData | Record<string, unknown>): P
   const res = await api.put(endpoints.auth.updateProfile, data)
   return res.data?.data ?? res.data
 }
+
+// ── 2FA ───────────────────────────────────────────────────────────
+
+export interface TwoFactorState {
+  enabled: boolean
+  confirmed_at: string | null
+}
+
+export interface TwoFactorSetup {
+  secret: string
+  otpauth_url: string
+}
+
+export async function fetchTwoFactorStatus(): Promise<TwoFactorState> {
+  const res = await api.get(endpoints.auth.twoFactorStatus)
+  const d = res.data?.data ?? res.data
+  return { enabled: Boolean(d.enabled), confirmed_at: d.confirmed_at ?? null }
+}
+
+export async function setupTwoFactor(): Promise<TwoFactorSetup> {
+  const res = await api.post(endpoints.auth.twoFactorSetup)
+  return (res.data?.data ?? res.data) as TwoFactorSetup
+}
+
+export async function enableTwoFactor(code: string): Promise<TwoFactorState> {
+  const res = await api.post(endpoints.auth.twoFactorEnable, { code })
+  return (res.data?.data ?? res.data) as TwoFactorState
+}
+
+export async function disableTwoFactor(code: string): Promise<TwoFactorState> {
+  const res = await api.post(endpoints.auth.twoFactorDisable, { code })
+  return (res.data?.data ?? res.data) as TwoFactorState
+}

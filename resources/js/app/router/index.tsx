@@ -4,15 +4,16 @@ import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { AuthLayout } from "@/layouts/AuthLayout";
 import { ConsumerPortalLayout } from "@/portals/consumer/layout/ConsumerPortalLayout";
 import { MeterReaderLayout } from "@/portals/meter-reader/layout/MeterReaderLayout";
-import { ADMIN_ROLES, METER_READER_ROLES, CONSUMER_ROLES } from "@/utils/roles";
+import { ADMIN_ROLES, METER_READER_ROLES, CONSUMER_ROLES, SUPER_ADMIN_ROLES } from "@/utils/roles";
+import { platformNav } from "@/constants/navigation";
 
 import LandingPage from "@/pages/LandingPage";
+import LoginPage from "@/pages/LoginPage";
 import NoticesPage from "@/pages/NoticesPage";
 import DownloadsPage from "@/pages/DownloadsPage";
 import WaterSchedulePage from "@/pages/WaterSchedulePage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
-import AdminLoginPage from "@/portals/admin/pages/AdminLoginPage";
 import DashboardPage from "@/modules/dashboard/pages/DashboardPage";
 import ConsumersPage from "@/modules/consumers/pages/ConsumersPage";
 import ConsumerVerificationPage from "@/modules/consumers/pages/ConsumerVerificationPage";
@@ -46,7 +47,7 @@ import ReportGeneratorPage from "@/modules/reports/pages/ReportGeneratorPage";
 import ReportHistoryPage from "@/modules/reports/pages/ReportHistoryPage";
 import NotificationsPage from "@/pages/notifications/NotificationsPage";
 import SettingsPage from "@/modules/settings/pages/SettingsPage";
-import GisPage from "@/modules/gis/pages/GisPage";
+import ProfilePage from "@/portals/admin/pages/ProfilePage";import GisPage from "@/modules/gis/pages/GisPage";
 import GISNetworkPage from "@/modules/gis/pages/GISNetworkPage";
 import BillingConfigPage from "@/modules/settings/pages/BillingConfigPage";
 import OrganizationWebsiteManagementPage from "@/modules/settings/pages/OrganizationWebsiteManagementPage";
@@ -68,7 +69,6 @@ import ConsumerEditProfilePage from "@/portals/consumer/pages/ConsumerEditProfil
 
 import ConsumerBillViewPage from "@/portals/consumer/pages/ConsumerBillViewPage";
 
-import MeterReaderLoginPage from "@/portals/meter-reader/pages/MeterReaderLoginPage";
 import MeterReaderHomePage from "@/portals/meter-reader/pages/MeterReaderHomePage";
 import MeterReaderSearchPage from "@/portals/meter-reader/pages/MeterReaderSearchPage";
 import MeterReaderConsumerPage from "@/portals/meter-reader/pages/MeterReaderConsumerPage";
@@ -87,6 +87,29 @@ import MeterReaderRegisterComplaintPage from "@/portals/meter-reader/pages/Meter
 import MeterReaderComplaintDetailPage from "@/portals/meter-reader/pages/MeterReaderComplaintDetailPage";
 import MeterReaderTasksPage from "@/portals/meter-reader/pages/MeterReaderTasksPage";
 import MeterReaderSettingsPage from "@/portals/meter-reader/pages/MeterReaderSettingsPage";
+import AdminLoginPage from "@/portals/admin/pages/AdminLoginPage";
+import SuperAdminLoginPage from "@/portals/admin/pages/SuperAdminLoginPage";
+import MeterReaderLoginPage from "@/portals/meter-reader/pages/MeterReaderLoginPage";
+import PlatformDashboardPage from "@/portals/admin/pages/PlatformDashboardPage";
+import PlatformOrganizationsPage from "@/portals/admin/pages/platform/OrganizationsPage";
+import PlatformOrganizationFormPage from "@/portals/admin/pages/platform/OrganizationFormPage";
+import PaymentGatewaysPage from "@/portals/admin/pages/platform/PaymentGatewaysPage";
+import PaymentGatewayFormPage from "@/portals/admin/pages/platform/PaymentGatewayFormPage";
+import PlatformSettingsPage from "@/portals/admin/pages/platform/PlatformSettingsPage";
+import AuditLogsPage from "@/portals/admin/pages/platform/AuditLogsPage";
+import PlansPage from "@/portals/admin/pages/platform/PlansPage";
+import PlanFormPage from "@/portals/admin/pages/platform/PlanFormPage";
+import SubscriptionsPage from "@/portals/admin/pages/platform/SubscriptionsPage";
+import PlatformReportsPage from "@/portals/admin/pages/platform/PlatformReportsPage";
+import RevenuePage from "@/portals/admin/pages/platform/RevenuePage";
+import AnnouncementsPage from "@/portals/admin/pages/platform/AnnouncementsPage";
+import AnnouncementFormPage from "@/portals/admin/pages/platform/AnnouncementFormPage";
+import PlatformOrganizationDetailPage from "@/portals/admin/pages/platform/OrganizationDetailPage";
+
+import SupportTicketsPage from "@/modules/support/pages/SupportTicketsPage";
+import SupportTicketDetailPage from "@/modules/support/pages/SupportTicketDetailPage";
+import PlatformSupportTicketsPage from "@/modules/support/pages/admin/PlatformSupportTicketsPage";
+import PlatformSupportTicketDetailPage from "@/modules/support/pages/admin/PlatformSupportTicketDetailPage";
 
 import MeterReaderEditProfilePage from "@/portals/meter-reader/pages/MeterReaderEditProfilePage";
 
@@ -103,6 +126,7 @@ export function AppRouter() {
         <Route element={<AuthLayout />}>
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/super-admin/login" element={<SuperAdminLoginPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         </Route>
 
@@ -132,7 +156,7 @@ export function AppRouter() {
         </Route>
 
         {/* Legacy redirects */}
-        <Route path="/login" element={<Navigate to="/admin/login" replace />} />
+        <Route path="/login" element={<Navigate to="/super-admin/login" replace />} />
         <Route
           path="/register"
           element={<Navigate to="/consumer/register" replace />}
@@ -182,6 +206,14 @@ export function AppRouter() {
           />
           <Route path="/consumer/settings" element={<ConsumerSettingsPage />} />
           <Route path="/consumer/edit-profile" element={<ConsumerEditProfilePage />} />
+          <Route
+            path="/consumer/help-support"
+            element={<SupportTicketsPage basePath="/consumer/help-support" />}
+          />
+          <Route
+            path="/consumer/help-support/:id"
+            element={<SupportTicketDetailPage basePath="/consumer/help-support" />}
+          />
           <Route
             path="/consumer"
             element={<Navigate to="/consumer/dashboard" replace />}
@@ -263,6 +295,14 @@ export function AppRouter() {
             path="/meter-reader/edit-profile"
             element={<MeterReaderEditProfilePage />}
           />
+          <Route
+            path="/meter-reader/help-support"
+            element={<SupportTicketsPage basePath="/meter-reader/help-support" />}
+          />
+          <Route
+            path="/meter-reader/help-support/:id"
+            element={<SupportTicketDetailPage basePath="/meter-reader/help-support" />}
+          />
 
           <Route
             path="/meter-reader/history"
@@ -325,6 +365,41 @@ export function AppRouter() {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/settings/billing" element={<BillingConfigPage />} />
           <Route path="/settings/organization-website" element={<OrganizationWebsiteManagementPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/help-support" element={<SupportTicketsPage basePath="/help-support" />} />
+          <Route path="/help-support/:id" element={<SupportTicketDetailPage basePath="/help-support" />} />
+        </Route>
+
+        {/* Platform Super Admin portal */}
+        <Route
+          element={
+            <RoleRoute allowedRoles={[...SUPER_ADMIN_ROLES]} loginPath="/super-admin/login">
+              <DashboardLayout nav={platformNav} />
+            </RoleRoute>
+          }
+        >
+          <Route path="/platform" element={<PlatformDashboardPage />} />
+          <Route path="/platform/plans" element={<PlansPage />} />
+          <Route path="/platform/plans/new" element={<PlanFormPage />} />
+          <Route path="/platform/plans/:id/edit" element={<PlanFormPage />} />
+          <Route path="/platform/organizations" element={<PlatformOrganizationsPage />} />
+          <Route path="/platform/organizations/new" element={<PlatformOrganizationFormPage />} />
+          <Route path="/platform/organizations/:id" element={<PlatformOrganizationDetailPage />} />
+          <Route path="/platform/organizations/:id/edit" element={<PlatformOrganizationFormPage />} />
+          <Route path="/platform/payment-gateways" element={<PaymentGatewaysPage />} />
+          <Route path="/platform/payment-gateways/new" element={<PaymentGatewayFormPage />} />
+          <Route path="/platform/payment-gateways/:id/edit" element={<PaymentGatewayFormPage />} />
+          <Route path="/platform/settings" element={<PlatformSettingsPage />} />
+          <Route path="/platform/profile" element={<ProfilePage />} />
+          <Route path="/platform/audit-logs" element={<AuditLogsPage />} />
+          <Route path="/platform/subscriptions" element={<SubscriptionsPage />} />
+          <Route path="/platform/revenue" element={<RevenuePage />} />
+          <Route path="/platform/reports" element={<PlatformReportsPage />} />
+          <Route path="/platform/announcements" element={<AnnouncementsPage />} />
+          <Route path="/platform/announcements/new" element={<AnnouncementFormPage />} />
+          <Route path="/platform/announcements/:id/edit" element={<AnnouncementFormPage />} />
+          <Route path="/platform/support" element={<PlatformSupportTicketsPage />} />
+          <Route path="/platform/support/:id" element={<PlatformSupportTicketDetailPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

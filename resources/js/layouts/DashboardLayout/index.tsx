@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
+import type { NavItem } from "@/constants/navigation";
 
 // Sidebar widths keep in sync with Sidebar component (w-[220px] / w-[72px])
 const SIDEBAR_FULL = 220;
@@ -9,7 +10,11 @@ const SIDEBAR_COLLAPSED = 72;
 // Header height in px — keep in sync with Header h-[64px]
 const HEADER_H = 64;
 
-export function DashboardLayout() {
+interface DashboardLayoutProps {
+  nav?: NavItem[];
+}
+
+export function DashboardLayout({ nav }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   // Track mobile manually so we never depend on Tailwind breakpoints being generated
@@ -38,6 +43,7 @@ export function DashboardLayout() {
 
       {/* ── Sidebar ── */}
       <Sidebar
+        nav={nav}
         collapsed={!sidebarOpen}
         mobileOpen={mobileOpen}
         onToggle={() => setSidebarOpen((o) => !o)}

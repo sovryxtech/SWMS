@@ -13,25 +13,53 @@ class UserCredentialSeeder extends Seeder
     {
         $users = [
             [
-                'name' => 'Admin User',
-                'email' => 'sitalmahato077@gmail.com',
-                'phone' => '9800000000',
+                'name'     => 'Super Admin',
+                'email'    => 'superadmin@swms.gov.np',
+                'phone'    => '9800000000',
                 'password' => 'password',
-                'role' => 'super_admin',
+                'role'     => 'super_admin',
             ],
             [
-                'name' => 'Meter Reader',
-                'email' => 'hellogoog94@gmail.com',
-                'phone' => '9800000001',
+                'name'     => 'Admin User',
+                'email'    => 'admin@swms.gov.np',
+                'phone'    => '9800000001',
                 'password' => 'password',
-                'role' => 'meter_reader',
+                'role'     => 'admin',
             ],
             [
-                'name' => 'Consumer User',
-                'email' => 'sitalmahato00@gmail.com',
-                'phone' => '9800000002',
+                'name'     => 'Billing Staff',
+                'email'    => 'billing@swms.gov.np',
+                'phone'    => '9800000002',
                 'password' => 'password',
-                'role' => 'citizen',
+                'role'     => 'billing_staff',
+            ],
+            [
+                'name'     => 'Meter Reader',
+                'email'    => 'meter@swms.gov.np',
+                'phone'    => '9800000003',
+                'password' => 'password',
+                'role'     => 'meter_reader',
+            ],
+            [
+                'name'     => 'Technician',
+                'email'    => 'technician@swms.gov.np',
+                'phone'    => '9800000004',
+                'password' => 'password',
+                'role'     => 'technician',
+            ],
+            [
+                'name'     => 'Accountant',
+                'email'    => 'accountant@swms.gov.np',
+                'phone'    => '9800000005',
+                'password' => 'password',
+                'role'     => 'accountant',
+            ],
+            [
+                'name'     => 'Consumer User',
+                'email'    => 'consumer@swms.gov.np',
+                'phone'    => '9800000006',
+                'password' => 'password',
+                'role'     => 'citizen',
             ],
         ];
 
@@ -50,12 +78,12 @@ class UserCredentialSeeder extends Seeder
 
         $adminUser = User::where('role', 'super_admin')->first();
 
-        // Consumer profile for sitalmahato00@gmail.com
+        // Consumer profile for consumer@swms.gov.np
         Consumer::updateOrCreate(
-            ['email' => 'sitalmahato00@gmail.com'],
+            ['email' => 'consumer@swms.gov.np'],
             [
                 'name'              => 'Consumer User',
-                'phone'             => '9800000002',
+                'phone'             => '9800000003',
                 'address'           => 'Demo Address, Ward 5',
                 'ward_number'       => '5',
                 'municipality'      => 'Demo Municipality',

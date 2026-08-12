@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, Camera, CheckCircle2, KeyRound, Loader2, Lock, Save, Server, ShieldCheck, User, X, Eye, EyeOff } from 'lucide-react'
+import { AlertTriangle, Camera, CheckCircle2, CreditCard, KeyRound, Loader2, Lock, Save, Server, ShieldCheck, User, X, Eye, EyeOff } from 'lucide-react'
 import { useT } from '@/i18n'
 import { Panel, SectionHeader, formInp, formLbl } from '@/components/admin'
 import { Button } from '@/components/ui'
@@ -57,6 +57,17 @@ export default function SettingsPage() {
   const [passwordSaving, setPasswordSaving] = useState(false)
   const [passwordSaved, setPasswordSaved] = useState(false)
   const [passwordError, setPasswordError] = useState('')
+  const [gatewaySaving, setGatewaySaving] = useState(false)
+  const [gatewaySaved, setGatewaySaved] = useState(false)
+  const [gatewayConfig, setGatewayConfig] = useState({
+    provider: '',
+    merchant_id: '',
+    merchant_code: '',
+    api_key: '',
+    secret_key: '',
+    environment: 'sandbox',
+    is_enabled: true,
+  })
 
   const { data: settingsData, loading } = useQuery({
     key: 'settings.list',
@@ -68,7 +79,13 @@ export default function SettingsPage() {
   })
 
   useEffect(() => {
-    if (settingsData) setSettings(settingsData as Setting[])
+    if (settingsData) {
+      setSettings(settingsData as Setting[])
+      const gateway = (settingsData as Setting[]).find((s) => s.key === 'organization.payment_gateway')?.value
+      if (gateway && typeof gateway === 'object') {
+        setGatewayConfig((prev) => ({ ...prev, ...(gateway as typeof gatewayConfig) }))
+      }
+    }
   }, [settingsData])
 
   const getSetting = (key: string): boolean => {
@@ -118,6 +135,14 @@ export default function SettingsPage() {
       alert(t('failedUpdateProfile'))
       setProfileSaving(false)
     }
+  }
+
+  const handleGatewaySave = async () => {
+    setGatewaySaving(true)
+    await updateSettingByKey('organization.payment_gateway', gatewayConfig)
+    setGatewaySaved(true)
+    setGatewaySaving(false)
+    setTimeout(() => setGatewaySaved(false), 2500)
   }
 
   const handlePasswordSave = async () => {
@@ -254,6 +279,56 @@ export default function SettingsPage() {
           </div>
         </Panel>
       </div>
+
+      <Panel title="Organization payment gateway" description="Payment credentials used by this office organization.">
+        <div className="space-y-4 p-5">
+          {gatewaySaved && (
+            <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+              <CheckCircle2 className="h-4 w-4 shrink-0" /> Payment gateway configuration saved.
+            </div>
+          )}
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label className={formLbl}>Gateway Provider</label>
+              <input value={gatewayConfig.provider} onChange={(e) => setGatewayConfig((p) => ({ ...p, provider: e.target.value }))} placeholder="eSewa / Khalti / Fonepay" className={formInp} />
+            </div>
+            <div>
+              <label className={formLbl}>Environment</label>
+              <select value={gatewayConfig.environment} onChange={(e) => setGatewayConfig((p) => ({ ...p, environment: e.target.value }))} className={formInp}>
+                <option value="sandbox">Sandbox</option>
+                <option value="production">Production</option>
+              </select>
+            </div>
+            <div>
+              <label className={formLbl}>Merchant ID</label>
+              <input value={gatewayConfig.merchant_id} onChange={(e) => setGatewayConfig((p) => ({ ...p, merchant_id: e.target.value }))} className={formInp} />
+            </div>
+            <div>
+              <label className={formLbl}>Merchant Code</label>
+              <input value={gatewayConfig.merchant_code} onChange={(e) => setGatewayConfig((p) => ({ ...p, merchant_code: e.target.value }))} className={formInp} />
+            </div>
+            <div>
+              <label className={formLbl}>API Key</label>
+              <input value={gatewayConfig.api_key} onChange={(e) => setGatewayConfig((p) => ({ ...p, api_key: e.target.value }))} className={formInp} />
+            </div>
+            <div>
+              <label className={formLbl}>Secret Key</label>
+              <input type="password" value={gatewayConfig.secret_key} onChange={(e) => setGatewayConfig((p) => ({ ...p, secret_key: e.target.value }))} className={formInp} />
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+            <input type="checkbox" checked={gatewayConfig.is_enabled} onChange={(e) => setGatewayConfig((p) => ({ ...p, is_enabled: e.target.checked }))} className="h-4 w-4 rounded border-slate-300 text-blue-600" />
+            Enable online payments for this organization
+          </label>
+          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+            <span className="flex items-center gap-2"><CreditCard className="h-4 w-4 text-blue-600" /> Current status: {gatewayConfig.is_enabled ? 'Enabled' : 'Disabled'}</span>
+            <Button variant="primary" size="sm" onClick={handleGatewaySave} disabled={gatewaySaving}>
+              {gatewaySaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              {t('save')}
+            </Button>
+          </div>
+        </div>
+      </Panel>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title={t('notificationPreferences')} description={t('notificationPreferencesDesc')}>

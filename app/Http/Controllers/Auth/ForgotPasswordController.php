@@ -128,7 +128,8 @@ class ForgotPasswordController extends Controller
     private function loginRouteForRole(string $role): string
     {
         return match ($role) {
-            'admin', 'super_admin', 'billing_staff', 'technician', 'accountant' => '/admin/login',
+            'super_admin' => '/super-admin/login',
+            'admin', 'billing_staff', 'technician', 'accountant' => '/admin/login',
             'meter_reader' => '/meter-reader/login',
             default => '/consumer/login',
         };

@@ -1,14 +1,16 @@
 import type { User } from '@/types'
 import { MOCK_CONSUMER, MOCK_USERS, getMockUsers, saveMockUsers } from './mockData'
 
-export type PortalType = 'admin' | 'meter_reader' | 'citizen'
+export type PortalType = 'admin' | 'platform' | 'meter_reader' | 'citizen'
 
+const SUPER_ADMIN_ROLES = ['super_admin']
 const ADMIN_ROLES = ['super_admin', 'admin', 'billing_staff', 'accountant', 'technician']
 const READER_ROLES = ['meter_reader']
 
 export function getPortalForRole(role: string): PortalType | null {
   if (role === 'citizen') return 'citizen'
   if (READER_ROLES.includes(role)) return 'meter_reader'
+  if (SUPER_ADMIN_ROLES.includes(role)) return 'platform'
   if (ADMIN_ROLES.includes(role)) return 'admin'
   return null
 }
@@ -17,6 +19,7 @@ export function getRedirectPath(role: string): string {
   const portal = getPortalForRole(role)
   if (portal === 'citizen') return '/consumer/dashboard'
   if (portal === 'meter_reader') return '/meter-reader'
+  if (portal === 'platform') return '/platform'
   return '/dashboard'
 }
 

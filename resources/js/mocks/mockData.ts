@@ -29,6 +29,19 @@ export const MOCK_CONSUMER: Consumer = {
 }
 
 export const MOCK_USERS: Record<string, { password: string; user: User }> = {
+  'superadmin@swms.gov.np': {
+    password: 'superadmin123',
+    user: {
+      id: 0,
+      name: 'Platform Super Admin',
+      email: 'superadmin@swms.gov.np',
+      phone: null,
+      role: 'super_admin',
+      is_active: true,
+      created_at: '2024-01-01T00:00:00Z',
+      organization_id: null,
+    },
+  },
   'admin@swms.gov.np': {
     password: 'admin123',
     user: {
@@ -39,6 +52,7 @@ export const MOCK_USERS: Record<string, { password: string; user: User }> = {
       role: 'admin',
       is_active: true,
       created_at: '2024-01-01T00:00:00Z',
+      organization_id: 1,
     },
   },
   'reader@swms.gov.np': {

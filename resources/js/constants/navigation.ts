@@ -17,6 +17,13 @@ import {
   Download,
   Upload,
   Clock,
+  Building2,
+  Tag,
+  Megaphone,
+  Landmark,
+  ScrollText,
+  PlusCircle,
+  LifeBuoy,
   type LucideIcon,
 } from 'lucide-react'
 import type { TranslationKeys } from '@/i18n/translations/en'
@@ -88,13 +95,15 @@ export const mainNav: NavItem[] = [
     ],
   },
   { to: '/notifications', icon: Bell,     labelKey: 'notifications', label: 'Notifications' },
+  { to: '/help-support', icon: LifeBuoy, labelKey: 'helpSupport', label: 'Help & Support' },
   {
     to: '/settings',
     icon: Settings,
     labelKey: 'settings',
     label: 'Settings',
     children: [
-      { to: '/settings',                        labelKey: 'profile',             label: 'Profile',                            icon: UserCog },
+      { to: '/profile',                        labelKey: 'profile',        
+     label: 'Profile',                            icon: UserCog },
       { to: '/settings/billing',                labelKey: 'billingConfiguration', label: 'Billing Configuration',             icon: CreditCard },
       { to: '/settings/organization-website',   labelKey: 'organizationWebsite', label: 'Organization & Website Management', icon: ClipboardCheck },
     ],
@@ -102,3 +111,50 @@ export const mainNav: NavItem[] = [
 ]
 
 export const managementNav: NavItem[] = []
+
+export const platformNav: NavItem[] = [
+  {
+    to: '/platform',
+    icon: LayoutDashboard,
+    labelKey: 'platformDashboard',
+    label: 'Platform Dashboard',
+  },
+  {
+    to: '/platform/organizations',
+    icon: Building2,
+    labelKey: 'organizations',
+    label: 'Organizations',
+    children: [
+      { to: '/platform/organizations', labelKey: 'allOrganizations', label: 'All Organizations', icon: List },
+      { to: '/platform/organizations/new', labelKey: 'addOrganization', label: 'Add Organization', icon: UserPlus },
+    ],
+  },
+  {
+    to: '/platform/plans',
+    icon: Tag,
+    labelKey: 'plans',
+    label: 'Plans',
+    children: [
+      { to: '/platform/plans', labelKey: 'allPlans', label: 'All Plans', icon: List },
+      { to: '/platform/plans/new', labelKey: 'addPlan', label: 'Add Plan', icon: PlusCircle },
+    ],
+  },
+  { to: '/platform/subscriptions', icon: CreditCard, labelKey: 'subscriptions', label: 'Subscriptions' },
+  { to: '/platform/revenue', icon: BarChart3, labelKey: 'revenue', label: 'Revenue' },
+  { to: '/platform/reports', icon: FileText, labelKey: 'reports', label: 'Reports' },
+  {
+    to: '/platform/announcements',
+    icon: Megaphone,
+    labelKey: 'announcements',
+    label: 'Announcements',
+    children: [
+      { to: '/platform/announcements', labelKey: 'allAnnouncements', label: 'All Announcements', icon: List },
+      { to: '/platform/announcements/new', labelKey: 'addAnnouncement', label: 'Add Announcement', icon: PlusCircle },
+    ],
+  },
+  { to: '/platform/payment-gateways', icon: Landmark, labelKey: 'paymentGateways', label: 'Payment Gateways' },
+  { to: '/platform/support', icon: LifeBuoy, labelKey: 'supportDesk', label: 'Support & Tickets' },
+  { to: '/platform/settings', icon: Settings, labelKey: 'platformSettings', label: 'Platform Settings' },
+  { to: '/platform/profile', icon: UserCog, labelKey: 'myProfile', label: 'My Profile' },
+  { to: '/platform/audit-logs', icon: ScrollText, labelKey: 'auditLogs', label: 'Audit Logs' },
+]

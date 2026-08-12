@@ -23,6 +23,7 @@ import {
   AlertTriangle,
   CheckSquare,
   Settings,
+  LifeBuoy,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { logout } from "@/store/authSlice";
@@ -45,9 +46,10 @@ const NAV_CONFIG = [
   { to: "/meter-reader/tasks",        icon: CheckSquare,   key: "navMyTasks" },
   { to: "/meter-reader/sync",         icon: CloudUpload,   key: "navSyncData",   badge: true },
   { to: "/meter-reader/settings",     icon: Settings,      key: "navSettings" },
+  { to: "/meter-reader/help-support", icon: LifeBuoy,      key: "navHelpSupport" },
 ];
 
-// ─── Page title key map ──────────────────────────────────────
+// ─── Page title key map ──────────────────────────────────────────────────────
 const PAGE_TITLE_KEYS: Record<string, string> = {
   "/meter-reader":             "fieldDashboard",
   "/meter-reader/search":      "navConsumerList",
@@ -57,6 +59,7 @@ const PAGE_TITLE_KEYS: Record<string, string> = {
   "/meter-reader/tasks":       "navMyTasks",
   "/meter-reader/sync":        "navSyncData",
   "/meter-reader/settings":    "navSettings",
+  "/meter-reader/help-support": "navHelpSupport",
 };
 
 // ─── Sidebar ─────────────────────────────────────────────────

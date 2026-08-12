@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { logout } from "@/store/authSlice";
+import { isSuperAdminRole } from "@/utils/roles";
 import api from "@/api/client";
 import { endpoints } from "@/services/endpoints";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
@@ -52,6 +53,7 @@ const PAGE_TITLE_KEYS: Array<[string, TranslationKeys]> = [
   ["/settings",       "settings"],
   ["/notifications",  "notifications"],
   ["/gis-network",    "gisNetwork"],
+  ["/platform",       "platform"],
 ];
 
 const SEARCH_PLACEHOLDER_KEYS: Array<[string, TranslationKeys]> = [
@@ -64,6 +66,7 @@ const SEARCH_PLACEHOLDER_KEYS: Array<[string, TranslationKeys]> = [
   ["/inventory",     "searchInventory"],
   ["/employees",     "searchEmployees"],
   ["/reports",       "searchReports"],
+  ["/platform",      "searchAnything"],
 ];
 
 export function Header({ sidebarOpen, onToggleSidebar, onOpenMobile }: HeaderProps) {
@@ -134,9 +137,12 @@ export function Header({ sidebarOpen, onToggleSidebar, onOpenMobile }: HeaderPro
     return () => document.removeEventListener("mousedown", onDown);
   }, [showNotifications]);
 
+  const profileSettingsPath = user?.role && isSuperAdminRole(user.role) ? "/platform/profile" : "/profile";
+  const logoutPath = user?.role && isSuperAdminRole(user.role) ? "/super-admin/login" : user?.role === "meter_reader" ? "/meter-reader/login" : user?.role === "citizen" ? "/consumer/login" : "/admin/login";
+
   const handleLogout = async () => {
     await dispatch(logout());
-    window.location.href = "/admin/login";
+    window.location.href = logoutPath;
   };
 
   const nepaliFont = locale === "ne"
@@ -280,7 +286,7 @@ export function Header({ sidebarOpen, onToggleSidebar, onOpenMobile }: HeaderPro
           {profileOpen && (
             <div className="absolute right-0 top-full z-40 mt-2 w-48 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-300/20">
               <Link
-                to="/settings"
+                to={profileSettingsPath}
                 className="block px-4 py-3 text-sm text-slate-700 transition hover:bg-slate-50"
                 style={nepaliFont}
               >

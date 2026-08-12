@@ -7,6 +7,8 @@ export interface User {
   is_active: boolean
   created_at: string
   profile_photo?: string | null
+  organization_id?: number | null
+  organization?: Organization | null
 }
 
 export interface Consumer {
@@ -308,4 +310,137 @@ export interface ConsumerDetail extends Consumer {
   documents?: ConsumerDocument[]
   consumption_summary?: { month: string; consumption: number }[]
   bills?: Bill[]
+}
+
+// ─── SaaS Platform (Super Admin) ────────────────────────────────────────────
+
+export type OrganizationStatus = 'active' | 'suspended' | 'inactive'
+
+export interface OrganizationPaymentGatewayConfig {
+  gateway_id: number | null
+  gateway_name?: string | null
+  merchant_id?: string | null
+  merchant_code?: string | null
+  api_key?: string | null
+  secret_key?: string | null
+  environment?: 'sandbox' | 'production'
+  is_enabled?: boolean
+}
+
+export interface Organization {
+  id: number
+  name: string
+  code: string
+  slug: string
+  email: string | null
+  phone: string | null
+  address: string | null
+  municipality: string | null
+  district: string | null
+  province: string | null
+  status: OrganizationStatus
+  theme_color: string | null
+  logo: string | null
+  total_consumers?: number
+  total_users?: number
+  subscription_status?: string
+  subscription_plan?: string | null
+  subscription_ends_on?: string | null
+  payment_gateway_config?: OrganizationPaymentGatewayConfig | null
+  created_at: string
+}
+
+export interface Plan {
+  id: number
+  name: string
+  code: string
+  description: string | null
+  price_monthly: number
+  price_yearly: number
+  currency: string
+  max_consumers: number | null
+  max_users: number | null
+  features: string[]
+  is_active: boolean
+  created_at: string
+}
+
+export interface Subscription {
+  id: number
+  organization_id: number
+  organization_name?: string
+  plan_id: number
+  plan_name?: string
+  status: 'trial' | 'active' | 'past_due' | 'expired' | 'cancelled'
+  billing_cycle: 'monthly' | 'yearly'
+  amount: number
+  starts_on: string
+  ends_on: string
+  created_at: string
+}
+
+export interface Announcement {
+  id: number
+  title: string
+  body: string
+  audience: 'all' | 'super_admin' | 'tenant_staff' | 'consumer'
+  priority: 'normal' | 'important' | 'critical'
+  is_published: boolean
+  published_at: string | null
+  created_by: string | null
+  created_at: string
+}
+
+export interface PlatformSetting {
+  id: number
+  key: string
+  value: unknown
+  group: string
+  description: string | null
+  updated_at?: string
+}
+
+export interface PlatformPaymentGateway {
+  id: number
+  name: string
+  code: string
+  provider: string
+  merchant_id: string | null
+  merchant_code: string | null
+  api_key: string | null
+  secret_key: string | null
+  webhook_url: string | null
+  callback_url: string | null
+  success_url: string | null
+  failure_url: string | null
+  environment: 'sandbox' | 'production'
+  is_enabled: boolean
+  created_at: string
+}
+
+export interface AuditLogEntry {
+  id: number
+  user_id: number | null
+  user_name: string | null
+  organization_id: number | null
+  organization_name: string | null
+  module: string
+  action: string
+  description: string | null
+  ip_address: string | null
+  created_at: string
+}
+
+export interface PlatformStats {
+  organizations: number
+  active_organizations: number
+  suspended_organizations: number
+  total_consumers: number
+  total_users: number
+  active_subscriptions: number
+  trial_subscriptions: number
+  monthly_recurring_revenue: number
+  published_announcements: number
+  enabled_gateways: number
+  monthly_signups: number
 }

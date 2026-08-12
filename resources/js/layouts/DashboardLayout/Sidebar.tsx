@@ -2,9 +2,10 @@ import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import swmsLogoIcon from "@/assets/swms-logo-icon.png";
 import { LogOut, ChevronDown, ChevronRight, X } from "lucide-react";
-import { useAppDispatch } from "@/hooks";
+import { useAppDispatch, useAppSelector } from "@/hooks";
 import { logout } from "@/store/authSlice";
 import { mainNav } from "@/constants/navigation";
+import type { NavItem } from "@/constants/navigation";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 
@@ -13,21 +14,24 @@ interface SidebarProps {
   mobileOpen?: boolean;
   onToggle?: () => void;
   onClose?: () => void;
+  nav?: NavItem[];
 }
 
 export function Sidebar({
   collapsed = false,
   mobileOpen = false,
   onClose,
+  nav = mainNav,
 }: SidebarProps) {
   const dispatch = useAppDispatch();
+  const user = useAppSelector((s) => s.auth.user);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const t = useT();
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>(() => {
     const open: Record<string, boolean> = {};
-    for (const item of mainNav) {
+    for (const item of nav) {
       if (item.children?.some((c) => pathname.startsWith(c.to))) {
         open[item.to] = true;
       }
@@ -40,11 +44,12 @@ export function Sidebar({
   };
 
   const handleLogout = async () => {
+    const logoutPath = user?.role === 'super_admin' ? '/super-admin/login' : user?.role === 'meter_reader' ? '/meter-reader/login' : user?.role === 'citizen' ? '/consumer/login' : '/admin/login';
     await dispatch(logout());
-    navigate("/admin/login");
+    navigate(logoutPath);
   };
 
-  const isActiveParent = (item: (typeof mainNav)[number]) =>
+  const isActiveParent = (item: (typeof nav)[number]) =>
     pathname === item.to || item.children?.some((c) => pathname.startsWith(c.to));
 
   return (
@@ -90,7 +95,7 @@ export function Sidebar({
       {/* ── Navigation ── */}
       <nav className="flex-1 overflow-y-auto px-2 py-3" aria-label={t('sidebar')}>
         <div className="space-y-0.5">
-          {mainNav.map((item) => {
+          {nav.map((item) => {
             const active = isActiveParent(item);
             const expanded = openMenus[item.to];
             const hasChildren = item.children && item.children.length > 0;

@@ -8,6 +8,7 @@ use App\Modules\Billing\Controllers\PaymentController;
 use App\Modules\MeterReading\Controllers\MeterReadingController;
 use App\Modules\MeterReading\Controllers\MetersController;
 use App\Modules\Complaint\Controllers\ComplaintController;
+use App\Modules\Support\Controllers\SupportTicketController;
 use App\Modules\Employee\Controllers\EmployeeController;
 use App\Modules\Inventory\Controllers\InventoryController;
 use App\Modules\Inventory\Controllers\AssetController;
@@ -17,6 +18,7 @@ use App\Modules\MeterReader\Controllers\MeterReaderController;
 use App\Modules\CitizenPortal\Controllers\CitizenPortalController;
 use App\Modules\Report\Controllers\ReportController;
 use App\Modules\Report\Controllers\ReportManageController;
+use App\Modules\Platform\Controllers\PlatformController;
 use App\Modules\Settings\Controllers\SettingsController;
 use App\Modules\Settings\Controllers\OrganizationWebsiteController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -58,6 +60,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('profile', [AuthController::class, 'profile']);
         Route::post('logout', [AuthController::class, 'logout']);
         Route::put('profile', [AuthController::class, 'updateProfile']);
+        Route::get('two-factor/status', [AuthController::class, 'twoFactorStatus']);
+        Route::post('two-factor/setup', [AuthController::class, 'twoFactorSetup']);
+        Route::post('two-factor/enable', [AuthController::class, 'twoFactorEnable']);
+        Route::post('two-factor/disable', [AuthController::class, 'twoFactorDisable']);
     });
 
     // Notifications
@@ -134,6 +140,55 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('last-sync', [MeterReaderController::class, 'lastOfflineSync']);
         Route::post('offline-sync', [MeterReaderController::class, 'offlineSyncReadings']);
     });
+
+    // Support
+    Route::prefix('support')->group(function () {
+        Route::get('tickets', [SupportTicketController::class, 'index']);
+        Route::get('tickets/stats', [SupportTicketController::class, 'stats']);
+        Route::post('tickets', [SupportTicketController::class, 'store']);
+        Route::get('tickets/admin', [SupportTicketController::class, 'all']);
+        Route::get('tickets/{ticket}', [SupportTicketController::class, 'show']);
+        Route::get('tickets/{ticket}/messages', [SupportTicketController::class, 'messages']);
+        Route::post('tickets/{ticket}/messages', [SupportTicketController::class, 'reply']);
+        Route::put('tickets/{ticket}/status', [SupportTicketController::class, 'updateStatus']);
+        Route::put('tickets/{ticket}/assign', [SupportTicketController::class, 'assign']);
+    });
+
+    // Platform (Super Admin)
+    Route::prefix('platform')->group(function () {
+        Route::get('stats', [PlatformController::class, 'stats']);
+        Route::get('audit-logs', [PlatformController::class, 'auditLogs']);
+    });
+
+    // Platform entities (Super Admin)
+    Route::get('organizations', [PlatformController::class, 'organizations']);
+    Route::post('organizations', [PlatformController::class, 'storeOrganization']);
+    Route::get('organizations/{organization}', [PlatformController::class, 'showOrganization']);
+    Route::put('organizations/{organization}', [PlatformController::class, 'updateOrganization']);
+    Route::delete('organizations/{organization}', [PlatformController::class, 'destroyOrganization']);
+
+    Route::get('plans', [PlatformController::class, 'plans']);
+    Route::post('plans', [PlatformController::class, 'storePlan']);
+    Route::put('plans/{plan}', [PlatformController::class, 'updatePlan']);
+    Route::delete('plans/{plan}', [PlatformController::class, 'destroyPlan']);
+
+    Route::get('subscriptions', [PlatformController::class, 'subscriptions']);
+    Route::post('subscriptions', [PlatformController::class, 'storeSubscription']);
+    Route::put('subscriptions/{subscription}', [PlatformController::class, 'updateSubscription']);
+
+    Route::get('announcements', [PlatformController::class, 'announcements']);
+    Route::post('announcements', [PlatformController::class, 'storeAnnouncement']);
+    Route::put('announcements/{announcement}', [PlatformController::class, 'updateAnnouncement']);
+    Route::delete('announcements/{announcement}', [PlatformController::class, 'destroyAnnouncement']);
+
+    Route::get('platform-settings', [PlatformController::class, 'settings']);
+    Route::get('platform-settings/key/{key}', [PlatformController::class, 'settingByKey']);
+    Route::put('platform-settings', [PlatformController::class, 'saveSettings']);
+
+    Route::get('platform-payment-gateways', [PlatformController::class, 'gateways']);
+    Route::post('platform-payment-gateways', [PlatformController::class, 'storeGateway']);
+    Route::put('platform-payment-gateways/{gateway}', [PlatformController::class, 'updateGateway']);
+    Route::delete('platform-payment-gateways/{gateway}', [PlatformController::class, 'destroyGateway']);
 
     // Complaints
     Route::get('complaints/stats', [ComplaintController::class, 'stats']);
