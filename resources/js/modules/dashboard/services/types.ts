@@ -52,3 +52,32 @@ export interface CollectionEfficiency {
   arrears_collection: number;
   other_collection: number;
 }
+
+export interface DashboardPayment {
+  id: number;
+  receipt_number: string;
+  amount: number;
+  payment_method: string;
+  payment_status: string;
+  payment_date: string;
+  consumer?: { id: number; name: string; consumer_code: string };
+  consumer_id: number;
+}
+
+export interface DashboardConsumer {
+  id: number;
+  consumer_code: string;
+  name: string;
+  connection_status: string;
+  created_at: string;
+}
+
+export interface DashboardNotification {
+  id: number;
+  type: string;
+  subject: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+  data?: Record<string, unknown>;
+}

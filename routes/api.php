@@ -216,6 +216,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('dashboard/monthly-revenue', [DashboardController::class, 'monthlyRevenue']);
         Route::get('dashboard/recent-bills', [DashboardController::class, 'recentBills']);
         Route::get('dashboard/collection-efficiency', [DashboardController::class, 'collectionEfficiency']);
+        Route::get('dashboard/payment-verification', [DashboardController::class, 'paymentVerification']);
+        Route::get('dashboard/new-consumers', [DashboardController::class, 'newConsumers']);
+        Route::get('dashboard/notifications', [DashboardController::class, 'notifications']);
 
         // Consumers
         Route::get('consumers/stats', [ConsumerController::class, 'stats']);

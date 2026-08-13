@@ -186,4 +186,71 @@ class DashboardController extends Controller
             'other_collection'   => $otherCollection,
         ]);
     }
+
+    /**
+     * Dashboard: payment verification list.
+     * Returns recent pending payments + recently verified payments for the selected period.
+     */
+    public function paymentVerification(Request $request)
+    {
+        [$from, $to] = $this->resolveDateRange($request);
+        $perPage = (int) $request->get('per_page', 5);
+
+        $query = Payment::with('consumer')
+            ->where('payment_status', 'pending');
+
+        if ($from) $query->where('payment_date', '>=', $from);
+        if ($to)   $query->where('payment_date', '<=', $to);
+
+        $pending = $query->orderBy('payment_date', 'desc')->limit($perPage)->get();
+
+        // If few pending, backfill with recently verified in the period
+        $remaining = $perPage - $pending->count();
+        $verified = collect();
+        if ($remaining > 0) {
+            $vq = Payment::with('consumer')
+                ->where('payment_status', 'verified')
+                ->orderBy('payment_date', 'desc');
+            if ($from) $vq->where('payment_date', '>=', $from);
+            if ($to)   $vq->where('payment_date', '<=', $to);
+            $verified = $vq->limit($remaining)->get();
+        }
+
+        return $this->success($pending->concat($verified)->values());
+    }
+
+    /**
+     * Dashboard: recent new consumers for the selected period.
+     */
+    public function newConsumers(Request $request)
+    {
+        [$from, $to] = $this->resolveDateRange($request);
+        $perPage = (int) $request->get('per_page', 5);
+
+        $query = Consumer::query()->orderBy('created_at', 'desc');
+
+        if ($from) $query->where('created_at', '>=', $from);
+        if ($to)   $query->where('created_at', '<=', $to);
+
+        $consumers = $query->limit($perPage)->get(['id', 'consumer_code', 'name', 'connection_status', 'created_at']);
+
+        return $this->success($consumers);
+    }
+
+    /**
+     * Dashboard: recent notifications for the current user.
+     */
+    public function notifications(Request $request)
+    {
+        $perPage = (int) $request->get('per_page', 8);
+        $user = $request->user();
+
+        $query = \App\Models\Notification::query()
+            ->where('user_id', $user->id)
+            ->orderBy('created_at', 'desc');
+
+        $notifications = $query->limit($perPage)->get();
+
+        return $this->success($notifications);
+    }
 }

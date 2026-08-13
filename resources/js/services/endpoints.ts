@@ -35,6 +35,9 @@ export const endpoints = {
     monthlyRevenue: "/dashboard/monthly-revenue",
     recentBills: "/dashboard/recent-bills",
     collectionEfficiency: "/dashboard/collection-efficiency",
+    paymentVerification: "/dashboard/payment-verification",
+    newConsumers: "/dashboard/new-consumers",
+    notifications: "/dashboard/notifications",
   },
   consumers: {
     list: "/consumers",

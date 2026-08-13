@@ -1,6 +1,9 @@
 import api from "@/api/client";
 import { endpoints } from "@/services/endpoints";
-import type { DashboardSummary, MonthlyRevenue, RecentBill, CollectionEfficiency } from "./types";
+import type {
+  DashboardSummary, MonthlyRevenue, RecentBill, CollectionEfficiency,
+  DashboardPayment, DashboardConsumer, DashboardNotification,
+} from "./types";
 
 export async function fetchSummary(period?: string): Promise<DashboardSummary> {
   const params = period ? { period } : {};
@@ -59,5 +62,24 @@ export async function fetchRecentBills(period?: string, page = 1, perPage = 6): 
 export async function fetchCollectionEfficiency(period?: string): Promise<CollectionEfficiency> {
   const params = period ? { period } : {};
   const res = await api.get(endpoints.dashboard.collectionEfficiency, { params });
+  return res.data?.data ?? res.data;
+}
+
+export async function fetchDashboardPaymentVerification(period?: string): Promise<DashboardPayment[]> {
+  const params: Record<string, string> = {};
+  if (period) params.period = period;
+  const res = await api.get(endpoints.dashboard.paymentVerification, { params });
+  return res.data?.data ?? res.data;
+}
+
+export async function fetchDashboardNewConsumers(period?: string): Promise<DashboardConsumer[]> {
+  const params: Record<string, string> = {};
+  if (period) params.period = period;
+  const res = await api.get(endpoints.dashboard.newConsumers, { params });
+  return res.data?.data ?? res.data;
+}
+
+export async function fetchDashboardNotifications(): Promise<DashboardNotification[]> {
+  const res = await api.get(endpoints.dashboard.notifications, { params: { per_page: 8 } });
   return res.data?.data ?? res.data;
 }
