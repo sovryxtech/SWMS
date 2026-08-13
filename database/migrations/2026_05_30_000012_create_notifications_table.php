@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('organization_id')->nullable();
             $table->foreignId('user_id')->nullable()->constrained()->cascadeOnDelete();
             $table->foreignId('consumer_id')->nullable()->constrained()->cascadeOnDelete();
             $table->string('type', 100);
@@ -26,6 +27,7 @@ return new class extends Migration
             $table->index('consumer_id');
             $table->index('type');
             $table->index('is_read');
+            $table->index('organization_id');
         });
     }
 

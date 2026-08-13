@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('employees', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('organization_id')->nullable();
             $table->string('employee_code', 50)->unique();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('designation', 100)->nullable();
@@ -40,6 +41,7 @@ return new class extends Migration
 
             $table->index('department');
             $table->index('is_active');
+            $table->index('organization_id');
         });
     }
 

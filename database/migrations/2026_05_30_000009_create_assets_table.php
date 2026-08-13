@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('assets', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('organization_id')->nullable();
             $table->string('asset_code', 50)->unique();
             $table->string('name', 200);
             $table->string('type', 100);
@@ -28,6 +29,7 @@ return new class extends Migration
 
             $table->index('type');
             $table->index('status');
+            $table->index('organization_id');
         });
     }
 

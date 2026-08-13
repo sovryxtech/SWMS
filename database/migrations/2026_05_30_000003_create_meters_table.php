@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('meters', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('organization_id')->nullable();
             $table->string('meter_number', 100)->unique();
             $table->foreignId('consumer_id')->constrained()->cascadeOnDelete();
             $table->string('meter_type', 50)->default('analog');
@@ -35,6 +36,7 @@ return new class extends Migration
             $table->index('consumer_id');
             $table->index('status');
             $table->index('meter_number');
+            $table->index('organization_id');
         });
     }
 

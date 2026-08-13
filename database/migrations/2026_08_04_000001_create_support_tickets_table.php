@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('support_tickets', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('organization_id')->nullable();
             $table->string('ticket_number', 50)->unique();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('user_role', 50)->default('citizen');
@@ -28,6 +29,7 @@ return new class extends Migration
             $table->index('status');
             $table->index('priority');
             $table->index('user_role');
+            $table->index('organization_id');
         });
     }
 

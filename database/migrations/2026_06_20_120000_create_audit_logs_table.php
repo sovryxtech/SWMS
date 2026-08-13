@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('organization_id')->nullable();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('module');
             $table->string('action');
@@ -19,6 +20,7 @@ return new class extends Migration
             $table->text('new_value')->nullable();
             $table->string('ip_address', 45)->nullable();
             $table->timestamps();
+            $table->index('organization_id');
         });
     }
 

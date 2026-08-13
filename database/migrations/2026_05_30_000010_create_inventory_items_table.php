@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('inventory_items', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('organization_id')->nullable();
             $table->string('item_code', 50)->unique();
             $table->string('name', 200);
             $table->string('name_ne', 255)->nullable();
@@ -36,6 +37,7 @@ return new class extends Migration
 
             $table->index('category');
             $table->index('name');
+            $table->index('organization_id');
         });
     }
 

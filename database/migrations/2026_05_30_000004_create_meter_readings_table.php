@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('meter_readings', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('organization_id')->nullable();
             $table->foreignId('meter_id')->constrained()->cascadeOnDelete();
             $table->foreignId('consumer_id')->constrained()->cascadeOnDelete();
             $table->foreignId('reader_id')->constrained('users')->cascadeOnDelete();
@@ -33,6 +34,7 @@ return new class extends Migration
             $table->index('reading_date');
             $table->index('is_synced');
             $table->index(['consumer_id', 'reading_date']);
+            $table->index('organization_id');
         });
     }
 

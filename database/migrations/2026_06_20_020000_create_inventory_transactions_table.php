@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('inventory_transactions', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('organization_id')->nullable();
             $table->string('transaction_number', 50)->unique();
             $table->foreignId('inventory_item_id')->constrained()->cascadeOnDelete();
             $table->string('type', 20);          // stock_in | stock_out | adjustment
@@ -32,6 +33,7 @@ return new class extends Migration
             $table->index('type');
             $table->index('transaction_number');
             $table->index('created_at');
+            $table->index('organization_id');
         });
     }
 

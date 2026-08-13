@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('organization_id')->nullable();
             $table->string('receipt_number', 50)->unique();
             $table->foreignId('bill_id')->constrained()->cascadeOnDelete();
             $table->foreignId('consumer_id')->constrained()->cascadeOnDelete();
@@ -27,6 +28,7 @@ return new class extends Migration
             $table->index('consumer_id');
             $table->index('payment_date');
             $table->index('payment_method');
+            $table->index('organization_id');
         });
     }
 

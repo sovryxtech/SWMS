@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('complaints', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('organization_id')->nullable();
             $table->string('ticket_number', 50)->unique();
             $table->foreignId('consumer_id')->constrained()->cascadeOnDelete();
             $table->string('subject', 255);
@@ -42,6 +43,7 @@ return new class extends Migration
             $table->index('priority');
             $table->index('assigned_to');
             $table->index(['status', 'priority']);
+            $table->index('organization_id');
         });
     }
 
