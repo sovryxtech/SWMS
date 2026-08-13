@@ -36,6 +36,9 @@ class DatabaseSeeder extends Seeder
             // Reporting & audit
             ReportSeeder::class,
             AuditLogSeeder::class,
+
+            // Dashboard data (must run after bills, payments, complaints)
+            DashboardDataSeeder::class,
         ]);
     }
 }

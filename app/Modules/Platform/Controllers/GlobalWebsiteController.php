@@ -66,7 +66,7 @@ class GlobalWebsiteController extends Controller
             'testimonials' => Testimonial::ordered()->get(),
             'faqs'         => Faq::ordered()->get(),
             'sections'     => LandingPageSection::ordered()->get(),
-            'plans'        => DB::table('plans')->orderBy('display_order')->orderBy('id')->get(),
+            'plans'        => DB::table('plans')->orderBy('price_monthly')->orderBy('id')->get(),
         ]);
     }
 

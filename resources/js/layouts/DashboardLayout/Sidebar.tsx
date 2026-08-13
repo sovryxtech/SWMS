@@ -17,6 +17,9 @@ interface SidebarProps {
   nav?: NavItem[];
 }
 
+/** Nav items hidden from non-super-admin roles in the admin portal */
+const ADMIN_EXCLUDED_PATHS = ["/settings/organization-website"];
+
 export function Sidebar({
   collapsed = false,
   mobileOpen = false,
@@ -42,6 +45,28 @@ export function Sidebar({
   const toggleMenu = (to: string) => {
     setOpenMenus((prev) => ({ ...prev, [to]: !prev[to] }));
   };
+
+  // Filter out admin-excluded items for non-super-admin roles
+  const isSuperAdmin = user?.role === "super_admin";
+  const filteredNav = isSuperAdmin
+    ? nav
+    : nav
+        .map((item) => {
+          if (item.children) {
+            const filtered = item.children.filter(
+              (c) => !ADMIN_EXCLUDED_PATHS.includes(c.to),
+            );
+            if (filtered.length === 0 && ADMIN_EXCLUDED_PATHS.includes(item.to)) {
+              return null;
+            }
+            return { ...item, children: filtered };
+          }
+          if (ADMIN_EXCLUDED_PATHS.includes(item.to)) {
+            return null;
+          }
+          return item;
+        })
+        .filter(Boolean) as NavItem[];
 
   const handleLogout = async () => {
     const logoutPath = user?.role === 'super_admin' ? '/super-admin/login' : user?.role === 'meter_reader' ? '/meter-reader/login' : user?.role === 'citizen' ? '/consumer/login' : '/admin/login';
@@ -95,7 +120,7 @@ export function Sidebar({
       {/* ── Navigation ── */}
       <nav className="flex-1 overflow-y-auto px-2 py-3" aria-label={t('sidebar')}>
         <div className="space-y-0.5">
-          {nav.map((item) => {
+          {filteredNav.map((item) => {
             const active = isActiveParent(item);
             const expanded = openMenus[item.to];
             const hasChildren = item.children && item.children.length > 0;
