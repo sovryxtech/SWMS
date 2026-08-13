@@ -69,7 +69,7 @@ export default function OrganizationsPage() {
     };
   }, [page, search, status]);
 
-  const { data, loading, refresh } = usePageData<PageData>(cacheKey, fetcher);
+  const { data, loading, error, refresh } = usePageData<PageData>(cacheKey, fetcher);
   const organizations = data?.organizations ?? [];
   const pagination = data?.pagination ?? { total: 0, last_page: 1, from: 0, to: 0 };
 
@@ -118,6 +118,12 @@ export default function OrganizationsPage() {
           />
         }
       />
+
+      {error && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {error}
+        </div>
+      )}
 
       <Panel
         title={t("allOrganizations")}

@@ -28,6 +28,7 @@ export const endpoints = {
     dashboard: "/citizen/dashboard",
     connection: "/citizen/connection",
     payments: "/citizen/payments",
+    profile: "/citizen/profile",
   },
   dashboard: {
     summary: "/dashboard/summary",

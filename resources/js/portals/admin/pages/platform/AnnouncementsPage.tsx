@@ -29,35 +29,38 @@ export default function AnnouncementsPage() {
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState<number | null>(null);
   const [toggling, setToggling] = useState<number | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const fetcher = useCallback(async () => {
     return fetchAnnouncements();
   }, []);
 
-  const { data: announcements, refresh } = usePageData<Announcement[]>("platform_announcements", fetcher);
+  const { data: announcements, error, refresh } = usePageData<Announcement[]>("platform_announcements", fetcher);
   const list = announcements ?? [];
 
   const handleDelete = async (id: number, title: string) => {
     if (!window.confirm(`Delete announcement "${title}"?`)) return;
     setDeleting(id);
+    setActionError(null);
     try {
       await deleteAnnouncement(id);
       clearPageCache("platform_announcements");
       refresh();
-    } catch {
-      /* ignore */
+    } catch (err: any) {
+      setActionError(err?.response?.data?.message || err?.message || `Failed to delete announcement "${title}"`);
     }
     setDeleting(null);
   };
 
   const handleToggle = async (a: Announcement) => {
     setToggling(a.id);
+    setActionError(null);
     try {
       await updateAnnouncement(a.id, { is_published: !a.is_published });
       clearPageCache("platform_announcements");
       refresh();
-    } catch {
-      /* ignore */
+    } catch (err: any) {
+      setActionError(err?.response?.data?.message || err?.message || `Failed to update announcement "${a.title}"`);
     }
     setToggling(null);
   };
@@ -73,6 +76,18 @@ export default function AnnouncementsPage() {
           </Button>
         }
       />
+
+      {error && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {error}
+        </div>
+      )}
+
+      {actionError && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {actionError}
+        </div>
+      )}
 
       <Panel title={t("allAnnouncements")} description={t("announcementBody") ?? "All announcements"}>
         <DataTable<Announcement>

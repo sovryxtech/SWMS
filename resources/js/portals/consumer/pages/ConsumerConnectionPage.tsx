@@ -11,7 +11,7 @@ function fmtDate(v: string | null | undefined): string {
 
 export default function ConsumerConnectionPage() {
   const t = useT() as any
-  const { data, loading, error } = useQuery<ConnectionData>(
+  const { data, loading, error, refetch } = useQuery<ConnectionData>(
     'consumer-connection',
     fetchConnection,
     { ttl: 60_000 },
@@ -28,9 +28,20 @@ export default function ConsumerConnectionPage() {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 py-24">
-        <AlertCircle className="h-8 w-8 text-rose-400" />
-        <p className="text-sm text-slate-600">{error}</p>
+      <div className="space-y-5">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900">{t("navMyConnection")}</h1>
+        </div>
+        <div className="flex flex-col items-center justify-center gap-4 py-24">
+          <AlertCircle className="h-8 w-8 text-rose-400" />
+          <p className="text-sm text-slate-600">{error}</p>
+          <button
+            onClick={refetch}
+            className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-bold text-white hover:bg-sky-700 transition"
+          >
+            Retry
+          </button>
+        </div>
       </div>
     );
   }

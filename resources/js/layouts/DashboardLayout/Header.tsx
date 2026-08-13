@@ -250,7 +250,7 @@ export function Header({ sidebarOpen, onToggleSidebar, onOpenMobile }: HeaderPro
                 <span style={nepaliFont}>
                   {unreadCount > 0 ? `${unreadCount} ${t("unread")}` : t("allCaughtUp")}
                 </span>
-                <Link to="/notifications" className="font-semibold text-blue-600 hover:text-blue-700" style={nepaliFont}>
+                <Link to={isSuperAdminRole(user?.role ?? "") ? "/platform/notifications" : "/notifications"} className="font-semibold text-blue-600 hover:text-blue-700" style={nepaliFont}>
                   {t("viewAll")}
                 </Link>
               </div>

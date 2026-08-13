@@ -13,52 +13,24 @@ function readMockSettings(): Record<string, unknown> {
   }
 }
 
-function writeMockSettings(obj: Record<string, unknown>) {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(obj));
-  } catch {
-    // ignore
-  }
-}
-
 export async function listSettings() {
-  try {
-    const { data: res } = await api.get(endpoints.settings.list);
-    return res.data;
-  } catch {
-    const mock = readMockSettings();
-    return Object.keys(mock).map((k) => ({ key: k, value: mock[k] }));
-  }
+  const { data: res } = await api.get(endpoints.settings.list);
+  return res.data;
 }
 
 export async function getSettingByKey(key: string) {
-  try {
-    const { data: res } = await api.get(
-      endpoints.settings.byKey(encodeURIComponent(key)),
-    );
-    return res.data;
-  } catch {
-    const mock = readMockSettings();
-    if (Object.prototype.hasOwnProperty.call(mock, key)) {
-      return { key, value: mock[key] };
-    }
-    return null;
-  }
+  const { data: res } = await api.get(
+    endpoints.settings.byKey(encodeURIComponent(key)),
+  );
+  return res.data;
 }
 
 export async function updateSettingByKey(key: string, value: unknown) {
-  try {
-    const { data: res } = await api.put(
-      endpoints.settings.byKey(encodeURIComponent(key)),
-      { value },
-    );
-    return res.data;
-  } catch {
-    const mock = readMockSettings();
-    mock[key] = value;
-    writeMockSettings(mock);
-    return { key, value };
-  }
+  const { data: res } = await api.put(
+    endpoints.settings.byKey(encodeURIComponent(key)),
+    { value },
+  );
+  return res.data;
 }
 
 export async function createSetting(payload: {
@@ -67,19 +39,8 @@ export async function createSetting(payload: {
   value?: unknown;
   description?: string;
 }) {
-  try {
-    const { data: res } = await api.post(endpoints.settings.list, payload);
-    return res.data;
-  } catch {
-    const mock = readMockSettings();
-    mock[payload.key] = payload.value ?? null;
-    writeMockSettings(mock);
-    return { key: payload.key, value: payload.value ?? null };
-  }
-}
-
-export function getLocalSettings(): Record<string, unknown> {
-  return readMockSettings();
+  const { data: res } = await api.post(endpoints.settings.list, payload);
+  return res.data;
 }
 
 export function getLocalSetting(key: string): unknown | null {

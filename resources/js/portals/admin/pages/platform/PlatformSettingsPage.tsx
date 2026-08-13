@@ -30,12 +30,13 @@ export default function PlatformSettingsPage() {
   const [toggles, setToggles] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const fetcher = useCallback(async () => {
     return fetchPlatformSettings();
   }, []);
 
-  const { data: settings, refresh } = usePageData<PlatformSetting[]>("platform_settings", fetcher);
+  const { data: settings, error, refresh } = usePageData<PlatformSetting[]>("platform_settings", fetcher);
 
   useEffect(() => {
     if (!settings) return;
@@ -56,6 +57,7 @@ export default function PlatformSettingsPage() {
     e.preventDefault();
     if (!settings) return;
     setSaving(true);
+    setSaveError(null);
     const updated = settings.map((s) => {
       if (Object.prototype.hasOwnProperty.call(values, s.key)) {
         return { ...s, value: values[s.key] };
@@ -65,12 +67,17 @@ export default function PlatformSettingsPage() {
       }
       return s;
     });
-    await updatePlatformSettings(updated);
-    setSaving(false);
-    setSaved(true);
-    clearPageCache("platform_settings");
-    refresh();
-    setTimeout(() => setSaved(false), 2500);
+    try {
+      await updatePlatformSettings(updated);
+      clearPageCache("platform_settings");
+      refresh();
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } catch (err: any) {
+      setSaveError(err?.response?.data?.message || err?.message || "Failed to save settings");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const field = (label: string, key: string, placeholder: string, type = "text") => (
@@ -101,6 +108,18 @@ export default function PlatformSettingsPage() {
       {saved && (
         <div className="flex items-center gap-2 rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700">
           {t("platformSettingsSaved")}
+        </div>
+      )}
+
+      {error && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {error}
+        </div>
+      )}
+
+      {saveError && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {saveError}
         </div>
       )}
 

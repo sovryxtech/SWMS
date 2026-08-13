@@ -56,12 +56,18 @@ class ReportController extends Controller
         $year = $request->get('year', now()->year);
         $months = range(1, 12);
         $monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        $driver = DB::getDriverName();
+        $monthExtract = $driver === 'mysql'
+            ? "EXTRACT(MONTH FROM %s)"
+            : "CAST(strftime('%%m', %s) AS INTEGER)";
+
         $collected = Payment::select(
-            DB::raw("CAST(strftime('%m', payment_date) AS INTEGER) as m"),
+            DB::raw(sprintf($monthExtract, 'payment_date') . ' as m'),
             DB::raw('SUM(amount) as total')
         )->whereYear('payment_date', $year)->groupBy('m')->pluck('total', 'm');
         $billed = Bill::select(
-            DB::raw("CAST(strftime('%m', billing_period_start) AS INTEGER) as m"),
+            DB::raw(sprintf($monthExtract, 'billing_period_start') . ' as m'),
             DB::raw('SUM(total_amount) as total')
         )->whereYear('billing_period_start', $year)->groupBy('m')->pluck('total', 'm');
         $items = [];
@@ -157,16 +163,48 @@ class ReportController extends Controller
 
     public function readingReport(Request $request)
     {
+        if ($request->filled('status') && $request->status === 'pending') {
+            $ids = MeterReading::pluck('consumer_id');
+            $all = Consumer::whereNotIn('id', $ids)->where('connection_status', 'active')->get();
+
+            $rows = $all->map(fn($c) => [
+                'reading_date' => null,
+                'consumer_id' => $c->id,
+                'consumer_name' => $c->name ?? '—',
+                'meter_number' => $c->meter?->meter_number ?? '—',
+                'previous_reading' => 0,
+                'current_reading' => 0,
+                'consumption' => 0,
+                'reader_name' => '—',
+                'meter_status' => $c->meter?->status ?? '—',
+            ]);
+
+            return $this->success([
+                'summary' => [
+                    ['label' => 'Total Readings', 'value' => 0, 'variant' => $this->variant(0)],
+                    ['label' => 'Completed', 'value' => 0, 'variant' => $this->variant(1)],
+                    ['label' => 'Pending', 'value' => $all->count(), 'variant' => $this->variant(2)],
+                    ['label' => 'Avg Consumption', 'value' => '0 kWh', 'variant' => $this->variant(3)],
+                ],
+                'columns' => [
+                    ['key' => 'reading_date', 'label' => 'Reading Date'],
+                    ['key' => 'consumer_id', 'label' => 'Consumer ID'],
+                    ['key' => 'consumer_name', 'label' => 'Consumer Name'],
+                    ['key' => 'meter_number', 'label' => 'Meter Number'],
+                    ['key' => 'previous_reading', 'label' => 'Previous Reading'],
+                    ['key' => 'current_reading', 'label' => 'Current Reading'],
+                    ['key' => 'consumption', 'label' => 'Consumption'],
+                    ['key' => 'reader_name', 'label' => 'Reader Name'],
+                    ['key' => 'meter_status', 'label' => 'Meter Status'],
+                ],
+                'rows' => $rows->values(),
+            ]);
+        }
+
         $query = MeterReading::with(['consumer', 'reader']);
         $this->filterByDate($request, $query, 'reading_date');
         if ($request->filled('ward')) $query->whereHas('consumer', fn($q) => $q->where('ward_number', $request->ward));
         if ($request->filled('reader_id')) $query->where('reader_id', $request->reader_id);
-        if ($request->filled('status')) {
-            if ($request->status === 'pending') {
-                $ids = MeterReading::pluck('consumer_id');
-                $query = Consumer::whereNotIn('id', $ids)->where('connection_status', 'active');
-            }
-        }
         if ($request->filled('search')) $query->whereHas('consumer', fn($q) => $q->where('name', 'like', '%' . $request->search . '%'));
 
         $all = $query->get();

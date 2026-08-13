@@ -11,14 +11,18 @@ class Organization extends Model
     protected $table = 'organizations';
 
     protected $fillable = [
-        'name', 'slug', 'email', 'phone', 'address',
+        'name', 'code', 'slug', 'email', 'phone', 'address',
         'municipality', 'district', 'province', 'status',
-        'theme_color', 'logo',
+        'theme_color', 'logo', 'payment_gateway_config',
     ];
 
     protected $appends = [
         'total_consumers', 'total_users',
         'subscription_status', 'subscription_plan', 'subscription_ends_on',
+    ];
+
+    protected $casts = [
+        'payment_gateway_config' => 'array',
     ];
 
     protected $hidden = ['latestSubscription'];
@@ -46,19 +50,11 @@ class Organization extends Model
 
     public function getTotalConsumersAttribute(): int
     {
-        if (!$this->isCurrentOrganization()) {
-            return 0;
-        }
-
         return Consumer::count();
     }
 
     public function getTotalUsersAttribute(): int
     {
-        if (!$this->isCurrentOrganization()) {
-            return 0;
-        }
-
         return User::count();
     }
 
@@ -77,12 +73,4 @@ class Organization extends Model
         return $this->latestSubscription?->ends_on;
     }
 
-    private function isCurrentOrganization(): bool
-    {
-        $currentId = (int) \App\Modules\Settings\Models\Setting::query()
-            ->where('key', 'platform.current_organization_id')
-            ->value('value');
-
-        return $currentId === 0 || $currentId === $this->id;
-    }
 }

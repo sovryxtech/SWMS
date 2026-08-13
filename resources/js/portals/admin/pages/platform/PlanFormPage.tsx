@@ -28,29 +28,35 @@ export default function PlanFormPage() {
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
-    fetchPlans().then((plans) => {
-      const plan = plans.find((p) => p.id === Number(id));
-      if (plan) {
-        setForm({
-          name: plan.name,
-          code: plan.code,
-          description: plan.description ?? "",
-          currency: plan.currency,
-          price_monthly: String(plan.price_monthly),
-          price_yearly: String(plan.price_yearly),
-          max_consumers: plan.max_consumers == null ? "" : String(plan.max_consumers),
-          max_users: plan.max_users == null ? "" : String(plan.max_users),
-          features: plan.features.join("\n"),
-          is_active: String(plan.is_active),
-        });
-      } else {
-        navigate("/platform/plans", { replace: true });
-      }
-      setLoading(false);
-    });
+    fetchPlans()
+      .then((plans) => {
+        const plan = plans.find((p) => p.id === Number(id));
+        if (plan) {
+          setForm({
+            name: plan.name,
+            code: plan.code,
+            description: plan.description ?? "",
+            currency: plan.currency,
+            price_monthly: String(plan.price_monthly),
+            price_yearly: String(plan.price_yearly),
+            max_consumers: plan.max_consumers == null ? "" : String(plan.max_consumers),
+            max_users: plan.max_users == null ? "" : String(plan.max_users),
+            features: plan.features.join("\n"),
+            is_active: String(plan.is_active),
+          });
+        } else {
+          navigate("/platform/plans", { replace: true });
+        }
+        setLoading(false);
+      })
+      .catch((err: any) => {
+        setError(err?.response?.data?.message || err?.message || "Failed to load data");
+        setLoading(false);
+      });
   }, [id, navigate]);
 
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
@@ -59,6 +65,7 @@ export default function PlanFormPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setError(null);
     const payload = {
       name: form.name,
       code: form.code,
@@ -71,14 +78,19 @@ export default function PlanFormPage() {
       features: form.features.split("\n").map((f) => f.trim()).filter(Boolean),
       is_active: form.is_active === "true",
     };
-    if (isEdit && id) {
-      await updatePlan(Number(id), payload);
-    } else {
-      await createPlan(payload);
+    try {
+      if (isEdit && id) {
+        await updatePlan(Number(id), payload);
+      } else {
+        await createPlan(payload);
+      }
+      setSaving(false);
+      setSaved(true);
+      setTimeout(() => navigate("/platform/plans", { replace: true }), 900);
+    } catch (err: any) {
+      setError(err?.response?.data?.message || err?.message || t("saveFailed"));
+      setSaving(false);
     }
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => navigate("/platform/plans", { replace: true }), 900);
   };
 
   const field = (label: string, key: keyof typeof form, placeholder: string, required = false, type = "text") => (
@@ -93,6 +105,7 @@ export default function PlanFormPage() {
       title={isEdit ? t("editPlan") : t("addPlan")}
       description={t("planFeatures") ?? "Plan catalogue"}
       backTo="/platform/plans"
+      error={error}
       success={{ show: saved, message: isEdit ? t("editPlan") + " ✓" : t("addPlan") + " ✓" }}
     >
       {loading ? (

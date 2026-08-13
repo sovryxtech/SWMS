@@ -17,13 +17,21 @@ export default function OrganizationDetailPage() {
 
   const [org, setOrg] = useState<Organization | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchOrganization(orgId).then((o) => {
-      if (!o) navigate("/platform/organizations", { replace: true });
-      setOrg(o);
-      setLoading(false);
-    });
+    fetchOrganization(orgId)
+      .then((o) => {
+        if (!o) {
+          navigate("/platform/organizations", { replace: true });
+          return;
+        }
+        setOrg(o);
+      })
+      .catch((err: any) => {
+        setError(err?.response?.data?.message || err?.message || "Failed to load organization");
+      })
+      .finally(() => setLoading(false));
   }, [orgId, navigate]);
 
   const fetcher = useCallback(async () => {
@@ -59,6 +67,12 @@ export default function OrganizationDetailPage() {
           </div>
         }
       />
+
+      {error && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {error}
+        </div>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-3">
         <Panel title={t("orgOverview")} description={t("orgOverviewDesc")}>
@@ -153,7 +167,7 @@ export default function OrganizationDetailPage() {
             {
               key: "amount",
               header: t("subscriptionAmount"),
-              render: (row) => row.amount.toLocaleString("en-IN"),
+              render: (row) => (row.amount ?? 0).toLocaleString("en-IN"),
             },
             { key: "starts_on", header: t("subscriptionStart"), render: (row) => row.starts_on ?? "—" },
             { key: "ends_on", header: t("subscriptionEnd"), render: (row) => row.ends_on ?? "—" },

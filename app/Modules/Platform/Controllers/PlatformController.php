@@ -98,6 +98,7 @@ class PlatformController extends Controller
             'status'      => 'nullable|in:active,suspended,inactive',
             'theme_color' => 'nullable|string|max:20',
             'logo'        => 'nullable|string',
+            'payment_gateway_config' => 'nullable|array',
         ]);
 
         $validated['slug'] = $validated['slug']
@@ -128,6 +129,7 @@ class PlatformController extends Controller
             'status'      => 'nullable|in:active,suspended,inactive',
             'theme_color' => 'nullable|string|max:20',
             'logo'        => 'nullable|string',
+            'payment_gateway_config' => 'nullable|array',
         ]);
 
         $organization->update($validated);
@@ -309,6 +311,18 @@ class PlatformController extends Controller
             "Updated subscription for \"{$subscription->organization_name}\"", $subscription->id);
 
         return $this->success($subscription, 'Subscription updated successfully');
+    }
+
+    public function destroySubscription(Request $request, Subscription $subscription)
+    {
+        $this->authorizeSuperAdmin($request);
+
+        $subscription->delete();
+
+        $this->logAudit($request->user(), 'subscription', 'deleted',
+            "Deleted subscription #{$subscription->id}", null);
+
+        return $this->success(null, 'Subscription deleted successfully');
     }
 
     // ── Announcements ─────────────────────────────────────────────

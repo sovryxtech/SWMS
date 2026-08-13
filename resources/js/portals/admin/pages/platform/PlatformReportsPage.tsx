@@ -3,31 +3,31 @@ import { SectionHeader, MetricCard, Panel } from '@/components/admin'
 import { Badge } from '@/components/ui'
 import { Building2, CalendarDays, FileText, Loader2, ReceiptText, Users } from 'lucide-react'
 import type { Organization, Subscription } from '@/types'
+import { daysUntil } from '@/lib/utils'
 import { fetchOrganizations, fetchSubscriptions } from '@/modules/organizations/services/platformService'
-
-function daysRemaining(date?: string | null) {
-  if (!date) return null
-  const end = new Date(`${date}T23:59:59`)
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return Math.ceil((end.getTime() - today.getTime()) / 86_400_000)
-}
 
 export default function PlatformReportsPage() {
   const [organizations, setOrganizations] = useState<Organization[]>([])
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     void (async () => {
       setLoading(true)
-      const [orgRes, subRes] = await Promise.all([
-        fetchOrganizations({ per_page: 100 }),
-        fetchSubscriptions({ per_page: 100 }),
-      ])
-      setOrganizations(orgRes.data ?? [])
-      setSubscriptions(subRes.data ?? [])
-      setLoading(false)
+      setError(null)
+      try {
+        const [orgRes, subRes] = await Promise.all([
+          fetchOrganizations({ per_page: 100 }),
+          fetchSubscriptions({ per_page: 100 }),
+        ])
+        setOrganizations(orgRes.data ?? [])
+        setSubscriptions(subRes.data ?? [])
+      } catch (err: any) {
+        setError(err?.response?.data?.message || err?.message || 'Failed to load report data')
+      } finally {
+        setLoading(false)
+      }
     })()
   }, [])
 
@@ -36,7 +36,7 @@ export default function PlatformReportsPage() {
     const totalConsumers = organizations.reduce((sum, o) => sum + (o.total_consumers ?? 0), 0)
     const activeSubscriptions = subscriptions.filter((s) => s.status === 'active').length
     const expiring = subscriptions.filter((s) => {
-      const days = daysRemaining(s.ends_on)
+      const days = daysUntil(s.ends_on)
       return days !== null && days >= 0 && days <= 30
     }).length
     return { activeOrganizations, totalConsumers, activeSubscriptions, expiring }
@@ -49,6 +49,12 @@ export default function PlatformReportsPage() {
   return (
     <div className="space-y-6">
       <SectionHeader title="Platform Reports" description="Operational overview of organizations, subscriptions, and tenant usage." />
+
+      {error && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {error}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard label="Active Organizations" value={summary.activeOrganizations} icon={Building2} tone="emerald" />
@@ -72,7 +78,7 @@ export default function PlatformReportsPage() {
             </thead>
             <tbody>
               {organizations.map((org) => {
-                const days = daysRemaining(org.subscription_ends_on)
+                const days = daysUntil(org.subscription_ends_on)
                 return (
                   <tr key={org.id}>
                     <td className="font-semibold text-slate-900">{org.name}</td>

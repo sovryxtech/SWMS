@@ -4,16 +4,12 @@ import {
   UnifiedBillDocument,
   type BillDocumentData,
 } from "@/components/shared";
-import { MOCK_CONSUMER } from "@/mocks/mockData";
 import QrPanel from "@/components/payments/QrPanel";
-import { getLocalSetting } from "@/services/settings";
 import { useQuery } from "@/hooks";
 import { fetchMyBill, type CitizenBill } from "../services/consumerApi";
 import { useAppSelector } from "@/hooks";
 import { useT } from "@/i18n";
 
-const METER_NUMBER = "MTR-00852";
-const METER_SIZE = "15mm";
 const OFFICE_NAME = "Water Supply Office";
 
 function fmtDate(d?: string | null): string {
@@ -87,27 +83,14 @@ export default function ConsumerBillViewPage() {
 
   const isPaid = bill.status === "paid";
 
-  // Read tax percent and billing defaults from local settings (fallbacks applied)
-  const billingDefaults = (getLocalSetting("billing.defaults") as any) ?? {};
-  const minCharge =
-    typeof billingDefaults.minimum_charge === "number"
-      ? billingDefaults.minimum_charge
-      : 50;
-
-  // Use tax_amount from the API if present, otherwise fall back to settings
-  const vatAmt = bill.tax_amount > 0
-    ? bill.tax_amount
-    : (() => {
-        const taxesSetting = (getLocalSetting("billing.taxes") as any) ?? { percent: 0 };
-        const taxPercent = typeof taxesSetting.percent === "number" ? taxesSetting.percent : 0;
-        return Math.round((bill.usage_charge + bill.service_charge + minCharge) * (taxPercent / 100));
-      })();
+  // Use tax_amount from the API
+  const vatAmt = bill.tax_amount ?? 0;
 
   /* Determine doc type */
   const docType = isPaid ? "payment_receipt" : "water_bill";
 
-  // Consumer info: use authenticated user's name as a fallback
-  const consumerName = user?.name ?? MOCK_CONSUMER.name;
+  // Consumer info: use authenticated user's name
+  const consumerName = user?.name ?? "—";
 
   const docData: BillDocumentData = {
     docType,
@@ -128,15 +111,15 @@ export default function ConsumerBillViewPage() {
     mobile: user?.phone ?? "",
     ward: undefined,
 
-    meterNumber: METER_NUMBER,
-    meterSize: METER_SIZE,
+    meterNumber: "—",
+    meterSize: "—",
 
     previousReading: bill.previous_reading,
     currentReading: bill.current_reading,
     consumedUnits: bill.consumption,
     meterStatus: "NORMAL",
 
-    minimumCharge: minCharge,
+    minimumCharge: 200,
     consumptionCharge: bill.usage_charge,
     serviceCharge: bill.service_charge,
     vatTax: vatAmt,

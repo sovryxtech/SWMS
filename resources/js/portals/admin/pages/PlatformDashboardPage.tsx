@@ -38,7 +38,7 @@ export default function PlatformDashboardPage() {
     return { stats, orgs, subs };
   }, []);
 
-  const { data } = usePageData<{
+  const { data, error } = usePageData<{
     stats: PlatformStats;
     orgs: ReturnType<typeof fetchOrganizations> extends Promise<infer R> ? R : never;
     subs: ReturnType<typeof fetchSubscriptions> extends Promise<infer R> ? R : never;
@@ -80,6 +80,12 @@ export default function PlatformDashboardPage() {
           </span>
         }
       />
+
+      {error && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {error}
+        </div>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
         {statCards.map((s) => (

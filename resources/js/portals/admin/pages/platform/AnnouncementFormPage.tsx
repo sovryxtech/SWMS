@@ -23,24 +23,30 @@ export default function AnnouncementFormPage() {
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
-    fetchAnnouncements().then((list) => {
-      const ann = list.find((a) => a.id === Number(id));
-      if (ann) {
-        setForm({
-          title: ann.title,
-          body: ann.body,
-          audience: ann.audience,
-          priority: ann.priority,
-          is_published: String(ann.is_published),
-        });
-      } else {
-        navigate("/platform/announcements", { replace: true });
-      }
-      setLoading(false);
-    });
+    fetchAnnouncements()
+      .then((list) => {
+        const ann = list.find((a) => a.id === Number(id));
+        if (ann) {
+          setForm({
+            title: ann.title,
+            body: ann.body,
+            audience: ann.audience,
+            priority: ann.priority,
+            is_published: String(ann.is_published),
+          });
+        } else {
+          navigate("/platform/announcements", { replace: true });
+        }
+        setLoading(false);
+      })
+      .catch((err: any) => {
+        setError(err?.response?.data?.message || err?.message || "Failed to load data");
+        setLoading(false);
+      });
   }, [id, navigate]);
 
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
@@ -49,6 +55,7 @@ export default function AnnouncementFormPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setError(null);
     const payload = {
       title: form.title,
       body: form.body,
@@ -56,14 +63,19 @@ export default function AnnouncementFormPage() {
       priority: form.priority as "normal" | "important" | "critical",
       is_published: form.is_published === "true",
     };
-    if (isEdit && id) {
-      await updateAnnouncement(Number(id), payload);
-    } else {
-      await createAnnouncement(payload);
+    try {
+      if (isEdit && id) {
+        await updateAnnouncement(Number(id), payload);
+      } else {
+        await createAnnouncement(payload);
+      }
+      setSaving(false);
+      setSaved(true);
+      setTimeout(() => navigate("/platform/announcements", { replace: true }), 900);
+    } catch (err: any) {
+      setError(err?.response?.data?.message || err?.message || t("saveFailed"));
+      setSaving(false);
     }
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => navigate("/platform/announcements", { replace: true }), 900);
   };
 
   return (
@@ -71,6 +83,7 @@ export default function AnnouncementFormPage() {
       title={isEdit ? t("editAnnouncement") : t("addAnnouncement")}
       description={t("announcementBody") ?? "Platform-wide announcements"}
       backTo="/platform/announcements"
+      error={error}
       success={{ show: saved, message: isEdit ? t("editAnnouncement") + " ✓" : t("addAnnouncement") + " ✓" }}
     >
       {loading ? (

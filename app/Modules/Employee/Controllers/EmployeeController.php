@@ -14,6 +14,14 @@ class EmployeeController extends Controller
 {
     use MaskEmail;
 
+    private function authorizeAdmin(Request $request): void
+    {
+        $user = $request->user();
+        if (!$user || !in_array($user->role, ['super_admin', 'admin'])) {
+            abort(403, 'Unauthorized. Only administrators can manage employees.');
+        }
+    }
+
     public function index(Request $request)
     {
         $query = User::where('role', '!=', 'citizen')->with('employee');
@@ -98,12 +106,14 @@ class EmployeeController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorizeAdmin($request);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'phone' => 'nullable|string|max:20',
-            'password' => 'required|string|min:6',
-            'role' => 'required|string|in:admin,billing_staff,meter_reader,technician,accountant',
+            'password' => 'required|string|min:8',
+            'role' => 'required|string|in:billing_staff,meter_reader,technician,accountant',
             'designation' => 'nullable|string|max:100',
             'department' => 'nullable|string|max:100',
             'address' => 'nullable|string|max:255',
@@ -181,13 +191,15 @@ class EmployeeController extends Controller
 
     public function update(Request $request, User $user)
     {
+        $this->authorizeAdmin($request);
+
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255',
             'email' => 'sometimes|email|unique:users,email,' . $user->id,
             'phone' => 'nullable|string|max:20',
-            'role' => 'sometimes|string|in:admin,billing_staff,meter_reader,technician,accountant',
+            'role' => 'sometimes|string|in:billing_staff,meter_reader,technician,accountant',
             'is_active' => 'sometimes|boolean',
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:8',
             'designation' => 'nullable|string|max:100',
             'department' => 'nullable|string|max:100',
             'address' => 'nullable|string|max:255',
@@ -272,6 +284,8 @@ class EmployeeController extends Controller
 
     public function destroy(User $user)
     {
+        $this->authorizeAdmin(request());
+
         if ($user->role === 'citizen') {
             return $this->error('Not an employee', 404);
         }

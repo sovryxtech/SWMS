@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   User,
@@ -8,35 +8,77 @@ import {
   Lock,
   CheckCircle2,
   Edit,
+  AlertTriangle,
 } from "lucide-react";
 import { useAppSelector } from "@/hooks";
-import { MOCK_CONSUMER, updateMockProfile } from "@/mocks/mockData";
 import { useT } from "@/i18n";
-
-const METER_NUMBER = "MTR-00852";
+import {
+  fetchConnectionProfile,
+  updateProfile,
+  type ConsumerProfile,
+} from "../services/consumerApi";
 
 export default function ConsumerProfilePage() {
   const t = useT() as any;
   const navigate = useNavigate();
   const user = useAppSelector((s) => s.auth.user);
+  const [profile, setProfile] = useState<ConsumerProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
-    name: MOCK_CONSUMER.name,
-    phone: MOCK_CONSUMER.phone ?? "",
-    email: MOCK_CONSUMER.email ?? "",
-    address: MOCK_CONSUMER.address ?? "",
-    ward_number: String(MOCK_CONSUMER.ward_number ?? ""),
-    municipality: MOCK_CONSUMER.municipality ?? "",
-    district: MOCK_CONSUMER.district ?? "",
+    name: "",
+    phone: "",
+    email: "",
+    address: "",
+    ward_number: "",
+    municipality: "",
+    district: "",
   });
 
-  const handleSave = (e: React.FormEvent) => {
+  useEffect(() => {
+    setLoading(true);
+    fetchConnectionProfile()
+      .then((p) => {
+        setProfile(p);
+        setForm({
+          name: p.name ?? "",
+          phone: p.phone ?? "",
+          email: p.email ?? "",
+          address: p.address ?? "",
+          ward_number: p.ward_number ?? "",
+          municipality: p.municipality ?? "",
+          district: p.district ?? "",
+        });
+      })
+      .catch((err) => setError(err?.message ?? "Failed to load profile"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateMockProfile(form);
-    setSaved(true);
-    setEditing(false);
-    setTimeout(() => setSaved(false), 3000);
+    setSaving(true);
+    setError(null);
+    try {
+      const updated = await updateProfile({
+        name: form.name,
+        phone: form.phone,
+        address: form.address,
+        ward_number: form.ward_number,
+        municipality: form.municipality,
+        district: form.district,
+      });
+      setProfile(updated);
+      setSaved(true);
+      setEditing(false);
+      setTimeout(() => setSaved(false), 3000);
+    } catch (err: any) {
+      setError(err?.response?.data?.message ?? err?.message ?? "Failed to update profile");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const fields: [keyof typeof form, string, string][] = [
@@ -48,6 +90,15 @@ export default function ConsumerProfilePage() {
     ["municipality", t("municipality"), ""],
     ["district", t("district"), ""],
   ];
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-20 text-center shadow-sm">
+        <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-sky-600 border-t-transparent" />
+        <p className="text-sm text-slate-500">Loading profile...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
@@ -77,6 +128,13 @@ export default function ConsumerProfilePage() {
         </div>
       )}
 
+      {error && (
+        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          {error}
+        </div>
+      )}
+
       {/* Profile card */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-3.5 bg-slate-50">
@@ -94,7 +152,7 @@ export default function ConsumerProfilePage() {
               <p className="text-sm text-slate-500">
                 {t("consumerId")}:{" "}
                 <span className="font-mono font-semibold text-sky-700">
-                  {MOCK_CONSUMER.consumer_code}
+                  {profile?.consumer_code ?? "—"}
                 </span>
               </p>
               <p className="text-sm text-slate-500">
@@ -155,8 +213,12 @@ export default function ConsumerProfilePage() {
               <div className="flex gap-3">
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-sky-700 transition shadow-sm"
+                  disabled={saving}
+                  className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-sky-700 transition shadow-sm disabled:opacity-50"
                 >
+                  {saving && (
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  )}
                   <CheckCircle2 className="h-4 w-4" /> {t("saveChanges")}
                 </button>
                 <button
@@ -181,10 +243,10 @@ export default function ConsumerProfilePage() {
         </div>
         <div className="grid gap-0 divide-y divide-slate-100 sm:grid-cols-2 sm:divide-y-0 sm:divide-x">
           {[
-            { label: t("meterNoCol"), value: METER_NUMBER },
-            { label: t("connectionType"), value: MOCK_CONSUMER.connection_type },
-            { label: t("statusCol"), value: t(MOCK_CONSUMER.connection_status) || MOCK_CONSUMER.connection_status },
-            { label: t("connectedSince"), value: MOCK_CONSUMER.connection_date },
+            { label: t("meterNoCol"), value: profile?.meter_number ?? "—" },
+            { label: t("connectionType"), value: profile?.connection_type ?? "—" },
+            { label: t("statusCol"), value: profile?.connection_status ?? "—" },
+            { label: t("connectedSince"), value: profile?.connection_date ?? "—" },
           ].map((row) => (
             <div key={row.label} className="px-5 py-4">
               <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">

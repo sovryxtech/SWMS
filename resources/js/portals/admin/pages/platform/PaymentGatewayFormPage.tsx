@@ -31,32 +31,38 @@ export default function PaymentGatewayFormPage() {
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
-    fetchPaymentGateways().then((list) => {
-      const gw = list.find((g) => g.id === Number(id));
-      if (gw) {
-        setForm({
-          name: gw.name,
-          code: gw.code,
-          provider: gw.provider,
-          merchant_id: gw.merchant_id ?? "",
-          merchant_code: gw.merchant_code ?? "",
-          api_key: gw.api_key ?? "",
-          secret_key: gw.secret_key ?? "",
-          webhook_url: gw.webhook_url ?? "",
-          callback_url: gw.callback_url ?? "",
-          success_url: gw.success_url ?? "",
-          failure_url: gw.failure_url ?? "",
-          environment: gw.environment,
-          is_enabled: String(gw.is_enabled),
-        });
-      } else {
-        navigate("/platform/payment-gateways", { replace: true });
-      }
-      setLoading(false);
-    });
+    fetchPaymentGateways()
+      .then((list) => {
+        const gw = list.find((g) => g.id === Number(id));
+        if (gw) {
+          setForm({
+            name: gw.name,
+            code: gw.code,
+            provider: gw.provider,
+            merchant_id: gw.merchant_id ?? "",
+            merchant_code: gw.merchant_code ?? "",
+            api_key: gw.api_key ?? "",
+            secret_key: gw.secret_key ?? "",
+            webhook_url: gw.webhook_url ?? "",
+            callback_url: gw.callback_url ?? "",
+            success_url: gw.success_url ?? "",
+            failure_url: gw.failure_url ?? "",
+            environment: gw.environment,
+            is_enabled: String(gw.is_enabled),
+          });
+        } else {
+          navigate("/platform/payment-gateways", { replace: true });
+        }
+        setLoading(false);
+      })
+      .catch((err: any) => {
+        setError(err?.response?.data?.message || err?.message || "Failed to load data");
+        setLoading(false);
+      });
   }, [id, navigate]);
 
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
@@ -65,6 +71,7 @@ export default function PaymentGatewayFormPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setError(null);
     const payload = {
       name: form.name,
       code: form.code,
@@ -80,14 +87,19 @@ export default function PaymentGatewayFormPage() {
       environment: form.environment as "sandbox" | "production",
       is_enabled: form.is_enabled === "true",
     };
-    if (isEdit && id) {
-      await updateGateway(Number(id), payload);
-    } else {
-      await createGateway(payload);
+    try {
+      if (isEdit && id) {
+        await updateGateway(Number(id), payload);
+      } else {
+        await createGateway(payload);
+      }
+      setSaving(false);
+      setSaved(true);
+      setTimeout(() => navigate("/platform/payment-gateways", { replace: true }), 900);
+    } catch (err: any) {
+      setError(err?.response?.data?.message || err?.message || t("saveFailed"));
+      setSaving(false);
     }
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => navigate("/platform/payment-gateways", { replace: true }), 900);
   };
 
   const field = (label: string, key: keyof typeof form, placeholder: string, required = false, type = "text") => (
@@ -102,6 +114,7 @@ export default function PaymentGatewayFormPage() {
       title={isEdit ? t("editGateway") : t("addGateway")}
       description={t("gatewaySecretsNote")}
       backTo="/platform/payment-gateways"
+      error={error}
       success={{ show: saved, message: isEdit ? t("editGateway") + " ✓" : t("addGateway") + " ✓" }}
     >
       {loading ? (

@@ -65,7 +65,7 @@ export default function AuditLogsPage() {
     };
   }, [page, search, module]);
 
-  const { data, loading } = usePageData<PageData>(`platform_audit_${search}_${module}_${page}`, fetcher);
+  const { data, loading, error } = usePageData<PageData>(`platform_audit_${search}_${module}_${page}`, fetcher);
   const logs = data?.logs ?? [];
   const pagination = data?.pagination ?? { total: 0, last_page: 1, from: 0, to: 0 };
 
@@ -91,6 +91,12 @@ export default function AuditLogsPage() {
           />
         }
       />
+
+      {error && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {error}
+        </div>
+      )}
 
       <Panel
         title={t("auditLogs")}

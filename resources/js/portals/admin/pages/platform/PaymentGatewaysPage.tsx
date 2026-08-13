@@ -18,35 +18,38 @@ export default function PaymentGatewaysPage() {
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState<number | null>(null);
   const [toggling, setToggling] = useState<number | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const fetcher = useCallback(async () => {
     return fetchPaymentGateways();
   }, []);
 
-  const { data: gateways, refresh } = usePageData<PlatformPaymentGateway[]>("platform_gateways", fetcher);
+  const { data: gateways, error, refresh } = usePageData<PlatformPaymentGateway[]>("platform_gateways", fetcher);
   const list = gateways ?? [];
 
   const handleDelete = async (id: number, name: string) => {
     if (!window.confirm(`Delete gateway "${name}"?`)) return;
     setDeleting(id);
+    setActionError(null);
     try {
       await deleteGateway(id);
       clearPageCache("platform_gateways");
       refresh();
-    } catch {
-      /* ignore */
+    } catch (err: any) {
+      setActionError(err?.response?.data?.message || err?.message || `Failed to delete gateway "${name}"`);
     }
     setDeleting(null);
   };
 
   const handleToggle = async (g: PlatformPaymentGateway) => {
     setToggling(g.id);
+    setActionError(null);
     try {
       await updateGateway(g.id, { is_enabled: !g.is_enabled });
       clearPageCache("platform_gateways");
       refresh();
-    } catch {
-      /* ignore */
+    } catch (err: any) {
+      setActionError(err?.response?.data?.message || err?.message || `Failed to update gateway "${g.name}"`);
     }
     setToggling(null);
   };
@@ -62,6 +65,18 @@ export default function PaymentGatewaysPage() {
           </Button>
         }
       />
+
+      {error && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {error}
+        </div>
+      )}
+
+      {actionError && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {actionError}
+        </div>
+      )}
 
       <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600 shadow-sm">
         <span className="font-semibold">{t("gatewaySecretsNote")}</span>

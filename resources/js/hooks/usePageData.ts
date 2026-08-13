@@ -20,12 +20,13 @@ export function clearPageCache(key?: string) {
 export function usePageData<T>(
   cacheKey: string,
   fetcher: () => Promise<T>,
-): { data: T | null; loading: boolean; refresh: () => void } {
+): { data: T | null; loading: boolean; error: string | null; refresh: () => void } {
   const [data, setData] = useState<T | null>(() => {
     const hit = cache.get(cacheKey) as T | undefined;
     return hit ?? null;
   });
   const [loading, setLoading] = useState(() => !cache.has(cacheKey));
+  const [error, setError] = useState<string | null>(null);
 
   // Keep a stable ref to the fetcher so the effect dependency is just cacheKey
   const fetcherRef = useRef(fetcher);
@@ -36,14 +37,19 @@ export function usePageData<T>(
   const run = useCallback(
     async (key: string) => {
       setLoading(true);
+      setError(null);
       try {
         const result = await fetcherRef.current();
         cache.set(key, result);
         if (mountedRef.current) {
           setData(result);
+          setError(null);
         }
-      } catch {
-        /* ignore – keep showing whatever data we had */
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : "Request failed";
+        if (mountedRef.current) {
+          setError(msg);
+        }
       } finally {
         if (mountedRef.current) setLoading(false);
       }
@@ -77,5 +83,5 @@ export function usePageData<T>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cacheKey, run]);
 
-  return { data, loading, refresh };
+  return { data, loading, error, refresh };
 }

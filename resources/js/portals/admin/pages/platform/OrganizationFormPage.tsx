@@ -56,42 +56,48 @@ export default function OrganizationFormPage() {
   const [gateways, setGateways] = useState<PlatformPaymentGateway[]>([])
   const [loading, setLoading] = useState(isEdit)
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     void (async () => {
-      const gatewayRows = await fetchPaymentGateways()
-      setGateways(gatewayRows)
+      try {
+        const gatewayRows = await fetchPaymentGateways()
+        setGateways(gatewayRows)
 
-      if (!isEdit || !numericId) {
+        if (!isEdit || !numericId) {
+          setLoading(false)
+          return
+        }
+
+        const org = await fetchOrganization(numericId)
+        if (!org) {
+          setLoading(false)
+          return
+        }
+
+        setForm({
+          name: org.name ?? '',
+          code: org.code ?? '',
+          email: org.email ?? '',
+          phone: org.phone ?? '',
+          address: org.address ?? '',
+          municipality: org.municipality ?? '',
+          district: org.district ?? '',
+          province: org.province ?? '',
+          status: org.status ?? 'active',
+          gateway_id: org.payment_gateway_config?.gateway_id ? String(org.payment_gateway_config.gateway_id) : '',
+          merchant_id: org.payment_gateway_config?.merchant_id ?? '',
+          merchant_code: org.payment_gateway_config?.merchant_code ?? '',
+          api_key: org.payment_gateway_config?.api_key ?? '',
+          secret_key: org.payment_gateway_config?.secret_key ?? '',
+          gateway_environment: org.payment_gateway_config?.environment ?? 'sandbox',
+          gateway_enabled: org.payment_gateway_config?.is_enabled ?? true,
+        })
+      } catch (err: any) {
+        setError(err?.response?.data?.message || err?.message || 'Failed to load data')
+      } finally {
         setLoading(false)
-        return
       }
-
-      const org = await fetchOrganization(numericId)
-      if (!org) {
-        setLoading(false)
-        return
-      }
-
-      setForm({
-        name: org.name ?? '',
-        code: org.code ?? '',
-        email: org.email ?? '',
-        phone: org.phone ?? '',
-        address: org.address ?? '',
-        municipality: org.municipality ?? '',
-        district: org.district ?? '',
-        province: org.province ?? '',
-        status: org.status ?? 'active',
-        gateway_id: org.payment_gateway_config?.gateway_id ? String(org.payment_gateway_config.gateway_id) : '',
-        merchant_id: org.payment_gateway_config?.merchant_id ?? '',
-        merchant_code: org.payment_gateway_config?.merchant_code ?? '',
-        api_key: org.payment_gateway_config?.api_key ?? '',
-        secret_key: org.payment_gateway_config?.secret_key ?? '',
-        gateway_environment: org.payment_gateway_config?.environment ?? 'sandbox',
-        gateway_enabled: org.payment_gateway_config?.is_enabled ?? true,
-      })
-      setLoading(false)
     })()
   }, [isEdit, numericId])
 
@@ -103,6 +109,7 @@ export default function OrganizationFormPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setSaving(true)
+    setError(null)
     const selectedGateway = gateways.find((g) => g.id === Number(form.gateway_id))
     const payload: Partial<Organization> = {
       name: form.name,
@@ -127,11 +134,15 @@ export default function OrganizationFormPage() {
       } : null,
     }
 
-    if (isEdit && numericId) await updateOrganization(numericId, payload)
-    else await createOrganization(payload)
-
-    setSaving(false)
-    navigate('/platform/organizations')
+    try {
+      if (isEdit && numericId) await updateOrganization(numericId, payload)
+      else await createOrganization(payload)
+      navigate('/platform/organizations')
+    } catch (err: any) {
+      setError(err?.response?.data?.message || err?.message || t('saveFailed'))
+    } finally {
+      setSaving(false)
+    }
   }
 
   if (loading) {
@@ -145,6 +156,12 @@ export default function OrganizationFormPage() {
         description={t('orgOverviewDesc')}
         actions={<Button type="button" variant="outline" size="sm" onClick={() => navigate('/platform/organizations')}><ArrowLeft className="h-4 w-4" />{t('cancel')}</Button>}
       />
+
+      {error && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {error}
+        </div>
+      )}
 
       <Panel className="p-6">
         <form onSubmit={handleSubmit} className="space-y-6">

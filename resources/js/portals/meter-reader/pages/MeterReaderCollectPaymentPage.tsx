@@ -110,9 +110,8 @@ export default function MeterReaderCollectPaymentPage() {
   const meterNumber = consumer?.meters?.[0]?.meter_number ?? null;
   const currentBill = latestBill?.total_amount ?? 0;
   const penalty = latestBill?.penalty ?? 0;
-  const previousDue = latestBill?.due_amount ? latestBill.due_amount - currentBill : 0;
   const advanceBalance = 0;
-  const totalPayable = currentBill + Math.max(0, previousDue);
+  const totalPayable = latestBill?.due_amount ?? 0;
 
   const [amountStr, setAmountStr] = useState(String(totalPayable));
   const [method, setMethod] = useState<PayMethod>("Cash");
@@ -171,7 +170,7 @@ export default function MeterReaderCollectPaymentPage() {
         meterSize: "15mm",
         currentBill,
         penalty,
-        previousDue: Math.max(0, previousDue),
+        previousDue: 0,
         advanceAdjustment: 0,
         totalPayable,
         paymentStatus: isPaid ? "PAID" : "PARTIAL",
@@ -339,7 +338,7 @@ export default function MeterReaderCollectPaymentPage() {
           <div className="flex justify-between">
             <span className="text-slate-500">Previous Due</span>
             <span className="font-semibold">
-              Rs. {Math.max(0, previousDue).toLocaleString()}.00
+              Rs. 0.00
             </span>
           </div>
           <div className="flex justify-between">

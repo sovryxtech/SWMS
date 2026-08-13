@@ -175,6 +175,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('subscriptions', [PlatformController::class, 'subscriptions']);
     Route::post('subscriptions', [PlatformController::class, 'storeSubscription']);
     Route::put('subscriptions/{subscription}', [PlatformController::class, 'updateSubscription']);
+    Route::delete('subscriptions/{subscription}', [PlatformController::class, 'destroySubscription']);
 
     Route::get('announcements', [PlatformController::class, 'announcements']);
     Route::post('announcements', [PlatformController::class, 'storeAnnouncement']);

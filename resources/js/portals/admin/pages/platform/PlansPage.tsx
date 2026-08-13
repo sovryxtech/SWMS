@@ -13,23 +13,25 @@ export default function PlansPage() {
   const t = useT();
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState<number | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const fetcher = useCallback(async () => {
     return fetchPlans();
   }, []);
 
-  const { data: plans, refresh } = usePageData<Plan[]>("platform_plans", fetcher);
+  const { data: plans, error, refresh } = usePageData<Plan[]>("platform_plans", fetcher);
   const list = plans ?? [];
 
   const handleDelete = async (id: number, name: string) => {
     if (!window.confirm(`Delete plan "${name}"? This action cannot be undone.`)) return;
     setDeleting(id);
+    setActionError(null);
     try {
       await deletePlan(id);
       clearPageCache("platform_plans");
       refresh();
-    } catch {
-      /* ignore */
+    } catch (err: any) {
+      setActionError(err?.response?.data?.message || err?.message || `Failed to delete plan "${name}"`);
     }
     setDeleting(null);
   };
@@ -45,6 +47,18 @@ export default function PlansPage() {
           </Button>
         }
       />
+
+      {error && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {error}
+        </div>
+      )}
+
+      {actionError && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {actionError}
+        </div>
+      )}
 
       <Panel title={t("allPlans")} description="Plan catalogue">
         <DataTable<Plan>

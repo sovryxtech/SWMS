@@ -7,27 +7,35 @@ import { fetchSubscriptions } from '@/modules/organizations/services/platformSer
 
 function monthlyEquivalent(sub: Subscription) {
   if (sub.status !== 'active' && sub.status !== 'trial') return 0
-  return sub.billing_cycle === 'yearly' ? sub.amount / 12 : sub.amount
+  const amount = sub.amount ?? 0
+  return sub.billing_cycle === 'yearly' ? amount / 12 : amount
 }
 
 export default function RevenuePage() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     void (async () => {
       setLoading(true)
-      const res = await fetchSubscriptions({ per_page: 100 })
-      setSubscriptions(res.data ?? [])
-      setLoading(false)
+      setError(null)
+      try {
+        const res = await fetchSubscriptions({ per_page: 100 })
+        setSubscriptions(res.data ?? [])
+      } catch (err: any) {
+        setError(err?.response?.data?.message || err?.message || 'Failed to load revenue data')
+      } finally {
+        setLoading(false)
+      }
     })()
   }, [])
 
   const metrics = useMemo(() => {
     const mrr = subscriptions.reduce((sum, s) => sum + monthlyEquivalent(s), 0)
     const arr = mrr * 12
-    const pastDue = subscriptions.filter((s) => s.status === 'past_due' || s.status === 'expired').reduce((sum, s) => sum + s.amount, 0)
-    const paidPlans = subscriptions.filter((s) => s.amount > 0).length
+    const pastDue = subscriptions.filter((s) => s.status === 'past_due' || s.status === 'expired').reduce((sum, s) => sum + (s.amount ?? 0), 0)
+    const paidPlans = subscriptions.filter((s) => (s.amount ?? 0) > 0).length
     return { mrr, arr, pastDue, paidPlans }
   }, [subscriptions])
 
@@ -50,6 +58,12 @@ export default function RevenuePage() {
   return (
     <div className="space-y-6">
       <SectionHeader title="Revenue" description="Track platform recurring revenue, yearly run rate, and overdue subscription value." />
+
+      {error && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          {error}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard label="Monthly Recurring Revenue" value={`NPR ${Math.round(metrics.mrr).toLocaleString()}`} icon={Banknote} tone="emerald" />
@@ -105,7 +119,7 @@ export default function RevenuePage() {
                   <td>{sub.plan_name ?? `Plan #${sub.plan_id}`}</td>
                   <td>{sub.billing_cycle}</td>
                   <td><Badge variant={sub.status === 'active' ? 'success' : sub.status === 'trial' ? 'warning' : 'danger'}>{sub.status}</Badge></td>
-                  <td>NPR {sub.amount.toLocaleString()}</td>
+                  <td>NPR {(sub.amount ?? 0).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>

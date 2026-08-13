@@ -18,6 +18,7 @@ interface FormPageLayoutProps {
   children: ReactNode
   maxWidth?: keyof typeof maxWidthClass
   success?: { show: boolean; message: string; tone?: 'emerald' | 'rose' | 'blue' }
+  error?: string | null
 }
 
 const successTone = {
@@ -45,6 +46,7 @@ export function FormPageLayout({
   children,
   maxWidth = '5xl',
   success,
+  error,
 }: FormPageLayoutProps) {
   const navigate = useNavigate()
   const t = useT()
@@ -67,7 +69,14 @@ export function FormPageLayout({
         </div>
       </header>
 
-      <div className={cn('mx-auto px-5 md:px-6 pt-5', maxWidthClass[maxWidth])}>{children}</div>
+      <div className={cn('mx-auto px-5 md:px-6 pt-5', maxWidthClass[maxWidth])}>
+        {error && (
+          <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+            {error}
+          </div>
+        )}
+        {children}
+      </div>
 
       {success?.show && (
         <div

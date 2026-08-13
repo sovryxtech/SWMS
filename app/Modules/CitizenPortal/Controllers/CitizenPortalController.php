@@ -397,10 +397,9 @@ class CitizenPortalController extends Controller
             'payment_date'   => now()->toDateString(),
         ]);
 
-        // Mark bill as partial/pending — do NOT set to 'paid' until admin verifies
-        $bill->paid_amount = 0;
-        $bill->due_amount  = $bill->total_amount;
-        $bill->status      = 'unpaid';              // stays unpaid until verified
+        // Mark bill as pending — do NOT set to 'paid' until admin verifies
+        // Keep existing paid_amount (don't reset prior partial payments)
+        $bill->status = 'unpaid';              // stays unpaid until verified
         $bill->save();
 
         // Notify admin and billing staff about the new payment
@@ -571,6 +570,7 @@ class CitizenPortalController extends Controller
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255',
             'phone' => 'sometimes|string|max:20',
+            'email' => 'sometimes|email|max:255',
             'address' => 'sometimes|string|max:500',
             'ward_number' => 'sometimes|string|max:10',
             'municipality' => 'sometimes|string|max:255',

@@ -234,3 +234,95 @@ export async function fileComplaint(payload: FileComplaintPayload): Promise<{ id
   const res = await api.post(endpoints.citizen.complaints, payload);
   return res.data?.data ?? res.data;
 }
+
+// ── Profile ────────────────────────────────────────────────────────────────
+
+export interface ConsumerProfile {
+  id: number;
+  consumer_code: string;
+  name: string;
+  phone: string | null;
+  email: string;
+  address: string | null;
+  connection_type: string;
+  connection_status: string;
+  connection_date: string | null;
+  ward_number: string | null;
+  municipality: string | null;
+  district: string | null;
+  meter_number: string | null;
+}
+
+export interface UpdateProfilePayload {
+  name?: string;
+  phone?: string;
+  address?: string;
+  ward_number?: string;
+  municipality?: string;
+  district?: string;
+}
+
+export async function fetchProfile(): Promise<ConsumerProfile> {
+  const res = await api.get(endpoints.citizen.dashboard);
+  const data = res.data?.data ?? res.data;
+  const consumer = data?.consumer;
+  const meter = data?.last_reading;
+  return {
+    id: consumer?.id ?? 0,
+    consumer_code: consumer?.consumer_code ?? '',
+    name: consumer?.name ?? '',
+    phone: consumer?.phone ?? null,
+    email: consumer?.email ?? '',
+    address: consumer?.address ?? null,
+    connection_type: consumer?.connection_type ?? '',
+    connection_status: consumer?.connection_status ?? '',
+    connection_date: consumer?.connection_date ?? null,
+    ward_number: consumer?.ward_number ?? null,
+    municipality: consumer?.municipality ?? null,
+    district: consumer?.district ?? null,
+    meter_number: null,
+  };
+}
+
+export async function fetchConnectionProfile(): Promise<ConsumerProfile> {
+  const res = await api.get(endpoints.citizen.connection);
+  const data = res.data?.data ?? res.data;
+  const consumer = data?.consumer;
+  const meter = data?.meter;
+  return {
+    id: consumer?.id ?? 0,
+    consumer_code: consumer?.consumer_code ?? '',
+    name: consumer?.name ?? '',
+    phone: consumer?.phone ?? null,
+    email: consumer?.email ?? '',
+    address: consumer?.address ?? null,
+    connection_type: consumer?.connection_type ?? '',
+    connection_status: consumer?.connection_status ?? '',
+    connection_date: consumer?.connection_date ?? null,
+    ward_number: consumer?.ward_number ?? null,
+    municipality: consumer?.municipality ?? null,
+    district: consumer?.district ?? null,
+    meter_number: meter?.meter_number ?? null,
+  };
+}
+
+export async function updateProfile(payload: UpdateProfilePayload): Promise<ConsumerProfile> {
+  const res = await api.put(endpoints.citizen.profile, payload);
+  const data = res.data?.data ?? res.data;
+  const consumer = data?.consumer;
+  return {
+    id: consumer?.id ?? 0,
+    consumer_code: consumer?.consumer_code ?? '',
+    name: consumer?.name ?? '',
+    phone: consumer?.phone ?? null,
+    email: consumer?.email ?? '',
+    address: consumer?.address ?? null,
+    connection_type: consumer?.connection_type ?? '',
+    connection_status: consumer?.connection_status ?? '',
+    connection_date: consumer?.connection_date ?? null,
+    ward_number: consumer?.ward_number ?? null,
+    municipality: consumer?.municipality ?? null,
+    district: consumer?.district ?? null,
+    meter_number: null,
+  };
+}

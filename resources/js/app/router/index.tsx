@@ -400,6 +400,7 @@ export function AppRouter() {
           <Route path="/platform/announcements/:id/edit" element={<AnnouncementFormPage />} />
           <Route path="/platform/support" element={<PlatformSupportTicketsPage />} />
           <Route path="/platform/support/:id" element={<PlatformSupportTicketDetailPage />} />
+          <Route path="/platform/notifications" element={<NotificationsPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

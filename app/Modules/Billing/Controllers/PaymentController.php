@@ -18,7 +18,7 @@ class PaymentController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Payment::with(['consumer', 'bill']);
+        $query = Payment::with(['consumer', 'bill.meter']);
 
         if ($request->filled('payment_status')) {
             $query->where('payment_status', $request->payment_status);
@@ -103,7 +103,7 @@ class PaymentController extends Controller
 
         $bill = Bill::findOrFail($validated['bill_id']);
 
-        $receiptNumber = 'RCPT-' . now()->year . '-' . str_pad((string) (Payment::max('id') + 1), 4, '0', STR_PAD_LEFT);
+        $receiptNumber = 'RCPT-' . now()->year . '-' . strtoupper(substr(uniqid(), -8));
 
         $payment = Payment::create([
             'receipt_number' => $receiptNumber,

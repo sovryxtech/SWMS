@@ -8,6 +8,14 @@ use Illuminate\Http\Request;
 
 class SettingsController extends Controller
 {
+    private function authorizeAdmin(Request $request): void
+    {
+        $user = $request->user();
+        if (!$user || !in_array($user->role, ['super_admin', 'admin'])) {
+            abort(403, 'Unauthorized. Only administrators can manage settings.');
+        }
+    }
+
     public function index(Request $request)
     {
         $query = Setting::query();
@@ -37,6 +45,8 @@ class SettingsController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorizeAdmin($request);
+
         $validated = $request->validate([
             'key' => 'required|string|unique:settings,key',
             'group' => 'nullable|string',
@@ -51,6 +61,8 @@ class SettingsController extends Controller
 
     public function update(Request $request, Setting $setting)
     {
+        $this->authorizeAdmin($request);
+
         $validated = $request->validate([
             'group' => 'nullable|string',
             'value' => 'nullable',
@@ -64,6 +76,8 @@ class SettingsController extends Controller
 
     public function updateByKey(Request $request, $key)
     {
+        $this->authorizeAdmin($request);
+
         $data = $request->validate([
             'value' => 'required',
             'group' => 'nullable|string',
@@ -73,24 +87,21 @@ class SettingsController extends Controller
         $setting = Setting::where('key', $key)->first();
 
         if (!$setting) {
-            $setting = Setting::create([
-                'key' => $key,
-                'value' => $data['value'],
-                'group' => $data['group'] ?? null,
-                'description' => $data['description'] ?? null,
-            ]);
-        } else {
-            $setting->value = $data['value'];
-            if (isset($data['group'])) $setting->group = $data['group'];
-            if (isset($data['description'])) $setting->description = $data['description'];
-            $setting->save();
+            return $this->error('Setting not found. Create the setting first via POST /api/settings.', 404);
         }
+
+        $setting->value = $data['value'];
+        if (isset($data['group'])) $setting->group = $data['group'];
+        if (isset($data['description'])) $setting->description = $data['description'];
+        $setting->save();
 
         return $this->success($setting, 'Setting saved');
     }
 
     public function destroy(Setting $setting)
     {
+        $this->authorizeAdmin(request());
+
         $setting->delete();
 
         return $this->success(null, 'Setting deleted');

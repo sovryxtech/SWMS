@@ -106,8 +106,14 @@ class DashboardController extends Controller
             $to   = now()->endOfMonth();
         }
 
+        $driver = DB::getDriverName();
+
+        $monthSql = $driver === 'mysql'
+            ? "DATE_FORMAT(payment_date, '%Y-%m')"
+            : "strftime('%Y-%m', payment_date)";
+
         $revenue = Payment::select(
-            DB::raw("DATE_FORMAT(payment_date, '%Y-%m') as month"),
+            DB::raw("{$monthSql} as month"),
             DB::raw('SUM(amount) as total'),
             DB::raw('COUNT(*) as count')
         )

@@ -41,8 +41,11 @@ export default function ConsumerNotificationsPage() {
   const [notifs, setNotifs] = useState<NotificationItem[]>([])
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   const fetchNotifs = async () => {
+    setLoading(true)
+    setError(null)
     try {
       const res = await api.get(endpoints.notifications.list, {
         params: { per_page: 50 },
@@ -50,8 +53,8 @@ export default function ConsumerNotificationsPage() {
       if (res.data?.success) {
         setNotifs(res.data.data)
       }
-    } catch {
-      // silent
+    } catch (err: any) {
+      setError(err?.response?.data?.message ?? err?.message ?? "Failed to load notifications")
     } finally {
       setLoading(false)
     }
@@ -115,6 +118,26 @@ export default function ConsumerNotificationsPage() {
     return (
       <div className="flex items-center justify-center py-20">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-200 border-t-sky-600" />
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-5">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900">{t("notifications")}</h1>
+        </div>
+        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white py-16 text-center shadow-sm">
+          <AlertTriangle className="h-8 w-8 text-rose-400" />
+          <p className="text-sm text-slate-500">{error}</p>
+          <button
+            onClick={fetchNotifs}
+            className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-bold text-white hover:bg-sky-700 transition"
+          >
+            Retry
+          </button>
+        </div>
       </div>
     )
   }
