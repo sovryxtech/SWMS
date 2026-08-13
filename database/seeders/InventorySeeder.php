@@ -178,6 +178,7 @@ class InventorySeeder extends Seeder
             }
 
             // Stock in transaction
+            $inDate = \Carbon\Carbon::parse($itemData['purchase_date']);
             $transactions[] = [
                 'transaction_number' => 'TXN-' . str_pad($txnCounter++, 6, '0', STR_PAD_LEFT),
                 'inventory_item_id'  => $item->id,
@@ -190,16 +191,20 @@ class InventorySeeder extends Seeder
                 'supplier'           => $itemData['supplier'],
                 'department'         => 'Procurement',
                 'requested_by'       => 'Admin',
+                'work_order_number'  => null,
                 'purpose'            => 'Initial stock purchase',
                 'location'           => $itemData['stock_location'],
                 'transaction_date'   => $itemData['purchase_date'],
                 'remarks'            => 'Bulk purchase for inventory',
                 'performed_by'       => $admin->id,
+                'created_at'         => $inDate->toDateTimeString(),
+                'updated_at'         => $inDate->toDateTimeString(),
             ];
 
             // Some stock out transactions for items with high quantity
             if ($item->quantity > 100) {
                 $outQty = rand(5, 20);
+                $outDate = now()->subDays(rand(1, 30));
                 $transactions[] = [
                     'transaction_number' => 'TXN-' . str_pad($txnCounter++, 6, '0', STR_PAD_LEFT),
                     'inventory_item_id'  => $item->id,
@@ -208,13 +213,18 @@ class InventorySeeder extends Seeder
                     'unit_cost'          => $itemData['unit_price'],
                     'total_cost'         => $outQty * $itemData['unit_price'],
                     'reference_number'   => 'WO-2026-' . str_pad($txnCounter, 4, '0', STR_PAD_LEFT),
+                    'invoice_number'     => null,
+                    'supplier'           => null,
                     'department'         => 'Operations',
                     'requested_by'       => 'Field Team',
+                    'work_order_number'  => 'WO-2026-' . str_pad($txnCounter, 4, '0', STR_PAD_LEFT),
                     'purpose'            => 'Field maintenance work',
                     'location'           => 'Baneshwor Area',
-                    'transaction_date'   => now()->subDays(rand(1, 30))->toDateString(),
+                    'transaction_date'   => $outDate->toDateString(),
                     'remarks'            => 'Issued for pipeline repair',
                     'performed_by'       => $admin->id,
+                    'created_at'         => $outDate->toDateTimeString(),
+                    'updated_at'         => $outDate->toDateTimeString(),
                 ];
             }
         }
