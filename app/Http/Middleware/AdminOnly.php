@@ -8,6 +8,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AdminOnly
 {
+    private const ALLOWED_ROLES = ['super_admin', 'admin', 'billing_staff', 'accountant', 'technician'];
+
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
@@ -16,7 +18,7 @@ class AdminOnly
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
-        if (!in_array($user->role, ['super_admin', 'admin'])) {
+        if (!in_array($user->role, self::ALLOWED_ROLES, true)) {
             abort(403, 'Unauthorized. Admin access required.');
         }
 

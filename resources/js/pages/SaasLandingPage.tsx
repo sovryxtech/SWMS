@@ -208,9 +208,6 @@ export default function SaasLandingPage() {
           </div>
 
           <div className="hidden items-center gap-3 lg:flex">
-            <a href="/super-admin/login" className="text-sm font-medium text-slate-600 hover:text-slate-900">
-              Login
-            </a>
             <a
               href="#contact"
               className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
@@ -239,9 +236,6 @@ export default function SaasLandingPage() {
               </a>
             ))}
             <div className="mt-3 flex flex-col gap-2">
-              <a href="/super-admin/login" className="text-center text-sm font-medium text-slate-600">
-                Login
-              </a>
               <a
                 href="#contact"
                 className="rounded-lg py-2.5 text-center text-sm font-semibold text-white"

@@ -82,10 +82,16 @@ class AuthController extends Controller
 
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255',
+            'email' => 'sometimes|email|max:255',
             'phone' => 'sometimes|string|regex:/^[0-9]{10}$/|max:20',
             'current_password' => 'required_with:password|string',
             'password' => 'sometimes|string|min:8|max:128|confirmed|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
         ]);
+
+        // Reject masked emails (e.g. si************@gmail.com)
+        if (isset($validated['email']) && preg_match('/\*{2,}/', $validated['email'])) {
+            return $this->error('Invalid email address.', 422);
+        }
 
         if ($request->hasFile('profile_photo')) {
             $user->profile_photo_path = $request->file('profile_photo')->store('employee-photos', 'public');

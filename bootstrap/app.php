@@ -19,7 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->alias([
-            'admin' => \App\Http\Middleware\AdminOnly::class,
+            'admin'        => \App\Http\Middleware\AdminOnly::class,
+            'super_admin'  => \App\Http\Middleware\SuperAdminOnly::class,
+            'meter_reader' => \App\Http\Middleware\MeterReaderOnly::class,
+            'citizen'      => \App\Http\Middleware\CitizenOnly::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
