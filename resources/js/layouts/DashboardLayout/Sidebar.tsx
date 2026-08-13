@@ -92,8 +92,8 @@ export function Sidebar({
         style={{ minHeight: 64 }}
       >
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white shadow-lg">
-            <img src={swmsLogoIcon} alt="SWMS" className="h-10 w-10 object-contain" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white shadow-lg">
+            <img src={swmsLogoIcon} alt="SWMS" className="h-7 w-7 object-contain" />
           </div>
           {!collapsed && (
             <div className="min-w-0">

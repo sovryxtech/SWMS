@@ -78,18 +78,18 @@ export function StatCard({
     <Tag
       href={href}
       className={cn(
-        'flex items-center gap-3 rounded-xl border-l-4 border-y border-r border-slate-200 bg-white p-3 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md',
+        'flex items-center gap-3 rounded-xl border-l-4 border-y border-r border-slate-200 bg-white px-4 py-3.5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md',
         colors.border,
         href && 'cursor-pointer',
         className
       )}
     >
-      <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg', colors.iconBg)}>
-        <Icon className={cn('h-5 w-5', colors.iconColor)} />
+      <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-lg', colors.iconBg)}>
+        <Icon className={cn('h-6 w-6', colors.iconColor)} />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">{label}</p>
-        <p className="mt-0.5 truncate text-lg font-bold text-slate-900">{value}</p>
+        <p className="mt-0.5 truncate text-xl font-bold text-slate-900">{value}</p>
         {status && (
           <span
             className={cn(

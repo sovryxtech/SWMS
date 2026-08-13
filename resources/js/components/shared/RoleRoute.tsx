@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom'
 import { useAppSelector } from '@/hooks'
-import { getRedirectPath } from '@/mocks/mockAuth'
+import { getRedirectPath } from '@/store/authSlice'
 
 interface RoleRouteProps {
   children: React.ReactNode

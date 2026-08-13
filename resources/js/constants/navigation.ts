@@ -96,7 +96,6 @@ export const mainNav: NavItem[] = [
     ],
   },
   { to: '/notifications', icon: Bell,     labelKey: 'notifications', label: 'Notifications' },
-  { to: '/help-support', icon: LifeBuoy, labelKey: 'helpSupport', label: 'Help & Support' },
   {
     to: '/settings',
     icon: Settings,

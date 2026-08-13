@@ -7,7 +7,7 @@ import {
   Clock, UserPlus, Bell, AlertCircle, RefreshCw,
 } from "lucide-react";
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LabelList,
 } from "recharts";
 import { PieChart, Pie, Cell } from "recharts";
 import {
@@ -225,14 +225,14 @@ export default function DashboardPage() {
 
   /* ── Quick actions ─────────────────────────────────────────────────────── */
   const actions = [
-    { labelKey: "addConsumer"    as const, icon: Plus,          iconBg: "bg-blue-500",    to: "/add-consumer"       },
-    { labelKey: "generateBill"   as const, icon: FilePlus,      iconBg: "bg-blue-500",    to: "/billing/generate"   },
-    { labelKey: "recordReading"  as const, icon: ClipboardList, iconBg: "bg-blue-500",    to: "/meter-reading"      },
-    { labelKey: "receivePayment" as const, icon: DollarSign,    iconBg: "bg-emerald-500", to: "/payments/record"    },
-    { labelKey: "newComplaint"   as const, icon: AlertTriangle, iconBg: "bg-rose-500",    to: "/add-complaint"      },
-    { labelKey: "stockIn"        as const, icon: Download,      iconBg: "bg-blue-500",    to: "/inventory/stock-in" },
-    { labelKey: "stockOut"       as const, icon: Upload,        iconBg: "bg-amber-500",   to: "/inventory/stock-out"},
-    { labelKey: "viewReports"    as const, icon: BarChart3,     iconBg: "bg-rose-500",    to: "/reports"            },
+    { labelKey: "addConsumer"     as const, icon: Plus,          iconBg: "bg-blue-500",    to: "/add-consumer"       },
+    { labelKey: "generateBill"    as const, icon: FilePlus,      iconBg: "bg-blue-500",    to: "/billing/generate"   },
+    { labelKey: "recordReading"   as const, icon: ClipboardList, iconBg: "bg-blue-500",    to: "/meter-reading"      },
+    { labelKey: "receivePayment"  as const, icon: DollarSign,    iconBg: "bg-emerald-500", to: "/payments/record"    },
+    { labelKey: "newComplaint"    as const, icon: AlertTriangle, iconBg: "bg-rose-500",    to: "/add-complaint"      },
+    { labelKey: "viewReports"     as const, icon: Download,      iconBg: "bg-blue-500",    to: "/reports"            },
+    { labelKey: "meterReading"    as const, icon: Upload,        iconBg: "bg-amber-500",   to: "/meter-reading"      },
+    { labelKey: "reportsAnalytics" as const, icon: BarChart3,    iconBg: "bg-rose-500",    to: "/reports"            },
   ];
 
   /* ── KPI cards ─────────────────────────────────────────────────────────── */
@@ -371,19 +371,22 @@ export default function DashboardPage() {
       </div>
 
       {/* Middle row — Revenue chart + Collection Efficiency + Notifications */}
-      <div className="grid gap-3 grid-cols-1 lg:grid-cols-[1.6fr_1fr_1fr] items-start">
+      <div className="grid gap-4 grid-cols-1 lg:grid-cols-[1.6fr_1fr_1fr] items-stretch">
 
         {/* Revenue chart */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md flex flex-col min-w-0" style={{ minHeight: 260 }}>
-          <div className="flex items-center justify-between px-4 pt-3 pb-2 shrink-0">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md flex flex-col min-w-0 h-full" style={{ minHeight: 320 }}>
+          <div className="flex items-center justify-between px-4 pt-4 pb-2 shrink-0">
             <h2 className="text-sm font-semibold text-slate-900">{t("revenueOverview")}</h2>
+            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-600">
+              {currentPeriodLabel}
+            </span>
           </div>
-          <div className="px-3 pb-3 flex-1" style={{ height: 220, minHeight: 220 }}>
+          <div className="flex-1 px-3 pb-4" style={{ minHeight: 260 }}>
             {isRefreshing ? (
-              <SkeletonChart height={200} />
+              <SkeletonChart height={240} />
             ) : chartData.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={chartData} margin={{ top: 24, right: 10, left: -10, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                   <XAxis
                     dataKey="label"
@@ -402,8 +405,15 @@ export default function DashboardPage() {
                     dataKey="revenue"
                     fill="#3b82f6"
                     radius={[4, 4, 0, 0]}
-                    maxBarSize={40}
-                  />
+                    maxBarSize={44}
+                  >
+                    <LabelList
+                      dataKey="revenue"
+                      position="top"
+                      formatter={(v: number) => v >= 1000 ? `${(v / 1000).toFixed(0)}K` : v > 0 ? String(v) : ""}
+                      style={{ fontSize: 9, fill: "#64748b", fontWeight: 600 }}
+                    />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -419,22 +429,22 @@ export default function DashboardPage() {
         </div>
 
         {/* Collection efficiency */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md min-w-0 flex flex-col" style={{ minHeight: 260 }}>
-          <div className="px-4 pt-3 pb-2 shrink-0">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md min-w-0 flex flex-col h-full" style={{ minHeight: 320 }}>
+          <div className="px-4 pt-4 pb-2 shrink-0">
             <h2 className="text-sm font-semibold text-slate-900">{t("collectionEfficiency")}</h2>
           </div>
-          <div className="flex-1 flex items-center justify-center px-4 pb-4">
+          <div className="flex-1 flex items-center justify-center px-4 pb-6">
             {isRefreshing ? (
               <div className="flex flex-col items-center gap-3 w-full">
-                <SkeletonDonut size={120} />
+                <SkeletonDonut size={140} />
                 <div className="w-full max-w-[180px] space-y-2">
                   {[1,2,3].map(i=><div key={i} className="flex justify-between"><Skeleton className="h-3 w-20"/><Skeleton className="h-3 w-14"/></div>)}
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-3 w-full">
-                <div className="relative shrink-0" style={{ width: 120, height: 120 }}>
-                  <PieChart width={120} height={120}>
+              <div className="flex flex-col items-center gap-4 w-full">
+                <div className="relative shrink-0" style={{ width: 150, height: 150 }}>
+                  <PieChart width={150} height={150}>
                     <Pie
                       data={
                         collectionEfficiency && collectionEfficiency.total_billed > 0
@@ -444,26 +454,29 @@ export default function DashboardPage() {
                             ]
                           : [{ name: "Empty", value: 1 }]
                       }
-                      cx={60} cy={60} innerRadius={34} outerRadius={50}
+                      cx={75} cy={75} innerRadius={44} outerRadius={62}
                       startAngle={90} endAngle={-270} dataKey="value" strokeWidth={0} isAnimationActive={false}
                     >
                       <Cell fill="#10b981" />
                       <Cell fill={collectionEfficiency && collectionEfficiency.total_billed > 0 ? "#f59e0b" : "#e2e8f0"} />
                     </Pie>
                   </PieChart>
-                  <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-slate-800">
+                  <span className="absolute inset-0 flex items-center justify-center text-base font-bold text-slate-800">
                     {collectionEfficiency ? `${collectionEfficiency.efficiency}%` : "—"}
                   </span>
                 </div>
-                <div className="w-full max-w-[200px] space-y-1.5">
+                <div className="w-full max-w-[210px] space-y-2">
                   {[
-                    { key: "totalBilled"       as const, val: collectionEfficiency?.total_billed    ?? 0, color: "text-slate-800"   },
-                    { key: "totalPaid"         as const, val: collectionEfficiency?.total_collected  ?? 0, color: "text-emerald-600" },
-                    { key: "outstandingAmount" as const, val: Math.max(0, (collectionEfficiency?.total_billed ?? 0) - (collectionEfficiency?.total_collected ?? 0)), color: "text-amber-600" },
-                  ].map(({ key, val, color }) => (
+                    { key: "totalBilled"       as const, val: collectionEfficiency?.total_billed    ?? 0, color: "text-slate-800",   dot: "bg-slate-400" },
+                    { key: "totalPaid"         as const, val: collectionEfficiency?.total_collected  ?? 0, color: "text-emerald-600", dot: "bg-emerald-500" },
+                    { key: "outstandingAmount" as const, val: Math.max(0, (collectionEfficiency?.total_billed ?? 0) - (collectionEfficiency?.total_collected ?? 0)), color: "text-amber-600", dot: "bg-amber-500" },
+                  ].map(({ key, val, color, dot }) => (
                     <div key={key} className="flex items-center justify-between text-xs gap-2">
-                      <span className="text-slate-500 truncate">{t(key)}</span>
-                      <span className={`font-medium tabular-nums shrink-0 ${color}`}>{currency(val)}</span>
+                      <span className="flex items-center gap-1.5 text-slate-500 truncate">
+                        <span className={`inline-block h-2 w-2 rounded-full shrink-0 ${dot}`} />
+                        {t(key)}
+                      </span>
+                      <span className={`font-semibold tabular-nums shrink-0 ${color}`}>{currency(val)}</span>
                     </div>
                   ))}
                 </div>
@@ -473,12 +486,12 @@ export default function DashboardPage() {
         </div>
 
         {/* Notifications */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm min-w-0 flex flex-col" style={{ minHeight: 260 }}>
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm min-w-0 flex flex-col h-full" style={{ minHeight: 320 }}>
           <div className="px-4 py-3 border-b border-slate-100 shrink-0 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-slate-900">{t("notifications")}</h2>
             <Link to="/notifications" className="text-xs font-semibold text-blue-600 hover:text-blue-700">{t("viewAll")}</Link>
           </div>
-          <div className="divide-y divide-slate-50 overflow-y-auto flex-1" style={{ maxHeight: 220 }}>
+          <div className="divide-y divide-slate-50 overflow-y-auto flex-1">
             {isRefreshing || secondaryLoading ? (
               <div className="space-y-3 p-4">
                 {[1,2,3].map(i => (
@@ -490,7 +503,7 @@ export default function DashboardPage() {
               </div>
             ) : notifications.length > 0 ? (
               notifications.slice(0, 6).map((n) => (
-                <div key={n.id} className="flex items-start gap-2.5 px-4 py-2.5">
+                <div key={n.id} className="flex items-start gap-2.5 px-4 py-3">
                   <div className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full mt-0.5 ${
                     n.type?.startsWith("payment") ? "bg-blue-500" :
                     n.type?.startsWith("complaint") ? "bg-rose-500" :
@@ -514,15 +527,15 @@ export default function DashboardPage() {
       </div>
 
       {/* Bottom row — Payment Verification + New Consumers + Quick Actions */}
-      <div className="grid gap-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-start">
+      <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-stretch">
 
         {/* Payment verification */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md min-w-0">
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md min-w-0 flex flex-col h-full" style={{ minHeight: 240 }}>
+          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 shrink-0">
             <h2 className="text-sm font-semibold text-slate-900">{t("paymentVerification")}</h2>
             <Link to="/payments" className="text-xs font-semibold text-blue-600 hover:text-blue-700">{t("viewAll")}</Link>
           </div>
-          <div className="divide-y divide-slate-50 px-3">
+          <div className="divide-y divide-slate-50 px-3 flex-1">
             {isRefreshing || secondaryLoading ? (
               <div className="space-y-3 py-3">
                 {[1,2,3].map(i => (
@@ -566,12 +579,12 @@ export default function DashboardPage() {
         </div>
 
         {/* New registrations */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md min-w-0">
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md min-w-0 flex flex-col h-full" style={{ minHeight: 240 }}>
+          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 shrink-0">
             <h2 className="text-sm font-semibold text-slate-900">{t("newConsumers")}</h2>
             <Link to="/consumer-verification" className="text-xs font-semibold text-blue-600 hover:text-blue-700">{t("viewAll")}</Link>
           </div>
-          <div className="divide-y divide-slate-50 px-3">
+          <div className="divide-y divide-slate-50 px-3 flex-1">
             {isRefreshing || secondaryLoading ? (
               <div className="space-y-3 py-3">
                 {[1,2,3].map(i => (
@@ -582,26 +595,23 @@ export default function DashboardPage() {
                 ))}
               </div>
             ) : recentConsumers.length > 0 ? (
-              recentConsumers.slice(0, 4).map((c) => (
+              recentConsumers.slice(0, 5).map((c) => (
                 <div key={c.id} className="flex items-center gap-2.5 py-2.5">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500">
-                    <UserPlus className="h-3 w-3 text-white" />
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100">
+                    <UserPlus className="h-3 w-3 text-blue-600" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium text-slate-800 truncate">{c.name}</p>
                     <p className="text-[10px] text-slate-400">{c.consumer_code}</p>
                   </div>
-                  <div className="shrink-0 text-right">
-                    <span className={`inline-block rounded-full px-1.5 py-0.5 text-[9px] font-semibold ${
-                      c.connection_status === "active"
-                        ? "bg-emerald-50 text-emerald-600"
-                        : c.connection_status === "pending"
-                          ? "bg-amber-50 text-amber-600"
-                          : "bg-slate-100 text-slate-500"
-                    }`}>
-                      {c.connection_status}
-                    </span>
-                    <NepaliDateDisplay date={c.created_at} format="short" className="block text-[10px] text-slate-400 mt-0.5" />
+                  <div className="shrink-0 text-right flex flex-col items-end gap-0.5">
+                    <NepaliDateDisplay date={c.created_at} format="short" className="text-[10px] text-slate-400" />
+                    <Link
+                      to={`/consumer-verification`}
+                      className="inline-block rounded px-1.5 py-0.5 text-[9px] font-semibold text-blue-600 border border-blue-200 hover:bg-blue-50 transition"
+                    >
+                      {t("verification")}
+                    </Link>
                   </div>
                 </div>
               ))
@@ -612,18 +622,18 @@ export default function DashboardPage() {
         </div>
 
         {/* Quick actions */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm min-w-0">
-          <div className="border-b border-slate-100 px-4 py-3">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm min-w-0 flex flex-col h-full" style={{ minHeight: 240 }}>
+          <div className="border-b border-slate-100 px-4 py-3 shrink-0">
             <h2 className="text-sm font-semibold text-slate-900">{t("quickActions")}</h2>
           </div>
-          <div className="grid grid-cols-4 gap-1 p-3">
+          <div className="grid grid-cols-4 gap-2 p-4">
             {actions.map((action) => (
               <Link
                 key={action.labelKey}
                 to={action.to}
-                className="flex flex-col items-center gap-1.5 rounded-xl p-1.5 text-center transition hover:bg-slate-50"
+                className="flex flex-col items-center gap-1.5 rounded-xl p-2 text-center transition hover:bg-slate-50"
               >
-                <div className={`flex items-center justify-center rounded-full ${action.iconBg} shadow-sm`} style={{ width: 36, height: 36 }}>
+                <div className={`flex items-center justify-center rounded-full ${action.iconBg} shadow-sm`} style={{ width: 40, height: 40 }}>
                   <action.icon className="h-4 w-4 text-white" />
                 </div>
                 <span className="text-[10px] font-medium leading-tight text-slate-600">{t(action.labelKey)}</span>
