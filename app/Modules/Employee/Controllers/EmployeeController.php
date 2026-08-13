@@ -24,7 +24,18 @@ class EmployeeController extends Controller
 
     public function index(Request $request)
     {
-        $query = User::where('role', '!=', 'citizen')->with('employee');
+        $currentUser = $request->user();
+
+        $query = User::where('role', '!=', 'citizen')
+            ->where('role', '!=', 'super_admin')
+            ->with('employee');
+
+        if ($currentUser->role === 'admin') {
+            $adminEmployee = $currentUser->employee;
+            if ($adminEmployee && $adminEmployee->palika_id) {
+                $query->whereHas('employee', fn($q) => $q->where('palika_id', $adminEmployee->palika_id));
+            }
+        }
 
         if ($request->filled('search')) {
             $s = $request->search;
@@ -178,10 +189,21 @@ class EmployeeController extends Controller
         return $this->success($this->formatUser($user), 'Employee created successfully', 201);
     }
 
-    public function show(User $user)
+    public function show(Request $request, User $user)
     {
-        if ($user->role === 'citizen') {
+        $currentUser = $request->user();
+
+        if ($user->role === 'citizen' || $user->role === 'super_admin') {
             return $this->error('Not an employee', 404);
+        }
+
+        if ($currentUser->role === 'admin') {
+            $adminEmployee = $currentUser->employee;
+            $userEmployee = $user->employee;
+            
+            if ($adminEmployee && $adminEmployee->palika_id && $userEmployee && $userEmployee->palika_id !== $adminEmployee->palika_id) {
+                return $this->error('Access denied. Employee not in your office.', 403);
+            }
         }
 
         $user->load('employee');
@@ -282,12 +304,22 @@ class EmployeeController extends Controller
         return $this->success($this->formatUser($user), 'Employee updated successfully');
     }
 
-    public function destroy(User $user)
+    public function destroy(Request $request, User $user)
     {
-        $this->authorizeAdmin(request());
+        $this->authorizeAdmin($request);
 
-        if ($user->role === 'citizen') {
+        if ($user->role === 'citizen' || $user->role === 'super_admin') {
             return $this->error('Not an employee', 404);
+        }
+
+        $currentUser = $request->user();
+        if ($currentUser->role === 'admin') {
+            $adminEmployee = $currentUser->employee;
+            $userEmployee = $user->employee;
+            
+            if ($adminEmployee && $adminEmployee->palika_id && $userEmployee && $userEmployee->palika_id !== $adminEmployee->palika_id) {
+                return $this->error('Access denied. Employee not in your office.', 403);
+            }
         }
 
         if ($user->employee) {
@@ -300,13 +332,25 @@ class EmployeeController extends Controller
         return $this->success(null, 'Employee deactivated successfully');
     }
 
-    public function stats()
+    public function stats(Request $request)
     {
-        $total = User::where('role', '!=', 'citizen')->count();
-        $active = User::where('role', '!=', 'citizen')->where('is_active', true)->count();
+        $currentUser = $request->user();
+
+        $baseQuery = User::where('role', '!=', 'citizen')
+            ->where('role', '!=', 'super_admin');
+
+        if ($currentUser->role === 'admin') {
+            $adminEmployee = $currentUser->employee;
+            if ($adminEmployee && $adminEmployee->palika_id) {
+                $baseQuery->whereHas('employee', fn($q) => $q->where('palika_id', $adminEmployee->palika_id));
+            }
+        }
+
+        $total = (clone $baseQuery)->count();
+        $active = (clone $baseQuery)->where('is_active', true)->count();
         $inactive = $total - $active;
-        $technicians = User::where('role', 'technician')->count();
-        $admins = User::where('role', 'admin')->count();
+        $technicians = (clone $baseQuery)->where('role', 'technician')->count();
+        $admins = (clone $baseQuery)->where('role', 'admin')->count();
 
         return $this->success([
             'total' => $total,

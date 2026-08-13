@@ -53,6 +53,9 @@ Route::post('register-consumer', [ConsumerRegistrationController::class, 'regist
 
 Route::get('portal/public', [OrganizationWebsiteController::class, 'publicBundle']);
 
+// Global SaaS website (public)
+Route::get('global-website/public', [\App\Modules\Platform\Controllers\GlobalWebsiteController::class, 'publicBundle']);
+
 // Authenticated routes
 Route::middleware('auth:sanctum')->group(function () {
     // Profile
@@ -199,13 +202,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('complaints/{complaint}/resolve', [ComplaintController::class, 'resolve']);
     Route::put('complaints/{complaint}/close', [ComplaintController::class, 'close']);
 
-    // Employees
-    Route::get('employees/stats', [EmployeeController::class, 'stats']);
-    Route::get('employees', [EmployeeController::class, 'index']);
-    Route::post('employees', [EmployeeController::class, 'store']);
-    Route::get('employees/{user}', [EmployeeController::class, 'show']);
-    Route::match(['put', 'post'], 'employees/{user}', [EmployeeController::class, 'update']);
-    Route::delete('employees/{user}', [EmployeeController::class, 'destroy']);
+    // Employees (Admin only)
+    Route::middleware('admin')->group(function () {
+        Route::get('employees/stats', [EmployeeController::class, 'stats']);
+        Route::get('employees', [EmployeeController::class, 'index']);
+        Route::post('employees', [EmployeeController::class, 'store']);
+        Route::get('employees/{user}', [EmployeeController::class, 'show']);
+        Route::match(['put', 'post'], 'employees/{user}', [EmployeeController::class, 'update']);
+        Route::delete('employees/{user}', [EmployeeController::class, 'destroy']);
+    });
 
     // Inventory
     Route::get('inventory/categories', [InventoryController::class, 'categories']);
@@ -273,6 +278,27 @@ Route::middleware('auth:sanctum')->group(function () {
             ->whereIn('section', ['notices', 'water-schedules', 'quick-services', 'downloads', 'payment-providers']);
         Route::delete('{section}/{id}', [OrganizationWebsiteController::class, 'destroyCollection'])
             ->whereIn('section', ['notices', 'water-schedules', 'quick-services', 'downloads', 'payment-providers']);
+    });
+
+    // Global SaaS Website Management (Super Admin)
+    Route::prefix('super-admin/global-website')->group(function () {
+        $gwc = \App\Modules\Platform\Controllers\GlobalWebsiteController::class;
+        Route::get('/', [$gwc, 'show']);
+        Route::put('/', [$gwc, 'update']);
+        Route::post('upload', [$gwc, 'uploadFile']);
+
+        Route::get('testimonials', [$gwc, 'indexTestimonials']);
+        Route::post('testimonials', [$gwc, 'storeTestimonial']);
+        Route::put('testimonials/{id}', [$gwc, 'updateTestimonial']);
+        Route::delete('testimonials/{id}', [$gwc, 'destroyTestimonial']);
+
+        Route::get('faqs', [$gwc, 'indexFaqs']);
+        Route::post('faqs', [$gwc, 'storeFaq']);
+        Route::put('faqs/{id}', [$gwc, 'updateFaq']);
+        Route::delete('faqs/{id}', [$gwc, 'destroyFaq']);
+
+        Route::get('sections', [$gwc, 'indexSections']);
+        Route::put('sections/{key}', [$gwc, 'updateSection']);
     });
 
     // Locations
