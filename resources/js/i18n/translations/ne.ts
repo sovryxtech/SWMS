@@ -2152,6 +2152,7 @@ const ne: Record<TranslationKeys, string> = {
   enabledGateways: 'सक्रिय गेटवेहरू',
   platformSettings: 'प्लेटफर्म सेटिङहरू',
   platformSettingsDesc: 'सुपर एडमिनद्वारा व्यवस्थित विश्वव्यापी प्लेटफर्म कन्फिगरेसन। संस्थाहरूले यो परिमार्जन गर्न सक्दैनन्।',
+  websiteManagement: 'वेबसाइट व्यवस्थापन',
   smtpConfiguration: 'SMTP कन्फिगरेसन',
   smtpConfigurationDesc: 'सबै संस्थाहरूको लागि इमेल प्लेटफर्म SMTP सर्भरबाट पठाइन्छ।',
   platformAppName: 'प्लेटफर्म नाम',

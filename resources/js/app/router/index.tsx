@@ -8,6 +8,7 @@ import { ADMIN_ROLES, METER_READER_ROLES, CONSUMER_ROLES, SUPER_ADMIN_ROLES } fr
 import { platformNav } from "@/constants/navigation";
 
 import LandingPage from "@/pages/LandingPage";
+import SaasLandingPage from "@/pages/SaasLandingPage";
 import LoginPage from "@/pages/LoginPage";
 import NoticesPage from "@/pages/NoticesPage";
 import DownloadsPage from "@/pages/DownloadsPage";
@@ -105,6 +106,7 @@ import RevenuePage from "@/portals/admin/pages/platform/RevenuePage";
 import AnnouncementsPage from "@/portals/admin/pages/platform/AnnouncementsPage";
 import AnnouncementFormPage from "@/portals/admin/pages/platform/AnnouncementFormPage";
 import PlatformOrganizationDetailPage from "@/portals/admin/pages/platform/OrganizationDetailPage";
+import WebsiteManagementPage from "@/portals/admin/pages/platform/WebsiteManagementPage";
 
 import SupportTicketsPage from "@/modules/support/pages/SupportTicketsPage";
 import SupportTicketDetailPage from "@/modules/support/pages/SupportTicketDetailPage";
@@ -117,7 +119,7 @@ export function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<SaasLandingPage />} />
         <Route path="/notices" element={<NoticesPage />} />
         <Route path="/downloads" element={<DownloadsPage />} />
         <Route path="/water-schedule" element={<WaterSchedulePage />} />
@@ -390,6 +392,7 @@ export function AppRouter() {
           <Route path="/platform/payment-gateways/new" element={<PaymentGatewayFormPage />} />
           <Route path="/platform/payment-gateways/:id/edit" element={<PaymentGatewayFormPage />} />
           <Route path="/platform/settings" element={<PlatformSettingsPage />} />
+          <Route path="/platform/website" element={<WebsiteManagementPage />} />
           <Route path="/platform/profile" element={<ProfilePage />} />
           <Route path="/platform/audit-logs" element={<AuditLogsPage />} />
           <Route path="/platform/subscriptions" element={<SubscriptionsPage />} />

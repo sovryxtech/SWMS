@@ -24,6 +24,7 @@ import {
   ScrollText,
   PlusCircle,
   LifeBuoy,
+  Globe,
   type LucideIcon,
 } from 'lucide-react'
 import type { TranslationKeys } from '@/i18n/translations/en'
@@ -153,6 +154,7 @@ export const platformNav: NavItem[] = [
     ],
   },
   { to: '/platform/payment-gateways', icon: Landmark, labelKey: 'paymentGateways', label: 'Payment Gateways' },
+  { to: '/platform/website', icon: Globe, labelKey: 'websiteManagement', label: 'Website Management' },
   { to: '/platform/support', icon: LifeBuoy, labelKey: 'supportDesk', label: 'Support & Tickets' },
   { to: '/platform/settings', icon: Settings, labelKey: 'platformSettings', label: 'Platform Settings' },
   { to: '/platform/profile', icon: UserCog, labelKey: 'myProfile', label: 'My Profile' },

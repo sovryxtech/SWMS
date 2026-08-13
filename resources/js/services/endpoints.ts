@@ -195,4 +195,15 @@ export const endpoints = {
     paymentGateway: (id: number) => `/platform-payment-gateways/${id}`,
     auditLogs: "/platform/audit-logs",
   },
+  globalWebsite: {
+    public: "/global-website/public",
+    management: "/super-admin/global-website",
+    upload: "/super-admin/global-website/upload",
+    testimonials: "/super-admin/global-website/testimonials",
+    testimonial: (id: number) => `/super-admin/global-website/testimonials/${id}`,
+    faqs: "/super-admin/global-website/faqs",
+    faq: (id: number) => `/super-admin/global-website/faqs/${id}`,
+    sections: "/super-admin/global-website/sections",
+    section: (key: string) => `/super-admin/global-website/sections/${key}`,
+  },
 } as const;

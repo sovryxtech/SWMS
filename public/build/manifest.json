@@ -24,16 +24,15 @@
     "src": "resources/js/assets/swms-logo-icon.png"
   },
   "resources/js/main.tsx": {
-    "file": "assets/main-CGHsluRL.js",
+    "file": "assets/main-DmA71ZdF.js",
     "name": "main",
     "src": "resources/js/main.tsx",
     "isEntry": true,
     "css": [
-      "assets/main-ClUMJbvf.css"
+      "assets/main-CDiD58oA.css"
     ],
     "assets": [
       "assets/swms-logo-icon-Ceh2zfyG.png",
-      "assets/hero-CLDdwZDr.png",
       "assets/marker-icon-hN30_KVU.png",
       "assets/marker-shadow-f7SaPCxT.png",
       "assets/layers-BWBAp2CZ.png",

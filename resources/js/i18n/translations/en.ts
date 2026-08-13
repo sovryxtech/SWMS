@@ -2156,6 +2156,7 @@ const en = {
   enabledGateways: 'Enabled Gateways',
   platformSettings: 'Platform Settings',
   platformSettingsDesc: 'Global platform configuration managed by Super Admin. Tenants cannot modify these.',
+  websiteManagement: 'Website Management',
   smtpConfiguration: 'SMTP Configuration',
   smtpConfigurationDesc: 'Mail is sent through the platform SMTP server for all tenants.',
   platformAppName: 'Platform Name',

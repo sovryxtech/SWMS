@@ -54,7 +54,19 @@ class AuthController extends Controller
 
     public function profile(Request $request)
     {
-        return $this->success(new UserResource($request->user()));
+        $user = $request->user();
+        $user->makeVisible('email');
+
+        return $this->success([
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'role' => $user->role,
+            'is_active' => $user->is_active,
+            'created_at' => $user->created_at,
+            'profile_photo' => $user->profile_photo,
+        ]);
     }
 
     public function logout(Request $request)
@@ -70,7 +82,6 @@ class AuthController extends Controller
 
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255',
-            'email' => 'sometimes|email|unique:users,email,' . $user->id,
             'phone' => 'sometimes|string|regex:/^[0-9]{10}$/|max:20',
             'current_password' => 'required_with:password|string',
             'password' => 'sometimes|string|min:8|max:128|confirmed|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
@@ -90,7 +101,18 @@ class AuthController extends Controller
         $user->update($validated);
         $user->save();
 
-        return $this->success(new UserResource($user->fresh()), 'Profile updated');
+        $user->makeVisible('email');
+
+        return $this->success([
+            'id' => $user->fresh()->id,
+            'name' => $user->fresh()->name,
+            'email' => $user->fresh()->email,
+            'phone' => $user->fresh()->phone,
+            'role' => $user->fresh()->role,
+            'is_active' => $user->fresh()->is_active,
+            'created_at' => $user->fresh()->created_at,
+            'profile_photo' => $user->fresh()->profile_photo,
+        ], 'Profile updated');
     }
 
     /**
