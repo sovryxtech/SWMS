@@ -14,6 +14,7 @@ use App\Modules\MeterReading\Models\Meter;
 use App\Modules\MeterReading\Models\MeterReading;
 use App\Mail\BillGeneratedMail;
 use App\Http\Controllers\Notification\NotificationController;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -21,6 +22,7 @@ use Illuminate\Support\Str;
 
 class BillController extends Controller
 {
+    use ResolvesOrganization;
     private function scopeByUserRole(Builder $query, User $user): void
     {
         if ($user->role === 'citizen') {
@@ -79,6 +81,7 @@ class BillController extends Controller
         $user = $request->user();
         $query = Bill::with('consumer');
 
+        $this->scopeOrg($query, $request);
         $this->scopeByUserRole($query, $user);
 
         if ($request->filled('status')) {
@@ -218,6 +221,7 @@ class BillController extends Controller
 
         $bill = Bill::create([
             'bill_number' => 'BILL-' . strtoupper(Str::random(10)),
+            'organization_id' => $this->orgId($request),
             'consumer_id' => $consumer->id,
             'meter_id' => $meter->id,
             'meter_reading_id' => $latestReading?->id,
@@ -279,6 +283,7 @@ class BillController extends Controller
     {
         $user = $request->user();
         $query = Bill::query();
+        $this->scopeOrg($query, $request);
         $this->scopeByUserRole($query, $user);
 
         if ($request->boolean('has_meter_reading')) {
@@ -329,6 +334,7 @@ class BillController extends Controller
     {
         $user = request()->user();
         $query = Bill::with('consumer')->overdue();
+        $this->scopeOrg($query, request());
         $this->scopeByUserRole($query, $user);
 
         $bills = $query->orderBy('due_date')->paginate(15);

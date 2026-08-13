@@ -6,13 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Modules\Consumer\Models\Consumer;
 use App\Modules\MeterReading\Models\Meter;
 use App\Modules\MeterReading\Models\MeterReading;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 
 class MeterReadingController extends Controller
 {
+    use ResolvesOrganization;
     public function index(Request $request)
     {
         $query = MeterReading::with(['consumer', 'meter', 'reader', 'bill']);
+
+        $this->scopeOrg($query, $request);
 
         if ($request->filled('consumer_id')) {
             $query->where('consumer_id', $request->consumer_id);
@@ -65,6 +69,7 @@ class MeterReadingController extends Controller
             'meter_id' => $validated['meter_id'],
             'consumer_id' => $validated['consumer_id'],
             'reader_id' => $request->user()->id,
+            'organization_id' => $this->orgId($request),
             'previous_reading' => $previousReading,
             'current_reading' => $validated['current_reading'],
             'consumption' => max(0, $validated['current_reading'] - $previousReading),
@@ -105,6 +110,7 @@ class MeterReadingController extends Controller
                 'meter_id' => $readingData['meter_id'],
                 'consumer_id' => $readingData['consumer_id'],
                 'reader_id' => $request->user()->id,
+                'organization_id' => $this->orgId($request),
                 'previous_reading' => $previousReading,
                 'current_reading' => $readingData['current_reading'],
                 'consumption' => max(0, $readingData['current_reading'] - $previousReading),

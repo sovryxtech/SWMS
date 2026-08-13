@@ -10,15 +10,19 @@ use App\Modules\Inventory\Models\InventoryItem;
 use App\Modules\Inventory\Models\InventoryTransaction;
 use App\Modules\Inventory\Resources\InventoryItemResource;
 use App\Modules\Inventory\Resources\InventoryTransactionResource;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class InventoryController extends Controller
 {
+    use ResolvesOrganization;
     public function index(Request $request)
     {
         $query = InventoryItem::query();
+
+        $this->scopeOrg($query, $request);
 
         if ($request->filled('search')) {
             $s = $request->search;
@@ -92,6 +96,7 @@ class InventoryController extends Controller
         ]);
 
         $validated['item_code'] = 'INV-' . strtoupper(Str::random(8));
+        $validated['organization_id'] = $this->orgId($request);
 
         $item = InventoryItem::create($validated);
 
@@ -145,23 +150,33 @@ class InventoryController extends Controller
 
     public function categories()
     {
-        $categories = InventoryItem::select('category')
+        $request = request();
+        $query = InventoryItem::select('category')
             ->distinct()
-            ->orderBy('category')
-            ->pluck('category');
+            ->orderBy('category');
+
+        $this->scopeOrg($query, $request);
+
+        $categories = $query->pluck('category');
 
         return $this->success($categories);
     }
 
     public function stats()
     {
-        $totalItems = InventoryItem::sum('quantity');
-        $totalValue = InventoryItem::selectRaw('SUM(COALESCE(quantity, 0) * COALESCE(unit_price, 0)) as total')->value('total') ?? 0;
-        $lowStock = InventoryItem::lowStock()->count();
-        $outOfStock = InventoryItem::where('quantity', 0)->count();
-        $itemCount = InventoryItem::count();
+        $request = request();
+        $itemQuery = InventoryItem::query();
+        $this->scopeOrg($itemQuery, $request);
+        $transactionQuery = InventoryTransaction::query();
+        $this->scopeOrg($transactionQuery, $request);
 
-        $issuedAssets = InventoryTransaction::stockOut()->count();
+        $totalItems = (clone $itemQuery)->sum('quantity');
+        $totalValue = (clone $itemQuery)->selectRaw('SUM(COALESCE(quantity, 0) * COALESCE(unit_price, 0)) as total')->value('total') ?? 0;
+        $lowStock = (clone $itemQuery)->lowStock()->count();
+        $outOfStock = (clone $itemQuery)->where('quantity', 0)->count();
+        $itemCount = (clone $itemQuery)->count();
+
+        $issuedAssets = (clone $transactionQuery)->stockOut()->count();
 
         return $this->success([
             'total_stock_items' => (int) $totalItems,
@@ -198,6 +213,7 @@ class InventoryController extends Controller
 
             $transaction = InventoryTransaction::create([
                 'transaction_number' => 'STK-IN-' . strtoupper(Str::random(10)),
+                'organization_id' => $this->orgId($request),
                 'inventory_item_id' => $item->id,
                 'type' => 'stock_in',
                 'quantity' => $quantity,
@@ -267,6 +283,7 @@ class InventoryController extends Controller
 
             $transaction = InventoryTransaction::create([
                 'transaction_number' => 'STK-OUT-' . strtoupper(Str::random(10)),
+                'organization_id' => $this->orgId($request),
                 'inventory_item_id' => $item->id,
                 'type' => 'stock_out',
                 'quantity' => -$quantity,
@@ -313,6 +330,8 @@ class InventoryController extends Controller
     public function transactions(Request $request)
     {
         $query = InventoryTransaction::with(['inventoryItem', 'performedBy']);
+
+        $this->scopeOrg($query, $request);
 
         if ($request->filled('type')) {
             // Accept both "stock_in" and "Stock In" formats

@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Modules\Consumer\Models\Consumer;
 use App\Modules\GIS\Models\GISLocation;
 use App\Modules\Inventory\Models\Asset;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 
 class GISController extends Controller
 {
+    use ResolvesOrganization;
     public function getMapData(Request $request)
     {
         $type = $request->get('type', 'all');
@@ -17,15 +19,17 @@ class GISController extends Controller
         $data = [];
 
         if ($type === 'all' || $type === 'consumers') {
-            $data['consumers'] = Consumer::select('id', 'consumer_code', 'name', 'latitude', 'longitude', 'connection_type', 'address', 'ward_number')
+            $consumerQuery = Consumer::select('id', 'consumer_code', 'name', 'latitude', 'longitude', 'connection_type', 'address', 'ward_number')
                 ->whereNotNull('latitude')
-                ->whereNotNull('longitude')
-                ->get();
+                ->whereNotNull('longitude');
+            $this->scopeOrg($consumerQuery, $request);
+            $data['consumers'] = $consumerQuery->get();
         }
 
         if ($type === 'all' || $type === 'assets') {
-            $data['assets'] = Asset::select('id', 'asset_code', 'name', 'type', 'latitude', 'longitude', 'coordinates', 'status')
-                ->get();
+            $assetQuery = Asset::select('id', 'asset_code', 'name', 'type', 'latitude', 'longitude', 'coordinates', 'status');
+            $this->scopeOrg($assetQuery, $request);
+            $data['assets'] = $assetQuery->get();
         }
 
         return $this->success($data);

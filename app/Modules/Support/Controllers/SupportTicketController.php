@@ -5,11 +5,13 @@ namespace App\Modules\Support\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Support\Models\SupportTicket;
 use App\Modules\Support\Models\SupportTicketMessage;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class SupportTicketController extends Controller
 {
+    use ResolvesOrganization;
     /**
      * List the authenticated user's own support tickets.
      */
@@ -20,6 +22,8 @@ class SupportTicketController extends Controller
         $query = SupportTicket::with('user')
             ->where('user_id', $user->id)
             ->orderBy('created_at', 'desc');
+
+        $this->scopeOrg($query, $request);
 
         if ($request->filled('status')) {
             $query->byStatus($request->status);
@@ -40,6 +44,8 @@ class SupportTicketController extends Controller
         }
 
         $query = SupportTicket::with(['user', 'assignedTo']);
+
+        $this->scopeOrg($query, $request);
 
         if ($request->filled('search')) {
             $s = $request->search;
@@ -82,13 +88,15 @@ class SupportTicketController extends Controller
         $user = $request->user();
 
         if ($user->isSuperAdmin()) {
+            $baseQuery = SupportTicket::query();
+            $this->scopeOrg($baseQuery, $request);
             return $this->success([
-                'total'     => SupportTicket::count(),
-                'open'      => SupportTicket::where('status', 'open')->count(),
-                'in_progress' => SupportTicket::where('status', 'in_progress')->count(),
-                'resolved'  => SupportTicket::where('status', 'resolved')->count(),
-                'closed'    => SupportTicket::where('status', 'closed')->count(),
-                'unassigned' => SupportTicket::whereNull('assigned_to')->whereNotIn('status', ['resolved', 'closed'])->count(),
+                'total'     => (clone $baseQuery)->count(),
+                'open'      => (clone $baseQuery)->where('status', 'open')->count(),
+                'in_progress' => (clone $baseQuery)->where('status', 'in_progress')->count(),
+                'resolved'  => (clone $baseQuery)->where('status', 'resolved')->count(),
+                'closed'    => (clone $baseQuery)->where('status', 'closed')->count(),
+                'unassigned' => (clone $baseQuery)->whereNull('assigned_to')->whereNotIn('status', ['resolved', 'closed'])->count(),
             ]);
         }
 
@@ -126,6 +134,7 @@ class SupportTicketController extends Controller
             'description'   => $validated['description'],
             'priority'      => $validated['priority'] ?? 'medium',
             'status'        => 'open',
+            'organization_id' => $this->orgId($request),
         ]);
 
         $ticket->load('user');

@@ -3,16 +3,20 @@
 namespace App\Modules\Support\Models;
 
 use App\Models\User;
+use App\Traits\TenantScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SupportTicket extends Model
 {
+    use TenantScope;
+
     protected $fillable = [
         'ticket_number', 'user_id', 'user_role', 'category', 'subject',
         'description', 'priority', 'status', 'assigned_to', 'assigned_at',
         'resolved_at', 'resolution_notes',
+        'organization_id',
     ];
 
     protected function casts(): array
@@ -46,6 +50,11 @@ class SupportTicket extends Model
     public function scopeByPriority($query, $priority)
     {
         return $query->where('priority', $priority);
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\Platform\Models\Organization::class);
     }
 
     public function scopeByRole($query, $role)

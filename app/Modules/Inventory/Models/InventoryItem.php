@@ -5,6 +5,7 @@ namespace App\Modules\Inventory\Models;
 use App\Modules\Location\Models\Province;
 use App\Modules\Location\Models\District;
 use App\Modules\Location\Models\Palika;
+use App\Traits\TenantScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,13 +13,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class InventoryItem extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, TenantScope;
 
     protected $fillable = [
         'item_code', 'name', 'category', 'unit', 'quantity',
         'min_quantity', 'unit_price', 'supplier', 'stock_location',
         'purchase_date', 'description',
         'province_id', 'district_id', 'palika_id', 'ward_no', 'ward_id', 'ward_name',
+        'organization_id',
     ];
 
     public function province(): BelongsTo
@@ -49,6 +51,11 @@ class InventoryItem extends Model
     public function scopeByCategory($query, $category)
     {
         return $query->where('category', $category);
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\Platform\Models\Organization::class);
     }
 
     public function isLowStock(): bool

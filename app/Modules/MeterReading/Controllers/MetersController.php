@@ -4,13 +4,17 @@ namespace App\Modules\MeterReading\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\MeterReading\Models\Meter;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 
 class MetersController extends Controller
 {
+    use ResolvesOrganization;
     public function index(Request $request)
     {
         $query = Meter::with('consumer');
+
+        $this->scopeOrg($query, $request);
 
         if ($request->filled('search')) {
             $term = $request->search;
@@ -88,6 +92,8 @@ class MetersController extends Controller
             $validated['current_reading'] = $validated['initial_reading'];
         }
 
+        $validated['organization_id'] = $this->orgId($request);
+
         $meter = Meter::create($validated);
 
         return $this->success($meter, 'Meter created successfully', 201);
@@ -124,10 +130,14 @@ class MetersController extends Controller
 
     public function stats()
     {
-        $total = Meter::count();
-        $active = Meter::where('status', 'active')->count();
-        $inactive = Meter::where('status', 'inactive')->count();
-        $maintenance = Meter::where('status', 'under_maintenance')->count();
+        $request = request();
+        $baseQuery = Meter::query();
+        $this->scopeOrg($baseQuery, $request);
+
+        $total = (clone $baseQuery)->count();
+        $active = (clone $baseQuery)->where('status', 'active')->count();
+        $inactive = (clone $baseQuery)->where('status', 'inactive')->count();
+        $maintenance = (clone $baseQuery)->where('status', 'under_maintenance')->count();
 
         return $this->success([
             'total' => $total,

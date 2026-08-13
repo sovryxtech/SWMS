@@ -6,16 +6,20 @@ use App\Http\Controllers\Controller;
 use App\Modules\Report\Models\ReportHistory;
 use App\Modules\Report\Models\SavedReport;
 use App\Modules\Report\Models\ScheduledReport;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class ReportManageController extends Controller
 {
+    use ResolvesOrganization;
     // ─── Report History ─────────────────────────────────────────────
 
     public function indexHistory(Request $request)
     {
         $query = ReportHistory::with('generator')->orderBy('generated_at', 'desc');
+
+        $this->scopeOrg($query, $request);
 
         if ($request->filled('search')) {
             $query->where('report_label', 'like', '%' . $request->search . '%');
@@ -40,6 +44,7 @@ class ReportManageController extends Controller
             'report_label' => $validated['report_label'],
             'params' => $validated['params'] ?? null,
             'format' => $validated['format'] ?? null,
+            'organization_id' => $this->orgId($request),
             'generated_by' => $request->user()->id,
             'generated_at' => now(),
         ]);
@@ -72,6 +77,8 @@ class ReportManageController extends Controller
             ->orderBy('pinned', 'desc')
             ->orderBy('updated_at', 'desc');
 
+        $this->scopeOrg($query, $request);
+
         if ($request->filled('search')) {
             $query->where('name', 'like', '%' . $request->search . '%');
         }
@@ -93,6 +100,7 @@ class ReportManageController extends Controller
             'report_type' => $validated['report_type'],
             'category' => $validated['category'],
             'params' => $validated['params'] ?? null,
+            'organization_id' => $this->orgId($request),
             'user_id' => $request->user()->id,
         ]);
 
@@ -119,6 +127,8 @@ class ReportManageController extends Controller
     {
         $query = ScheduledReport::where('user_id', $request->user()->id)
             ->orderBy('next_run_at', 'asc');
+
+        $this->scopeOrg($query, $request);
 
         return $this->success($query->get());
     }
@@ -148,6 +158,7 @@ class ReportManageController extends Controller
             'recipients' => $validated['recipients'] ?? [],
             'next_run_at' => $nextRun,
             'enabled' => true,
+            'organization_id' => $this->orgId($request),
             'user_id' => $request->user()->id,
         ]);
 

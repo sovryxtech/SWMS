@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Traits\TenantScope;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -11,7 +13,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, TenantScope;
 
     protected $fillable = [
         'name',
@@ -24,6 +26,7 @@ class User extends Authenticatable
         'two_factor_enabled',
         'two_factor_secret',
         'two_factor_confirmed_at',
+        'organization_id',
     ];
 
     protected $appends = ['profile_photo'];
@@ -93,6 +96,11 @@ class User extends Authenticatable
     public function employeeDocuments()
     {
         return $this->hasMany(\App\Modules\Employee\Models\EmployeeDocument::class, 'user_id');
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\Platform\Models\Organization::class);
     }
 
     public function getProfilePhotoAttribute(): ?string

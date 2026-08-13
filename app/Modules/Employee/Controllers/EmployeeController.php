@@ -6,13 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Employee\Models\Employee;
 use App\Traits\MaskEmail;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class EmployeeController extends Controller
 {
-    use MaskEmail;
+    use MaskEmail, ResolvesOrganization;
 
     private function authorizeAdmin(Request $request): void
     {
@@ -29,6 +30,8 @@ class EmployeeController extends Controller
         $query = User::where('role', '!=', 'citizen')
             ->where('role', '!=', 'super_admin')
             ->with('employee');
+
+        $this->scopeOrg($query, $request);
 
         if ($currentUser->role === 'admin') {
             $adminEmployee = $currentUser->employee;
@@ -151,6 +154,7 @@ class EmployeeController extends Controller
 
         $user->employee()->create([
             'employee_code' => 'EMP-' . strtoupper(Str::random(6)),
+            'organization_id' => $this->orgId($request),
             'designation' => $validated['designation'] ?? null,
             'department' => $validated['department'] ?? null,
             'joining_date' => $validated['date_of_joining'] ?? null,
@@ -338,6 +342,8 @@ class EmployeeController extends Controller
 
         $baseQuery = User::where('role', '!=', 'citizen')
             ->where('role', '!=', 'super_admin');
+
+        $this->scopeOrg($baseQuery, $request);
 
         if ($currentUser->role === 'admin') {
             $adminEmployee = $currentUser->employee;

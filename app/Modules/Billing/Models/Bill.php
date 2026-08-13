@@ -5,6 +5,7 @@ namespace App\Modules\Billing\Models;
 use App\Modules\Consumer\Models\Consumer;
 use App\Modules\MeterReading\Models\Meter;
 use App\Modules\MeterReading\Models\MeterReading;
+use App\Traits\TenantScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Bill extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, TenantScope;
 
     protected $fillable = [
         'bill_number', 'consumer_id', 'meter_id', 'meter_reading_id',
@@ -21,6 +22,7 @@ class Bill extends Model
         'usage_charge', 'service_charge', 'tax_name', 'tax_amount', 'penalty', 'total_amount',
         'paid_amount', 'due_amount', 'status', 'paid_at', 'payment_method',
         'transaction_id', 'generated_by', 'paid_by', 'notes',
+        'organization_id',
     ];
 
     protected function casts(): array
@@ -73,6 +75,11 @@ class Bill extends Model
         return $query->where('status', 'overdue')->orWhere(function ($q) {
             $q->where('status', 'unpaid')->where('due_date', '<', now());
         });
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\Platform\Models\Organization::class);
     }
 
     public function scopeByDateRange($query, $start, $end)

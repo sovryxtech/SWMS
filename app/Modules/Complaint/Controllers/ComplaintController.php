@@ -4,14 +4,18 @@ namespace App\Modules\Complaint\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Complaint\Models\Complaint;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class ComplaintController extends Controller
 {
+    use ResolvesOrganization;
     public function index(Request $request)
     {
         $query = Complaint::with(['consumer', 'assignedTo', 'createdBy']);
+
+        $this->scopeOrg($query, $request);
 
         if ($request->filled('search')) {
             $s = $request->search;
@@ -63,12 +67,16 @@ class ComplaintController extends Controller
 
     public function stats()
     {
+        $request = request();
+        $baseQuery = Complaint::query();
+        $this->scopeOrg($baseQuery, $request);
+
         return $this->success([
-            'total'       => Complaint::count(),
-            'open'        => Complaint::where('status', 'open')->orWhere('status', 'pending')->count(),
-            'in_progress' => Complaint::where('status', 'in_progress')->count(),
-            'resolved'    => Complaint::where('status', 'resolved')->count(),
-            'closed'      => Complaint::where('status', 'closed')->count(),
+            'total'       => (clone $baseQuery)->count(),
+            'open'        => (clone $baseQuery)->where('status', 'open')->orWhere('status', 'pending')->count(),
+            'in_progress' => (clone $baseQuery)->where('status', 'in_progress')->count(),
+            'resolved'    => (clone $baseQuery)->where('status', 'resolved')->count(),
+            'closed'      => (clone $baseQuery)->where('status', 'closed')->count(),
         ]);
     }
 
@@ -89,6 +97,7 @@ class ComplaintController extends Controller
 
         $complaint = Complaint::create([
             'ticket_number' => 'TKT-' . strtoupper(Str::random(8)),
+            'organization_id' => $this->orgId($request),
             'consumer_id' => $validated['consumer_id'],
             'subject' => $validated['subject'],
             'description' => $validated['description'],

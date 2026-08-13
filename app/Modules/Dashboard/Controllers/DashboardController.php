@@ -9,12 +9,14 @@ use App\Modules\Complaint\Models\Complaint;
 use App\Modules\Consumer\Models\Consumer;
 use App\Modules\MeterReading\Models\MeterReading;
 use App\Models\User;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
+    use ResolvesOrganization;
     /**
      * Resolve date range from request params.
      * Supports: period (this_month, last_month, last_3_months, last_6_months, this_year, all_time)
@@ -48,36 +50,41 @@ class DashboardController extends Controller
 
         // Consumers — counts are cumulative (not period-filtered) but new_consumers is period-scoped
         $newConsumersQuery = Consumer::query();
+        $this->scopeOrg($newConsumersQuery, $request);
         if ($from) $newConsumersQuery->where('created_at', '>=', $from);
         if ($to)   $newConsumersQuery->where('created_at', '<=', $to);
 
         // Payments in period
         $paymentsQuery = Payment::query();
+        $this->scopeOrg($paymentsQuery, $request);
         if ($from) $paymentsQuery->where('payment_date', '>=', $from);
         if ($to)   $paymentsQuery->where('payment_date', '<=', $to);
 
         // Bills generated in period
         $billsQuery = Bill::query();
+        $this->scopeOrg($billsQuery, $request);
         if ($from) $billsQuery->where('created_at', '>=', $from);
         if ($to)   $billsQuery->where('created_at', '<=', $to);
 
         // Meter readings in period
         $meterQuery = MeterReading::query();
+        $this->scopeOrg($meterQuery, $request);
         if ($from) $meterQuery->where('reading_date', '>=', $from);
         if ($to)   $meterQuery->where('reading_date', '<=', $to);
 
         // Complaints in period
         $complaintsQuery = Complaint::pending();
+        $this->scopeOrg($complaintsQuery, $request);
         if ($from) $complaintsQuery->where('created_at', '>=', $from);
         if ($to)   $complaintsQuery->where('created_at', '<=', $to);
 
         $data = [
             // All-time totals (not period-filtered — structural counts)
-            'total_consumers'      => Consumer::count(),
-            'active_consumers'     => Consumer::active()->count(),
+            'total_consumers'      => Consumer::where(fn($q) => $this->scopeOrg($q, $request))->count(),
+            'active_consumers'     => Consumer::active()->where(fn($q) => $this->scopeOrg($q, $request))->count(),
             'total_users'          => User::count(),
-            'outstanding'          => Bill::unpaid()->sum('due_amount'),
-            'overdue_bills_count'  => Bill::overdue()->count(),
+            'outstanding'          => Bill::unpaid()->where(fn($q) => $this->scopeOrg($q, $request))->sum('due_amount'),
+            'overdue_bills_count'  => Bill::overdue()->where(fn($q) => $this->scopeOrg($q, $request))->count(),
 
             // Period-scoped metrics
             'new_consumers'        => $newConsumersQuery->count(),
@@ -117,6 +124,7 @@ class DashboardController extends Controller
             DB::raw('SUM(amount) as total'),
             DB::raw('COUNT(*) as count')
         )
+            ->where(fn($q) => $this->scopeOrg($q, $request))
             ->where('payment_date', '>=', $from)
             ->where('payment_date', '<=', $to)
             ->groupBy('month')
@@ -135,6 +143,8 @@ class DashboardController extends Controller
 
         $query = Bill::with('consumer')->orderBy('created_at', 'desc');
 
+        $this->scopeOrg($query, $request);
+
         if ($from) $query->where('created_at', '>=', $from);
         if ($to)   $query->where('created_at', '<=', $to);
 
@@ -149,6 +159,9 @@ class DashboardController extends Controller
 
         $billsQuery    = Bill::where('status', '!=', 'cancelled');
         $paymentsQuery = Payment::query();
+
+        $this->scopeOrg($billsQuery, $request);
+        $this->scopeOrg($paymentsQuery, $request);
 
         if ($from) {
             $billsQuery->where('billing_period_end', '>=', $from->startOfMonth());
@@ -199,6 +212,8 @@ class DashboardController extends Controller
         $query = Payment::with('consumer')
             ->where('payment_status', 'pending');
 
+        $this->scopeOrg($query, $request);
+
         if ($from) $query->where('payment_date', '>=', $from);
         if ($to)   $query->where('payment_date', '<=', $to);
 
@@ -228,6 +243,8 @@ class DashboardController extends Controller
         $perPage = (int) $request->get('per_page', 5);
 
         $query = Consumer::query()->orderBy('created_at', 'desc');
+
+        $this->scopeOrg($query, $request);
 
         if ($from) $query->where('created_at', '>=', $from);
         if ($to)   $query->where('created_at', '<=', $to);

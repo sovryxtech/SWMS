@@ -39,6 +39,9 @@ class DatabaseSeeder extends Seeder
 
             // Dashboard data (must run after bills, payments, complaints)
             DashboardDataSeeder::class,
+
+            // Tenant assignment (must run last)
+            TenantDataSeeder::class,
         ]);
     }
 }

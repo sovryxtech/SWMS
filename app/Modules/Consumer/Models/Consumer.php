@@ -11,6 +11,7 @@ use App\Modules\Location\Models\Palika;
 use App\Modules\Location\Models\Ward;
 use App\Modules\MeterReading\Models\Meter;
 use App\Modules\MeterReading\Models\MeterReading;
+use App\Traits\TenantScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -19,7 +20,7 @@ use Illuminate\Support\Str;
 
 class Consumer extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, TenantScope;
 
     protected $fillable = [
         'consumer_code', 'name', 'name_ne', 'citizenship_number', 'phone', 'email',
@@ -28,6 +29,7 @@ class Consumer extends Model
         'connection_type', 'connection_status', 'connection_date',
         'latitude', 'longitude', 'profile_photo_path', 'created_by',
         'province_id', 'district_id', 'palika_id', 'ward_no', 'ward_id', 'ward_name', 'area_name',
+        'organization_id',
     ];
 
     protected $hidden = ['email'];
@@ -123,6 +125,11 @@ class Consumer extends Model
               ->orWhere('consumer_code', 'like', "%{$term}%")
               ->orWhere('phone', 'like', "%{$term}%");
         });
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\Platform\Models\Organization::class);
     }
 
     public function scopeWithBillsSummary($query)

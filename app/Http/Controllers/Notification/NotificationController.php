@@ -6,13 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Notification;
 use App\Models\User;
 use App\Modules\Consumer\Models\Consumer;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 
 class NotificationController extends Controller
 {
+    use ResolvesOrganization;
     public function index(Request $request)
     {
         $query = Notification::query();
+
+        $this->scopeOrg($query, $request);
 
         if ($request->user()) {
             $query->where(function ($q) use ($request) {

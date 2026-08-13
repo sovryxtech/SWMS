@@ -64,6 +64,7 @@ class AuthController extends Controller
             'phone' => $user->phone,
             'role' => $user->role,
             'is_active' => $user->is_active,
+            'organization_id' => $user->organization_id,
             'created_at' => $user->created_at,
             'profile_photo' => $user->profile_photo,
         ]);
@@ -116,6 +117,7 @@ class AuthController extends Controller
             'phone' => $user->fresh()->phone,
             'role' => $user->fresh()->role,
             'is_active' => $user->fresh()->is_active,
+            'organization_id' => $user->fresh()->organization_id,
             'created_at' => $user->fresh()->created_at,
             'profile_photo' => $user->fresh()->profile_photo,
         ], 'Profile updated');

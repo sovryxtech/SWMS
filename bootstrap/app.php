@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'super_admin'  => \App\Http\Middleware\SuperAdminOnly::class,
             'meter_reader' => \App\Http\Middleware\MeterReaderOnly::class,
             'citizen'      => \App\Http\Middleware\CitizenOnly::class,
+            'tenant'       => \App\Http\Middleware\OrganizationTenant::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -4,16 +4,20 @@ namespace App\Modules\MeterReading\Models;
 
 use App\Modules\Billing\Models\Bill;
 use App\Modules\Consumer\Models\Consumer;
+use App\Traits\TenantScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MeterReading extends Model
 {
+    use TenantScope;
+
     protected $fillable = [
         'meter_id', 'consumer_id', 'reader_id', 'previous_reading',
         'current_reading', 'consumption', 'reading_date', 'reading_type',
         'meter_image', 'latitude', 'longitude', 'is_synced', 'synced_at',
         'source', 'notes',
+        'organization_id',
     ];
 
     protected function casts(): array
@@ -48,6 +52,11 @@ class MeterReading extends Model
     public function scopeUnsynced($query)
     {
         return $query->where('is_synced', false);
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\Platform\Models\Organization::class);
     }
 
     public function scopeByDateRange($query, $start, $end)

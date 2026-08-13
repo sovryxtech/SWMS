@@ -4,14 +4,18 @@ namespace App\Modules\Inventory\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Inventory\Models\Asset;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class AssetController extends Controller
 {
+    use ResolvesOrganization;
     public function index(Request $request)
     {
         $query = Asset::withCount('maintenanceRecords');
+
+        $this->scopeOrg($query, $request);
 
         if ($request->filled('type')) {
             $query->byType($request->type);
@@ -42,6 +46,7 @@ class AssetController extends Controller
         ]);
 
         $validated['asset_code'] = 'AST-' . strtoupper(Str::random(8));
+        $validated['organization_id'] = $this->orgId($request);
         $asset = Asset::create($validated);
 
         return $this->success($asset, 'Asset created successfully', 201);

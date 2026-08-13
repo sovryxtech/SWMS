@@ -3,11 +3,14 @@
 namespace App\Modules\Inventory\Models;
 
 use App\Models\User;
+use App\Traits\TenantScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class InventoryTransaction extends Model
 {
+    use TenantScope;
+
     protected $fillable = [
         'transaction_number',
         'inventory_item_id',
@@ -26,6 +29,7 @@ class InventoryTransaction extends Model
         'transaction_date',
         'remarks',
         'performed_by',
+        'organization_id',
     ];
 
     protected function casts(): array
@@ -60,6 +64,11 @@ class InventoryTransaction extends Model
     public function scopeStockOut($query)
     {
         return $query->where('type', 'stock_out');
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\Platform\Models\Organization::class);
     }
 
     public function scopeAdjustments($query)

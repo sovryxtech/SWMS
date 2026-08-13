@@ -12,11 +12,13 @@ use App\Modules\Consumer\Models\Consumer;
 use App\Modules\Employee\Models\Employee;
 use App\Modules\MeterReading\Models\Meter;
 use App\Modules\MeterReading\Models\MeterReading;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
+    use ResolvesOrganization;
     private const VARIANTS = ['blue', 'green', 'amber', 'purple', 'rose', 'cyan', 'indigo', 'teal'];
 
     private function variant(int $i): string
@@ -39,7 +41,9 @@ class ReportController extends Controller
     public function dailyCollection(Request $request)
     {
         $date = $request->get('date', now()->toDateString());
-        $payments = Payment::whereDate('payment_date', $date)->with('consumer')->get();
+        $query = Payment::whereDate('payment_date', $date)->with('consumer');
+        $this->scopeOrg($query, $request);
+        $payments = $query->get();
         $items = $payments->groupBy(fn($p) => $p->payment_date->format('Y-m-d'))->map(function ($group, $period) {
             return [
                 'date' => $period,
@@ -65,11 +69,11 @@ class ReportController extends Controller
         $collected = Payment::select(
             DB::raw(sprintf($monthExtract, 'payment_date') . ' as m'),
             DB::raw('SUM(amount) as total')
-        )->whereYear('payment_date', $year)->groupBy('m')->pluck('total', 'm');
+        )->where(fn($q) => $this->scopeOrg($q, $request))->whereYear('payment_date', $year)->groupBy('m')->pluck('total', 'm');
         $billed = Bill::select(
             DB::raw(sprintf($monthExtract, 'billing_period_start') . ' as m'),
             DB::raw('SUM(total_amount) as total')
-        )->whereYear('billing_period_start', $year)->groupBy('m')->pluck('total', 'm');
+        )->where(fn($q) => $this->scopeOrg($q, $request))->whereYear('billing_period_start', $year)->groupBy('m')->pluck('total', 'm');
         $items = [];
         foreach ($months as $m) {
             $c = (int)($collected[$m] ?? 0);
@@ -84,7 +88,10 @@ class ReportController extends Controller
 
     public function outstandingReport()
     {
-        $bills = Bill::unpaid()->with('consumer')->get();
+        $request = request();
+        $query = Bill::unpaid()->with('consumer');
+        $this->scopeOrg($query, $request);
+        $bills = $query->get();
         $items = $bills->groupBy(fn($b) => $b->consumer_id)->map(function ($group, $consumerId) {
             $first = $group->first();
             return [
@@ -104,6 +111,7 @@ class ReportController extends Controller
     public function consumerReport(Request $request)
     {
         $query = Consumer::query();
+        $this->scopeOrg($query, $request);
         $this->filterByDate($request, $query, 'created_at');
         if ($request->filled('ward')) $query->where('ward_number', $request->ward);
         if ($request->filled('connection_type')) $query->where('connection_type', $request->connection_type);
@@ -202,6 +210,7 @@ class ReportController extends Controller
         }
 
         $query = MeterReading::with(['consumer', 'reader']);
+        $this->scopeOrg($query, $request);
         $this->filterByDate($request, $query, 'reading_date');
         if ($request->filled('ward')) $query->whereHas('consumer', fn($q) => $q->where('ward_number', $request->ward));
         if ($request->filled('reader_id')) $query->where('reader_id', $request->reader_id);
@@ -248,6 +257,7 @@ class ReportController extends Controller
     public function billingReport(Request $request)
     {
         $query = Bill::with('consumer');
+        $this->scopeOrg($query, $request);
         $this->filterByDate($request, $query, 'billing_period_start');
         if ($request->filled('ward')) $query->whereHas('consumer', fn($q) => $q->where('ward_number', $request->ward));
         if ($request->filled('status')) $query->where('status', $request->status);
@@ -294,6 +304,7 @@ class ReportController extends Controller
     public function collectionReport(Request $request)
     {
         $query = Payment::with(['consumer', 'collector']);
+        $this->scopeOrg($query, $request);
         $this->filterByDate($request, $query, 'payment_date');
         if ($request->filled('ward')) $query->whereHas('consumer', fn($q) => $q->where('ward_number', $request->ward));
         if ($request->filled('collector')) $query->where('collected_by', $request->collector);
@@ -337,6 +348,7 @@ class ReportController extends Controller
     public function paymentReport(Request $request)
     {
         $query = Payment::with(['consumer', 'bill']);
+        $this->scopeOrg($query, $request);
         $this->filterByDate($request, $query, 'payment_date');
         if ($request->filled('payment_method')) $query->where('payment_method', $request->payment_method);
         if ($request->filled('payment_status')) $query->where('payment_status', $request->payment_status);
@@ -378,6 +390,7 @@ class ReportController extends Controller
     public function complaintReport(Request $request)
     {
         $query = Complaint::with(['consumer', 'assignedTo']);
+        $this->scopeOrg($query, $request);
         $this->filterByDate($request, $query, 'created_at');
         if ($request->filled('ward')) $query->where('ward_no', $request->ward);
         if ($request->filled('category')) $query->where('category', $request->category);
@@ -423,6 +436,7 @@ class ReportController extends Controller
     public function meterReport(Request $request)
     {
         $query = Meter::with('consumer');
+        $this->scopeOrg($query, $request);
         if ($request->filled('status')) $query->where('status', $request->status);
         if ($request->filled('ward')) $query->whereHas('consumer', fn($q) => $q->where('ward_number', $request->ward));
         if ($request->filled('search')) $query->where(function ($q) {
@@ -466,7 +480,10 @@ class ReportController extends Controller
 
     public function wardReport(Request $request)
     {
-        $wards = Consumer::select('ward_number')
+        $baseConsumerQuery = Consumer::query();
+        $this->scopeOrg($baseConsumerQuery, $request);
+
+        $wards = (clone $baseConsumerQuery)->select('ward_number')
             ->whereNotNull('ward_number')
             ->distinct()
             ->pluck('ward_number')
@@ -475,11 +492,16 @@ class ReportController extends Controller
 
         $rows = [];
         foreach ($wards as $ward) {
-            $consumerIds = Consumer::where('ward_number', $ward)->pluck('id');
+            $consumerIds = (clone $baseConsumerQuery)->where('ward_number', $ward)->pluck('id');
             $bills = Bill::whereIn('consumer_id', $consumerIds);
+            $this->scopeOrg($bills, $request);
             $revenue = (float) $bills->sum('total_amount');
-            $collections = (float) Payment::whereIn('consumer_id', $consumerIds)->where('payment_status', 'completed')->sum('amount');
-            $complaints = Complaint::whereIn('consumer_id', $consumerIds)->count();
+            $paymentQuery = Payment::whereIn('consumer_id', $consumerIds)->where('payment_status', 'completed');
+            $this->scopeOrg($paymentQuery, $request);
+            $collections = (float) $paymentQuery->sum('amount');
+            $complaintQuery = Complaint::whereIn('consumer_id', $consumerIds);
+            $this->scopeOrg($complaintQuery, $request);
+            $complaints = $complaintQuery->count();
 
             $rows[] = [
                 'ward' => "Ward $ward",
@@ -520,7 +542,9 @@ class ReportController extends Controller
 
     public function staffReport(Request $request)
     {
-        $employees = Employee::with('user')->active()->get();
+        $empQuery = Employee::with('user')->active();
+        $this->scopeOrg($empQuery, $request);
+        $employees = $empQuery->get();
 
         $rows = [];
         foreach ($employees as $emp) {
@@ -569,6 +593,7 @@ class ReportController extends Controller
     public function auditReport(Request $request)
     {
         $query = AuditLog::with('user');
+        $this->scopeOrg($query, $request);
         $this->filterByDate($request, $query, 'created_at');
         if ($request->filled('module')) $query->where('module', $request->module);
         if ($request->filled('action')) $query->where('action', $request->action);

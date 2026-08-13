@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Modules\Consumer\Models\Consumer;
+use App\Traits\TenantScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Notification extends Model
 {
+    use TenantScope;
+
     protected $fillable = [
         'user_id',
         'consumer_id',
@@ -19,6 +22,7 @@ class Notification extends Model
         'is_read',
         'read_at',
         'sent_at',
+        'organization_id',
     ];
 
     protected function casts(): array
@@ -54,6 +58,11 @@ class Notification extends Model
     public function scopeForUser($query, $userId)
     {
         return $query->where('user_id', $userId);
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\Platform\Models\Organization::class);
     }
 
     public function scopeForConsumer($query, $consumerId)

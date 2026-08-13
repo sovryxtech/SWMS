@@ -6,19 +6,21 @@ use App\Modules\Consumer\Models\Consumer;
 use App\Modules\Location\Models\Province;
 use App\Modules\Location\Models\District;
 use App\Modules\Location\Models\Palika;
+use App\Traits\TenantScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Complaint extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, TenantScope;
 
     protected $fillable = [
         'ticket_number', 'consumer_id', 'subject', 'description',
         'category', 'priority', 'status', 'assigned_to', 'assigned_at',
         'resolved_at', 'resolution_notes', 'created_by',
         'province_id', 'district_id', 'palika_id', 'ward_no', 'ward_id', 'ward_name',
+        'organization_id',
     ];
 
     protected function casts(): array
@@ -72,6 +74,11 @@ class Complaint extends Model
     public function scopeByPriority($query, $priority)
     {
         return $query->where('priority', $priority);
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\Platform\Models\Organization::class);
     }
 
     public function scopeAssignedTo($query, $userId)

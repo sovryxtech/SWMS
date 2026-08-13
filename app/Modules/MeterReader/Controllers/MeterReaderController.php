@@ -13,12 +13,13 @@ use App\Modules\Employee\Models\Employee;
 use App\Modules\Settings\Models\Setting;
 use App\Models\Notification;
 use App\Traits\MaskEmail;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class MeterReaderController extends Controller
 {
-    use MaskEmail;
+    use MaskEmail, ResolvesOrganization;
 
     private function getReaderScope(Request $request): ?int
     {
@@ -34,6 +35,7 @@ class MeterReaderController extends Controller
 
         // Consumers scoped to reader's ward
         $consumerQuery = Consumer::query()->active();
+        $this->scopeOrg($consumerQuery, $request);
         if ($wardNo) $consumerQuery->where('ward_number', $wardNo);
 
         // Today's readings by this reader
@@ -190,6 +192,8 @@ class MeterReaderController extends Controller
             ->withSum(['bills as outstanding_balance' => fn($q) => $q->whereIn('status', ['unpaid', 'partial', 'overdue'])], 'due_amount')
             ->active();
 
+        $this->scopeOrg($query, $request);
+
         if ($request->filled('search')) {
             $query->search($request->search);
         }
@@ -254,12 +258,13 @@ class MeterReaderController extends Controller
         $tasks = collect();
 
         // 1. Assigned complaints
-        Complaint::where(function ($q) use ($user, $wardNo) {
+        $complaintQuery = Complaint::where(function ($q) use ($user, $wardNo) {
                 $q->where('assigned_to', $user->id);
                 if ($wardNo) $q->orWhere('ward_no', $wardNo);
             })
-            ->whereIn('status', ['pending', 'in_progress'])
-            ->with('consumer')
+            ->whereIn('status', ['pending', 'in_progress']);
+        $this->scopeOrg($complaintQuery, $request);
+        $complaintQuery->with('consumer')
             ->latest()
             ->limit(10)
             ->get()
@@ -285,10 +290,11 @@ class MeterReaderController extends Controller
             ->whereDate('reading_date', $today)
             ->pluck('consumer_id');
 
-        Consumer::query()->active()
+        $readingTaskQuery = Consumer::query()->active()
             ->when($wardNo, fn($q) => $q->where('ward_number', $wardNo))
-            ->whereNotIn('id', $todayReadings)
-            ->limit(15)
+            ->whereNotIn('id', $todayReadings);
+        $this->scopeOrg($readingTaskQuery, $request);
+        $readingTaskQuery->limit(15)
             ->get()
             ->each(function ($c) use ($tasks, $user) {
                 $tasks->push([
@@ -307,11 +313,12 @@ class MeterReaderController extends Controller
             });
 
         // 3. Overdue bills needing collection
-        Bill::whereIn('status', ['unpaid', 'partial', 'overdue'])
+        $billTaskQuery = Bill::whereIn('status', ['unpaid', 'partial', 'overdue'])
             ->whereHas('consumer', function ($q) use ($wardNo) {
                 if ($wardNo) $q->where('ward_number', $wardNo);
-            })
-            ->with('consumer')
+            });
+        $this->scopeOrg($billTaskQuery, $request);
+        $billTaskQuery->with('consumer')
             ->latest('due_date')
             ->limit(10)
             ->get()
@@ -414,6 +421,8 @@ class MeterReaderController extends Controller
                 $q->latest()->limit(1);
             }])
             ->withSum(['bills as outstanding_balance' => fn($q) => $q->whereIn('status', ['unpaid', 'partial', 'overdue'])], 'due_amount');
+
+        $this->scopeOrg($query, $request);
 
         if ($downloadAll !== '1' && $wardNo) {
             $query->where('ward_number', $wardNo);

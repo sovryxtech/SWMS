@@ -2,14 +2,19 @@
 
 namespace App\Modules\Billing\Models;
 
+use App\Traits\TenantScope;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Tariff extends Model
 {
+    use TenantScope;
+
     protected $fillable = [
         'name', 'connection_type', 'min_charge', 'min_usage',
         'rate_per_unit', 'service_charge', 'penalty_rate',
         'effective_from', 'effective_to', 'is_active',
+        'organization_id',
     ];
 
     protected function casts(): array
@@ -29,6 +34,11 @@ class Tariff extends Model
     public function scopeByConnectionType($query, $type)
     {
         return $query->where('connection_type', $type);
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\Platform\Models\Organization::class);
     }
 
     public function scopeEffective($query, $date = null)

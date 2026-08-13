@@ -9,6 +9,7 @@ use App\Modules\Consumer\Models\Consumer;
 use App\Modules\Consumer\Requests\ConsumerRequest;
 use App\Modules\Consumer\Resources\ConsumerResource;
 use App\Traits\MaskEmail;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -17,13 +18,15 @@ use Illuminate\Support\Str;
 
 class ConsumerController extends Controller
 {
-    use MaskEmail;
+    use MaskEmail, ResolvesOrganization;
 
     public function index(Request $request)
     {
         $query = Consumer::with(['province', 'district', 'palika'])
             ->withCount('bills', 'meters')
             ->withBillsSummary();
+
+        $this->scopeOrg($query, $request);
 
         if ($request->filled('search')) {
             $query->search($request->search);
@@ -98,6 +101,7 @@ class ConsumerController extends Controller
         }
         $consumer = Consumer::create([
             ...$data,
+            'organization_id' => $this->orgId($request),
             'created_by' => $request->user()->id,
         ]);
 
@@ -252,14 +256,18 @@ class ConsumerController extends Controller
 
     public function verificationStats()
     {
-        $pending  = Consumer::where('connection_status', 'pending')->count();
-        $approved = Consumer::where('connection_status', 'active')->count();
-        $rejected = Consumer::where('connection_status', 'rejected')->count();
-        $today    = Consumer::where('connection_status', 'pending')
+        $request = request();
+        $baseQuery = Consumer::query();
+        $this->scopeOrg($baseQuery, $request);
+
+        $pending  = (clone $baseQuery)->where('connection_status', 'pending')->count();
+        $approved = (clone $baseQuery)->where('connection_status', 'active')->count();
+        $rejected = (clone $baseQuery)->where('connection_status', 'rejected')->count();
+        $today    = (clone $baseQuery)->where('connection_status', 'pending')
                         ->whereDate('created_at', today())->count();
-        $missingDocs = Consumer::where('connection_status', 'pending')
+        $missingDocs = (clone $baseQuery)->where('connection_status', 'pending')
                         ->whereDoesntHave('documents')->count();
-        $total = Consumer::count();
+        $total = (clone $baseQuery)->count();
 
         return $this->success(compact('pending', 'approved', 'rejected', 'today', 'missingDocs', 'total'));
     }
@@ -279,10 +287,13 @@ class ConsumerController extends Controller
             return $this->error('Search term is required', 422);
         }
 
-        $consumers = Consumer::search($term)
+        $query = Consumer::search($term)
             ->active()
-            ->select('id', 'consumer_code', 'name', 'phone', 'email', 'address', 'ward_number')
-            ->limit(20)
+            ->select('id', 'consumer_code', 'name', 'phone', 'email', 'address', 'ward_number');
+
+        $this->scopeOrg($query, $request);
+
+        $consumers = $query->limit(20)
             ->get();
 
         return $this->success($consumers);
@@ -323,14 +334,18 @@ class ConsumerController extends Controller
 
     public function stats()
     {
-        $total      = Consumer::count();
-        $active     = Consumer::where('connection_status', 'active')->count();
-        $inactive   = Consumer::where('connection_status', 'inactive')->count();
-        $residential = Consumer::where('connection_type', 'domestic')->count();
-        $commercial  = Consumer::where('connection_type', 'commercial')->count();
+        $request = request();
+        $baseQuery = Consumer::query();
+        $this->scopeOrg($baseQuery, $request);
+
+        $total      = (clone $baseQuery)->count();
+        $active     = (clone $baseQuery)->where('connection_status', 'active')->count();
+        $inactive   = (clone $baseQuery)->where('connection_status', 'inactive')->count();
+        $residential = (clone $baseQuery)->where('connection_type', 'domestic')->count();
+        $commercial  = (clone $baseQuery)->where('connection_type', 'commercial')->count();
 
         // New this month
-        $newThisMonth = Consumer::where('created_at', '>=', now()->startOfMonth())->count();
+        $newThisMonth = (clone $baseQuery)->where('created_at', '>=', now()->startOfMonth())->count();
 
         return $this->success([
             'total'          => $total,

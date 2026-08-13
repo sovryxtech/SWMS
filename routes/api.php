@@ -63,7 +63,7 @@ Route::get('global-website/public', [\App\Modules\Platform\Controllers\GlobalWeb
 // Profile, logout, two-factor, notifications
 // ──────────────────────────────────────────────────────────────
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
 
     // Profile & auth
     Route::prefix('auth')->group(function () {

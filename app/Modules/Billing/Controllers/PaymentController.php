@@ -10,15 +10,19 @@ use App\Modules\Billing\Models\Bill;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Billing\Resources\PaymentResource;
 use App\Modules\Consumer\Models\Consumer;
+use App\Traits\ResolvesOrganization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class PaymentController extends Controller
 {
+    use ResolvesOrganization;
     public function index(Request $request)
     {
         $query = Payment::with(['consumer', 'bill.meter']);
+
+        $this->scopeOrg($query, $request);
 
         if ($request->filled('payment_status')) {
             $query->where('payment_status', $request->payment_status);
@@ -60,20 +64,25 @@ class PaymentController extends Controller
         $today = now()->format('Y-m-d');
         $monthStart = now()->startOfMonth()->format('Y-m-d');
 
-        $total = Payment::whereIn('payment_status', ['verified', 'completed'])->sum('amount');
-        $todayCollection = Payment::whereIn('payment_status', ['verified', 'completed'])
+        $paymentQuery = Payment::query();
+        $this->scopeOrg($paymentQuery, $request);
+        $billQuery = Bill::query();
+        $this->scopeOrg($billQuery, $request);
+
+        $total = (clone $paymentQuery)->whereIn('payment_status', ['verified', 'completed'])->sum('amount');
+        $todayCollection = (clone $paymentQuery)->whereIn('payment_status', ['verified', 'completed'])
             ->whereDate('payment_date', $today)
             ->sum('amount');
-        $monthly = Payment::whereIn('payment_status', ['verified', 'completed'])
+        $monthly = (clone $paymentQuery)->whereIn('payment_status', ['verified', 'completed'])
             ->whereDate('payment_date', '>=', $monthStart)
             ->sum('amount');
-        $outstanding = Bill::whereIn('status', ['unpaid', 'partial', 'overdue'])
+        $outstanding = (clone $billQuery)->whereIn('status', ['unpaid', 'partial', 'overdue'])
             ->sum('due_amount');
 
-        $pending = Payment::where('payment_status', 'pending')->count();
-        $verified = Payment::whereIn('payment_status', ['verified', 'completed'])->count();
-        $rejected = Payment::where('payment_status', 'rejected')->count();
-        $pendingAmount = Payment::where('payment_status', 'pending')->sum('amount');
+        $pending = (clone $paymentQuery)->where('payment_status', 'pending')->count();
+        $verified = (clone $paymentQuery)->whereIn('payment_status', ['verified', 'completed'])->count();
+        $rejected = (clone $paymentQuery)->where('payment_status', 'rejected')->count();
+        $pendingAmount = (clone $paymentQuery)->where('payment_status', 'pending')->sum('amount');
 
         return response()->json([
             'data' => [
@@ -107,6 +116,7 @@ class PaymentController extends Controller
 
         $payment = Payment::create([
             'receipt_number' => $receiptNumber,
+            'organization_id' => $this->orgId($request),
             'bill_id' => $bill->id,
             'consumer_id' => $bill->consumer_id,
             'amount' => $validated['amount'],
