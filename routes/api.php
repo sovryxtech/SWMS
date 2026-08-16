@@ -51,6 +51,13 @@ Route::prefix('citizen')->group(function () {
     Route::post('complaints', [CitizenPortalController::class, 'submitComplaint']);
 });
 
+// QR Payment (public - no auth required)
+Route::prefix('qr-payment')->group(function () {
+    Route::get('bill/{qrToken}', [\App\Modules\Billing\Controllers\QRPaymentController::class, 'getBillByQrToken']);
+    Route::post('auto-login/{qrToken}', [\App\Modules\Billing\Controllers\QRPaymentController::class, 'autoLoginByQrToken']);
+    Route::post('pay/{qrToken}', [\App\Modules\Billing\Controllers\QRPaymentController::class, 'processQrPayment']);
+});
+
 Route::post('register-consumer', [ConsumerRegistrationController::class, 'register']);
 
 Route::get('portal/public', [OrganizationWebsiteController::class, 'publicBundle']);
@@ -234,6 +241,10 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
         Route::get('bills-overdue', [BillController::class, 'overdue']);
         Route::apiResource('bills', BillController::class)->except(['store', 'update']);
         Route::post('bills/generate', [BillController::class, 'generate']);
+        
+        // QR Code management for bills (admin only)
+        Route::post('bills/{bill}/qr-generate', [\App\Modules\Billing\Controllers\QRPaymentController::class, 'generateQrToken']);
+        Route::get('bills/{bill}/qr-code', [\App\Modules\Billing\Controllers\QRPaymentController::class, 'getQrCode']);
 
         // Payments
         Route::get('payments', [PaymentController::class, 'index']);

@@ -38,6 +38,11 @@ class BillResource extends JsonResource
             'transaction_id' => $this->transaction_id,
             'paid_at' => $this->paid_at,
             'payments' => $this->whenLoaded('payments'),
+            'qr_payment_url' => $this->when(
+                $this->qr_token && $this->isQrTokenValid(),
+                fn() => $this->getQrPaymentUrl()
+            ),
+            'qr_expires_at' => $this->when($this->qr_token, fn() => $this->qr_expires_at),
             'created_at' => $this->created_at,
         ];
     }

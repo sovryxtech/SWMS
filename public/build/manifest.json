@@ -15,26 +15,41 @@
     "file": "assets/marker-shadow-f7SaPCxT.png",
     "src": "node_modules/leaflet/dist/images/marker-shadow.png"
   },
+  "resources/js/assets/esewa-logo.png": {
+    "file": "assets/esewa-logo-DSL1FgKu.png",
+    "src": "resources/js/assets/esewa-logo.png"
+  },
+  "resources/js/assets/fonepay-logo.png": {
+    "file": "assets/fonepay-logo-DrNarIZo.png",
+    "src": "resources/js/assets/fonepay-logo.png"
+  },
   "resources/js/assets/hero.png": {
     "file": "assets/hero-CLDdwZDr.png",
     "src": "resources/js/assets/hero.png"
+  },
+  "resources/js/assets/khalti-logo.png": {
+    "file": "assets/khalti-logo-CzGW3VkY.png",
+    "src": "resources/js/assets/khalti-logo.png"
   },
   "resources/js/assets/swms-logo-icon.png": {
     "file": "assets/swms-logo-icon-Ceh2zfyG.png",
     "src": "resources/js/assets/swms-logo-icon.png"
   },
   "resources/js/main.tsx": {
-    "file": "assets/main-D-YRUIWd.js",
+    "file": "assets/main-B2oBEqJa.js",
     "name": "main",
     "src": "resources/js/main.tsx",
     "isEntry": true,
     "css": [
-      "assets/main-BAr6vnqb.css"
+      "assets/main-Cucgr6Pw.css"
     ],
     "assets": [
       "assets/swms-logo-icon-Ceh2zfyG.png",
       "assets/marker-icon-hN30_KVU.png",
       "assets/marker-shadow-f7SaPCxT.png",
+      "assets/esewa-logo-DSL1FgKu.png",
+      "assets/khalti-logo-CzGW3VkY.png",
+      "assets/fonepay-logo-DrNarIZo.png",
       "assets/layers-BWBAp2CZ.png",
       "assets/layers-2x-Bpkbi35X.png"
     ]

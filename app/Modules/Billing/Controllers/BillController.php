@@ -245,6 +245,9 @@ class BillController extends Controller
             'notes' => $request->notes,
         ]);
 
+        // Auto-generate QR code for the bill
+        $bill->generateQrToken();
+
         $bill->load('consumer');
 
         // Send notification

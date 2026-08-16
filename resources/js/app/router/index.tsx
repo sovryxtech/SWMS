@@ -114,6 +114,7 @@ import PlatformSupportTicketsPage from "@/modules/support/pages/admin/PlatformSu
 import PlatformSupportTicketDetailPage from "@/modules/support/pages/admin/PlatformSupportTicketDetailPage";
 
 import MeterReaderEditProfilePage from "@/portals/meter-reader/pages/MeterReaderEditProfilePage";
+import QRPaymentPage from "@/pages/QRPaymentPage";
 
 export function AppRouter() {
   return (
@@ -123,6 +124,9 @@ export function AppRouter() {
         <Route path="/notices" element={<NoticesPage />} />
         <Route path="/downloads" element={<DownloadsPage />} />
         <Route path="/water-schedule" element={<WaterSchedulePage />} />
+        
+        {/* QR Payment - Public route */}
+        <Route path="/pay/:qrToken" element={<QRPaymentPage />} />
 
         {/* Auth pages */}
         <Route element={<AuthLayout />}>

@@ -22,7 +22,7 @@ class Bill extends Model
         'usage_charge', 'service_charge', 'tax_name', 'tax_amount', 'penalty', 'total_amount',
         'paid_amount', 'due_amount', 'status', 'paid_at', 'payment_method',
         'transaction_id', 'generated_by', 'paid_by', 'notes',
-        'organization_id',
+        'organization_id', 'qr_token', 'qr_expires_at',
     ];
 
     protected function casts(): array
@@ -32,6 +32,7 @@ class Bill extends Model
             'billing_period_end' => 'date',
             'due_date' => 'date',
             'paid_at' => 'date',
+            'qr_expires_at' => 'datetime',
         ];
     }
 
@@ -85,5 +86,40 @@ class Bill extends Model
     public function scopeByDateRange($query, $start, $end)
     {
         return $query->whereBetween('billing_period_start', [$start, $end]);
+    }
+
+    /**
+     * Generate a unique QR token for this bill
+     */
+    public function generateQrToken(): string
+    {
+        $token = bin2hex(random_bytes(32)); // 64 character hex string
+        $this->update([
+            'qr_token' => $token,
+            'qr_expires_at' => now()->addDays(90), // QR valid for 90 days
+        ]);
+        return $token;
+    }
+
+    /**
+     * Check if QR token is valid
+     */
+    public function isQrTokenValid(): bool
+    {
+        if (!$this->qr_token || !$this->qr_expires_at) {
+            return false;
+        }
+        return $this->qr_expires_at->isFuture();
+    }
+
+    /**
+     * Get the QR payment URL
+     */
+    public function getQrPaymentUrl(): string
+    {
+        if (!$this->qr_token) {
+            $this->generateQrToken();
+        }
+        return url('/api/qr-payment/bill/' . $this->qr_token);
     }
 }
