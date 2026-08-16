@@ -458,6 +458,7 @@ export default function MeterReaderReadingPage() {
       totalPayable,
       paymentStatus: "UNPAID",
       dueAmount: totalPayable,
+      qrPaymentUrl: (generatedBill as any)?.qr_payment_url,
     };
     setBillDocData(d);
     setTimeout(() => popupPrint("bill-print"), 500);

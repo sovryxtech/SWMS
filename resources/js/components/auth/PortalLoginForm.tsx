@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, User, Lock, Eye, EyeOff, UserCog, ShieldCheck, Building2, Clock3 } from "lucide-react";
 import { useT } from "@/i18n";
 import { useAppDispatch, useAppSelector } from "@/hooks";
@@ -41,6 +41,8 @@ export function PortalLoginForm({
   const t = useT();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnUrl = searchParams.get('returnUrl');
   const { loading, error } = useAppSelector((s) => s.auth);
 
   const [email, setEmail] = useState(defaultEmail || "");
@@ -58,7 +60,8 @@ export function PortalLoginForm({
     );
     setSigningIn(false);
     if (login.fulfilled.match(result)) {
-      navigate(getRedirectPath(result.payload.user.role), { replace: true });
+      // If there's a returnUrl (e.g. from QR code scan), go there after login
+      navigate(returnUrl || getRedirectPath(result.payload.user.role), { replace: true });
     }
   };
 

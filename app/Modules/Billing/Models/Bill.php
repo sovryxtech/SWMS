@@ -120,6 +120,7 @@ class Bill extends Model
         if (!$this->qr_token) {
             $this->generateQrToken();
         }
-        return url('/api/qr-payment/bill/' . $this->qr_token);
+        // Return frontend consumer portal URL instead of API endpoint
+        return url('/consumer/pay/' . $this->qr_token);
     }
 }

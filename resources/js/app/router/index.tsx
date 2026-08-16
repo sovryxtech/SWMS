@@ -61,6 +61,7 @@ import ConsumerDashboardPage from "@/portals/consumer/pages/ConsumerDashboardPag
 import ConsumerBillsPage from "@/portals/consumer/pages/ConsumerBillsPage";
 import ConsumerPaymentsPage from "@/portals/consumer/pages/ConsumerPaymentsPage";
 import ConsumerComplaintsPage from "@/portals/consumer/pages/ConsumerComplaintsPage";
+import ConsumerQRPaymentPage from "@/portals/consumer/pages/ConsumerQRPaymentPage";
 import ConsumerComplaintDetailPage from "@/portals/consumer/pages/ConsumerComplaintDetailPage";
 import ConsumerProfilePage from "@/portals/consumer/pages/ConsumerProfilePage";
 import ConsumerConnectionPage from "@/portals/consumer/pages/ConsumerConnectionPage";
@@ -152,6 +153,9 @@ export function AppRouter() {
           element={<AlreadyRegisteredFlow />}
         />
         <Route path="/consumer/register/new" element={<NewConsumerFlow />} />
+
+        {/* QR Bill Payment — public entry point, handles own login redirect */}
+        <Route path="/consumer/pay/:qrToken" element={<ConsumerQRPaymentPage />} />
 
         {/* Meter reader auth */}
         <Route element={<AuthLayout />}>

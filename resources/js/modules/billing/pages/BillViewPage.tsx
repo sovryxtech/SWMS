@@ -67,6 +67,7 @@ function billToDocData(bill: Bill): BillDocumentData {
     advanceAmount: 0,
     collectedBy: bill.paid_at ? 'Admin' : undefined,
     collectionDate: bill.paid_at ?? undefined,
+    qrPaymentUrl: (bill as any).qr_payment_url,
   }
 }
 

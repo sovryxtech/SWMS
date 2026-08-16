@@ -1,6 +1,7 @@
 import { useT } from '@/i18n'
 import type { TranslationKeys } from '@/i18n/translations/en'
 import { useNepali } from '@/hooks'
+import { QRCodeSVG } from 'qrcode.react'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -52,6 +53,7 @@ export interface BillDocumentData {
   transactionId?: string;
   collectionDate?: string;
   collectionTime?: string;
+  qrPaymentUrl?: string;
 }
 
 export interface UnifiedBillDocumentProps {
@@ -286,6 +288,32 @@ export function UnifiedBillDocument({
           {isWaterBill ? t("keepBillFuture") : t("keepReceiptSafe")}
         </div>
       </div>
+
+      {/* QR Code for online payment — only on unpaid water bills */}
+      {isWaterBill && data.qrPaymentUrl && (data.paymentStatus === "UNPAID" || data.paymentStatus === "OVERDUE" || data.paymentStatus === "PARTIAL") && (
+        <>
+          <Dash />
+          <div style={{ textAlign: "center", padding: "6px 0" }}>
+            <div style={{ ...MONO, fontSize: 9, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2, marginBottom: 4 }}>
+              Scan to Pay Online
+            </div>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 4 }}>
+              <QRCodeSVG
+                value={data.qrPaymentUrl}
+                size={screenW === 302 ? 110 : 90}
+                level="M"
+                includeMargin={false}
+              />
+            </div>
+            <div style={{ ...MONO, fontSize: 9, color: "#555", lineHeight: 1.5 }}>
+              Scan QR code to pay via
+            </div>
+            <div style={{ ...MONO, fontSize: 9, color: "#555" }}>
+              Consumer Portal
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
