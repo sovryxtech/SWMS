@@ -49,6 +49,7 @@ import { formatDisplayDate, formatDisplayTime } from "../utils/thermalPrint";
 import type { Consumer, Payment } from "@/types";
 import type { PendingFieldReading } from "@/mocks/meterReaderStore";
 import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared'
+import BillQRCode from '@/components/payments/BillQRCode'
 
 /* ─── constants ─────────────────────────────────────────────────── */
 const RATE_PER_UNIT = 8;
@@ -1026,6 +1027,20 @@ export default function MeterReaderReadingPage() {
             </div>
           )}
         </div>
+
+        {/* QR Code for Payment */}
+        {savedReading?.bill_id && generatedBill && (
+          <div className="flex justify-center">
+            <div style={{ maxWidth: '400px', width: '100%' }}>
+              <BillQRCode
+                billId={savedReading.bill_id}
+                billNumber={savedReading.bill_number ?? generatedBill.bill_number}
+                initialQrUrl={(generatedBill as any).qr_payment_url}
+                initialExpiresAt={(generatedBill as any).qr_expires_at}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Pay now? */}
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">

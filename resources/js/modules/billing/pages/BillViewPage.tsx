@@ -4,6 +4,7 @@ import { ArrowLeft, Printer, Loader2 } from 'lucide-react'
 import { useT } from '@/i18n'
 import { UnifiedBillDocument, type BillDocumentData } from '@/components/shared/UnifiedBillDocument'
 import { fetchBill } from '@/modules/billing/services/billingService'
+import BillQRCode from '@/components/payments/BillQRCode'
 import type { Bill } from '@/types'
 
 // ── Print helper ──────────────────────────────────────────────────────────────
@@ -159,8 +160,8 @@ export default function BillViewPage() {
         </span>
       </div>
 
-      {/* ── Thermal receipt centered ── */}
-      <div className="flex justify-center pb-8">
+      {/* ── Thermal receipt centered with QR code sidebar ── */}
+      <div className="flex items-start justify-center gap-6 pb-8">
         <div
           style={{
             boxShadow: '0 2px 16px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06)',
@@ -171,6 +172,16 @@ export default function BillViewPage() {
             data={docData}
             id="bill-view-doc"
             paperWidth="80mm"
+          />
+        </div>
+
+        {/* QR Code Sidebar */}
+        <div style={{ width: '320px' }}>
+          <BillQRCode
+            billId={bill.id}
+            billNumber={bill.bill_number}
+            initialQrUrl={(bill as any).qr_payment_url}
+            initialExpiresAt={(bill as any).qr_expires_at}
           />
         </div>
       </div>
