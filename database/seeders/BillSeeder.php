@@ -21,7 +21,7 @@ class BillSeeder extends Seeder
             return;
         }
 
-        $domesticTariff = Tariff::where('connection_type', 'domestic')->where('is_active', true)->first();
+        $domesticTariff   = Tariff::where('connection_type', 'domestic')->where('is_active', true)->first();
         $commercialTariff = Tariff::where('connection_type', 'commercial')->where('is_active', true)->first();
         $industrialTariff = Tariff::where('connection_type', 'industrial')->where('is_active', true)->first();
         $governmentTariff = Tariff::where('connection_type', 'government')->where('is_active', true)->first();
@@ -44,10 +44,10 @@ class BillSeeder extends Seeder
             }
 
             $tariff = match ($consumer->connection_type) {
-                'commercial'  => $commercialTariff,
-                'industrial'  => $industrialTariff,
-                'government'  => $governmentTariff,
-                default       => $domesticTariff,
+                'commercial' => $commercialTariff,
+                'industrial' => $industrialTariff,
+                'government' => $governmentTariff,
+                default      => $domesticTariff,
             };
 
             $meter = $consumer->meters()->first();
@@ -58,19 +58,22 @@ class BillSeeder extends Seeder
                 $dueDate     = \Carbon\Carbon::parse($reading->reading_date)->addDays(15)->toDateString();
 
                 $consumption = (float) $reading->consumption;
-                $minUsage    = $tariff ? (float) $tariff->min_usage : 5;
                 $ratePerUnit = $tariff ? (float) $tariff->rate_per_unit : 15;
                 $svcCharge   = $tariff ? (float) $tariff->service_charge : 50;
                 $minCharge   = $tariff ? (float) $tariff->min_charge : 100;
 
                 $usageCharge = max($minCharge, $consumption * $ratePerUnit);
-                $taxRate     = 0.13; // 13% VAT
+                $taxRate     = 0.13;
                 $taxAmount   = round($usageCharge * $taxRate, 2);
                 $totalAmount = round($usageCharge + $svcCharge + $taxAmount, 2);
 
                 $isPaid  = (bool) rand(0, 1);
                 $paidAmt = $isPaid ? $totalAmount : 0;
                 $status  = $isPaid ? 'paid' : 'unpaid';
+
+                // Generate QR token for all bills; expire in 90 days from billing date
+                $qrToken     = bin2hex(random_bytes(32));
+                $qrExpiresAt = \Carbon\Carbon::parse($reading->reading_date)->addDays(90)->toDateTimeString();
 
                 $batch[] = [
                     'bill_number'          => 'BILL-' . str_pad($billCounter, 6, '0', STR_PAD_LEFT),
@@ -94,11 +97,16 @@ class BillSeeder extends Seeder
                     'due_amount'           => $totalAmount - $paidAmt,
                     'status'               => $status,
                     'paid_at'              => $isPaid ? $dueDate : null,
-                    'payment_method'       => $isPaid ? (['cash', 'online', 'esewa', 'khalti'])[array_rand(['cash', 'online', 'esewa', 'khalti'])] : null,
+                    'payment_method'       => $isPaid
+                        ? (['cash', 'online', 'esewa', 'khalti'])[array_rand(['cash', 'online', 'esewa', 'khalti'])]
+                        : null,
                     'transaction_id'       => $isPaid ? 'TXN-' . strtoupper(Str::random(10)) : null,
                     'generated_by'         => $admin->id,
                     'paid_by'              => $isPaid ? $admin->id : null,
                     'notes'                => null,
+                    // QR payment fields
+                    'qr_token'             => $qrToken,
+                    'qr_expires_at'        => $qrExpiresAt,
                     'created_at'           => $reading->created_at,
                     'updated_at'           => $reading->created_at,
                 ];

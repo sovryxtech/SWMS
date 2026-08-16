@@ -37,6 +37,8 @@ return new class extends Migration
             $table->foreignId('generated_by')->constrained('users');
             $table->foreignId('paid_by')->nullable()->constrained('users')->nullOnDelete();
             $table->text('notes')->nullable();
+            $table->string('qr_token', 64)->nullable()->unique();
+            $table->timestamp('qr_expires_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
 
@@ -46,6 +48,7 @@ return new class extends Migration
             $table->index(['consumer_id', 'status']);
             $table->index(['consumer_id', 'due_date']);
             $table->index('organization_id');
+            $table->index('qr_token');
         });
     }
 
