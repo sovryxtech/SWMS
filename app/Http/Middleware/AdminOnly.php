@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AdminOnly
 {
-    private const ALLOWED_ROLES = ['super_admin', 'admin', 'billing_staff', 'accountant', 'technician'];
+    private const ALLOWED_ROLES = ['super_admin', 'admin', 'billing_staff', 'accountant', 'technician', 'meter_reader'];
 
     public function handle(Request $request, Closure $next): Response
     {
