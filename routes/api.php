@@ -135,6 +135,17 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
             Route::get('last-sync', [MeterReaderController::class, 'lastOfflineSync']);
             Route::post('offline-sync', [MeterReaderController::class, 'offlineSyncReadings']);
         });
+        
+        // Meter Readings (meter reader can create readings)
+        Route::post('meter-readings', [MeterReadingController::class, 'store']);
+        Route::get('meter-readings', [MeterReadingController::class, 'index']);
+        
+        // Bill generation (meter reader can generate bills after taking readings)
+        Route::post('bills/generate', [BillController::class, 'generate']);
+        Route::get('bills/{bill}', [BillController::class, 'show']);
+        
+        // Payment processing (meter reader can collect payments in the field)
+        Route::post('payments/process', [PaymentController::class, 'process']);
     });
 
     // ──────────────────────────────────────────────────────────
