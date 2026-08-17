@@ -144,6 +144,7 @@ export default function ConsumerBillViewPage() {
     transactionId: undefined,
     collectionDate: fmtDate(bill.paid_at),
     collectionTime: fmtTime(bill.paid_at),
+    qrPaymentUrl: bill.qr_payment_url ?? undefined,
   };
 
   const handlePrint = () => {

@@ -1,13 +1,9 @@
 /**
  * ConsumerQRPaymentPage
- *
- * Public entry page reached by scanning a bill QR code.
- * Flow:
- *   1. Fetch bill details via the public QR token API
- *   2. If user is NOT logged in → redirect to /consumer/login?returnUrl=/consumer/pay/:token
- *   3. If logged in → show bill summary with "Pay Now" button → /consumer/payments?bill_id=X
+ * Public entry reached by scanning a bill QR code.
+ * Shows full breakdown: current bill + previous due + penalty = total payable
+ * Flow: scan → see bill details → login → /consumer/payments?bill_id=X
  */
-
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Loader2, AlertCircle, CreditCard, CheckCircle2, QrCode, Droplets } from 'lucide-react';
@@ -28,6 +24,8 @@ interface BillData {
   service_charge: number;
   tax_amount: number;
   penalty: number;
+  previous_due: number;
+  total_payable: number;
 }
 
 export default function ConsumerQRPaymentPage() {
@@ -47,9 +45,11 @@ export default function ConsumerQRPaymentPage() {
   const loadBill = async () => {
     try {
       const res = await apiClient.get(`/qr-payment/bill/${qrToken}`);
-      setBill(res.data?.data ?? res.data);
+      const data = res.data?.data ?? res.data;
+      setBill(data);
     } catch (err: any) {
       if (err.response?.status === 404) setError('QR code not found or expired.');
+      else if (err.response?.status === 410) setError('This QR code has expired. Please contact the office.');
       else setError(err.response?.data?.message ?? 'Failed to load bill.');
     } finally {
       setLoading(false);
@@ -59,15 +59,12 @@ export default function ConsumerQRPaymentPage() {
   const handlePay = () => {
     if (!bill) return;
     if (!user) {
-      // Redirect to login, then come back here after login
       navigate(`/consumer/login?returnUrl=/consumer/pay/${qrToken}`);
       return;
     }
-    // Already logged in → go to payments page
     navigate(`/consumer/payments?bill_id=${bill.id}`);
   };
 
-  /* ── Loading ── */
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-50 to-white">
@@ -79,7 +76,6 @@ export default function ConsumerQRPaymentPage() {
     );
   }
 
-  /* ── Error ── */
   if (error) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-50 to-white p-4">
@@ -89,10 +85,8 @@ export default function ConsumerQRPaymentPage() {
           </div>
           <h2 className="text-lg font-bold text-slate-900 mb-2">QR Code Invalid</h2>
           <p className="text-sm text-slate-500 mb-6">{error}</p>
-          <button
-            onClick={() => navigate('/consumer/login')}
-            className="w-full rounded-xl bg-blue-600 py-3 text-sm font-bold text-white hover:bg-blue-700 transition"
-          >
+          <button onClick={() => navigate('/consumer/login')}
+            className="w-full rounded-xl bg-blue-600 py-3 text-sm font-bold text-white hover:bg-blue-700 transition">
             Go to Login
           </button>
         </div>
@@ -102,8 +96,11 @@ export default function ConsumerQRPaymentPage() {
 
   if (!bill) return null;
 
-  const isPaid = bill.status === 'paid';
+  const isPaid    = bill.status === 'paid';
   const isOverdue = bill.status === 'overdue';
+  const previousDue  = Number(bill.previous_due ?? 0);
+  const currentDue   = Number(bill.due_amount ?? 0);
+  const totalPayable = Number(bill.total_payable ?? (currentDue + previousDue));
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
@@ -138,7 +135,7 @@ export default function ConsumerQRPaymentPage() {
           )}
         </div>
 
-        {/* Consumer card */}
+        {/* Consumer info */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">Consumer</p>
           <div className="space-y-1.5 text-sm">
@@ -163,9 +160,9 @@ export default function ConsumerQRPaymentPage() {
           </div>
         </div>
 
-        {/* Bill breakdown */}
+        {/* Full bill breakdown */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">Bill Details</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">Bill Breakdown</p>
           <div className="space-y-1.5 text-sm">
             <div className="flex justify-between text-slate-600">
               <span>Usage Charge ({bill.consumption} units)</span>
@@ -175,22 +172,22 @@ export default function ConsumerQRPaymentPage() {
               <span>Service Charge</span>
               <span>Rs. {Number(bill.service_charge).toLocaleString()}</span>
             </div>
-            {bill.tax_amount > 0 && (
+            {Number(bill.tax_amount) > 0 && (
               <div className="flex justify-between text-slate-600">
                 <span>VAT / Tax</span>
                 <span>Rs. {Number(bill.tax_amount).toLocaleString()}</span>
               </div>
             )}
-            {bill.penalty > 0 && (
-              <div className="flex justify-between text-red-600">
+            {Number(bill.penalty) > 0 && (
+              <div className="flex justify-between text-red-600 font-medium">
                 <span>Late Penalty</span>
                 <span>Rs. {Number(bill.penalty).toLocaleString()}</span>
               </div>
             )}
             <div className="my-2 border-t border-slate-100" />
-            <div className="flex justify-between font-bold text-slate-900 text-base">
-              <span>Total Amount</span>
-              <span className="text-blue-600">Rs. {Number(bill.total_amount).toLocaleString()}</span>
+            <div className="flex justify-between font-bold text-slate-900">
+              <span>Current Bill</span>
+              <span>Rs. {Number(bill.total_amount).toLocaleString()}</span>
             </div>
             {bill.paid_amount > 0 && (
               <div className="flex justify-between text-green-600 text-sm">
@@ -198,12 +195,21 @@ export default function ConsumerQRPaymentPage() {
                 <span>– Rs. {Number(bill.paid_amount).toLocaleString()}</span>
               </div>
             )}
-            {!isPaid && (
-              <div className="flex justify-between font-extrabold text-red-600 text-base pt-1 border-t border-slate-100">
-                <span>Due Amount</span>
-                <span>Rs. {Number(bill.due_amount).toLocaleString()}</span>
+            <div className="flex justify-between font-semibold text-slate-700">
+              <span>Current Due</span>
+              <span>Rs. {currentDue.toLocaleString()}</span>
+            </div>
+            {previousDue > 0 && (
+              <div className="flex justify-between font-semibold text-orange-600">
+                <span>Previous Outstanding</span>
+                <span>Rs. {previousDue.toLocaleString()}</span>
               </div>
             )}
+            <div className="my-2 border-t-2 border-slate-300" />
+            <div className="flex justify-between font-extrabold text-base text-red-700">
+              <span>TOTAL PAYABLE</span>
+              <span>Rs. {totalPayable.toLocaleString()}</span>
+            </div>
           </div>
         </div>
 
@@ -221,13 +227,18 @@ export default function ConsumerQRPaymentPage() {
                 You'll be asked to login before completing payment.
               </p>
             )}
-            <button
-              onClick={handlePay}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-4 text-sm font-bold text-white shadow-sm hover:bg-blue-700 active:scale-[0.98] transition"
-            >
+            <button onClick={handlePay}
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-4 text-sm font-bold text-white shadow-sm hover:bg-blue-700 active:scale-[0.98] transition">
               <CreditCard className="h-5 w-5" />
-              {user ? `Pay Now — Rs. ${Number(bill.due_amount).toLocaleString()}` : 'Login to Pay'}
+              {user
+                ? `Pay Total — Rs. ${totalPayable.toLocaleString()}`
+                : 'Login to Pay'}
             </button>
+            {previousDue > 0 && (
+              <p className="text-xs text-orange-600 text-center mt-2">
+                Includes Rs. {previousDue.toLocaleString()} from previous unpaid bills
+              </p>
+            )}
           </div>
         )}
       </div>

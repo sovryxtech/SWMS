@@ -178,6 +178,8 @@ class CitizenPortalController extends Controller
                 'paid_at'              => $b->paid_at    ? \Carbon\Carbon::parse($b->paid_at)->format('Y-m-d')    : null,
                 'created_at'           => $b->created_at ? \Carbon\Carbon::parse($b->created_at)->format('Y-m-d') : null,
                 'has_pending_payment'  => Payment::where('bill_id', $b->id)->where('payment_status', 'pending')->exists(),
+                'qr_payment_url'       => $b->qr_token && $b->isQrTokenValid() ? $b->getQrPaymentUrl() : null,
+                'qr_expires_at'        => $b->qr_expires_at,
             ]);
 
         return $this->success($bills);
@@ -220,6 +222,8 @@ class CitizenPortalController extends Controller
             'payment_method' => $bill->payment_method,
             'paid_at'        => $bill->paid_at    ? \Carbon\Carbon::parse($bill->paid_at)->format('Y-m-d')    : null,
             'created_at'     => $bill->created_at ? \Carbon\Carbon::parse($bill->created_at)->format('Y-m-d') : null,
+            'qr_payment_url' => $bill->qr_token && $bill->isQrTokenValid() ? $bill->getQrPaymentUrl() : null,
+            'qr_expires_at'  => $bill->qr_expires_at,
         ]);
     }
 

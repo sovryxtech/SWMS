@@ -29,30 +29,32 @@ class QRPaymentController extends Controller
             ->first();
 
         if (!$bill) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid or expired QR code',
-            ], 404);
+            return response()->json(['success' => false, 'message' => 'Invalid or expired QR code'], 404);
         }
 
         if (!$bill->isQrTokenValid()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'This QR code has expired. Please contact the office for a new bill.',
-            ], 410);
+            return response()->json(['success' => false, 'message' => 'This QR code has expired. Please contact the office for a new bill.'], 410);
         }
 
-        // Only allow payment for unpaid or partially paid bills
         if ($bill->status === 'paid') {
-            return response()->json([
-                'success' => false,
-                'message' => 'This bill has already been paid',
-            ], 400);
+            return response()->json(['success' => false, 'message' => 'This bill has already been paid'], 400);
         }
+
+        // Calculate total outstanding balance including previous unpaid bills
+        $previousDue = Bill::where('consumer_id', $bill->consumer_id)
+            ->where('id', '!=', $bill->id)
+            ->whereIn('status', ['unpaid', 'partial', 'overdue'])
+            ->sum('due_amount');
+
+        $totalPayable = (float) $bill->due_amount + (float) $previousDue;
+
+        $billData = (new BillResource($bill))->toArray(request());
+        $billData['previous_due']  = (float) $previousDue;
+        $billData['total_payable'] = $totalPayable;
 
         return response()->json([
             'success' => true,
-            'data' => new BillResource($bill),
+            'data'    => $billData,
             'payment_url' => url('/api/qr-payment/pay/' . $qrToken),
         ]);
     }

@@ -135,6 +135,8 @@ export interface CitizenBill {
   paid_at: string | null;
   created_at: string;
   has_pending_payment?: boolean;
+  qr_payment_url?: string | null;
+  qr_expires_at?: string | null;
 }
 
 export async function fetchMyBills(): Promise<CitizenBill[]> {
