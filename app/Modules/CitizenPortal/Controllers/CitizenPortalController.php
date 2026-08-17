@@ -19,10 +19,27 @@ class CitizenPortalController extends Controller
 {
     use MaskEmail;
 
+    /**
+     * Find consumer for the authenticated citizen user.
+     * Tries email match first, then falls back to phone match.
+     */
+    private function findConsumerForUser(\App\Models\User $user): ?\App\Modules\Consumer\Models\Consumer
+    {
+        if ($user->email) {
+            $consumer = \App\Modules\Consumer\Models\Consumer::where('email', $user->email)->first();
+            if ($consumer) return $consumer;
+        }
+        if ($user->phone) {
+            $consumer = \App\Modules\Consumer\Models\Consumer::where('phone', $user->phone)->first();
+            if ($consumer) return $consumer;
+        }
+        return null;
+    }
+
     public function dashboard(Request $request)
     {
         $user = $request->user();
-        $consumer = Consumer::where('email', $user->email)->first();
+        $consumer = $this->findConsumerForUser($user);
 
         if (!$consumer) {
             return $this->success([
@@ -148,7 +165,7 @@ class CitizenPortalController extends Controller
     public function getMyBills(Request $request)
     {
         $user = $request->user();
-        $consumer = Consumer::where('email', $user->email)->first();
+        $consumer = $this->findConsumerForUser($user);
 
         if (!$consumer) {
             return $this->success([]);
@@ -188,7 +205,7 @@ class CitizenPortalController extends Controller
     public function getMyBill(Request $request, $id)
     {
         $user = $request->user();
-        $consumer = Consumer::where('email', $user->email)->first();
+        $consumer = $this->findConsumerForUser($user);
 
         if (!$consumer) {
             return $this->error('Consumer profile not found', 404);
@@ -230,7 +247,7 @@ class CitizenPortalController extends Controller
     public function getMyComplaints(Request $request)
     {
         $user     = $request->user();
-        $consumer = Consumer::where('email', $user->email)->first();
+        $consumer = $this->findConsumerForUser($user);
 
         if (!$consumer) {
             return $this->success([]);
@@ -260,7 +277,7 @@ class CitizenPortalController extends Controller
     public function getMyComplaint(Request $request, $id)
     {
         $user     = $request->user();
-        $consumer = Consumer::where('email', $user->email)->first();
+        $consumer = $this->findConsumerForUser($user);
 
         if (!$consumer) {
             return $this->error('Consumer profile not found', 404);
@@ -293,7 +310,7 @@ class CitizenPortalController extends Controller
     public function fileComplaint(Request $request)
     {
         $user     = $request->user();
-        $consumer = Consumer::where('email', $user->email)->first();
+        $consumer = $this->findConsumerForUser($user);
 
         if (!$consumer) {
             return $this->error('Consumer profile not found', 404);
@@ -329,7 +346,7 @@ class CitizenPortalController extends Controller
     public function getMyPayments(Request $request)
     {
         $user     = $request->user();
-        $consumer = Consumer::where('email', $user->email)->first();
+        $consumer = $this->findConsumerForUser($user);
 
         if (!$consumer) {
             return $this->success([]);
@@ -364,7 +381,7 @@ class CitizenPortalController extends Controller
     public function recordPayment(Request $request)
     {
         $user     = $request->user();
-        $consumer = Consumer::where('email', $user->email)->first();
+        $consumer = $this->findConsumerForUser($user);
 
         if (!$consumer) {
             return $this->error('Consumer profile not found', 404);
@@ -511,7 +528,7 @@ class CitizenPortalController extends Controller
     public function getConnection(Request $request)
     {
         $user = $request->user();
-        $consumer = Consumer::where('email', $user->email)->first();
+        $consumer = $this->findConsumerForUser($user);
 
         if (!$consumer) {
             return $this->success([
@@ -565,7 +582,7 @@ class CitizenPortalController extends Controller
     public function updateProfile(Request $request)
     {
         $user = $request->user();
-        $consumer = Consumer::where('email', $user->email)->first();
+        $consumer = $this->findConsumerForUser($user);
 
         if (!$consumer) {
             return $this->error('Consumer profile not found', 404);

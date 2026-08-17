@@ -26,7 +26,9 @@ class BillController extends Controller
     private function scopeByUserRole(Builder $query, User $user): void
     {
         if ($user->role === 'citizen') {
-            $consumer = Consumer::where('email', $user->email)->first();
+            $consumer = Consumer::where('email', $user->email)
+                ->orWhere('phone', $user->phone)
+                ->first();
             if (!$consumer) {
                 $query->whereRaw('1 = 0');
                 return;
@@ -50,7 +52,9 @@ class BillController extends Controller
             return true;
         }
         if ($user->role === 'citizen') {
-            $consumer = Consumer::where('email', $user->email)->first();
+            $consumer = Consumer::where('email', $user->email)
+                ->orWhere('phone', $user->phone)
+                ->first();
             return $consumer && $consumer->id === $consumerId;
         }
         if ($user->role === 'meter_reader') {

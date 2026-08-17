@@ -56,8 +56,23 @@ class UserCredentialSeeder extends Seeder
             ],
             [
                 'name'     => 'Consumer User',
-                'email'    => 'sitalmahato00@gmail.com',
-                'phone'    => '9800000006',
+                'email'    => 'anita.bhandari@gmail.com',
+                'phone'    => '9841000009',
+                'password' => 'password',
+                'role'     => 'citizen',
+            ],
+            // Additional citizen test accounts
+            [
+                'name'     => 'Ram Bahadur Thapa',
+                'email'    => 'ram.thapa@gmail.com',
+                'phone'    => '9841000001',
+                'password' => 'password',
+                'role'     => 'citizen',
+            ],
+            [
+                'name'     => 'Sita Devi Sharma',
+                'email'    => 'sita.sharma@gmail.com',
+                'phone'    => '9841000002',
                 'password' => 'password',
                 'role'     => 'citizen',
             ],
