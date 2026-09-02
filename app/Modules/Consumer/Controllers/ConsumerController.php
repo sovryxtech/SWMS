@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ConsumerController extends Controller
@@ -276,6 +277,18 @@ class ConsumerController extends Controller
         $consumer->delete();
 
         return $this->success(null, 'Consumer deleted successfully');
+    }
+
+    public function downloadDocument(Consumer $consumer, int $document)
+    {
+        Gate::authorize('view', $consumer);
+
+        $consumerDocument = $consumer->documents()->whereKey($document)->firstOrFail();
+
+        return Storage::disk('local')->download(
+            $consumerDocument->file_path,
+            $consumerDocument->original_name,
+        );
     }
 
     public function search(Request $request)

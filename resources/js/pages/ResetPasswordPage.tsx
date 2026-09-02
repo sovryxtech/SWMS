@@ -1,4 +1,4 @@
-import { useState, useMemo, type FormEvent } from "react";
+import { useState, useMemo, useEffect, type FormEvent } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { Lock, Eye, EyeOff, CheckCircle2, ArrowLeft, X, Check } from "lucide-react";
 import api from "@/api/client";
@@ -24,12 +24,35 @@ export default function ResetPasswordPage() {
   const [showPw, setShowPw] = useState(false);
   const [showPw2, setShowPw2] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [checkingToken, setCheckingToken] = useState(true);
+  const [tokenValid, setTokenValid] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
   const [redirectPath, setRedirectPath] = useState("/consumer/login");
 
   const allMet = useMemo(() => requirements.every((r) => r.test(password)), [password]);
   const passwordsMatch = password === passwordConfirmation;
+
+  useEffect(() => {
+    if (!token || !email) {
+      setCheckingToken(false);
+      return;
+    }
+
+    let cancelled = false;
+    api.post(endpoints.auth.verifyResetToken, { email, token })
+      .then(() => {
+        if (!cancelled) setTokenValid(true);
+      })
+      .catch(() => {
+        if (!cancelled) setError(t("invalidLinkDesc") || "This password setup link is invalid or expired.");
+      })
+      .finally(() => {
+        if (!cancelled) setCheckingToken(false);
+      });
+
+    return () => { cancelled = true };
+  }, [email, token, t]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -66,12 +89,12 @@ export default function ResetPasswordPage() {
     color: "#9CA3AF", display: "flex", alignItems: "center", pointerEvents: "none",
   };
 
-  if (!token || !email) {
+  if (!token || !email || checkingToken || !tokenValid) {
     return (
       <div className="w-full max-w-[500px]" style={{ textAlign: "center" }}>
         <div className="px-6 sm:px-10 py-10 sm:py-12" style={{ background: "#FFFFFF", borderRadius: 16, border: "1px solid #E5E7EB", boxShadow: "0 4px 24px rgba(0,0,0,0.07)" }}>
-          <h1 style={{ fontSize: 24, fontWeight: 800, color: "#DC2626", margin: "0 0 8px" }}>{t("invalidLink")}</h1>
-          <p style={{ fontSize: 14, color: "#64748B", margin: "0 0 20px" }}>{t("invalidLinkDesc")}</p>
+          <h1 style={{ fontSize: 24, fontWeight: 800, color: checkingToken ? "#111827" : "#DC2626", margin: "0 0 8px" }}>{checkingToken ? t("loading") : t("invalidLink")}</h1>
+          <p style={{ fontSize: 14, color: "#64748B", margin: "0 0 20px" }}>{checkingToken ? t("loading") : (error || t("invalidLinkDesc"))}</p>
           <Link to="/consumer/login" style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 600, color: "#2563EB", textDecoration: "none" }}>
             <ArrowLeft size={16} /> {t("backToLogin")}
           </Link>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Mail\ForgotPasswordMail;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -66,17 +67,8 @@ class ForgotPasswordController extends Controller
             'password' => 'required|string|min:8|max:128|confirmed|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/',
         ]);
 
-        $record = DB::table('password_reset_tokens')
-            ->where('email', $validated['email'])
-            ->first();
-
-        if (!$record || !Hash::check($validated['token'], $record->token)) {
+        if ($this->validToken($validated['email'], $validated['token']) === null) {
             return $this->error('Invalid or expired reset token', 400);
-        }
-
-        if (now()->diffInMinutes($record->created_at) > 60) {
-            DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
-            return $this->error('Reset token has expired', 400);
         }
 
         $user = User::where('email', $validated['email'])->first();
@@ -109,20 +101,27 @@ class ForgotPasswordController extends Controller
             'token' => 'required|string',
         ]);
 
-        $record = DB::table('password_reset_tokens')
-            ->where('email', $validated['email'])
-            ->first();
-
-        if (!$record || !Hash::check($validated['token'], $record->token)) {
+        if ($this->validToken($validated['email'], $validated['token']) === null) {
             return $this->error('Invalid or expired reset token', 400);
         }
 
-        if (now()->diffInMinutes($record->created_at) > 60) {
-            DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
-            return $this->error('Reset token has expired', 400);
+        return $this->success(null, 'Token is valid');
+    }
+
+    private function validToken(string $email, string $token): ?object
+    {
+        $record = DB::table('password_reset_tokens')->where('email', $email)->first();
+
+        if (!$record || !Hash::check($token, $record->token)) {
+            return null;
         }
 
-        return $this->success(null, 'Token is valid');
+        if (Carbon::parse($record->created_at)->addMinutes(60)->isPast()) {
+            DB::table('password_reset_tokens')->where('email', $email)->delete();
+            return null;
+        }
+
+        return $record;
     }
 
     private function loginRouteForRole(string $role): string

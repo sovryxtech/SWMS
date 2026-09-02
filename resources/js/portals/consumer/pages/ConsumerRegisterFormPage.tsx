@@ -104,6 +104,9 @@ export default function ConsumerRegisterFormPage() {
       if (!form.connection_type) errors.connection_type = 'Connection type is required'
       if (!form.connection_date) errors.connection_date = 'Connection date is required'
     }
+    if (stepIdx === 3 && !documents.some((document) => document.type === 'Citizenship')) {
+      errors.documents = 'Citizenship document is required'
+    }
     setFieldErrors(errors)
     return Object.keys(errors).length === 0
   }
@@ -167,6 +170,10 @@ export default function ConsumerRegisterFormPage() {
 
   const handleSubmit = async () => {
     setSubmitError('')
+    if (!photoFile || !documents.some((document) => document.type === 'Citizenship')) {
+      setSubmitError('Profile photo and citizenship document are required.')
+      return
+    }
     setSubmitting(true)
     try {
       const consumerData = form
@@ -236,10 +243,10 @@ export default function ConsumerRegisterFormPage() {
       if (step === 0) return !!(form.name && form.father_name && form.phone && form.email && form.citizenship_number && photoFile)
       if (step === 1) return !!(form.province_id && form.district_id && form.palika_id && form.ward_id && form.address && form.latitude != null && form.longitude != null && form.area_name?.trim())
       if (step === 2) return !!(form.connection_type && form.connection_date)
-      return true
+      return documents.some((document) => document.type === 'Citizenship')
     })()
     const hasErrors = ['name', 'father_name', 'phone', 'email', 'citizenship_number', 'photo', 'address', 'area_name', 'connection_type', 'connection_date']
-      .some((k) => fieldErrors[k])
+      .some((k) => fieldErrors[k]) || !!fieldErrors.documents
     return stepErrors && !hasErrors
   }
 

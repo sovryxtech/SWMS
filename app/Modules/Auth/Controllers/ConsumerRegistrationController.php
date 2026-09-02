@@ -5,6 +5,8 @@ namespace App\Modules\Auth\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Consumer\Models\Consumer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class ConsumerRegistrationController extends Controller
@@ -33,6 +35,12 @@ class ConsumerRegistrationController extends Controller
             'document_types'      => 'required|array|min:2',
             'document_types.*'    => 'required|string|max:50|in:Citizenship,NID,Passport,Driver License,Other',
         ]);
+
+        if (!$validator->fails() && !in_array('Citizenship', $request->input('document_types', []), true)) {
+            $validator->after(function ($validator) {
+                $validator->errors()->add('document_types', 'A citizenship document is required.');
+            });
+        }
 
         if ($validator->fails()) {
             return $this->error($validator->errors()->first(), 422);
@@ -69,28 +77,35 @@ class ConsumerRegistrationController extends Controller
             $consumerData['profile_photo_path'] = $request->file('profile_photo')->store('profile-photos', 'public');
         }
 
-        if ($existing) {
-            // Update existing pending/rejected registration
-            $existing->update($consumerData);
-            $consumer = $existing;
+        $storedPaths = [];
+        try {
+            $consumer = DB::transaction(function () use ($existing, $consumerData, $request, &$storedPaths) {
+                if ($existing) {
+                    $existing->update($consumerData);
+                    $consumer = $existing;
+                    $existing->documents()->delete();
+                } else {
+                    $consumer = Consumer::create($consumerData);
+                }
 
-            // Remove old documents so we can replace them
-            $existing->documents()->delete();
-        } else {
-            $consumer = Consumer::create($consumerData);
-        }
+                $types = $request->input('document_types', []);
+                foreach ($request->file('documents', []) as $i => $file) {
+                    $path = $file->store('consumer-documents', 'local');
+                    $storedPaths[] = $path;
+                    $consumer->documents()->create([
+                        'document_type'  => $types[$i],
+                        'file_path'      => $path,
+                        'original_name'  => basename($file->getClientOriginalName()),
+                    ]);
+                }
 
-        if ($request->hasFile('documents')) {
-            $types = $request->input('document_types', []);
-            foreach ($request->file('documents') as $i => $file) {
-                $type = $types[$i] ?? 'other';
-                $path = $file->store('consumer-documents', 'public');
-                $consumer->documents()->create([
-                    'document_type'  => $type,
-                    'file_path'      => $path,
-                    'original_name'  => $file->getClientOriginalName(),
-                ]);
+                return $consumer;
+            });
+        } catch (\Throwable $exception) {
+            foreach ($storedPaths as $path) {
+                Storage::disk('local')->delete($path);
             }
+            throw $exception;
         }
 
         return $this->success([
