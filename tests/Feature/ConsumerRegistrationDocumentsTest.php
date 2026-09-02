@@ -80,6 +80,66 @@ class ConsumerRegistrationDocumentsTest extends TestCase
         $this->assertDatabaseCount('consumers', 0);
     }
 
+    public function test_registration_rejects_alphabetic_citizenship_number(): void
+    {
+        $response = $this->post('/api/register-consumer', $this->payload([
+            'citizenship_number' => '12345A789',
+        ]));
+
+        $response->assertStatus(422);
+        $this->assertDatabaseCount('consumers', 0);
+    }
+
+    public function test_registration_rejects_punctuation_in_citizenship_number(): void
+    {
+        $response = $this->post('/api/register-consumer', $this->payload([
+            'citizenship_number' => '123-456789',
+        ]));
+
+        $response->assertStatus(422);
+        $this->assertDatabaseCount('consumers', 0);
+    }
+
+    public function test_registration_preserves_leading_zeros_in_citizenship_number(): void
+    {
+        $citizenshipNumber = '00123456789';
+
+        $response = $this->post('/api/register-consumer', $this->payload([
+            'citizenship_number' => $citizenshipNumber,
+        ]));
+
+        $response->assertStatus(201);
+        $this->assertDatabaseHas('consumers', [
+            'email' => 'new-user@example.com',
+            'citizenship_number' => $citizenshipNumber,
+        ]);
+    }
+
+    public function test_registration_accepts_citizenship_number_at_existing_50_digit_limit(): void
+    {
+        $citizenshipNumber = str_repeat('9', 50);
+
+        $response = $this->post('/api/register-consumer', $this->payload([
+            'citizenship_number' => $citizenshipNumber,
+        ]));
+
+        $response->assertStatus(201);
+        $this->assertDatabaseHas('consumers', [
+            'email' => 'new-user@example.com',
+            'citizenship_number' => $citizenshipNumber,
+        ]);
+    }
+
+    public function test_registration_rejects_citizenship_number_over_existing_50_digit_limit(): void
+    {
+        $response = $this->post('/api/register-consumer', $this->payload([
+            'citizenship_number' => str_repeat('9', 51),
+        ]));
+
+        $response->assertStatus(422);
+        $this->assertDatabaseCount('consumers', 0);
+    }
+
     private function payload(array $overrides = []): array
     {
         return array_merge([

@@ -18,7 +18,7 @@ class ConsumerRegistrationController extends Controller
             'email'               => 'required|email|max:100',
             'phone'               => 'required|string|regex:/^[0-9]{10}$/|max:20',
             'father_name'         => 'required|string|max:200',
-            'citizenship_number'  => 'required|string|regex:/^[0-9\-\/\(\)\s\.]+$/|max:50',
+            'citizenship_number'  => ['required', 'string', 'max:50', 'regex:/^[0-9]+$/'],
             'address'             => 'required|string|max:255',
             'connection_type'     => 'required|string|in:domestic,commercial,industrial,institutional',
             'connection_date'     => 'required|date_format:Y-m-d|before_or_equal:today',

@@ -63,6 +63,8 @@ export default function ConsumerRegisterFormPage() {
         return ''
       case 'citizenship_number':
         if (!value?.trim()) return 'Citizenship / ID number is required'
+        if (!/^[0-9]+$/.test(value)) return 'Citizenship / ID number must contain only digits'
+        if (value.length > 50) return 'Citizenship / ID number cannot exceed 50 digits'
         return ''
       case 'address':
         if (!value?.trim()) return 'Address is required'
@@ -145,8 +147,9 @@ export default function ConsumerRegisterFormPage() {
 
   const s = (key: string) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-      let val = e.target.value
-      // no transform — all characters allowed
+      const val = key === 'citizenship_number'
+        ? e.target.value.replace(/\D/g, '').slice(0, 50)
+        : e.target.value
       setForm((prev) => ({ ...prev, [key]: val }))
       setTouched((prev) => ({ ...prev, [key]: true }))
       const err = validateField(key, val)
@@ -388,7 +391,7 @@ export default function ConsumerRegisterFormPage() {
                     </div>
                     <div>
                       <label className={lblClass}>{t('citizenshipNumber') || 'Citizenship / ID Number'}{req}</label>
-                      <input required value={form.citizenship_number} onChange={s('citizenship_number')} onBlur={() => setTouched((p) => ({ ...p, citizenship_number: true }))} placeholder={"Enter citizenship / ID number"} className={fieldErrors.citizenship_number && touched.citizenship_number ? inpErrClass : inpClass} />
+                      <input required inputMode="numeric" maxLength={50} value={form.citizenship_number} onChange={s('citizenship_number')} onBlur={() => setTouched((p) => ({ ...p, citizenship_number: true }))} placeholder={"Enter citizenship / ID number"} className={fieldErrors.citizenship_number && touched.citizenship_number ? inpErrClass : inpClass} />
                       {err('citizenship_number')}
                     </div>
                   </div>

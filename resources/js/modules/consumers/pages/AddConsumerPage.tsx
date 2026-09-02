@@ -86,7 +86,8 @@ export default function AddConsumerPage() {
         return ''
       case 'citizenship_number':
         if (!value?.trim()) return ''
-        if (/[a-zA-Z]/.test(value)) return 'Only numbers and special characters allowed'
+        if (!/^[0-9]+$/.test(value)) return 'Citizenship / ID number must contain only digits'
+        if (value.length > 50) return 'Citizenship / ID number cannot exceed 50 digits'
         return ''
       case 'address':
         if (!value?.trim()) return 'Address is required'
@@ -157,7 +158,9 @@ export default function AddConsumerPage() {
 
   const s = (k: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-      const val = e.target.value
+      const val = k === 'citizenship_number'
+        ? e.target.value.replace(/\D/g, '').slice(0, 50)
+        : e.target.value
       setForm((prev) => ({ ...prev, [k]: val }))
       setTouched((prev) => ({ ...prev, [k]: true }))
       const err = validateField(k, val)
@@ -417,7 +420,8 @@ export default function AddConsumerPage() {
                 </div>
                 <div>
                   <label className={formLbl}>{t('citizenshipNumber')}</label>
-                  <input value={form.citizenship_number} onChange={(e) => { e.target.value = e.target.value.replace(/[a-zA-Z]/g, ''); s('citizenship_number')(e) }} onBlur={() => setTouched((prev) => ({ ...prev, citizenship_number: true }))} placeholder={t('placeholderEnterIdNumber')} className={formInp} />
+                  <input inputMode="numeric" maxLength={50} value={form.citizenship_number} onChange={s('citizenship_number')} onBlur={() => setTouched((prev) => ({ ...prev, citizenship_number: true }))} placeholder={t('placeholderEnterIdNumber')} className={(touched.citizenship_number && fieldErrors.citizenship_number) ? formInpErr : formInp} />
+                  {touched.citizenship_number && fieldErrors.citizenship_number && <p className="text-xs text-rose-500 mt-1">{fieldErrors.citizenship_number}</p>}
                 </div>
               </div>
             </div>
