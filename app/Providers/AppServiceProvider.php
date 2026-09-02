@@ -2,6 +2,11 @@
 
 namespace App\Providers;
 
+use App\Modules\Billing\Models\Bill;
+use App\Modules\Consumer\Models\Consumer;
+use App\Policies\BillPolicy;
+use App\Policies\ConsumerPolicy;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Database\Schema\Blueprint;
 use App\Helpers\NepaliDate;
@@ -26,8 +31,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Ensure every MySQL connection uses utf8mb4
-        \Illuminate\Support\Facades\DB::statement("SET NAMES 'utf8mb4' COLLATE 'utf8mb4_unicode_ci'");
+        Gate::policy(Bill::class, BillPolicy::class);
+        Gate::policy(Consumer::class, ConsumerPolicy::class);
 
         // Rewrite XSRF-TOKEN cookie with HttpOnly before it's sent to the client
         $this->app['events']->listen(\Illuminate\Foundation\Http\Events\RequestHandled::class, function ($event) {

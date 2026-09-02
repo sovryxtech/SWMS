@@ -16,6 +16,7 @@ use App\Mail\BillGeneratedMail;
 use App\Http\Controllers\Notification\NotificationController;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -40,23 +41,6 @@ class BillController extends Controller
             }
             $query->whereIn('consumer_id', $consumerIds);
         }
-    }
-
-    private function userCanViewConsumer(User $user, int $consumerId): bool
-    {
-        if (in_array($user->role, ['super_admin', 'admin', 'billing_staff', 'accountant', 'technician'])) {
-            return true;
-        }
-        if ($user->role === 'citizen') {
-            $consumer = Consumer::where('email', $user->email)->first();
-            return $consumer && $consumer->id === $consumerId;
-        }
-        if ($user->role === 'meter_reader') {
-            return \App\Modules\MeterReading\Models\MeterReading::where('reader_id', $user->id)
-                ->where('consumer_id', $consumerId)
-                ->exists();
-        }
-        return false;
     }
 
     public function index(Request $request)
@@ -146,6 +130,7 @@ class BillController extends Controller
     public function generate(BillRequest $request)
     {
         $consumer = Consumer::with('meters')->findOrFail($request->consumer_id);
+        Gate::authorize('generateBill', $consumer);
         $meter = $consumer->meters()->active()->first();
 
         if (!$meter) {
@@ -264,11 +249,7 @@ class BillController extends Controller
 
     public function show(Bill $bill)
     {
-        $user = request()->user();
-
-        if (!$this->userCanViewConsumer($user, $bill->consumer_id)) {
-            return $this->error('Forbidden: you are not authorized to view this bill', 403);
-        }
+        Gate::authorize('view', $bill);
 
         $bill->load(['consumer', 'payments', 'meter']);
 
@@ -314,11 +295,7 @@ class BillController extends Controller
 
     public function destroy(Bill $bill)
     {
-        $user = request()->user();
-
-        if (!in_array($user->role, ['super_admin', 'admin'])) {
-            return $this->error('Forbidden: only administrators can delete bills', 403);
-        }
+        Gate::authorize('delete', $bill);
 
         $bill->delete();
 
