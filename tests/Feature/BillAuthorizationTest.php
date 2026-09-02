@@ -86,6 +86,57 @@ class BillAuthorizationTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_admin_consumer_bill_endpoint_returns_only_the_selected_consumers_bills(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $consumerA = $this->createConsumer('a@example.com');
+        $consumerB = $this->createConsumer('b@example.com');
+        $billA = $this->createBill($consumerA, $admin);
+        $this->createBill($consumerB, $admin);
+
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/consumers/' . $consumerA->id . '/bills')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $billA->id)
+            ->assertJsonPath('data.0.consumer.id', $consumerA->id);
+    }
+
+    public function test_admin_consumer_bill_endpoint_returns_bills_for_consumer_b(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $consumerA = $this->createConsumer('a@example.com');
+        $consumerB = $this->createConsumer('b@example.com');
+        $this->createBill($consumerA, $admin);
+        $billB = $this->createBill($consumerB, $admin);
+
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/consumers/' . $consumerB->id . '/bills')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $billB->id)
+            ->assertJsonPath('data.0.consumer.id', $consumerB->id);
+    }
+
+    public function test_citizen_cannot_fetch_another_consumers_bills_from_selected_consumer_endpoint(): void
+    {
+        $user = User::factory()->create(['role' => 'citizen']);
+        $otherConsumer = $this->createConsumer('other@example.com');
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson('/api/consumers/' . $otherConsumer->id . '/bills')
+            ->assertForbidden();
+    }
+
+    public function test_selected_consumer_bill_endpoint_returns_404_for_unknown_consumer(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/consumers/999999/bills')
+            ->assertNotFound();
+    }
+
     private function createConsumer(string $email): Consumer
     {
         return Consumer::create([

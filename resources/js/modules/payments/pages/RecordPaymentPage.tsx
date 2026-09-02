@@ -97,25 +97,36 @@ export default function RecordPaymentPage() {
   }
 
   useEffect(() => {
-    if (selectedConsumer) {
-      setLoadingBills(true)
-      fetchConsumerBills(selectedConsumer.id)
-        .then((bills) => {
-          setConsumerBills(bills)
-          if (bills.length > 0) {
-            const unpaid = bills
-              .filter(b => ['unpaid', 'partial', 'overdue'].includes(b.status) && b.due_amount > 0)
-              .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-            const outstanding = unpaid.reduce((sum, b) => sum + b.due_amount, 0)
-            const latestUnpaid = unpaid[0] ?? bills[0]
-            setSelectedBill(latestUnpaid)
-            setSelectAll(unpaid.length > 1)
-            setPaidAmount(String(unpaid.length > 1 ? outstanding : (latestUnpaid.due_amount || latestUnpaid.total_amount)))
-          }
-        })
-        .catch(() => { setConsumerBills([]) })
-        .finally(() => setLoadingBills(false))
-    }
+    if (!selectedConsumer) return
+
+    let cancelled = false
+    setLoadingBills(true)
+    setConsumerBills([])
+    setSelectedBill(null)
+
+    fetchConsumerBills(selectedConsumer.id)
+      .then((bills) => {
+        if (cancelled) return
+        setConsumerBills(bills)
+        if (bills.length > 0) {
+          const unpaid = bills
+            .filter(b => ['unpaid', 'partial', 'overdue'].includes(b.status) && b.due_amount > 0)
+            .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+          const outstanding = unpaid.reduce((sum, b) => sum + b.due_amount, 0)
+          const latestUnpaid = unpaid[0] ?? bills[0]
+          setSelectedBill(latestUnpaid)
+          setSelectAll(unpaid.length > 1)
+          setPaidAmount(String(unpaid.length > 1 ? outstanding : (latestUnpaid.due_amount || latestUnpaid.total_amount)))
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setConsumerBills([])
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingBills(false)
+      })
+
+    return () => { cancelled = true }
   }, [selectedConsumer])
 
   const selectConsumer = (c: Consumer) => {

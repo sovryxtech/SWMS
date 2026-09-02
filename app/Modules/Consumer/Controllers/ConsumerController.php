@@ -11,6 +11,7 @@ use App\Modules\Consumer\Resources\ConsumerResource;
 use App\Traits\MaskEmail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -21,9 +22,13 @@ class ConsumerController extends Controller
 
     public function index(Request $request)
     {
+        Gate::authorize('viewAny', Consumer::class);
+
         $query = Consumer::with(['province', 'district', 'palika'])
             ->withCount('bills', 'meters')
             ->withBillsSummary();
+
+        $this->scopeByUser($query, $request->user());
 
         if ($request->filled('search')) {
             $query->search($request->search);
@@ -112,13 +117,7 @@ class ConsumerController extends Controller
 
     public function show(Consumer $consumer)
     {
-        $user = request()->user();
-        if ($user->role === 'citizen') {
-            $ownConsumer = Consumer::where('email', $user->email)->first();
-            if (!$ownConsumer || $ownConsumer->id !== $consumer->id) {
-                return $this->error('Forbidden: you can only view your own consumer record', 403);
-            }
-        }
+        Gate::authorize('view', $consumer);
 
         $consumer->load([
             'province', 'district', 'palika', 'ward',
@@ -187,6 +186,8 @@ class ConsumerController extends Controller
 
     public function update(ConsumerRequest $request, Consumer $consumer)
     {
+        Gate::authorize('update', $consumer);
+
         $data = $request->validated();
         if ($request->hasFile('profile_photo')) {
             $data['profile_photo_path'] = $request->file('profile_photo')->store('profile-photos', 'public');
@@ -203,6 +204,8 @@ class ConsumerController extends Controller
 
     public function verify(Consumer $consumer)
     {
+        Gate::authorize('verify', $consumer);
+
         $consumer->update([
             'connection_status' => 'active',
             'connection_date'   => $consumer->connection_date ?? now()->toDateString(),
@@ -245,6 +248,8 @@ class ConsumerController extends Controller
 
     public function reject(Consumer $consumer)
     {
+        Gate::authorize('reject', $consumer);
+
         $consumer->update(['connection_status' => 'rejected']);
 
         return $this->success(new ConsumerResource($consumer), 'Consumer registration rejected');
@@ -266,6 +271,8 @@ class ConsumerController extends Controller
 
     public function destroy(Consumer $consumer)
     {
+        Gate::authorize('delete', $consumer);
+
         $consumer->delete();
 
         return $this->success(null, 'Consumer deleted successfully');
@@ -279,13 +286,25 @@ class ConsumerController extends Controller
             return $this->error('Search term is required', 422);
         }
 
-        $consumers = Consumer::search($term)
+        $query = Consumer::search($term)
             ->active()
-            ->select('id', 'consumer_code', 'name', 'phone', 'email', 'address', 'ward_number')
-            ->limit(20)
-            ->get();
+            ->select('id', 'consumer_code', 'name', 'phone', 'email', 'address', 'ward_number');
+
+        $this->scopeByUser($query, $request->user());
+        $consumers = $query->limit(20)->get();
 
         return $this->success($consumers);
+    }
+
+    private function scopeByUser($query, User $user): void
+    {
+        if ($user->role === 'citizen') {
+            $query->where('email', $user->email);
+        } elseif ($user->role === 'meter_reader') {
+            $query->whereHas('meterReadings', fn ($readingQuery) =>
+                $readingQuery->where('reader_id', $user->id)
+            );
+        }
     }
 
     public function verifyLink(Request $request)

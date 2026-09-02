@@ -45,6 +45,7 @@ export const endpoints = {
   },
   bills: {
     list: "/bills",
+    forConsumer: (consumerId: number) => `/consumers/${consumerId}/bills`,
     show: (id: number) => `/bills/${id}`,
     destroy: (id: number) => `/bills/${id}`,
     stats: "/bills/stats",

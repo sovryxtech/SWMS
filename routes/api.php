@@ -99,6 +99,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Billing
     Route::get('bills/stats', [BillController::class, 'stats']);
     Route::get('bills-overdue', [BillController::class, 'overdue']);
+    Route::get('consumers/{consumer}/bills', [BillController::class, 'forConsumer']);
     Route::apiResource('bills', BillController::class)->except(['store', 'update']);
     Route::post('bills/generate', [BillController::class, 'generate']);
 

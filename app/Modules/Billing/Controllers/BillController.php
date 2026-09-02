@@ -127,6 +127,26 @@ class BillController extends Controller
         return $this->paginatedSuccess($bills);
     }
 
+    public function forConsumer(Request $request, Consumer $consumer)
+    {
+        Gate::authorize('view', $consumer);
+
+        $validated = $request->validate([
+            'per_page' => 'nullable|integer|min:1|max:100',
+        ]);
+
+        $bills = $consumer->bills()
+            ->with('consumer')
+            ->orderByDesc('created_at')
+            ->paginate($validated['per_page'] ?? 50);
+
+        $bills->getCollection()->transform(fn ($bill) =>
+            (new BillResource($bill))->toArray($request)
+        );
+
+        return $this->paginatedSuccess($bills);
+    }
+
     public function generate(BillRequest $request)
     {
         $consumer = Consumer::with('meters')->findOrFail($request->consumer_id);
